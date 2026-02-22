@@ -1,9 +1,10 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import useRoutesDefinition from "../../constants/routes";
+import { useAppSelector } from "@/hooks/useAppSelector";
 
 const RouteProvider = () => {
   const { routesDefinition } = useRoutesDefinition();
-  const userIsLogin = false;
+  const userIsLogin = useAppSelector((store) => store.user.token);
 
   const currentRoutes = userIsLogin ? "private" : "public";
 

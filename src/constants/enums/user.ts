@@ -1,25 +1,52 @@
 enum User {
+  /**
+   * نا مشخص
+   */
   None,
-  Doctor,
-  Patient,
-  Center,
+  /**
+   * کاربر
+   */
+  User,
+  /**
+   * ادمین
+   */
   Admin,
+  /**
+   * شرکت
+   */
+  Company,
+  /**
+   * پشتیبانی
+   */
+  Suport,
+  /**
+   * مشتری
+   */
+  Customer,
+  /**
+   * کارمند
+   */
+  Employee,
 }
 
 const UserLabelFa = {
   [User.None]: "نامشخص",
-  [User.Center]: "مرکز",
+  [User.User]: "کاربر",
   [User.Admin]: "ادمین",
-  [User.Doctor]: "پزشک",
-  [User.Patient]: "بیمار",
+  [User.Company]: "شرکت",
+  [User.Suport]: "پشتیبانی",
+  [User.Customer]: "مشتری",
+  [User.Employee]: "کارمند",
 } as const;
 
 const UserLabelEng = {
   [User.None]: "None",
-  [User.Center]: "Center",
+  [User.User]: "User",
   [User.Admin]: "Admin",
-  [User.Doctor]: "Doctor",
-  [User.Patient]: "Patient",
+  [User.Company]: "Company",
+  [User.Suport]: "Suport",
+  [User.Customer]: "Customer",
+  [User.Employee]: "Employee",
 } as const;
 
 type IUserLabelFa = (typeof UserLabelFa)[User];
