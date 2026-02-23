@@ -110,6 +110,8 @@ import {
   Repeat,
   Copyright,
   Headset,
+  Grip,
+  Grid2x2
 } from "lucide-react";
 
 export const ICONS = {
@@ -224,4 +226,6 @@ export const ICONS = {
   ChangeStatus: Repeat,
   License: Copyright,
   OnlineConsultation: Headset,
+  Grip,
+  BaseInfo:Grid2x2
 };

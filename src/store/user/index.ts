@@ -1,8 +1,11 @@
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+
+import localStorageUtils from "@/lib/utils/localStorage";
+
 import { localStoragesName, User } from "@/constants/enums";
 import { initialUserStoreState } from "./initialState";
 import { ILoginResponse } from "@/features/auth/services/models/login";
-import localStorageUtils from "@/lib/utils/localStorage";
+import { IGetUserDetailResponse } from "@/common/services/models/accountServices";
 
 export const userSlice = createSlice({
   name: "user",
@@ -12,23 +15,22 @@ export const userSlice = createSlice({
       state.token = action.payload;
       localStorageUtils.setItem(localStoragesName.token, action.payload);
     },
-    // TODO: Chnage the PayloadAction Type
     setUserInfo: (
       state,
-      action: PayloadAction<{
-        id: number;
-        firstName: string;
-        lastName: string;
-      }>
+      action: PayloadAction<IGetUserDetailResponse | undefined>
     ) => {
       state.userInfo = action.payload;
       localStorageUtils.setItem(localStoragesName.userInfo, action.payload);
     },
-    setUserType: (state, action: PayloadAction<User>) => {
+    setUserType: (state, action: PayloadAction<User | undefined>) => {
       state.userType = action.payload;
-      localStorageUtils.setItem(
+
+      if (!action.payload)
+        return localStorageUtils.removeItem(localStoragesName.userType);
+
+      return localStorageUtils.setItem(
         localStoragesName.userType,
-        JSON.stringify(action.payload)
+        action.payload
       );
     },
 
@@ -36,10 +38,12 @@ export const userSlice = createSlice({
       state.token = undefined;
       state.userInfo = undefined;
       state.userType = undefined;
+      state.userRoles = undefined;
 
       localStorageUtils.removeItem(localStoragesName.token);
       localStorageUtils.removeItem(localStoragesName.userInfo);
       localStorageUtils.removeItem(localStoragesName.userType);
+      localStorageUtils.removeItem(localStoragesName.userRoles);
     },
     setUserRoles: (state, action: PayloadAction<User[]>) => {
       state.userRoles = action.payload;

@@ -1,8 +1,19 @@
+import { useState } from "react";
 import { Stack } from "@mui/material";
-import { LoginForm } from "./loginForm";
+
 import { toPersianDigits } from "@/lib/helper/dateTimeHelper";
 
+import { WorkPlaceModal } from "@/common/ui/workPlaceModal";
+
+import { LoginForm } from "./loginForm";
+
 export const LoginSection = () => {
+  const [openWorkPlace, setOpenWorkPlace] = useState(false);
+
+  const handleClose = () => {
+    setOpenWorkPlace(false);
+  };
+
   return (
     <Stack className="relative size-full space-y-2 p-4 flex items-center justify-center">
       <img
@@ -12,10 +23,12 @@ export const LoginSection = () => {
         height={250}
         className="object-fill"
       />
-      <LoginForm />
+      <LoginForm onSuccess={() => setOpenWorkPlace(true)} />
       <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[0.9rem]">
         {`نسخه : ${toPersianDigits(import.meta.env.VITE_REACT_APP_VERSION)}`}
       </span>
+
+      {openWorkPlace && <WorkPlaceModal onClose={handleClose} />}
     </Stack>
   );
 };

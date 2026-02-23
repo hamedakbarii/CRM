@@ -1,0 +1,57 @@
+import http from "@/config/intereptor";
+import { IResBase } from "@/config/intereptor/base";
+import { AxiosRequestConfig } from "axios";
+import { IGetEmployeesParams, IGetEmployeesResponse } from "./models/employees";
+import { IGetEmployeeResponse } from "./models/employee";
+import { ICreateEmployeeBody } from "./models/createEmployee";
+import { IEditEmployeeBody } from "./models/editEmployee";
+
+const getEmployees = async (
+  params: IGetEmployeesParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetEmployeesResponse>>("V1/Employees", {
+    ...config,
+    params,
+  });
+
+  return res.data;
+};
+
+const getEmployee = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IGetEmployeeResponse>>(
+    `V1/Employees/${id}`,
+    config
+  );
+
+  return res.data;
+};
+
+const createEmployee = async (
+  body: ICreateEmployeeBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.post<IResBase<null>>("V1/Employees", body, config);
+  return res.data;
+};
+
+const editEmployee = async (
+  body: IEditEmployeeBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.put<IResBase<null>>("V1/Employees", body, config);
+  return res.data;
+};
+
+const deleteEmployee = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.delete<IResBase<null>>(`V1/Employees/${id}`, config);
+  return res.data;
+};
+
+export {
+  getEmployees,
+  getEmployee,
+  createEmployee,
+  editEmployee,
+  deleteEmployee,
+};

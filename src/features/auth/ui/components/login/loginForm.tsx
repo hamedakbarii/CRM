@@ -4,9 +4,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "@/common/ui/toast";
 
+import { Login } from "@/features/auth/services";
 import { useAbortableCall } from "@/hooks/useAbortableCall";
 import { useAppDispatch } from "@/hooks/useAppDispatch";
-import { Auth_Services } from "@/features/auth/services";
 import { login, setUserRoles } from "@/store/user";
 
 import { TextFieldUI } from "@/common/ui/textFieldUI";
@@ -18,16 +18,17 @@ import { Captcha } from "@/common/ui/captcha";
 import { LoginSchema } from "@/features/auth/schema";
 
 type IForm = z.infer<ReturnType<typeof LoginSchema>>;
+interface LoginFormProps {
+  onSuccess: () => void;
+}
 
 const randomNumberGenerator = () =>
   Math.floor(1000 + Math.random() * 9000).toString();
 
-export const LoginForm = () => {
+export const LoginForm = ({ onSuccess }: LoginFormProps) => {
   const [showCaptcha, setShowCaptcha] = useState(false);
   const [check, setCheck] = useState<boolean | null>(null);
-  // const [openWorkPlace, setOpenWorkPlace] = useState(false);
 
-  const { Login } = new Auth_Services();
   const {
     formState: { errors },
     control,
@@ -52,12 +53,6 @@ export const LoginForm = () => {
     setValue("captchaCode", randomNumberGenerator());
   };
 
-  // const handleClose = () => {
-  //   dispatch(logout());
-
-  //   setOpenWorkPlace(false);
-  // };
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       const { data } = await Login(
@@ -80,6 +75,7 @@ export const LoginForm = () => {
       dispatch(login(jwtToken));
       dispatch(setUserRoles(roles));
       if (showCaptcha) setShowCaptcha(false);
+      onSuccess();
     },
     () => {
       setShowCaptcha(true);

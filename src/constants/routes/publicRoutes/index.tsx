@@ -1,11 +1,12 @@
 import { LoginPage } from "@/features/auth/ui/indext";
-import { Navigate } from "react-router-dom";
+import { Navigate, RouteObject } from "react-router-dom";
+import { PublicRoutes } from "./types";
 
-export const publicRoutes = [
+export const publicRoutes: RouteObject[] = [
   {
-    path: "/login",
+    path: PublicRoutes.Login,
     element: <LoginPage />,
   },
 
-  { path: "*", element: <Navigate to="/login" /> },
+  { path: "*", element: <Navigate to={PublicRoutes.Login} /> },
 ];

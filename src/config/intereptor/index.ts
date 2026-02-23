@@ -2,63 +2,68 @@ import axios from "axios";
 import toast from "@/common/ui/toast";
 import { defaultHeaders } from "./base";
 
-axios.defaults.baseURL = import.meta.env.VITE_REACT_APP_API_BASE_URL;
+const http = axios.create({
+  baseURL: import.meta.env.VITE_REACT_APP_API_BASE_URL,
+});
 
-axios.interceptors.response.use(
+http.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
     try {
-      const { status, data, request, statusText } = error.response;
+      const { status, data, request, statusText } = error.response || {};
 
       const err = (data?.errors ?? ([] as string[])).join(",");
       const warnings = (data?.warnings ?? ([] as string[])).join(",");
 
-      if (warnings.length) {
+      if (warnings?.length) {
         toast.warning(warnings);
-        return;
+        return Promise.reject(error);
       }
 
-      if (err.length) {
+      if (err?.length) {
         toast.error(err);
-        return;
+        return Promise.reject(error);
       }
 
       if (status === 500) {
         toast.error("خطایی در سرور رخ داده است");
-        return;
+        return Promise.reject(error);
       }
 
       if (status === 503) {
         toast.error("این سرویس موقتا در دسترس نمی باشد");
-        return;
+        return Promise.reject(error);
       }
 
-      if (status === 403) {
-        const urls: string[] = request?.responseURL?.toString().split("/");
+      if (status === 403 && request?.responseURL) {
+        const urls: string[] = request.responseURL.toString().split("/");
         const index = urls.findIndex((x) => x === "api");
+
         toast.warning(
-          `403 : دسترسی به " ${urls[index + 1].split("?")[0]} " محدود شده است`
+          `403 : دسترسی به " ${urls[index + 1]?.split("?")[0]} " محدود شده است`
         );
-        return;
+
+        return Promise.reject(error);
       }
 
       toast.error(
-        `${status}-${statusText} : خطا در ارسال درخواست به سرور ,  ${request?.responseURL}`
+        `${status}-${statusText} : خطا در ارسال درخواست به سرور , ${request?.responseURL}`
       );
-    } catch (er: any) {
+    } catch (er) {
       console.log("Axios Error :", er);
     }
 
     return Promise.reject(error);
   }
 );
-axios.interceptors.request.use(
+
+http.interceptors.request.use(
   (config) => {
     const authHeader = defaultHeaders();
 
-    if (authHeader?.Authorization) {
+    if (authHeader) {
       config.headers.set("Authorization", authHeader.Authorization);
     }
 
@@ -66,3 +71,5 @@ axios.interceptors.request.use(
   },
   (error) => Promise.reject(error)
 );
+
+export default http;

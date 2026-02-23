@@ -46,7 +46,9 @@ export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
-  const defaultValue = queryKey ? searchParams.get(queryKey) || "" : "";
+  const defaultValue = queryKey
+    ? searchParams.get(queryKey) || undefined
+    : undefined;
 
   const registerProps = register && name && register(name, validation);
 

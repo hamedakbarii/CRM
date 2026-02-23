@@ -7,7 +7,6 @@ import { ConfirmProvider } from "./common/providers/confirm/confirmUI.tsx";
 import { globalStore } from "./store";
 
 import { rtlCache, theme } from "./config/theme.ts";
-import "@/config/intereptor";
 
 function App() {
   return (

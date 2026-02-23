@@ -1,6 +1,6 @@
 import { Grid } from "@mui/material";
 import { LoginSection } from "./components/login";
-import { AnnouncementSection } from "./components/announcements";
+import { AnnouncementSection } from "./components/announcement";
 
 export const LoginPage = () => {
   return (

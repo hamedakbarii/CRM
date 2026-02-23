@@ -1,8 +1,13 @@
+import localStorageUtils from "@/lib/utils/localStorage";
+
 import { localStoragesName } from "@/constants/enums";
+import { ILoginResponse } from "@/features/auth/services/models/login";
 
 export const defaultHeaders = () => {
-  const token = sessionStorage.getItem(localStoragesName.centerToken) || "";
+  const token = localStorageUtils.getItem(localStoragesName.token) as
+    | ILoginResponse["jwtToken"]
+    | undefined;
 
   if (!token) return null;
-  return { Authorization: `Bearer ${token}` };
+  return { Authorization: `Bearer ${token.token}` };
 };

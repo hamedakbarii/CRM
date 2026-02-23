@@ -1,0 +1,16 @@
+.d {
+  border-radius: 10px solid red;
+  border: none;
+  box-shadow: 10px 10px 10px 10px #000;
+  margin-bottom: 20px;
+  border-bottom: 30px solid #fff;
+}
+
+.muirtl-i02g0k-MuiTableCell-root:first-child {
+  border-radius: 100px 0 0 100px;
+  background: #fff;
+  justify-content: center;
+  border-bottom: none;
+  overflow: hidden;
+  align-items: center;
+}

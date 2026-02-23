@@ -16,6 +16,7 @@ const theme = createTheme(
       mode: "light",
       primary: {
         main: "#5b61fa",
+        dark: "#4f54d7",
       },
       secondary: {
         main: "#00c0d7",

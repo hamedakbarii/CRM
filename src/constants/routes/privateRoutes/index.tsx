@@ -1,12 +1,18 @@
-import { publicRoutes } from "../publicRoutes";
+import { useAppSelector } from "@/hooks/useAppSelector";
 
 import { User } from "../../enums";
+import { adminRoutes } from "./admin";
+import { employeeRoutes } from "./employee";
+import { publicRoutes } from "../publicRoutes";
 
 const usePrivateRoutes = () => {
-  // const { userType } = useAppSelector(state => state.user)
-  const userType = null as User | null;
+  const { userType } = useAppSelector((state) => state.user);
 
   switch (userType) {
+    case User.Admin:
+      return adminRoutes;
+    case User.Employee:
+      return employeeRoutes;
     default:
       return publicRoutes;
   }
