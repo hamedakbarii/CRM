@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
-import { ICustomAutoCompleteOptions } from "@/common/ui/autoCompleteUI";
-import { IJobPositionLabels, JobPosition } from "@/constants/enums/jobPosition";
+import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IJobPositionLabels, JobPosition } from "@/shared/constants/enums/jobPosition";
 import { IGetEmployeesResponse } from "../../../services/models/employees";
 import { IGetEmployeeResponse } from "../../../services/models/employee";
 

@@ -1,0 +1,103 @@
+import { useEffect } from "react";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+
+import MuiTable from "@/shared/ui/table/muiTable";
+import { BadgeUI } from "@/shared/ui/badgeUI";
+
+import { useCustomerNotesCtx } from "../context/hooks";
+
+import { IColumn } from "@/shared/ui/table/muiTable";
+import { IGetCustomerNotesResponse } from "../../services/models/getCustomerNotes";
+import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
+import { ICONS } from "@/shared/constants/icons";
+
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
+export const Table = () => {
+  const {
+    states: {
+      isLoading,
+      customerNotesList,
+      selectedCustomerNote,
+      pageNumber,
+      pageSize,
+    },
+    actions: { setPageNumber, setPageSize, setSelectedCustomerNote },
+    handlers: { getCustomerNotesList },
+  } = useCustomerNotesCtx();
+
+  useEffect(() => {
+    getCustomerNotesList({});
+  }, [pageNumber, pageSize]);
+
+  const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
+    {
+      key: "picture",
+      dataIndex: "picture",
+      title: "کد",
+      render: (v: string, r) => (
+        <div className="flex justify-center">
+          {v ? (
+            <div className="relative size-10 rounded-full overflow-hidden">
+              <img src={BASE_URL + v} alt={r.name} className="object-fill" />
+            </div>
+          ) : (
+            <ICONS.NoImage className="text-gray-500" />
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "name",
+      dataIndex: "name",
+      title: "نام",
+    },
+    {
+      key: "accountType",
+      dataIndex: "accountType",
+      title: "نوع حساب",
+      render: (v: number) => AccountTypeLabel[v],
+    },
+    {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      render: (v) => ToShamsiDate(v),
+    },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "وضعیت",
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            label={v ? "فعال" : "غیرفعال"}
+            varriant={v ? "success" : "error"}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="h-full">
+      <MuiTable
+        loading={isLoading}
+        rowKey="customerId"
+        columns={columns}
+        selectedRow={selectedCustomerNote}
+        data={customerNotesList?.list ?? []}
+        pageNumber={customerNotesList?.pagination.pageNumber}
+        totalPages={customerNotesList?.pagination.totalPages}
+        totalCount={customerNotesList?.pagination.totalCount}
+        pageSize={customerNotesList?.pagination.pageSize}
+        onClick={setSelectedCustomerNote}
+        onPaginationLoad={(pn, ps) => {
+          setPageNumber(pn + 1);
+          setPageSize(ps);
+        }}
+      />
+    </div>
+  );
+};

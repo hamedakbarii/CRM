@@ -1,14 +1,14 @@
 import { useState } from "react";
-import toast from "@/common/ui/toast";
+import toast from "@/shared/ui/toast";
 
 import { deleteEmployee } from "../../services";
-import { cn } from "@/lib";
+import { cn } from "@/shared/lib";
 
-import { ButtonUI } from "@/common/ui/buttonUI";
-import { TooltipUI } from "@/common/ui/tooltipUI";
-import { useConfirm } from "@/common/providers/confirm/useConfirm";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
-import { ICONS } from "@/constants/icons";
+import { ICONS } from "@/shared/constants/icons";
 import { useEmployeesCtx } from "../context/hooks";
 
 export const Actions = () => {
@@ -94,9 +94,8 @@ export const Actions = () => {
   return (
     <div className="flex items-center gap-2">
       {actionButtons.map((a) => (
-        <TooltipUI title={a.label} placement="bottom">
+        <TooltipUI key={a.label} title={a.label} placement="bottom">
           <ButtonUI
-            key={a.label}
             disabled={a.disabled}
             onClick={a.onClick}
             className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"

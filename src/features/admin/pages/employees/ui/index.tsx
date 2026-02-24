@@ -1,12 +1,13 @@
-import { Breadcrumb } from "@/common/ui/breadCrumb";
-import { Stack } from "@mui/material";
+import { Breadcrumb } from "@/shared/ui/breadCrumb";
+import { Container } from "@/shared/ui/container";
+
 import { EmployeesProvider } from "./context";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
 export const EmployeesPage = () => {
   return (
-    <Stack className="space-y-3 px-2 py-4">
+    <Container>
       <Breadcrumb
         prevRoutes={[{ title: "داشبورد", path: "/" }]}
         currentRoute="کارمندان"
@@ -16,6 +17,6 @@ export const EmployeesPage = () => {
         <Actions />
         <Table />
       </EmployeesProvider>
-    </Stack>
+    </Container>
   );
 };

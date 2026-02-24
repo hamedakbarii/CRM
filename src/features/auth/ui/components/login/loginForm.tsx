@@ -2,18 +2,18 @@ import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import toast from "@/common/ui/toast";
+import toast from "@/shared/ui/toast";
 
 import { Login } from "@/features/auth/services";
-import { useAbortableCall } from "@/hooks/useAbortableCall";
-import { useAppDispatch } from "@/hooks/useAppDispatch";
-import { login, setUserRoles } from "@/store/user";
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
+import { login, setUserRoles } from "@/app/store/user";
 
-import { TextFieldUI } from "@/common/ui/textFieldUI";
-import { FormField } from "@/common/ui/formField";
-import { PasswordFieldUI } from "@/common/ui/passwordFieldUI";
-import { ButtonUI } from "@/common/ui/buttonUI";
-import { Captcha } from "@/common/ui/captcha";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { FormField } from "@/shared/ui/formField";
+import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { Captcha } from "@/shared/ui/captcha";
 
 import { LoginSchema } from "@/features/auth/schema";
 

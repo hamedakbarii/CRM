@@ -1,0 +1,136 @@
+import { ICONS } from "@/shared/constants/icons";
+import {
+  Box,
+  IconButton,
+  TablePagination,
+  TablePaginationProps,
+  useTheme,
+} from "@mui/material";
+import { TablePaginationActionsProps } from "@mui/material/TablePaginationActions";
+
+import { FC } from "react";
+
+interface IProps
+  extends Omit<
+    TablePaginationProps,
+    "rowsPerPageOptions" | "count" | "page" | "rowsPerPage" | "onPageChange"
+  > {
+  totalCount: number;
+  page: number;
+  rowsPerPage: number;
+  onPageChange: (page: number, rowsPerPage: number) => void;
+  rowsPerPageOptions?: Array<number | { value: number; label: string }>;
+}
+function TablePaginationActions(props: TablePaginationActionsProps) {
+  const theme = useTheme();
+  const { count, page, rowsPerPage, onPageChange } = props;
+
+  const handleFirstPageButtonClick = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    onPageChange(event, 0);
+  };
+
+  const handleBackButtonClick = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    onPageChange(event, page - 1);
+  };
+
+  const handleNextButtonClick = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    onPageChange(event, page + 1);
+  };
+
+  const handleLastPageButtonClick = (
+    event: React.MouseEvent<HTMLButtonElement>
+  ) => {
+    onPageChange(event, Math.max(0, Math.ceil(count / rowsPerPage) - 1));
+  };
+
+  return (
+    <Box sx={{ flexShrink: 0, ml: 2.5, direction: "rtl" }}>
+      <IconButton
+        onClick={handleFirstPageButtonClick}
+        disabled={page === 0}
+        aria-label="first page"
+      >
+        {theme.direction === "rtl" ? (
+          <ICONS.ChevronFirst />
+        ) : (
+          <ICONS.ChevronLast />
+        )}
+      </IconButton>
+      <IconButton
+        onClick={handleBackButtonClick}
+        disabled={page === 0}
+        aria-label="previous page"
+      >
+        {theme.direction === "rtl" ? <ICONS.ArrowLeft /> : <ICONS.ArrowRight />}
+      </IconButton>
+      <IconButton
+        onClick={handleNextButtonClick}
+        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        aria-label="next page"
+      >
+        {theme.direction === "rtl" ? <ICONS.ArrowRight /> : <ICONS.ArrowLeft />}
+      </IconButton>
+      <IconButton
+        onClick={handleLastPageButtonClick}
+        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        aria-label="last page"
+      >
+        {theme.direction === "rtl" ? (
+          <ICONS.ChevronLast />
+        ) : (
+          <ICONS.ChevronFirst />
+        )}
+      </IconButton>
+    </Box>
+  );
+}
+
+const TablePaginationUI: FC<IProps> = ({
+  totalCount,
+  onPageChange,
+  rowsPerPageOptions,
+  page,
+  rowsPerPage,
+  ...props
+}) => {
+  const calculateLabel = () => {
+    const pn = page;
+    const ps = rowsPerPage;
+    const total = totalCount;
+
+    if (!pn || !ps || !total) {
+      return `نمایش ۰ از ۰ نتیجه`;
+    }
+
+    if (pn > Math.ceil(total / ps)) {
+      return `نمایش ۰ از ${total.toLocaleString("fa-IR")} نتیجه`;
+    }
+
+    const start = (pn - 1) * ps + 1;
+    const end = Math.min(pn * ps, total);
+
+    return `نمایش ${start.toLocaleString("fa-IR")}-${end.toLocaleString(
+      "fa-IR"
+    )} از ${total.toLocaleString("fa-IR")} نتیجه`;
+  };
+  return (
+    <TablePagination
+      count={totalCount}
+      page={page}
+      rowsPerPage={rowsPerPage}
+      onPageChange={(_, newPage) => onPageChange(newPage, rowsPerPage)}
+      onRowsPerPageChange={(e) => onPageChange(0, parseInt(e.target.value, 10))}
+      labelDisplayedRows={calculateLabel}
+      rowsPerPageOptions={rowsPerPageOptions}
+      ActionsComponent={TablePaginationActions}
+      {...props}
+    />
+  );
+};
+export default TablePaginationUI;

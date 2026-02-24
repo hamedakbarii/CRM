@@ -1,0 +1,48 @@
+import http from "@/app/config/intereptor";
+import { IResBase } from "@/app/config/intereptor/base";
+import { AxiosRequestConfig } from "axios";
+import {
+  IGetCustomersParams,
+  IGetCustomersResponse,
+} from "./models/getCustomers";
+import { ICreateCustomerBody } from "./models/createCustomer";
+import { IEditCustomerBody } from "./models/editCustomer";
+
+const getCustomers = async (
+  params: IGetCustomersParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetCustomersResponse>>("V1/Customer", {
+    ...config,
+    params,
+  });
+
+  return res.data;
+};
+
+const createCustomer = async (
+  body: ICreateCustomerBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.post<IResBase<null>>("V1/Customer", body, config);
+  return res.data;
+};
+
+const editCustomer = async (
+  body: IEditCustomerBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.put<IResBase<null>>(
+    `V1/Customer/${body.userId}`,
+    body,
+    config
+  );
+  return res.data;
+};
+
+const deleteCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.delete<IResBase<null>>(`V1/Customer/${id}`, config);
+  return res.data;
+};
+
+export { getCustomers, createCustomer, editCustomer, deleteCustomer };

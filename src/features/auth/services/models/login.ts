@@ -1,4 +1,4 @@
-import { User } from "@/constants/enums";
+import { User } from "@/shared/constants/enums";
 
 export interface ILoginBody {
   username: string;

@@ -1,5 +1,5 @@
-import http from "@/config/intereptor";
-import { IResBase } from "@/config/intereptor/base";
+import http from "@/app/config/intereptor";
+import { IResBase } from "@/app/config/intereptor/base";
 import { AxiosRequestConfig } from "axios";
 import { IGetEmployeesParams, IGetEmployeesResponse } from "./models/employees";
 import { IGetEmployeeResponse } from "./models/employee";

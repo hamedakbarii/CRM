@@ -1,5 +1,5 @@
-import { JobPosition } from "@/constants/enums/jobPosition";
-import { IPagination } from "@/constants/types";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
+import { IPagination } from "@/shared/constants/types";
 
 interface IGetEmployeesParams {
   Position?: JobPosition;

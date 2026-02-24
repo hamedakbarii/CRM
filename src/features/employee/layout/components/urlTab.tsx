@@ -4,7 +4,7 @@ import { NavLink, useLocation } from "react-router-dom";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-import { ICONS } from "@/constants/icons";
+import { ICONS } from "@/shared/constants/icons";
 
 export interface ITabItems {
   title: string;

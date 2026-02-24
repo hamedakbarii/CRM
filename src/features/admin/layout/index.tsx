@@ -28,23 +28,23 @@ import {
 } from "@dnd-kit/sortable";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
 
-import { useAppSelector } from "@/hooks/useAppSelector";
-import { useClickOutside } from "@/hooks/useClickOutside";
-import localStorageUtils from "@/lib/utils/localStorage";
-import { cn } from "@/lib";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { useClickOutside } from "@/shared/hooks/useClickOutside";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
+import { cn } from "@/shared/lib";
 
-import { TooltipUI } from "@/common/ui/tooltipUI";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
 
-import { ICONS } from "@/constants/icons";
+import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "./components/urlTab";
 import { IBasicMenu, IBasicSubMenu } from "./types";
-import { employeeRoutes } from "@/constants/routes/privateRoutes/employee";
-import { toPersianDigits } from "@/lib/helper/dateTimeHelper";
+import { adminRoutes } from "@/app/routes/privateRoutes/admin";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface ICachedView {
   path: string;
@@ -103,7 +103,7 @@ function AdminLayout() {
 
     setCache((prev) => prev.filter((c) => c.path !== `/${tab.path}`));
 
-    if (location.pathname === `/${tab.path}`) {
+    if (location.pathname === tab.path) {
       const lastTab = list.at(-1);
 
       if (lastTab) {
@@ -146,7 +146,7 @@ function AdminLayout() {
   };
 
   const updateCache = useEffectEvent((pathname: string) => {
-    const routes = employeeRoutes[0].children!;
+    const routes = adminRoutes[0].children!;
     const matches = matchRoutes(routes, { pathname });
 
     if (!matches) return;
@@ -195,7 +195,7 @@ function AdminLayout() {
   }, [tabItems]);
 
   useEffect(() => {
-    document.title = "پارسیزطب ( پنل مدیریت )";
+    document.title = "نرم افزار مدیریت مشتری ( پنل مدیریت )";
   }, []);
 
   useEffect(() => {

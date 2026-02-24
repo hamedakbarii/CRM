@@ -1,9 +1,9 @@
 import { useEffect } from "react";
 import { useEmployeesCtx } from "../context/hooks";
-import MuiTable, { IColumn } from "@/common/ui/table/muiTable";
+import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetEmployeesResponse } from "../../services/models/employees";
-import { toPersianDigits } from "@/lib/helper/dateTimeHelper";
-import { JobPositionLabels } from "@/constants/enums/jobPosition";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { JobPositionLabels } from "@/shared/constants/enums/jobPosition";
 
 export const Table = () => {
   const {
@@ -43,17 +43,23 @@ export const Table = () => {
   ];
 
   return (
-    <MuiTable
-      loading={isLoading}
-      rowKey="employeeId"
-      columns={columns}
-      data={employeesList?.list ?? []}
-      selectedRow={selectedEmployee}
-      onClick={setSelectedEmployee}
-      onPaginationLoad={(pn, ps) => {
-        setPageNumber(pn + 1);
-        setPageSize(ps);
-      }}
-    />
+    <div className="h-full">
+      <MuiTable
+        loading={isLoading}
+        rowKey="employeeId"
+        columns={columns}
+        data={employeesList?.list ?? []}
+        selectedRow={selectedEmployee}
+        pageNumber={employeesList?.pagination.pageNumber}
+        totalPages={employeesList?.pagination.totalPages}
+        totalCount={employeesList?.pagination.totalCount}
+        pageSize={employeesList?.pagination.pageSize}
+        onClick={setSelectedEmployee}
+        onPaginationLoad={(pn, ps) => {
+          setPageNumber(pn + 1);
+          setPageSize(ps);
+        }}
+      />
+    </div>
   );
 };

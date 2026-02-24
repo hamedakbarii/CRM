@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { Stack } from "@mui/material";
 
-import { toPersianDigits } from "@/lib/helper/dateTimeHelper";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
-import { WorkPlaceModal } from "@/common/ui/workPlaceModal";
+import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
 
 import { LoginForm } from "./loginForm";
 

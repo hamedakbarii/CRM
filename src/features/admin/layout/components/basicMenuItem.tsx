@@ -1,7 +1,7 @@
 import { useLocation, useNavigate } from "react-router-dom";
 import { Stack } from "@mui/material";
 
-import { cn } from "@/lib";
+import { cn } from "@/shared/lib";
 
 import { IBasicSubMenu } from "../types";
 

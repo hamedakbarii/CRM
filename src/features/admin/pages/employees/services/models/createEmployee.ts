@@ -1,4 +1,4 @@
-import { JobPosition } from "@/constants/enums/jobPosition";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
 
 export interface ICreateEmployeeBody {
   userId: number;

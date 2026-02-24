@@ -1,10 +1,13 @@
 import { Stack } from "@mui/material";
 import { useEffect, useRef, useState } from "react";
 
-import { useGetDateTimeQuery } from "@/store/api/staticData";
-import { toPersianDigits, ToShamsiDate } from "@/lib/helper/dateTimeHelper";
+import { useGetDateTimeQuery } from "@/app/store/api/staticData";
+import {
+  toPersianDigits,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 
-import { ICONS } from "@/constants/icons";
+import { ICONS } from "@/shared/constants/icons";
 
 const DateTimeFooter = () => {
   const { data, isSuccess } = useGetDateTimeQuery();

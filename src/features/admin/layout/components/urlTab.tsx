@@ -4,7 +4,7 @@ import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { IconButton, Stack } from "@mui/material";
 
-import { ICONS } from "@/constants/icons";
+import { ICONS } from "@/shared/constants/icons";
 
 export interface ITabItems {
   title: string;
@@ -19,7 +19,7 @@ interface IProps {
 const UrlTab: FC<IProps> = ({ tab, onClose }) => {
   const { pathname } = useLocation();
 
-  const isActive = pathname === `/${tab.path}`;
+  const isActive = pathname === tab.path;
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: tab.path });

@@ -1,13 +1,13 @@
 import { createContext, useState } from "react";
 
-import { useAbortableCall } from "@/hooks/useAbortableCall";
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getEmployee, getEmployees } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetEmployeesResponse } from "../../services/models/employees";
 import { IGetEmployeeResponse } from "../../services/models/employee";
-import { ICustomAutoCompleteOptions } from "@/common/ui/autoCompleteUI";
-import { IJobPositionLabels, JobPosition } from "@/constants/enums/jobPosition";
+import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IJobPositionLabels, JobPosition } from "@/shared/constants/enums/jobPosition";
 
 const EmployeesContext = createContext<ICtxValue | null>(null);
 
@@ -37,6 +37,8 @@ const EmployeesProvider = ({ children }: { children: React.ReactNode }) => {
           setPageNumber(1);
           setPageSize(25);
         }
+
+        setSelectedEmployee(null);
 
         const { data } = await getEmployees(
           {
