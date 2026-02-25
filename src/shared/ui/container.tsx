@@ -5,5 +5,5 @@ interface ContainerProps {
 }
 
 export const Container = ({ children }: ContainerProps) => {
-  return <Stack className="!space-y-3 px-4 py-2">{children}</Stack>;
+  return <Stack className="px-4 py-2">{children}</Stack>;
 };

@@ -13,7 +13,7 @@ export const CustomerNotesPage = () => {
     <Container>
       <Breadcrumb
         prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="کارمندان"
+        currentRoute="یادداشت مشتری"
       />
 
       <CustomerNotesProvider>
@@ -23,7 +23,7 @@ export const CustomerNotesPage = () => {
               xs: 12,
               sm: 2,
             }}
-            className="overflow-y-auto h-full relative"
+            className="overflow-y-auto h-full relative !pt-1.5"
           >
             <Sidebar />
           </Grid>
@@ -32,7 +32,7 @@ export const CustomerNotesPage = () => {
               xs: 12,
               sm: 10,
             }}
-            className="!space-y-2 h-11/12"
+            className="!space-y-2 h-11/12 !pt-0.5"
           >
             <Actions />
             <Table />

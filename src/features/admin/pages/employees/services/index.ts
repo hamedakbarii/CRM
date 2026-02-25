@@ -39,7 +39,11 @@ const editEmployee = async (
   body: IEditEmployeeBody,
   config?: AxiosRequestConfig<any>
 ) => {
-  const res = await http.put<IResBase<null>>("V1/Employees", body, config);
+  const res = await http.put<IResBase<null>>(
+    `V1/Employees/${body.userId}`,
+    body,
+    config
+  );
   return res.data;
 };
 

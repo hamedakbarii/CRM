@@ -23,7 +23,7 @@ export const CustomersPage = () => {
               xs: 12,
               sm: 2,
             }}
-            className="overflow-y-auto h-full relative"
+            className="overflow-y-auto h-full relative !pt-1.5"
           >
             <Sidebar />
           </Grid>
@@ -32,7 +32,7 @@ export const CustomersPage = () => {
               xs: 12,
               sm: 10,
             }}
-            className="!space-y-2 h-11/12"
+            className="!space-y-2 h-11/12 !pt-0.5"
           >
             <Actions />
             <Table />

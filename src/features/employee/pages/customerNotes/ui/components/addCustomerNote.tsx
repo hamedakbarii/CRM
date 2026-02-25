@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createCustomerNote } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getCustomers } from "@/features/admin/pages/customers/services";
+import { getCustomersSelectList } from "@/shared/services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -53,8 +53,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     params: ISelectListParams,
     signal?: AbortSignal
   ) => {
-    // TODO: Use the selectList
-    const { data } = await getCustomers(
+    const { data } = await getCustomersSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -66,7 +65,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
     const newOptions = data.list.map((d) => ({
       label: d.name,
-      value: d.customerId,
+      value: d.id,
       picture: d.picture?.startsWith("/") ? d.picture : null,
     }));
 

@@ -8,13 +8,16 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
-import { ICONS } from "@/shared/constants/icons";
 import { useEmployeesCtx } from "../context/hooks";
+import { AddEmployee } from "./addEmployee";
+import { EditEmployee } from "./editEmployee";
+
+import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedEmployee },
-    actions: { setSelectedEmployee },
+    states: { isLoading, selectedEmployee, employee },
+    actions: { setSelectedEmployee, setEmployee },
     handlers: { getEmployeesList, getEmployeeById },
   } = useEmployeesCtx();
 
@@ -28,7 +31,7 @@ export const Actions = () => {
     if (!selectedEmployee) return;
 
     await confirm({
-      description: "آیا از حذف این تعرفه مطمئنید؟",
+      description: "آیا از حذف این کارمند مطمئنید؟",
     }).then(async () => {
       const res = await deleteEmployee(selectedEmployee.employeeId);
       if (!res) return;
@@ -106,30 +109,29 @@ export const Actions = () => {
       ))}
 
       {actions.add && (
-        <div></div>
-        // <AddTariff
-        //   onClose={() => {
-        //     setActions((prev) => ({
-        //       ...prev,
-        //       add: false,
-        //     }));
-        //     setselectedEmployee(null);
-        //   }}
-        // />
+        <AddEmployee
+          onClose={() => {
+            setActions((prev) => ({
+              ...prev,
+              add: false,
+            }));
+            setSelectedEmployee(null);
+          }}
+        />
       )}
 
-      {/* {actions.edit && tariff && (
-        <EditTariff
+      {actions.edit && employee && (
+        <EditEmployee
           onClose={() => {
             setActions((prev) => ({
               ...prev,
               edit: false,
             }));
-            setselectedEmployee(null);
-            setTariff(null);
+            setSelectedEmployee(null);
+            setEmployee(null);
           }}
         />
-      )}  */}
+      )}
     </div>
   );
 };

@@ -15,8 +15,11 @@ interface IGetCustomerNotesResponse {
 
 // TODO: Change the model
 interface IList {
+  id: number;
   customerId: number;
+  customerName: number;
   name: string;
+  content: string;
   accountType: AccountType;
   createDate: string;
   status: boolean;

@@ -31,6 +31,7 @@ import { restrictToParentElement } from "@dnd-kit/modifiers";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useClickOutside } from "@/shared/hooks/useClickOutside";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { cn } from "@/shared/lib";
 
 import { TooltipUI } from "@/shared/ui/tooltipUI";
@@ -44,7 +45,7 @@ import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "./components/urlTab";
 import { IBasicMenu, IBasicSubMenu } from "./types";
 import { adminRoutes } from "@/app/routes/privateRoutes/admin";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { User } from "@/shared/constants/enums";
 
 interface ICachedView {
   path: string;
@@ -62,6 +63,7 @@ function AdminLayout() {
       | undefined) || [];
 
   const sensors = useSensors(useSensor(PointerSensor));
+  const { userType, userInfo } = useAppSelector((s) => s.user);
 
   const [tabItems, setTabItems] = useState<ITabItems[]>(navigationTabs);
   const [cache, setCache] = useState<ICachedView[]>([]);
@@ -175,6 +177,21 @@ function AdminLayout() {
     }
   });
 
+  const handleUserTypeChange = useEffectEvent((currentUserType?: User) => {
+    const prev = localStorageUtils.getItem("prevUserType");
+
+    if (prev && currentUserType && prev !== currentUserType) {
+      localStorageUtils.setItem("prevUserType", currentUserType);
+
+      setTabItems([
+        {
+          path: "",
+          title: "داشبورد",
+        },
+      ]);
+    }
+  });
+
   const disabledNext = translateX >= maxPos;
   const disabledBack = translateX <= 0;
 
@@ -206,25 +223,11 @@ function AdminLayout() {
     updateCache(location.pathname);
   }, [location.pathname]);
 
-  // TODO: Handle Role change
-  // useEffect(() => {
-  //   const prev = localStorageUtils.getItem("prevUserType");
-
-  //   if (prev && prev !== String(userType)) {
-  //     // @ts-expect-error; have error
-  //     setTabItems([
-  //       {
-  //         path: "",
-  //         title: "داشبورد",
-  //       },
-  //     ]);
-  //   }
-
-  //   localStorageUtils.setItem("prevUserType", userType);
-  // }, [userType]);
+  useEffect(() => {
+    handleUserTypeChange(userType);
+  }, [userType]);
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
-  const { userInfo } = useAppSelector((s) => s.user);
   return (
     <Box sx={{ display: "flex" }} className="superAdminMainContainer">
       <AppBar
@@ -253,7 +256,7 @@ function AdminLayout() {
           </IconButton> */}
           <NavLink to={"/"} className="!mr-9">
             <img
-              src={"/images/parsizTebLogoWithTitle.png"}
+              src={"/images/logo-no-bg.png"}
               alt="logo"
               width={117}
               className="ml-4"

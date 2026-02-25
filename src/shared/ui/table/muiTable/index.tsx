@@ -217,7 +217,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                     key={index}
                     align={"center"}
                     variant="head"
-                    className="!px-1 !bg-[#ecf0ff]"
+                    className="!px-1 !bg-primary"
                   >
                     <Skeleton
                       variant="rectangular"
@@ -242,7 +242,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                       backgroundColor: "inherit",
                     }}
                     variant="head"
-                    className={"!px-1 !bg-[#ecf0ff] group"}
+                    className={"!px-1 !bg-primary !text-white group"}
                     {...x.headprops}
                   >
                     <ColumnItem
@@ -264,7 +264,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                   className="cursor-pointer odd:bg-white even:bg-slate-100"
                   sx={{
                     "&.Mui-selected": {
-                      backgroundColor: "#e2e8ff !important",
+                      backgroundColor: "#afe1ff !important",
                     },
                   }}
                 >
@@ -289,7 +289,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                   className="cursor-pointer odd:bg-white even:bg-slate-100"
                   sx={{
                     "&.Mui-selected": {
-                      backgroundColor: "#e2e8ff !important",
+                      backgroundColor: "#afe1ff !important",
                     },
                   }}
                   onClick={() => handleClick(row)}

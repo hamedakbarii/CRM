@@ -3,7 +3,7 @@ import { Stack } from "@mui/material";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
-import { getCustomers } from "@/features/admin/pages/customers/services";
+import { getCustomersSelectList } from "@/shared/services";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 
@@ -26,8 +26,7 @@ export const Sidebar = () => {
     params: ISelectListParams,
     signal?: AbortSignal
   ) => {
-    // TODO: Use the selectList
-    const { data } = await getCustomers(
+    const { data } = await getCustomersSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -39,7 +38,7 @@ export const Sidebar = () => {
 
     const newOptions = data.list.map((d) => ({
       label: d.name,
-      value: d.customerId,
+      value: d.id,
       picture: d.picture?.startsWith("/") ? d.picture : null,
     }));
 

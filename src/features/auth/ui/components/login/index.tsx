@@ -17,10 +17,10 @@ export const LoginSection = () => {
   return (
     <Stack className="relative size-full space-y-2 p-4 flex items-center justify-center">
       <img
-        src="/images/logo-parsizteb-landscape.png"
+        src="/images/logo-white-bg.jpg"
         alt="logo"
-        width={250}
-        height={250}
+        width={200}
+        height={200}
         className="object-fill"
       />
       <LoginForm onSuccess={() => setOpenWorkPlace(true)} />
