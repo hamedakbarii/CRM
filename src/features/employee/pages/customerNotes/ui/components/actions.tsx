@@ -10,7 +10,7 @@ import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 import { AddCustomerNote } from "./addCustomerNote";
-// import { EditCustomerNote } from "./editCustomerNote";
+import { EditCustomerNote } from "./editCustomerNote";
 
 import { ICONS } from "@/shared/constants/icons";
 
@@ -116,8 +116,8 @@ export const Actions = () => {
         />
       )}
 
-      {/* {actions.edit && selectedCustomerNote && (
-        <EditCustomer
+      {actions.edit && selectedCustomerNote && (
+        <EditCustomerNote
           onClose={() => {
             setActions((prev) => ({
               ...prev,
@@ -126,7 +126,7 @@ export const Actions = () => {
             setSelectedCustomerNote(null);
           }}
         />
-      )} */}
+      )}
     </div>
   );
 };

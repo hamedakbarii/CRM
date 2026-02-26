@@ -11,7 +11,7 @@ const AddCustomerNoteSchema = z.object({
     .string("یادداشت را وارد کنید")
     .min(1, "یادداشت را وارد کنید")
     .max(
-      2_000,
+      MAX_CONTENT_LENGTH,
       `حداکثر طول یادداشت ${MAX_CONTENT_LENGTH.toLocaleString(
         "fa-IR"
       )} کلمه است`

@@ -82,11 +82,11 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo) return;
+      if (!userInfo?.employeeId) return;
 
       const { message } = await createCustomerNote(
         {
-          employeeId: userInfo.userId,
+          employeeId: userInfo.employeeId,
           customerId: values.customer.value,
           content: values.content,
         },

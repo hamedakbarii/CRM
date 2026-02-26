@@ -111,7 +111,9 @@ import {
   Copyright,
   Headset,
   Grip,
-  Grid2x2
+  Grid2x2,
+  ScrollText,
+  RectangleEllipsis,
 } from "lucide-react";
 
 export const ICONS = {
@@ -227,5 +229,7 @@ export const ICONS = {
   License: Copyright,
   OnlineConsultation: Headset,
   Grip,
-  BaseInfo:Grid2x2
+  BaseInfo: Grid2x2,
+  Contract: ScrollText,
+  MoreInfo: RectangleEllipsis,
 };

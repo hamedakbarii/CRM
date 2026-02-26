@@ -1,6 +1,5 @@
+const AdminHomePage = () => {
+  return <div>AdminPage</div>;
+};
 
-export const AdminHomePage = () => {
-  return (
-    <div>AdminPage</div>
-  )
-}
+export default AdminHomePage;

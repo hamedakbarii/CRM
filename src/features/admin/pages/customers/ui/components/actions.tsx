@@ -1,9 +1,10 @@
 import { useState } from "react";
-import toast from "@/shared/ui/toast";
+import { useNavigate } from "react-router-dom";
 
 import { deleteCustomer } from "../../services";
 import { cn } from "@/shared/lib";
 
+import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
@@ -15,6 +16,7 @@ import { EditCustomer } from "./editCustomer";
 import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
+  const navigate = useNavigate();
   const {
     states: { isLoading, selectedCustomer },
     actions: { setSelectedCustomer },
@@ -78,6 +80,25 @@ export const Actions = () => {
         />
       ),
       onClick: handleRemove,
+      disabled: !selectedCustomer || isLoading,
+    },
+    {
+      label: "قرارداد پشتیبانی",
+      icon: (
+        <ICONS.Contract
+          className={cn(
+            "size-5",
+            selectedCustomer && !isLoading && "text-sky-600"
+          )}
+        />
+      ),
+      onClick: () => {
+        if (!selectedCustomer) return;
+
+        const customerId = selectedCustomer.customerId;
+        setSelectedCustomer(null);
+        navigate(`/customers/support-contracts/${customerId}`);
+      },
       disabled: !selectedCustomer || isLoading,
     },
     {

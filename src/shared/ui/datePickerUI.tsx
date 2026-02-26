@@ -1,0 +1,325 @@
+import {
+  memo,
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+} from "react";
+import { useNavigate, useLocation } from "react-router-dom";
+import moment from "jalali-moment";
+import { IconButton } from "@mui/material";
+
+import DatePicker, {
+  utils,
+  Day,
+  DayRange,
+  DayValue,
+} from "@hassanmojab/react-modern-calendar-datepicker";
+
+import { cn } from "@/shared/lib/utils/cn";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+
+import { TextFieldUI } from "./textFieldUI";
+import { ButtonUI } from "./buttonUI";
+
+import { ICONS } from "@/shared/constants/icons";
+import "@hassanmojab/react-modern-calendar-datepicker/lib/DatePicker.css";
+
+export type PickerValue = {
+  single: DayValue;
+  multiple: Day[];
+  range: DayRange;
+};
+
+export type PickerMode = keyof PickerValue;
+
+export interface DateRangePickerUIProps {
+  value?: PickerValue[PickerMode];
+  mode: PickerMode;
+  onChange?: (value: PickerValue[PickerMode]) => void;
+  maximumDate?: Day;
+  updateUrl?: boolean;
+  queryKeys?: {
+    from: string;
+    upTo: string;
+  };
+  minimummDate?: Day;
+  fullWidth?: boolean;
+  placeholder?: string | null;
+  disabled?: boolean;
+}
+
+export const DatePickerUI = memo(
+  ({
+    value,
+    onChange,
+    maximumDate,
+    minimummDate,
+    updateUrl,
+    queryKeys,
+    mode,
+    fullWidth,
+    placeholder = "تاریخ",
+    disabled,
+  }: DateRangePickerUIProps) => {
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const isComponentUsedInCorrectWay =
+      (!!updateUrl && !!queryKeys) ||
+      (value !== undefined && onChange !== undefined);
+
+    const generateDefaultValue = () => {
+      switch (mode) {
+        case "multiple":
+          return [];
+        case "range":
+          return { from: null, to: null };
+        default:
+          return null;
+      }
+    };
+
+    const [selectedValue, setSelectedValue] = useState<PickerValue[PickerMode]>(
+      value ?? generateDefaultValue()
+    );
+
+    const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const isMounted = useRef(false);
+
+    const handleToday = useCallback(() => {
+      const today = utils("fa").getToday();
+
+      if (mode === "single") {
+        setSelectedValue(today);
+      } else if (mode === "range") {
+        setSelectedValue({ from: today, to: today });
+      }
+    }, [mode]);
+
+    const onClear = useCallback(() => {
+      if (mode === "single") setSelectedValue(null);
+      else if (mode === "multiple") setSelectedValue([]);
+      else setSelectedValue({ from: null, to: null });
+    }, [mode]);
+
+    const onValueChange = useEffectEvent(
+      (newValue: PickerValue[PickerMode]) => {
+        setSelectedValue(newValue);
+      }
+    );
+
+    useEffect(() => {
+      if (!isMounted.current) {
+        isMounted.current = true;
+        return;
+      }
+
+      if (timerRef.current) {
+        clearTimeout(timerRef.current);
+      }
+
+      timerRef.current = setTimeout(() => {
+        if (onChange) onChange(selectedValue);
+
+        if (updateUrl && queryKeys && mode === "range") {
+          const params = new URLSearchParams(location.search);
+          const range = selectedValue as DayRange;
+
+          if (range?.from && range?.to) {
+            const fromStr = moment
+              .from(
+                `${range.from.year}/${range.from.month}/${range.from.day}`,
+                "fa",
+                "YYYY/MM/DD"
+              )
+              .format("YYYY-MM-DD");
+
+            const toStr = moment
+              .from(
+                `${range.to.year}/${range.to.month}/${range.to.day}`,
+                "fa",
+                "YYYY/MM/DD"
+              )
+              .format("YYYY-MM-DD");
+
+            params.set(queryKeys.from, fromStr);
+            params.set(queryKeys.upTo, toStr);
+          } else {
+            params.delete(queryKeys.from);
+            params.delete(queryKeys.upTo);
+          }
+
+          navigate(
+            {
+              pathname: location.pathname,
+              search: params.toString(),
+            },
+            { replace: true }
+          );
+        }
+      }, 500);
+
+      return () => {
+        if (timerRef.current) {
+          clearTimeout(timerRef.current);
+        }
+      };
+    }, [selectedValue]);
+
+    useEffect(() => {
+      if (value !== undefined) {
+        onValueChange(value);
+      }
+    }, [value]);
+
+    const showClear =
+      (mode === "single" && selectedValue !== null) ||
+      (mode === "range" &&
+        (selectedValue as DayRange)?.from &&
+        (selectedValue as DayRange)?.to) ||
+      (mode === "multiple" && (selectedValue as Day[])?.length > 0);
+
+    if (!isComponentUsedInCorrectWay) {
+      console.warn("DatePickerUI is being used incorrectly!");
+    }
+
+    return (
+      <div
+        className={cn(
+          "relative flex flex-col h-fit",
+          fullWidth ? "w-full" : "w-full lg:w-fit"
+        )}
+      >
+        {/* SINGLE MODE */}
+        {mode === "single" && (
+          <DatePicker
+            value={selectedValue as DayValue}
+            onChange={(val) => setSelectedValue(val)}
+            locale="fa"
+            maximumDate={maximumDate}
+            minimumDate={minimummDate}
+            inputPlaceholder={placeholder || ""}
+            colorPrimary="#3b82f6"
+            colorPrimaryLight="#e7f3ff"
+            wrapperClassName="relative !z-10"
+            inputClassName="!w-full !text-start !bg-transparent !text-base disabled:cursor-not-allowed outline-none !text-gray-600 rounded !py-2 !border-gray-400/70 placeholder:!text-gray-500 hover:!border-black focus:!border-gray-400"
+            shouldHighlightWeekends
+            renderInput={(props) => {
+              const date = selectedValue as DayValue;
+
+              const formattedValue = date
+                ? `${toPersianDigits(date.year)}/${toPersianDigits(
+                    date.month
+                  )}/${toPersianDigits(date.day)}`
+                : "";
+
+              return (
+                // @ts-expect-error -- react-modern-calendar-datepicker renderInput types are incompatible with TextFieldUI props
+                <TextFieldUI
+                  {...props}
+                  disabled={disabled}
+                  label={placeholder || ""}
+                  value={formattedValue}
+                  slotProps={{
+                    input: { autoComplete: "off" },
+                    inputLabel: { shrink: !!date },
+                  }}
+                />
+              );
+            }}
+            renderFooter={() => (
+              <div className="flex items-center justify-center !pb-4 !-mt-5">
+                <ButtonUI onClick={handleToday} className="!bg-primary">
+                  امروز
+                </ButtonUI>
+              </div>
+            )}
+          />
+        )}
+
+        {/* RANGE MODE */}
+        {mode === "range" && (
+          <DatePicker
+            value={selectedValue as DayRange}
+            onChange={(val) => setSelectedValue(val)}
+            locale="fa"
+            maximumDate={maximumDate}
+            minimumDate={minimummDate}
+            inputPlaceholder={placeholder || ""}
+            colorPrimary="#3b82f6"
+            colorPrimaryLight="#e7f3ff"
+            wrapperClassName="relative"
+            inputClassName="!w-full !bg-transparent !text-base disabled:cursor-not-allowed outline-none !text-gray-600 rounded !py-2 !border-gray-400/70 placeholder:!text-gray-500 hover:!border-black focus:!border-gray-400"
+            shouldHighlightWeekends
+            renderInput={(props) => {
+              const range = selectedValue as DayRange;
+
+              const formattedValue =
+                range?.from && range?.to
+                  ? `${toPersianDigits(range.from.year)}/${toPersianDigits(
+                      range.from.month
+                    )}/${toPersianDigits(range.from.day)} - ${toPersianDigits(
+                      range.to.year
+                    )}/${toPersianDigits(range.to.month)}/${toPersianDigits(
+                      range.to.day
+                    )}`
+                  : "";
+
+              return (
+                // @ts-expect-error -- react-modern-calendar-datepicker renderInput types are incompatible with TextFieldUI props
+                <TextFieldUI
+                  {...props}
+                  disabled={disabled}
+                  label={placeholder || ""}
+                  value={formattedValue}
+                  slotProps={{
+                    input: { autoComplete: "off" },
+                    inputLabel: {
+                      shrink: !!(range?.from && range?.to),
+                    },
+                  }}
+                />
+              );
+            }}
+            renderFooter={() => (
+              <div className="flex items-center justify-center !pb-4 !-mt-5">
+                <ButtonUI onClick={handleToday} className="!bg-primary">
+                  امروز
+                </ButtonUI>
+              </div>
+            )}
+          />
+        )}
+
+        {/* MULTIPLE MODE */}
+        {mode === "multiple" && (
+          <DatePicker
+            value={selectedValue as Day[]}
+            onChange={(val) => setSelectedValue(val)}
+            locale="fa"
+            minimumDate={minimummDate}
+            maximumDate={maximumDate}
+            inputPlaceholder={placeholder || ""}
+            colorPrimary="#3b82f6"
+            colorPrimaryLight="#e7f3ff"
+            wrapperClassName="relative !z-10"
+            inputClassName="!w-full !text-start !bg-transparent !text-base disabled:cursor-not-allowed outline-none !text-gray-600 rounded !py-2 !border-gray-400/70 placeholder:!text-gray-500 hover:!border-black focus"
+            shouldHighlightWeekends
+          />
+        )}
+
+        {showClear && (
+          <IconButton
+            disabled={disabled}
+            onClick={onClear}
+            className="!absolute !left-1 !top-1/2 !p-1.5 !-translate-y-1/2 !z-20"
+          >
+            <ICONS.Close className="size-4.5 text-slate-500" />
+          </IconButton>
+        )}
+      </div>
+    );
+  }
+);

@@ -1,5 +1,6 @@
 import moment, { Moment } from "jalali-moment";
 import { toPersianDigit } from "./stringHelper";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 export const ToShamsiDate = (
   value: string | Date,
@@ -263,3 +264,15 @@ export function isoToJalali(isoString: string) {
     day: Number(m.format("D")),
   };
 }
+
+export const convertISOToDayValue = (date: string): DayValue => {
+  const m = moment(date, moment.ISO_8601).locale("fa");
+
+  const result = {
+    year: parseInt(m.format("jYYYY")),
+    month: parseInt(m.format("jM")),
+    day: parseInt(m.format("jD")),
+  };
+
+  return result;
+};

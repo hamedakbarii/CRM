@@ -3,9 +3,12 @@ import { Navigate, RouteObject } from "react-router-dom";
 import Error from "@/shared/ui/error";
 
 import AdminLayout from "@/features/admin/layout";
-import { AdminHomePage } from "@/features/admin/pages/home";
-import { EmployeesPage } from "@/features/admin/pages/employees/ui";
-import { CustomersPage } from "@/features/admin/pages/customers/ui";
+import AdminHomePage from "@/features/admin/pages/home";
+import EmployeesPage from "@/features/admin/pages/employees/ui";
+import CustomersPage from "@/features/admin/pages/customers/ui";
+import ContractsPage from "@/features/admin/pages/contracts/ui";
+import ProductsPage from "@/features/admin/pages/products/ui";
+import SupportContractsPage from "@/features/admin/pages/customers/pages/supportContracts/ui";
 
 import { AdminRoutes } from "./types";
 
@@ -18,6 +21,9 @@ const adminRoutes: RouteObject[] = [
       { path: AdminRoutes.Home, element: <AdminHomePage /> },
       { path: AdminRoutes.Employees, element: <EmployeesPage /> },
       { path: AdminRoutes.Customers, element: <CustomersPage /> },
+      { path: AdminRoutes.Contracts, element: <ContractsPage /> },
+      { path: AdminRoutes.Products, element: <ProductsPage /> },
+      { path: AdminRoutes.SupportContract, element: <SupportContractsPage /> },
     ],
   },
 

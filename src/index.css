@@ -3,7 +3,7 @@
 @theme {
   --color-primary: #3b82f6;
   --color-primary-dark: #1d4ed8;
-  --color-secondary:#ceffeb;
+  --color-secondary: #ceffeb;
   --color-secondary-dark: #00c0d7;
 
   --animate-wiggle: wiggle 1s ease-in-out infinite;

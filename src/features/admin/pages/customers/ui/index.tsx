@@ -8,7 +8,7 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-export const CustomersPage = () => {
+const CustomersPage = () => {
   return (
     <Container>
       <Breadcrumb
@@ -42,3 +42,5 @@ export const CustomersPage = () => {
     </Container>
   );
 };
+
+export default CustomersPage;

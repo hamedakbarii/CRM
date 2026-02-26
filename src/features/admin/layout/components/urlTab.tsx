@@ -19,7 +19,7 @@ interface IProps {
 const UrlTab: FC<IProps> = ({ tab, onClose }) => {
   const { pathname } = useLocation();
 
-  const isActive = pathname === tab.path;
+  const isActive = pathname === tab.path || pathname.startsWith(`${tab.path}/`);
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: tab.path });

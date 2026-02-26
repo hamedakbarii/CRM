@@ -21,13 +21,13 @@ import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
 import { ISelectListParams } from "@/shared/constants/types";
 
-interface AddCustomerNoteProps {
+interface EditCustomerNoteProps {
   onClose: () => void;
 }
 
 type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
-export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
+export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const {
     states: { selectedCustomerNote },
@@ -86,12 +86,12 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo || !selectedCustomerNote) return;
+      if (!userInfo?.employeeId || !selectedCustomerNote) return;
 
       const { message } = await editCustomerNote(
         {
           id: selectedCustomerNote.id,
-          employeeId: userInfo.userId,
+          employeeId: userInfo.employeeId,
           customerId: values.customer.value,
           content: values.content,
         },
