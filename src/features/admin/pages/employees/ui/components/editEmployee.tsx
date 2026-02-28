@@ -5,18 +5,22 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { editEmployee } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import toast from "@/shared/ui/toast";
 import { useEmployeesCtx } from "../context/hooks";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteCustom,
+  ICustomAutoCompleteOptions,
+} from "@/shared/ui/autoCompleteUI";
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { numberCheck } from "@/shared/lib/helper/numberCheck";
+import { useState } from "react";
+import { ILoadMoreParams } from "@/shared/constants/types";
+import { getUsersSelectList } from "@/shared/services";
 
 interface EditEmployeeProps {
   onClose: () => void;
@@ -45,7 +49,10 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      name: employee?.employeeName ?? "",
+      user: {
+        label: employee?.employeeName ?? "",
+        value: employee?.employeeId ?? 0,
+      },
       jobPosition: employee?.position ?? JobPosition.None,
       email: employee?.email ?? "",
       phoneNumber: employee?.phoneNumber ?? "",
@@ -53,9 +60,39 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
     resolver: zodResolver(EditEmployeeSchema),
   });
 
+  const [usersOptions, setUsersOptions] = useState<
+    ICustomAutoCompleteOptions<string, number>[]
+  >([]);
+
   const handleClose = () => {
     reset();
     onClose();
+  };
+
+  const loadUsersOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getUsersSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setUsersOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
   };
 
   const { isPending, onSubmit } = useAbortableCall(
@@ -66,7 +103,6 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
         {
           id: employee.employeeId,
           position: values.jobPosition,
-          name: values.name,
           userId: userInfo.userId,
           email: values.email,
           phoneNumber: values.phoneNumber,
@@ -99,29 +135,15 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="name"
-            errors={errors}
-            renderField={(field) => <TextFieldUI {...field} label="نام" />}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="email"
-            errors={errors}
-            renderField={(field) => <TextFieldUI {...field} label="ایمیل" />}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="phoneNumber"
+            name="user"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI
+              <AutocompleteCustom
                 {...field}
-                label="شماره تلفن"
-                onChange={(v) => numberCheck(v, field.onChange)}
+                disabled={isPending}
+                label="کاربر"
+                selectOption={usersOptions}
+                onLoadMore={loadUsersOptions}
               />
             )}
           />
@@ -134,6 +156,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
             renderField={(field) => (
               <AutocompleteCustom
                 {...field}
+                disabled={isPending}
                 selectOption={positionOptions}
                 value={
                   positionOptions.find((o) => o.value === field.value) || null
