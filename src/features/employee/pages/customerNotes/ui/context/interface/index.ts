@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetCustomerNotesResponse } from "../../../services/models/getCustomerNotes";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IGetCustomerNoteResponse } from "../../../services/models/getCustomerNote";
 
 export interface ICtxValue {
   states: IStates;
@@ -11,6 +12,7 @@ export interface ICtxValue {
 interface IStates {
   isLoading: boolean;
   customerNotesList: IGetCustomerNotesResponse | null;
+  customerNote: IGetCustomerNoteResponse | null;
   selectedCustomerNote: IGetCustomerNotesResponse["list"][number] | null;
   pageNumber: number;
   pageSize: number;
@@ -25,6 +27,7 @@ interface IActions {
   setSelectedCustomerNote: Dispatch<
     SetStateAction<IGetCustomerNotesResponse["list"][number] | null>
   >;
+  setCustomerNote: Dispatch<SetStateAction<IGetCustomerNoteResponse | null>>;
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
   setCustomer: Dispatch<
@@ -38,4 +41,5 @@ interface IActions {
 }
 interface IHandlers {
   getCustomerNotesList: (values: { reset?: boolean }) => void;
+  getCustomerNoteById: (id: number) => void;
 }

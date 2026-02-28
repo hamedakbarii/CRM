@@ -3,7 +3,10 @@ import { z } from "zod";
 import { JobPosition } from "@/shared/constants/enums/jobPosition";
 
 const AddEmployeeSchema = z.object({
-  name: z.string("نام را وارد کنید").min(1, "نام را وارد کنید"),
+  user: z.object({
+    label: z.string("کاربر را انتخاب کنید").min(1, "کاربر را انتخاب کنید"),
+    value: z.number("کاربر را انتخاب کنید").min(1, "کاربر را انتخاب کنید"),
+  }),
   jobPosition: z.enum(JobPosition),
 });
 

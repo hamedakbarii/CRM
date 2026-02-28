@@ -102,8 +102,11 @@ function AdminLayout() {
     setTabItems(list);
 
     setCache((prev) => prev.filter((c) => c.path !== `/${tab.path}`));
+    const isActive =
+      location.pathname === tab.path ||
+      location.pathname.startsWith(`${tab.path}/`);
 
-    if (location.pathname === tab.path) {
+    if (isActive) {
       const lastTab = list.at(-1);
 
       if (lastTab) {

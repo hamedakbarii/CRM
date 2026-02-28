@@ -7,6 +7,7 @@ import {
 } from "./models/getCustomerNotes";
 import { ICreateCustomerNoteBody } from "./models/createCustomerNote";
 import { IEditCustomerNoteBody } from "./models/editCustomerNote";
+import { IGetCustomerNoteResponse } from "./models/getCustomerNote";
 
 const getCustomerNotes = async (
   params: IGetCustomerNotesParams,
@@ -20,6 +21,17 @@ const getCustomerNotes = async (
     }
   );
 
+  return res.data;
+};
+
+const getCustomerNote = async (
+  id: number,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetCustomerNoteResponse>>(
+    `V1/CustomerNote/${id}`,
+    config
+  );
   return res.data;
 };
 
@@ -56,6 +68,7 @@ const deleteCustomerNote = async (
 
 export {
   getCustomerNotes,
+  getCustomerNote,
   createCustomerNote,
   editCustomerNote,
   deleteCustomerNote,

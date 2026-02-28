@@ -3,10 +3,14 @@ import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
 import { AxiosRequestConfig } from "axios";
 import { IGetUserDetailResponse } from "./models/accountServices";
+import { IGetCustomersSelectListResponse } from "./models/customersSelectList";
+import { IGetUsersSelectListResponse } from "./models/usersSelectList";
+import { ISelectListParams } from "../constants/types";
+import { IGetProductsSelectListResponse } from "./models/productsSelectList";
 import {
-  IGetCustomersSelectListParams,
-  IGetCustomersSelectListResponse,
-} from "./models/customersSelectList";
+  IGetSupportContractSelectListParams,
+  IGetSupportContractSelectListResponse,
+} from "./models/supportContractSelectList";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
@@ -17,7 +21,7 @@ const getUserDetail = async (config?: AxiosRequestConfig) => {
 };
 
 const getCustomersSelectList = async (
-  params: IGetCustomersSelectListParams,
+  params: ISelectListParams,
   config?: AxiosRequestConfig<any>
 ) => {
   const res = await http.get<IResBase<IGetCustomersSelectListResponse>>(
@@ -30,4 +34,52 @@ const getCustomersSelectList = async (
   return res.data;
 };
 
-export { getUserDetail, getCustomersSelectList };
+const getUsersSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetUsersSelectListResponse>>(
+    "V1/Users/SelectList",
+    {
+      ...config,
+      params,
+    }
+  );
+  return res.data;
+};
+
+const getProductsSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetProductsSelectListResponse>>(
+    "V1/Product/SelectList",
+    {
+      ...config,
+      params,
+    }
+  );
+  return res.data;
+};
+
+const getSupportContractSelectList = async (
+  params: IGetSupportContractSelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetSupportContractSelectListResponse>>(
+    "V1/ContractSupport/SelectList",
+    {
+      ...config,
+      params,
+    }
+  );
+  return res.data;
+};
+
+export {
+  getUserDetail,
+  getCustomersSelectList,
+  getUsersSelectList,
+  getProductsSelectList,
+  getSupportContractSelectList,
+};

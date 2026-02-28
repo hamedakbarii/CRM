@@ -2,17 +2,12 @@ import { useEffect } from "react";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 import MuiTable from "@/shared/ui/table/muiTable";
-import { BadgeUI } from "@/shared/ui/badgeUI";
+import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerNotesResponse } from "../../services/models/getCustomerNotes";
-import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
-import { ICONS } from "@/shared/constants/icons";
-
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Table = () => {
   const {
@@ -33,50 +28,26 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
     {
-      key: "picture",
-      dataIndex: "picture",
-      title: "کد",
-      render: (v: string, r) => (
-        <div className="flex justify-center">
-          {v ? (
-            <div className="relative size-10 rounded-full overflow-hidden">
-              <img src={BASE_URL + v} alt={r.name} className="object-fill" />
-            </div>
-          ) : (
-            <ICONS.NoImage className="text-gray-500" />
-          )}
-        </div>
-      ),
+      key: "employeeFullName",
+      dataIndex: "employeeFullName",
+      title: "نام کارمند",
     },
     {
-      key: "name",
-      dataIndex: "name",
-      title: "نام",
+      key: "customerFullName",
+      dataIndex: "customerFullName",
+      title: "نام مشتری",
     },
     {
-      key: "accountType",
-      dataIndex: "accountType",
-      title: "نوع حساب",
-      render: (v: number) => AccountTypeLabel[v],
-    },
-    {
-      key: "createDate",
-      dataIndex: "createDate",
+      key: "createdAt",
+      dataIndex: "createdAt",
       title: "تاریخ ایجاد",
       render: (v) => ToShamsiDate(v),
     },
     {
-      key: "status",
-      dataIndex: "status",
-      title: "وضعیت",
-      render: (v: boolean) => (
-        <div className="flex justify-center">
-          <BadgeUI
-            label={v ? "فعال" : "غیرفعال"}
-            varriant={v ? "success" : "error"}
-          />
-        </div>
-      ),
+      key: "content",
+      dataIndex: "content",
+      title: "متن",
+      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
     },
   ];
 
@@ -84,7 +55,7 @@ export const Table = () => {
     <div className="h-full">
       <MuiTable
         loading={isLoading}
-        rowKey="customerId"
+        rowKey="customerNoteId"
         columns={columns}
         selectedRow={selectedCustomerNote}
         data={customerNotesList?.list ?? []}

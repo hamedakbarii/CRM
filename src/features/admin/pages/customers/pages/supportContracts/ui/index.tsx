@@ -4,7 +4,6 @@ import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import { Container } from "@/shared/ui/container";
 
 import { SupportContractsProvider } from "./context";
-// import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
@@ -13,7 +12,7 @@ const SupportContractsPage = () => {
     <Container>
       <Breadcrumb
         prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="کارمندان"
+        currentRoute="قرارداد پشتیبانی"
       />
 
       <SupportContractsProvider>

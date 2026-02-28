@@ -1,21 +1,27 @@
 import { z } from "zod";
 import { AddEmployeeSchema } from "../../schemas";
 import { useForm } from "react-hook-form";
+import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
+
+import { getUsersSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { DialogUI } from "@/shared/ui/dialogUI";
-import { FormField } from "@/shared/ui/formField";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { createEmployee } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+
 import toast from "@/shared/ui/toast";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import { FormField } from "@/shared/ui/formField";
+import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useEmployeesCtx } from "../context/hooks";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
+import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddEmployeeProps {
   onClose: () => void;
@@ -39,7 +45,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      name: "",
+      user: { label: "", value: 0 },
       jobPosition: JobPosition.None,
     },
     resolver: zodResolver(AddEmployeeSchema),
@@ -48,9 +54,39 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
     handlers: { getEmployeesList },
   } = useEmployeesCtx();
 
+  const [usersOptions, setUsersOptions] = useState<
+    ICustomAutoCompleteOptions<string, number>[]
+  >([]);
+
   const handleClose = () => {
     reset();
     onClose();
+  };
+
+  const loadUsersOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getUsersSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setUsersOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
   };
 
   const { isPending, onSubmit } = useAbortableCall(
@@ -60,7 +96,6 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
       const { message } = await createEmployee(
         {
           position: values.jobPosition,
-          name: values.name,
           userId: userInfo.userId,
         },
         {
@@ -74,7 +109,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
       if (message) toast.success(message);
 
       getEmployeesList({});
-      handleClose()
+      handleClose();
     },
     (error) => console.error("ERROR_IN_CREATING_EMPLOYEE", error)
   );
@@ -91,9 +126,17 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="name"
+            name="user"
             errors={errors}
-            renderField={(field) => <TextFieldUI {...field} label="نام" />}
+            renderField={(field) => (
+              <AutocompleteCustom
+                {...field}
+                disabled={isPending}
+                label="کاربر"
+                selectOption={usersOptions}
+                onLoadMore={loadUsersOptions}
+              />
+            )}
           />
         </div>
         <div className="!space-y-1">
@@ -104,6 +147,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
             renderField={(field) => (
               <AutocompleteCustom
                 {...field}
+                disabled={isPending}
                 selectOption={positionOptions}
                 value={
                   positionOptions.find((o) => o.value === field.value) || null

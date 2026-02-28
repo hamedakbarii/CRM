@@ -11,15 +11,15 @@ import { getCustomersSelectList } from "@/shared/services";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
+import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 
 import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
-import { ISelectListParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddCustomerNoteProps {
   onClose: () => void;
@@ -50,7 +50,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
   >([]);
 
   const loadCustomerOptions = async (
-    params: ISelectListParams,
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
     const { data } = await getCustomersSelectList(
@@ -136,28 +136,15 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
             name="content"
             errors={errors}
             renderField={(field) => (
-              <div className="relative">
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="توضیحات"
-                  multiline
-                  minRows={5}
-                  value={field.value || ""}
-                  onChange={(v) => {
-                    if (v.length <= MAX_CONTENT_LENGTH)
-                      return field.onChange(v);
-
-                    return field.onChange(v.slice(0, MAX_CONTENT_LENGTH));
-                  }}
-                />
-                <p className="absolute -bottom-2 left-1.5 cursor-default bg-white shadow-sm px-2 py-1 border border-gray-300 rounded-sm text-xs">
-                  {`${MAX_CONTENT_LENGTH.toLocaleString("fa-IR")} / ${(
-                    field.value || ""
-                  ).length.toLocaleString("fa-IR")}`}
-                </p>
-              </div>
+              <TextAreaUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="متن"
+                multiline
+                minRows={5}
+                maxContextLength={MAX_CONTENT_LENGTH}
+              />
             )}
           />
         </div>

@@ -6,9 +6,11 @@ import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getContracts } from "@/features/admin/pages/contracts/services";
-import { getProducts } from "@/features/admin/pages/products/services";
 import { createSupportContract } from "../../services";
+import {
+  getProductsSelectList,
+  getSupportContractSelectList,
+} from "@/shared/services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -22,7 +24,7 @@ import { useSupportContractsCtx } from "../context/hooks";
 
 import { AddSupportContractSchema } from "../../schema";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
-import { ISelectListParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddSupportContractProps {
   onClose: () => void;
@@ -42,10 +44,8 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      betweenDate: {
-        from: null,
-        to: null,
-      },
+      fromDate: null,
+      upToDate: null,
       contract: {
         label: "",
         value: 0,
@@ -59,7 +59,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     resolver: zodResolver(AddSupportContractSchema),
   });
 
-  const [supportContractOptions, setSupportContractOptions] = useState<
+  const [contractOptions, setContractOptions] = useState<
     ICustomAutoCompleteOptions<string, number>[]
   >([]);
   const [productsOptions, setProductsOptions] = useState<
@@ -71,12 +71,11 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     onClose();
   };
 
-  const loadSupportContractOptions = async (
-    params: ISelectListParams,
+  const loadContractOptions = async (
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    // TODO: use the SelectList API
-    const { data } = await getContracts(
+    const { data } = await getSupportContractSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -87,22 +86,22 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     if (!data) return;
 
     const newOptions = data.list.map((d) => ({
-      label: d.name,
-      value: d.id,
+      label: d.contractName,
+      value: d.contractId,
     }));
 
-    setSupportContractOptions((prev) =>
+    setContractOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
   };
+
   const loadProductsOptions = async (
-    params: ISelectListParams,
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    // TODO: use the SelectList API
-    const { data } = await getProducts(
+    const { data } = await getProductsSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -126,15 +125,15 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      const { from, to } = values.betweenDate;
-      if (!from || !to) return null;
+      const { fromDate, upToDate } = values;
+      if (!fromDate || !upToDate) return null;
 
       const startDate = moment(
-        `${from.year}/${from.month}/${from.day}`,
+        `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
         "jYYYY/jMM/jDD"
       ).format("YYYY-M-D");
       const endDate = moment(
-        `${to.year}/${to.month}/${to.day}`,
+        `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
         "jYYYY/jMM/jDD"
       ).format("YYYY-M-D");
 
@@ -170,56 +169,73 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 min-h-80">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="min-h-80 grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="betweenDate"
+            name="fromDate"
             errors={errors}
             renderField={(field) => (
               <DatePickerUI
                 {...field}
                 fullWidth
                 disabled={isPending}
-                placeholder="بازه تاریخ"
-                mode="range"
+                placeholder="تاریخ شروع"
+                mode="single"
               />
             )}
           />
         </div>
-        <div className="flex flex-col sm:flex-row gap-1.5 w-full">
-          <div className="!space-y-1 w-full">
-            <FormField
-              control={control}
-              name="contract"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteCustom
-                  {...field}
-                  disabled={isPending}
-                  selectOption={supportContractOptions}
-                  label="قرارداد"
-                  onLoadMore={loadSupportContractOptions}
-                />
-              )}
-            />
-          </div>
-          <div className="!space-y-1 w-full">
-            <FormField
-              control={control}
-              name="product"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteCustom
-                  {...field}
-                  disabled={isPending}
-                  selectOption={productsOptions}
-                  label="محصول"
-                  onLoadMore={loadProductsOptions}
-                />
-              )}
-            />
-          </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="upToDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                placeholder="تاریخ پایان"
+                mode="single"
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="contract"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteCustom
+                {...field}
+                disabled={isPending}
+                selectOption={contractOptions}
+                label="قرارداد"
+                onLoadMore={loadContractOptions}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="product"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteCustom
+                {...field}
+                disabled={isPending}
+                selectOption={productsOptions}
+                label="محصول"
+                onLoadMore={loadProductsOptions}
+              />
+            )}
+          />
         </div>
 
         <div className="!space-y-1 sm:col-span-2">

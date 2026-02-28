@@ -1,11 +1,7 @@
-import { Stack } from "@mui/material";
-
+import { SidebarFilter } from "@/shared/ui/sidebarFilter";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { useProductsCtx } from "../context/hooks";
-
-import { ICONS } from "@/shared/constants/icons";
 
 export const Sidebar = () => {
   const {
@@ -15,22 +11,13 @@ export const Sidebar = () => {
   } = useProductsCtx();
 
   return (
-    <Stack className="!space-y-3">
+    <SidebarFilter disabled={isLoading} onSearch={() => getProductsList({})}>
       <TextFieldUI
         disabled={isLoading}
         label="عنوان محصول"
         value={name}
         onChange={setName}
       />
-
-      <ButtonUI
-        disabled={isLoading}
-        onClick={() => getProductsList({})}
-        className="!py-2 !sticky bottom-0 z-10"
-        endIcon={<ICONS.Search className="size-4" />}
-      >
-        جستجو
-      </ButtonUI>
-    </Stack>
+    </SidebarFilter>
   );
 };

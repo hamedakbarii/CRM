@@ -1,10 +1,11 @@
 import { createContext, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getProducts } from "../../services";
+import { getProduct, getProducts } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetProductsResponse } from "../../services/models/getProducts";
+import { IGetProductResponse } from "../../services/models/getProduct";
 
 const ProductsContext = createContext<ICtxValue | null>(null);
 
@@ -12,6 +13,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
   const [productsList, setProductsList] = useState<IGetProductsResponse | null>(
     null
   );
+  const [product, setProduct] = useState<IGetProductResponse | null>(null);
   const [selectedProduct, setSelectedProduct] = useState<
     IGetProductsResponse["list"][number] | null
   >(null);
@@ -47,21 +49,37 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setProductsList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_Products_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_PRODUCTS_LIST", error)
     );
 
-  const isLoading = isGetProductsListLoading;
+  const { isPending: isGetProductLoading, onSubmit: getProductById } =
+    useAbortableCall(
+      async (id: number, { signal }) => {
+        const { data } = await getProduct(id, { signal });
+        if (!data) return null;
+
+        return data;
+      },
+      (data) => {
+        setProduct(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_PRODUCT", error)
+    );
+
+  const isLoading = isGetProductsListLoading || isGetProductLoading;
 
   const values: ICtxValue = {
     states: {
       isLoading,
       productsList,
+      product,
       selectedProduct,
       pageNumber,
       pageSize,
       name,
     },
     actions: {
+      setProduct,
       setSelectedProduct,
       setPageNumber,
       setPageSize,
@@ -69,6 +87,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
     },
     handlers: {
       getProductsList,
+      getProductById,
     },
   };
 

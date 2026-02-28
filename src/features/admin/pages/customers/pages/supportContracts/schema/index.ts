@@ -1,4 +1,4 @@
-import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { z } from "zod";
 
 const AddSupportContractSchema = z.object({
@@ -11,12 +11,20 @@ const AddSupportContractSchema = z.object({
     value: z.number("محصول را انتخاب کنید").min(1, "محصول را انتخاب کنید"),
   }),
   description: z.string("توضیحات الزامیست").nullable(),
-  betweenDate: z.custom<DayRange>(
+  fromDate: z.custom<DayValue>(
     (data) => {
       return data;
     },
     {
-      error: "بازه تاریخ را انتخاب کنید",
+      error: "تاریخ شروع را انتخاب کنید",
+    }
+  ),
+  upToDate: z.custom<DayValue>(
+    (data) => {
+      return data;
+    },
+    {
+      error: "تاریخ پایان را انتخاب کنید",
     }
   ),
 });

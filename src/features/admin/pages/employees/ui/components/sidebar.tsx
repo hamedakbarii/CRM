@@ -1,12 +1,9 @@
-import { Stack } from "@mui/material";
-
+import { SidebarFilter } from "@/shared/ui/sidebarFilter";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
 
 import { useEmployeesCtx } from "../context/hooks";
 
-import { ICONS } from "@/shared/constants/icons";
 import {
   JobPosition,
   JobPositionLabels,
@@ -27,7 +24,7 @@ export const Sidebar = () => {
   } = useEmployeesCtx();
 
   return (
-    <Stack className="!space-y-3">
+    <SidebarFilter disabled={isLoading} onSearch={() => getEmployeesList({})}>
       <TextFieldUI
         disabled={isLoading}
         label="نام مشتری"
@@ -41,15 +38,6 @@ export const Sidebar = () => {
         value={position}
         onChange={setPosition}
       />
-
-      <ButtonUI
-        disabled={isLoading}
-        onClick={() => getEmployeesList({})}
-        className="!py-2 !sticky bottom-0 z-10"
-        endIcon={<ICONS.Search className="size-4" />}
-      >
-        جستجو
-      </ButtonUI>
-    </Stack>
+    </SidebarFilter>
   );
 };

@@ -2,11 +2,12 @@ import { createContext, useState } from "react";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getCustomerNotes } from "../../services";
+import { getCustomerNote, getCustomerNotes } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetCustomerNotesResponse } from "../../services/models/getCustomerNotes";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IGetCustomerNoteResponse } from "../../services/models/getCustomerNote";
 
 const CustomerNotesContext = createContext<ICtxValue | null>(null);
 
@@ -15,6 +16,8 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
 
   const [customerNotesList, setCustomerNotesList] =
     useState<IGetCustomerNotesResponse | null>(null);
+  const [customerNote, setCustomerNote] =
+    useState<IGetCustomerNoteResponse | null>(null);
   const [selectedCustomerNote, setSelectedCustomerNote] = useState<
     IGetCustomerNotesResponse["list"][number] | null
   >(null);
@@ -32,7 +35,7 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
     onSubmit: getCustomerNotesList,
   } = useAbortableCall(
     async (values: { reset?: boolean }, { signal }) => {
-      if (!userInfo) return null;
+      if (!userInfo?.employeeId) return null;
 
       const { reset } = values;
 
@@ -51,7 +54,7 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
               ? customer.value
               : undefined
             : undefined,
-          EmployeeId: userInfo.userId,
+          EmployeeId: userInfo.employeeId,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
@@ -67,12 +70,27 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTES_LIST", error)
   );
 
-  const isLoading = isGetCustomerNotesListLoading;
+  const { isPending: isGetCustomerNoteLoading, onSubmit: getCustomerNoteById } =
+    useAbortableCall(
+      async (id: number, { signal }) => {
+        const { data } = await getCustomerNote(id, { signal });
+        if (!data) return null;
+
+        return data;
+      },
+      (data) => {
+        setCustomerNote(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTE", error)
+    );
+
+  const isLoading = isGetCustomerNotesListLoading || isGetCustomerNoteLoading;
 
   const values: ICtxValue = {
     states: {
       isLoading,
       customerNotesList,
+      customerNote,
       selectedCustomerNote,
       pageNumber,
       pageSize,
@@ -80,12 +98,14 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
     },
     actions: {
       setSelectedCustomerNote,
+      setCustomerNote,
       setPageNumber,
       setPageSize,
       setCustomer,
     },
     handlers: {
       getCustomerNotesList,
+      getCustomerNoteById,
     },
   };
 

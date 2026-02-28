@@ -1,11 +1,5 @@
 import { IPagination } from "@/shared/constants/types";
 
-interface IGetCustomersSelectListParams {
-  Q?: string;
-  PageNumber?: number;
-  PageSize?: number;
-}
-
 interface IGetCustomersSelectListResponse {
   list: IList[];
   pagination: IPagination;
@@ -17,4 +11,4 @@ interface IList {
   picture: string | null;
 }
 
-export { IGetCustomersSelectListParams, IGetCustomersSelectListResponse };
+export { IGetCustomersSelectListResponse };

@@ -6,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { editTicket } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getSupportContracts } from "@/features/admin/pages/customers/pages/supportContracts/services";
+import { getSupportContractSelectList } from "@/shared/services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -19,7 +19,7 @@ import { useTicketsCtx } from "../context/hooks";
 
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
-import { ISelectListParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditTicketProps {
   onClose: () => void;
@@ -55,14 +55,14 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
   >([]);
 
   const loadSupportContractOptions = async (
-    params: ISelectListParams,
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    if (!userInfo) return;
+    if (!userInfo?.customerId) return;
 
-    const { data } = await getSupportContracts(
+    const { data } = await getSupportContractSelectList(
       {
-        CustomerId: userInfo.userId,
+        CustomerId: userInfo.customerId,
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
@@ -72,8 +72,8 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
     if (!data) return;
 
     const newOptions = data.list.map((d) => ({
-      label: d.contract.name,
-      value: d.contract.id,
+      label: d.contractName,
+      value: d.contractSupportId,
     }));
 
     setSupportContractOptions((prev) =>

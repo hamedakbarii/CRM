@@ -16,9 +16,9 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedProduct },
-    actions: { setSelectedProduct },
-    handlers: { getProductsList },
+    states: { isLoading, selectedProduct, product },
+    actions: { setSelectedProduct, setProduct },
+    handlers: { getProductsList, getProductById },
   } = useProductsCtx();
 
   const [actions, setActions] = useState({
@@ -63,7 +63,10 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
+        if (!selectedProduct) return;
+
         setActions((prev) => ({ ...prev, edit: true }));
+        getProductById(selectedProduct.id);
       },
       disabled: !selectedProduct || isLoading,
     },
@@ -116,7 +119,7 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && selectedProduct && (
+      {actions.edit && product && (
         <EditProduct
           onClose={() => {
             setActions((prev) => ({
@@ -124,6 +127,7 @@ export const Actions = () => {
               edit: false,
             }));
             setSelectedProduct(null);
+            setProduct(null);
           }}
         />
       )}

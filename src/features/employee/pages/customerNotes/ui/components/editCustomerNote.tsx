@@ -12,14 +12,14 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 
 import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
-import { ISelectListParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditCustomerNoteProps {
   onClose: () => void;
@@ -30,7 +30,7 @@ type IForm = z.infer<typeof AddCustomerNoteSchema>;
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { selectedCustomerNote },
+    states: { customerNote },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
   const {
@@ -41,10 +41,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   } = useForm<IForm>({
     defaultValues: {
       customer: {
-        label: selectedCustomerNote?.name ?? "",
-        value: selectedCustomerNote?.customerId ?? 0,
+        label: customerNote?.customerFullName ?? "",
+        value: customerNote?.customerId ?? 0,
       },
-      content: selectedCustomerNote?.content ?? "",
+      content: customerNote?.content ?? "",
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
@@ -54,7 +54,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   >([]);
 
   const loadCustomerOptions = async (
-    params: ISelectListParams,
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
     const { data } = await getCustomersSelectList(
@@ -86,11 +86,11 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo?.employeeId || !selectedCustomerNote) return;
+      if (!userInfo?.employeeId || !customerNote) return;
 
       const { message } = await editCustomerNote(
         {
-          id: selectedCustomerNote.id,
+          id: customerNote.customerNoteId,
           employeeId: userInfo.employeeId,
           customerId: values.customer.value,
           content: values.content,
@@ -114,7 +114,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   return (
     <DialogUI
       open
-      title={`ویرایش یادداشت ${selectedCustomerNote?.customerName}`}
+      title={`ویرایش یادداشت ${customerNote?.customerFullName}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >
@@ -141,28 +141,15 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             name="content"
             errors={errors}
             renderField={(field) => (
-              <div className="relative">
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="توضیحات"
-                  multiline
-                  minRows={5}
-                  value={field.value || ""}
-                  onChange={(v) => {
-                    if (v.length <= MAX_CONTENT_LENGTH)
-                      return field.onChange(v);
-
-                    return field.onChange(v.slice(0, MAX_CONTENT_LENGTH));
-                  }}
-                />
-                <p className="absolute -bottom-2 left-1.5 cursor-default bg-white shadow-sm px-2 py-1 border border-gray-300 rounded-sm text-xs">
-                  {`${MAX_CONTENT_LENGTH.toLocaleString("fa-IR")} / ${(
-                    field.value || ""
-                  ).length.toLocaleString("fa-IR")}`}
-                </p>
-              </div>
+              <TextAreaUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="متن"
+                multiline
+                minRows={5}
+                maxContextLength={MAX_CONTENT_LENGTH}
+              />
             )}
           />
         </div>

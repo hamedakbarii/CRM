@@ -1,15 +1,13 @@
 import { useState } from "react";
-import { Stack } from "@mui/material";
 
-import { ButtonUI } from "@/shared/ui/buttonUI";
+import { SidebarFilter } from "@/shared/ui/sidebarFilter";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
 import { getCustomersSelectList } from "@/shared/services";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 
-import { ICONS } from "@/shared/constants/icons";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
-import { ISelectListParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 export const Sidebar = () => {
   const {
@@ -23,7 +21,7 @@ export const Sidebar = () => {
   >([]);
 
   const loadCustomerOptions = async (
-    params: ISelectListParams,
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
     const { data } = await getCustomersSelectList(
@@ -50,7 +48,10 @@ export const Sidebar = () => {
   };
 
   return (
-    <Stack className="!space-y-3">
+    <SidebarFilter
+      disabled={isLoading}
+      onSearch={() => getCustomerNotesList({})}
+    >
       <AutocompleteCustom
         disabled={isLoading}
         label="نام مشتری"
@@ -59,15 +60,6 @@ export const Sidebar = () => {
         onChange={setCustomer}
         onLoadMore={loadCustomerOptions}
       />
-
-      <ButtonUI
-        disabled={isLoading}
-        onClick={() => getCustomerNotesList({})}
-        className="!py-2 !sticky bottom-0 z-10"
-        endIcon={<ICONS.Search className="size-4" />}
-      >
-        جستجو
-      </ButtonUI>
-    </Stack>
+    </SidebarFilter>
   );
 };

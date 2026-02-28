@@ -4,6 +4,7 @@ import Error from "@/shared/ui/error";
 
 import AdminLayout from "@/features/admin/layout";
 import AdminHomePage from "@/features/admin/pages/home";
+import UsersPage from "@/features/admin/pages/users/ui";
 import EmployeesPage from "@/features/admin/pages/employees/ui";
 import CustomersPage from "@/features/admin/pages/customers/ui";
 import ContractsPage from "@/features/admin/pages/contracts/ui";
@@ -19,6 +20,7 @@ const adminRoutes: RouteObject[] = [
     errorElement: <Error />,
     children: [
       { path: AdminRoutes.Home, element: <AdminHomePage /> },
+      { path: AdminRoutes.Users, element: <UsersPage /> },
       { path: AdminRoutes.Employees, element: <EmployeesPage /> },
       { path: AdminRoutes.Customers, element: <CustomersPage /> },
       { path: AdminRoutes.Contracts, element: <ContractsPage /> },

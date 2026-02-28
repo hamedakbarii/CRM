@@ -355,7 +355,10 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
       {loading ? (
         <div className="absolute bottom-1 z-10 bg-gray-50 border-t border-t-gray-200 py-3 pt-3.5 w-full flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-6">
           <div className="flex flex-col sm:flex-row gap-2 mr-6">
-            <Skeleton variant="rectangular" className="w-36 !h-6.5 rounded-sm" />
+            <Skeleton
+              variant="rectangular"
+              className="w-36 !h-6.5 rounded-sm"
+            />
             <Skeleton variant="rectangular" className="w-9 !h-6.5 rounded-sm" />
           </div>
           <Skeleton
@@ -383,7 +386,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
             component="div"
             align="center"
             totalCount={totalCount || 0}
-            page={pageNumber}
+            page={pageNumber - 1}
             rowsPerPage={pageSize}
             onPageChange={onPaginationLoad}
             rowsPerPageOptions={[

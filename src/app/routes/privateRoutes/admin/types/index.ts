@@ -4,6 +4,10 @@ enum AdminRoutes {
    */
   Home = "/",
   /**
+   * کاربران
+   */
+  Users = "/users",
+  /**
    * کارمندان
    */
   Employees = "/emloyees",
@@ -27,6 +31,7 @@ enum AdminRoutes {
 
 const AdminRoutesLabel = {
   [AdminRoutes.Home]: "صفحه اصلی",
+  [AdminRoutes.Users]: "کاربران",
   [AdminRoutes.Employees]: "کارمندان",
   [AdminRoutes.Customers]: "مشتری",
   [AdminRoutes.Contracts]: "قرارداد ها",

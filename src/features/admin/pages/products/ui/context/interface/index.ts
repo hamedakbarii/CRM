@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetProductsResponse } from "../../../services/models/getProducts";
+import { IGetProductResponse } from "../../../services/models/getProduct";
 
 export interface ICtxValue {
   states: IStates;
@@ -10,12 +11,14 @@ export interface ICtxValue {
 interface IStates {
   isLoading: boolean;
   productsList: IGetProductsResponse | null;
+  product: IGetProductResponse | null;
   selectedProduct: IGetProductsResponse["list"][number] | null;
   pageNumber: number;
   pageSize: number;
   name: string;
 }
 interface IActions {
+  setProduct: Dispatch<SetStateAction<IGetProductResponse | null>>;
   setSelectedProduct: Dispatch<
     SetStateAction<IGetProductsResponse["list"][number] | null>
   >;
@@ -25,4 +28,5 @@ interface IActions {
 }
 interface IHandlers {
   getProductsList: (values: { reset?: boolean }) => void;
+  getProductById: (id: number) => void;
 }

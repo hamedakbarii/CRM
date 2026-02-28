@@ -6,10 +6,12 @@ import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getContracts } from "@/features/admin/pages/contracts/services";
-import { getProducts } from "@/features/admin/pages/products/services";
 import { editSupportContract } from "../../services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  getProductsSelectList,
+  getSupportContractSelectList,
+} from "@/shared/services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -23,7 +25,7 @@ import { useSupportContractsCtx } from "../context/hooks";
 
 import { AddSupportContractSchema } from "../../schema";
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
-import { ISelectListParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditSupportContractProps {
   onClose: () => void;
@@ -44,14 +46,12 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      betweenDate: {
-        from: selectedSupportContract
-          ? convertISOToDayValue(selectedSupportContract.startDate)
-          : null,
-        to: selectedSupportContract
-          ? convertISOToDayValue(selectedSupportContract.endDate)
-          : null,
-      },
+      fromDate: selectedSupportContract
+        ? convertISOToDayValue(selectedSupportContract.startDate)
+        : null,
+      upToDate: selectedSupportContract
+        ? convertISOToDayValue(selectedSupportContract.endDate)
+        : null,
       contract: {
         label: selectedSupportContract?.contract.name ?? "",
         value: selectedSupportContract?.contract.id ?? 0,
@@ -65,7 +65,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     resolver: zodResolver(AddSupportContractSchema),
   });
 
-  const [supportContractOptions, setSupportContractOptions] = useState<
+  const [contractOptions, setContractOptions] = useState<
     ICustomAutoCompleteOptions<string, number>[]
   >([]);
   const [productsOptions, setProductsOptions] = useState<
@@ -77,12 +77,11 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     onClose();
   };
 
-  const loadSupportContractOptions = async (
-    params: ISelectListParams,
+  const loadContractOptions = async (
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    // TODO: use the SelectList API
-    const { data } = await getContracts(
+    const { data } = await getSupportContractSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -93,22 +92,21 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     if (!data) return;
 
     const newOptions = data.list.map((d) => ({
-      label: d.name,
-      value: d.id,
+      label: d.contractName,
+      value: d.contractId,
     }));
 
-    setSupportContractOptions((prev) =>
+    setContractOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
   };
   const loadProductsOptions = async (
-    params: ISelectListParams,
+    params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    // TODO: use the SelectList API
-    const { data } = await getProducts(
+    const { data } = await getProductsSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -134,15 +132,15 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     async (values: IForm, { signal }) => {
       if (!selectedSupportContract) return null;
 
-      const { from, to } = values.betweenDate;
-      if (!from || !to) return null;
+      const { fromDate, upToDate } = values;
+      if (!fromDate || !upToDate) return null;
 
       const startDate = moment(
-        `${from.year}/${from.month}/${from.day}`,
+        `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
         "jYYYY/jMM/jDD"
       ).format("YYYY-M-D");
       const endDate = moment(
-        `${to.year}/${to.month}/${to.day}`,
+        `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
         "jYYYY/jMM/jDD"
       ).format("YYYY-M-D");
 
@@ -183,15 +181,31 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="betweenDate"
+            name="fromDate"
             errors={errors}
             renderField={(field) => (
               <DatePickerUI
                 {...field}
                 fullWidth
                 disabled={isPending}
-                placeholder="بازه تاریخ"
-                mode="range"
+                placeholder="تاریخ شروع"
+                mode="single"
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="upToDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                placeholder="تاریخ پایان"
+                mode="single"
               />
             )}
           />
@@ -206,9 +220,9 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                 <AutocompleteCustom
                   {...field}
                   disabled={isPending}
-                  selectOption={supportContractOptions}
+                  selectOption={contractOptions}
                   label="قرارداد"
-                  onLoadMore={loadSupportContractOptions}
+                  onLoadMore={loadContractOptions}
                 />
               )}
             />

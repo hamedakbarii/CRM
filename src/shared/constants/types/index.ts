@@ -62,8 +62,14 @@ export interface ICustomFile {
   readonly path: string;
 }
 
-export type ISelectListParams = {
+export type ILoadMoreParams = {
   searchedValue?: string;
+  PageNumber?: number;
+  PageSize?: number;
+};
+
+export type ISelectListParams = {
+  Q?: string;
   PageNumber?: number;
   PageSize?: number;
 };

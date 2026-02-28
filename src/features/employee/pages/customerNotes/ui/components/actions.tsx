@@ -16,9 +16,9 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedCustomerNote },
-    actions: { setSelectedCustomerNote },
-    handlers: { getCustomerNotesList },
+    states: { isLoading, selectedCustomerNote, customerNote },
+    actions: { setSelectedCustomerNote, setCustomerNote },
+    handlers: { getCustomerNotesList, getCustomerNoteById },
   } = useCustomerNotesCtx();
 
   const [actions, setActions] = useState({
@@ -33,7 +33,7 @@ export const Actions = () => {
     await confirm({
       description: "آیا از حذف این یادداشت مطمئنید؟",
     }).then(async () => {
-      const res = await deleteCustomerNote(selectedCustomerNote.userId);
+      const res = await deleteCustomerNote(selectedCustomerNote.customerNoteId);
       if (!res) return;
 
       const { message } = res;
@@ -63,7 +63,10 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
+        if (!selectedCustomerNote) return;
+
         setActions((prev) => ({ ...prev, edit: true }));
+        getCustomerNoteById(selectedCustomerNote.customerNoteId);
       },
       disabled: !selectedCustomerNote || isLoading,
     },
@@ -116,7 +119,7 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && selectedCustomerNote && (
+      {actions.edit && customerNote && (
         <EditCustomerNote
           onClose={() => {
             setActions((prev) => ({
@@ -124,6 +127,7 @@ export const Actions = () => {
               edit: false,
             }));
             setSelectedCustomerNote(null);
+            setCustomerNote(null);
           }}
         />
       )}

@@ -52,8 +52,8 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
   return (
     <Box sx={{ flexShrink: 0, ml: 2.5, direction: "rtl" }}>
       <IconButton
-        onClick={handleFirstPageButtonClick}
-        disabled={page === 0}
+        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        onClick={handleLastPageButtonClick}
         aria-label="first page"
       >
         {theme.direction === "rtl" ? (
@@ -63,22 +63,22 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         )}
       </IconButton>
       <IconButton
-        onClick={handleBackButtonClick}
-        disabled={page === 0}
+        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        onClick={handleNextButtonClick}
         aria-label="previous page"
       >
-        {theme.direction === "rtl" ? <ICONS.ArrowLeft /> : <ICONS.ArrowRight />}
+        {theme.direction == "rtl" ? <ICONS.ArrowLeft /> : <ICONS.ArrowRight />}
       </IconButton>
       <IconButton
-        onClick={handleNextButtonClick}
-        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        onClick={handleBackButtonClick}
+        disabled={page === 0}
         aria-label="next page"
       >
         {theme.direction === "rtl" ? <ICONS.ArrowRight /> : <ICONS.ArrowLeft />}
       </IconButton>
       <IconButton
-        onClick={handleLastPageButtonClick}
-        disabled={page >= Math.ceil(count / rowsPerPage) - 1}
+        onClick={handleFirstPageButtonClick}
+        disabled={page === 0}
         aria-label="last page"
       >
         {theme.direction === "rtl" ? (
@@ -100,7 +100,7 @@ const TablePaginationUI: FC<IProps> = ({
   ...props
 }) => {
   const calculateLabel = () => {
-    const pn = page;
+    const pn = page + 1;
     const ps = rowsPerPage;
     const total = totalCount;
 

@@ -1,4 +1,3 @@
-import { AccountType } from "@/shared/constants/enums/accountType";
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetCustomerNotesParams {
@@ -13,19 +12,14 @@ interface IGetCustomerNotesResponse {
   pagination: IPagination;
 }
 
-// TODO: Change the model
 interface IList {
-  id: number;
-  customerId: number;
-  customerName: number;
-  name: string;
+  customerNoteId: number;
   content: string;
-  accountType: AccountType;
-  createDate: string;
-  status: boolean;
-  userId: number;
-  userName: string;
-  picture: string | null;
+  createdAt: string;
+  employeeId: number;
+  employeeFullName: string;
+  customerId: number;
+  customerFullName: string;
 }
 
 export { IGetCustomerNotesParams, IGetCustomerNotesResponse };
