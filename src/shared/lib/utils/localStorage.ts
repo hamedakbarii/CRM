@@ -11,7 +11,7 @@ const getItem = (key: string) => {
 const setItem = (key: string, value: any) =>
   localStorage.setItem(key, JSON.stringify(value));
 
-const removeItem = (key: string) => sessionStorage.removeItem(key);
+const removeItem = (key: string) => localStorage.removeItem(key);
 
 const localStorageUtils = {
   getItem,

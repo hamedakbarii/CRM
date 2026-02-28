@@ -6,6 +6,5 @@ export interface IInitialStateStoreUser {
   token?: ILoginResponse["jwtToken"];
   userInfo?: IGetUserDetailResponse;
   userType?: User;
-  prevUserType?: User;
   userRoles?: User[];
 }

@@ -3,6 +3,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { User } from "@/shared/constants/enums";
 import { adminRoutes } from "./admin";
 import { employeeRoutes } from "./employee";
+import { customerRoutes } from "./customer";
 import { publicRoutes } from "../publicRoutes";
 
 const usePrivateRoutes = () => {
@@ -13,6 +14,8 @@ const usePrivateRoutes = () => {
       return adminRoutes;
     case User.Employee:
       return employeeRoutes;
+    case User.Customer:
+      return customerRoutes;
     default:
       return publicRoutes;
   }

@@ -45,25 +45,23 @@ import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "./components/urlTab";
 import { IBasicMenu, IBasicSubMenu } from "./types";
 import { employeeRoutes } from "@/app/routes/privateRoutes/employee";
-import { User } from "@/shared/constants/enums";
+import { localStoragesName } from "@/shared/constants/enums";
 
 interface ICachedView {
   path: string;
   element: ReactNode;
 }
 
-export const NAVIGATION_TABS_KEY = "navigationTabsKey";
-
 function EmployeeLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const navigationTabs =
-    (localStorageUtils.getItem(NAVIGATION_TABS_KEY) as
+    (localStorageUtils.getItem(localStoragesName.navigationTabsKey) as
       | ITabItems[]
       | undefined) || [];
 
   const sensors = useSensors(useSensor(PointerSensor));
-  const { userType, userInfo } = useAppSelector((s) => s.user);
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const [tabItems, setTabItems] = useState<ITabItems[]>(navigationTabs);
   const [cache, setCache] = useState<ICachedView[]>([]);
@@ -177,21 +175,6 @@ function EmployeeLayout() {
     }
   });
 
-  const handleUserTypeChange = useEffectEvent((currentUserType?: User) => {
-    const prev = localStorageUtils.getItem("prevUserType");
-
-    if (prev && currentUserType && prev !== currentUserType) {
-      localStorageUtils.setItem("prevUserType", currentUserType);
-
-      setTabItems([
-        {
-          path: "",
-          title: "داشبورد",
-        },
-      ]);
-    }
-  });
-
   const disabledNext = translateX >= maxPos;
   const disabledBack = translateX <= 0;
 
@@ -216,16 +199,12 @@ function EmployeeLayout() {
   }, []);
 
   useEffect(() => {
-    localStorageUtils.setItem(NAVIGATION_TABS_KEY, tabItems);
+    localStorageUtils.setItem(localStoragesName.navigationTabsKey, tabItems);
   }, [tabItems]);
 
   useEffect(() => {
     updateCache(location.pathname);
   }, [location.pathname]);
-
-  useEffect(() => {
-    handleUserTypeChange(userType);
-  }, [userType]);
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
   return (

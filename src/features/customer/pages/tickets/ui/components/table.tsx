@@ -1,0 +1,56 @@
+import { useEffect } from "react";
+
+import MuiTable from "@/shared/ui/table/muiTable";
+import { PopoverCol } from "@/shared/ui/popoverCol";
+
+import { useTicketsCtx } from "../context/hooks";
+
+import { IColumn } from "@/shared/ui/table/muiTable";
+import { IGetTicketsResponse } from "../../services/models/getTickets";
+
+export const Table = () => {
+  const {
+    states: { isLoading, ticketsList, selectedTicket, pageNumber, pageSize },
+    actions: { setPageNumber, setPageSize, setSelectedTicket },
+    handlers: { getTicketsList },
+  } = useTicketsCtx();
+
+  useEffect(() => {
+    getTicketsList({});
+  }, [pageNumber, pageSize]);
+
+  const columns: IColumn<IGetTicketsResponse["list"][number]>[] = [
+    {
+      key: "title",
+      dataIndex: "title",
+      title: "عنوان",
+    },
+    {
+      key: "description",
+      dataIndex: "description",
+      title: "توضیحات",
+      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
+    },
+  ];
+
+  return (
+    <div className="h-full">
+      <MuiTable
+        loading={isLoading}
+        rowKey="id"
+        columns={columns}
+        selectedRow={selectedTicket}
+        data={ticketsList?.list ?? []}
+        pageNumber={ticketsList?.pagination.pageNumber}
+        totalPages={ticketsList?.pagination.totalPages}
+        totalCount={ticketsList?.pagination.totalCount}
+        pageSize={ticketsList?.pagination.pageSize}
+        onClick={setSelectedTicket}
+        onPaginationLoad={(pn, ps) => {
+          setPageNumber(pn + 1);
+          setPageSize(ps);
+        }}
+      />
+    </div>
+  );
+};

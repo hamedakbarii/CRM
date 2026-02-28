@@ -26,5 +26,6 @@ export enum localStoragesName {
   userAttendance = 'user-attendance',
   taminAuthStatus = 'taminAuthStatus',
   appSetting = 'appSetting',
-  dontShowOtpPropmt='otpDsply'
+  dontShowOtpPropmt='otpDsply',
+  navigationTabsKey= "navigationTabsKey"
 }

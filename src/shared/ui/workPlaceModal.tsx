@@ -15,8 +15,14 @@ import { AutocompleteCustom } from "./autoCompleteUI";
 import { SubmitButtons } from "./submitButtons";
 
 import { ICustomAutoCompleteOptions } from "./autoCompleteUI";
-import { IUserLabelFa, User, UserLabelFa } from "@/shared/constants/enums";
+import {
+  IUserLabelFa,
+  localStoragesName,
+  User,
+  UserLabelFa,
+} from "@/shared/constants/enums";
 import { ICONS } from "@/shared/constants/icons";
+import localStorageUtils from "../lib/utils/localStorage";
 
 interface WorkPlaceModalProps {
   userType?: User | null;
@@ -117,6 +123,9 @@ export const WorkPlaceModal = ({ userType, onClose }: WorkPlaceModalProps) => {
 
   const { isPending: isLoading, onSubmit } = useAbortableCall(
     async (values: z.infer<typeof WorkPlaceSchema>) => {
+      if (userType) {
+        localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
+      }
       dispatch(setUserType(values.userType));
 
       handleRedirect();

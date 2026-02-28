@@ -1,0 +1,200 @@
+import { useState } from "react";
+import { z } from "zod";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+
+import { createTicket } from "../../services";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { getSupportContracts } from "@/features/admin/pages/customers/pages/supportContracts/services";
+
+import toast from "@/shared/ui/toast";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import { FormField } from "@/shared/ui/formField";
+import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { SubmitButtons } from "@/shared/ui/submitButtons";
+
+import { useTicketsCtx } from "../context/hooks";
+
+import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
+import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { ISelectListParams } from "@/shared/constants/types";
+
+interface AddTicketProps {
+  onClose: () => void;
+}
+
+type IForm = z.infer<typeof AddTicketSchema>;
+
+export const AddTicket = ({ onClose }: AddTicketProps) => {
+  const { userInfo } = useAppSelector((s) => s.user);
+  const {
+    handlers: { getTicketsList },
+  } = useTicketsCtx();
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    reset,
+  } = useForm<IForm>({
+    defaultValues: {
+      title: "",
+      description: "",
+      contractSupport: { label: "", value: 0 },
+    },
+    resolver: zodResolver(AddTicketSchema),
+  });
+
+  const [supportContractOptions, setSupportContractOptions] = useState<
+    ICustomAutoCompleteOptions<string, number>[]
+  >([]);
+
+  const loadSupportContractOptions = async (
+    params: ISelectListParams,
+    signal?: AbortSignal
+  ) => {
+    if (!userInfo) return;
+
+    const { data } = await getSupportContracts(
+      {
+        CustomerId: userInfo.userId,
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.contract.name,
+      value: d.contract.id,
+    }));
+
+    setSupportContractOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const handleClose = () => {
+    reset();
+    onClose();
+  };
+
+  const { isPending, onSubmit } = useAbortableCall(
+    async (values: IForm, { signal }) => {
+      if (!userInfo?.employeeId) return;
+
+      const { message } = await createTicket(
+        {
+          title: values.title,
+          description: values.description,
+          contractSupportId: values.contractSupport.value,
+        },
+        {
+          signal,
+        }
+      );
+
+      return message;
+    },
+    (message) => {
+      if (message) toast.success(message);
+
+      getTicketsList({});
+      handleClose();
+    },
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+  );
+
+  return (
+    <DialogUI
+      open
+      title="افزودن تیکت"
+      onClose={handleClose}
+      contentClassName="!pb-12 !pt-4"
+    >
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="عنوان"
+              />
+            )}
+          />
+        </div>
+
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="contractSupport"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteCustom
+                {...field}
+                disabled={isPending}
+                label="قراداد پشتیبانی"
+                selectOption={supportContractOptions}
+                onLoadMore={loadSupportContractOptions}
+              />
+            )}
+          />
+        </div>
+
+        <div className="!space-y-1 sm:col-span-2">
+          <FormField
+            control={control}
+            name="description"
+            errors={errors}
+            renderField={(field) => (
+              <div className="relative">
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="توضیحات"
+                  multiline
+                  minRows={5}
+                  value={field.value || ""}
+                  onChange={(v) => {
+                    if (v.length <= MAX_DESCRIPTION_LENGTH)
+                      return field.onChange(v);
+
+                    return field.onChange(v.slice(0, MAX_DESCRIPTION_LENGTH));
+                  }}
+                />
+                <p className="absolute -bottom-2 left-1.5 cursor-default bg-white shadow-sm px-2 py-1 border border-gray-300 rounded-sm text-xs">
+                  {`${MAX_DESCRIPTION_LENGTH.toLocaleString("fa-IR")} / ${(
+                    field.value || ""
+                  ).length.toLocaleString("fa-IR")}`}
+                </p>
+              </div>
+            )}
+          />
+        </div>
+
+        <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+          <SubmitButtons
+            loading={isPending}
+            disabled={isPending}
+            cancelLabel="لغو"
+            onCancel={handleClose}
+          />
+        </div>
+      </form>
+    </DialogUI>
+  );
+};
