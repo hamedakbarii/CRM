@@ -26,7 +26,15 @@ enum AdminRoutes {
   /**
    * قرارداد پشتیبانی
    */
-  SupportContract = "/customers/support-contracts/:customerId",
+  SupportContract = "/customers/:customerId/support-contracts",
+  /**
+   * بورد تسک‌ها
+   */
+  TaskBoards = "/task-boards",
+  /**
+   * اعضای بورد تسک‌ها
+   */
+  TaskBoardContributers = "/task-boards/:taskBoardId/contributers",
 }
 
 const AdminRoutesLabel = {
@@ -36,6 +44,8 @@ const AdminRoutesLabel = {
   [AdminRoutes.Customers]: "مشتری",
   [AdminRoutes.Contracts]: "قرارداد ها",
   [AdminRoutes.Products]: "محصولات",
+  [AdminRoutes.TaskBoards]: "بورد تسک‌ها",
+  [AdminRoutes.TaskBoardContributers]: "اعضای بورد تسک‌ها",
 } as const;
 
 export { AdminRoutes, AdminRoutesLabel };

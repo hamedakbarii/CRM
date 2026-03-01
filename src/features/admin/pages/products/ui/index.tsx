@@ -1,7 +1,7 @@
 import { Grid } from "@mui/material";
 
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
-import { Container } from "@/shared/ui/container";
+import { Container } from "@/shared/modules/container";
 
 import { ProductsProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
@@ -13,7 +13,7 @@ const ProductsPage = () => {
     <Container>
       <Breadcrumb
         prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="کارمندان"
+        currentRoute="محصولات"
       />
 
       <ProductsProvider>

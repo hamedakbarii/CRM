@@ -27,6 +27,19 @@ export const Table = () => {
       width: 150,
     },
     {
+      key: "code",
+      dataIndex: "code",
+      title: "کد",
+      width: 150,
+    },
+    {
+      key: "price",
+      dataIndex: "price",
+      title: "مبلغ (ريال)",
+      width: 150,
+      render: (v: number) => v.toLocaleString("fa-IR"),
+    },
+    {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",

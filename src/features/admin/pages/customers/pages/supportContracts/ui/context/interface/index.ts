@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetSupportContractsResponse } from "../../../services/models/getSupportContracts";
+import { IGetSupportContractResponse } from "../../../services/models/getSupportContract";
 
 export interface ICtxValue {
   states: IStates;
@@ -10,12 +11,16 @@ export interface ICtxValue {
 interface IStates {
   isLoading: boolean;
   supportContractsList: IGetSupportContractsResponse | null;
+  supportContract: IGetSupportContractResponse | null;
   selectedSupportContract: IGetSupportContractsResponse["list"][number] | null;
   pageNumber: number;
   pageSize: number;
   name: string;
 }
 interface IActions {
+  setSupportContract: Dispatch<
+    SetStateAction<IGetSupportContractResponse | null>
+  >;
   setSelectedSupportContract: Dispatch<
     SetStateAction<IGetSupportContractsResponse["list"][number] | null>
   >;
@@ -25,4 +30,5 @@ interface IActions {
 }
 interface IHandlers {
   getSupportContractsList: (values: { reset?: boolean }) => void;
+  getSupportContractById: (id: number) => void;
 }

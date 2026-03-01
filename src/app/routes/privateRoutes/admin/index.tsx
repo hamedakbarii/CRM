@@ -10,6 +10,8 @@ import CustomersPage from "@/features/admin/pages/customers/ui";
 import ContractsPage from "@/features/admin/pages/contracts/ui";
 import ProductsPage from "@/features/admin/pages/products/ui";
 import SupportContractsPage from "@/features/admin/pages/customers/pages/supportContracts/ui";
+import TaskBoardsPage from "@/features/admin/pages/taskBoard/ui";
+import TaskBoardContributersPage from "@/features/admin/pages/taskBoard/pages/contributers/ui";
 
 import { AdminRoutes } from "./types";
 
@@ -26,6 +28,11 @@ const adminRoutes: RouteObject[] = [
       { path: AdminRoutes.Contracts, element: <ContractsPage /> },
       { path: AdminRoutes.Products, element: <ProductsPage /> },
       { path: AdminRoutes.SupportContract, element: <SupportContractsPage /> },
+      { path: AdminRoutes.TaskBoards, element: <TaskBoardsPage /> },
+      {
+        path: AdminRoutes.TaskBoardContributers,
+        element: <TaskBoardContributersPage />,
+      },
     ],
   },
 

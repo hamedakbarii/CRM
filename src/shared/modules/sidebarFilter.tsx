@@ -1,6 +1,6 @@
 import { ICONS } from "../constants/icons";
 import { cn } from "../lib";
-import { ButtonUI } from "./buttonUI";
+import { ButtonUI } from "../ui/buttonUI";
 
 interface SidebarFilterProps {
   disabled?: boolean;

@@ -16,9 +16,9 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedSupportContract },
-    actions: { setSelectedSupportContract },
-    handlers: { getSupportContractsList },
+    states: { isLoading, selectedSupportContract, supportContract },
+    actions: { setSelectedSupportContract, setSupportContract },
+    handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
 
   const [actions, setActions] = useState({
@@ -63,7 +63,10 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
+        if (!selectedSupportContract) return;
+
         setActions((prev) => ({ ...prev, edit: true }));
+        getSupportContractById(selectedSupportContract.id);
       },
       disabled: !selectedSupportContract || isLoading,
     },
@@ -116,7 +119,7 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && selectedSupportContract && (
+      {actions.edit && supportContract && (
         <EditSupportContract
           onClose={() => {
             setActions((prev) => ({
@@ -124,6 +127,7 @@ export const Actions = () => {
               edit: false,
             }));
             setSelectedSupportContract(null);
+            setSupportContract(null);
           }}
         />
       )}

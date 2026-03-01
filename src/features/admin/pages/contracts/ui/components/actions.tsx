@@ -16,9 +16,9 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedContract },
-    actions: { setSelectedContract },
-    handlers: { getContractsList },
+    states: { isLoading, selectedContract, contract },
+    actions: { setSelectedContract, setContract },
+    handlers: { getContractsList, getContractById },
   } = useContractsCtx();
 
   const [actions, setActions] = useState({
@@ -63,7 +63,10 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
+        if (!selectedContract) return;
+
         setActions((prev) => ({ ...prev, edit: true }));
+        getContractById(selectedContract.id);
       },
       disabled: !selectedContract || isLoading,
     },
@@ -116,7 +119,7 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && selectedContract && (
+      {actions.edit && contract && (
         <EditContract
           onClose={() => {
             setActions((prev) => ({
@@ -124,6 +127,7 @@ export const Actions = () => {
               edit: false,
             }));
             setSelectedContract(null);
+            setContract(null);
           }}
         />
       )}

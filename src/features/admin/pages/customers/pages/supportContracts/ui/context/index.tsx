@@ -2,10 +2,11 @@ import { createContext, useState } from "react";
 import { useParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getSupportContracts } from "../../services";
+import { getSupportContract, getSupportContracts } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetSupportContractsResponse } from "../../services/models/getSupportContracts";
+import { IGetSupportContractResponse } from "../../services/models/getSupportContract";
 
 const SupportContractsContext = createContext<ICtxValue | null>(null);
 
@@ -17,6 +18,8 @@ const SupportContractsProvider = ({
   const { customerId } = useParams<{ customerId: string }>();
   const [supportContractsList, setSupportContractsList] =
     useState<IGetSupportContractsResponse | null>(null);
+  const [supportContract, setSupportContract] =
+    useState<IGetSupportContractResponse | null>(null);
   const [selectedSupportContract, setSelectedSupportContract] = useState<
     IGetSupportContractsResponse["list"][number] | null
   >(null);
@@ -57,25 +60,45 @@ const SupportContractsProvider = ({
     (error) => console.log("ERROR_IN_GETTING_SUPPORT_CONTRACTS_LIST", error)
   );
 
-  const isLoading = isGetSupportContractsListLoading;
+  const {
+    isPending: isGetSupportContractByIdLoading,
+    onSubmit: getSupportContractById,
+  } = useAbortableCall(
+    async (id: number, { signal }) => {
+      const { data } = await getSupportContract(id, { signal });
+      if (!data) return null;
+
+      return data;
+    },
+    (data) => {
+      setSupportContract(data);
+    },
+    (error) => console.log("ERROR_IN_GETTING_SUPPORT_CONTRACT", error)
+  );
+
+  const isLoading =
+    isGetSupportContractsListLoading || isGetSupportContractByIdLoading;
 
   const values: ICtxValue = {
     states: {
       isLoading,
       supportContractsList,
+      supportContract,
       selectedSupportContract,
       pageNumber,
       pageSize,
-      name
+      name,
     },
     actions: {
+      setSupportContract,
       setSelectedSupportContract,
       setPageNumber,
       setPageSize,
-      setName
+      setName,
     },
     handlers: {
       getSupportContractsList,
+      getSupportContractById,
     },
   };
 

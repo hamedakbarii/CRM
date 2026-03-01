@@ -1,16 +1,18 @@
 import { createContext, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getCustomers } from "../../services";
+import { getCustomer, getCustomers } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
+import { IGetCustomerResponse } from "../../services/models/getCustomer";
 
 const CustomersContext = createContext<ICtxValue | null>(null);
 
 const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   const [customersList, setCustomersList] =
     useState<IGetCustomersResponse | null>(null);
+  const [customer, setCustomer] = useState<IGetCustomerResponse | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<
     IGetCustomersResponse["list"][number] | null
   >(null);
@@ -49,18 +51,34 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error)
     );
 
-  const isLoading = isGetCustomersListLoading;
+  const { isPending: isGetCustomerByIdLoading, onSubmit: getCustomerById } =
+    useAbortableCall(
+      async (id: number, { signal }) => {
+        const { data } = await getCustomer(id, { signal });
+        if (!data) return null;
+
+        return data;
+      },
+      (data) => {
+        setCustomer(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
+    );
+
+  const isLoading = isGetCustomersListLoading || isGetCustomerByIdLoading;
 
   const values: ICtxValue = {
     states: {
       isLoading,
       customersList,
+      customer,
       selectedCustomer,
       pageNumber,
       pageSize,
       name,
     },
     actions: {
+      setCustomer,
       setSelectedCustomer,
       setPageNumber,
       setPageSize,
@@ -68,6 +86,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     },
     handlers: {
       getCustomersList,
+      getCustomerById,
     },
   };
 

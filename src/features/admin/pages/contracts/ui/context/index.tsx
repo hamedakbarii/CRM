@@ -1,16 +1,18 @@
 import { createContext, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getContracts } from "../../services";
+import { getContract, getContracts } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetContractsResponse } from "../../services/models/getContracts";
+import { IGetContractResponse } from "../../services/models/getContract";
 
 const ContractsContext = createContext<ICtxValue | null>(null);
 
 const ContractsProvider = ({ children }: { children: React.ReactNode }) => {
   const [contractsList, setContractsList] =
     useState<IGetContractsResponse | null>(null);
+  const [contract, setContract] = useState<IGetContractResponse | null>(null);
   const [selectedContract, setSelectedContract] = useState<
     IGetContractsResponse["list"][number] | null
   >(null);
@@ -46,21 +48,37 @@ const ContractsProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setContractsList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_Contracts_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_CONTRACTS_LIST", error)
     );
 
-  const isLoading = isGetContractsListLoading;
+  const { isPending: isGetContractByIdLoading, onSubmit: getContractById } =
+    useAbortableCall(
+      async (id: number, { signal }) => {
+        const { data } = await getContract(id, { signal });
+        if (!data) return null;
+
+        return data;
+      },
+      (data) => {
+        setContract(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_CONTRACT", error)
+    );
+
+  const isLoading = isGetContractsListLoading || isGetContractByIdLoading;
 
   const values: ICtxValue = {
     states: {
       isLoading,
       contractsList,
+      contract,
       selectedContract,
       pageNumber,
       pageSize,
       name,
     },
     actions: {
+      setContract,
       setSelectedContract,
       setPageNumber,
       setPageSize,
@@ -68,6 +86,7 @@ const ContractsProvider = ({ children }: { children: React.ReactNode }) => {
     },
     handlers: {
       getContractsList,
+      getContractById,
     },
   };
 

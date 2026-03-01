@@ -1,4 +1,4 @@
-import { SidebarFilter } from "@/shared/ui/sidebarFilter";
+import { SidebarFilter } from "@/shared/modules/sidebarFilter";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
 

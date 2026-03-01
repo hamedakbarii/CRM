@@ -114,6 +114,8 @@ import {
   Grid2x2,
   ScrollText,
   RectangleEllipsis,
+  Users,
+  UserCircle,
 } from "lucide-react";
 
 export const ICONS = {
@@ -232,4 +234,6 @@ export const ICONS = {
   BaseInfo: Grid2x2,
   Contract: ScrollText,
   MoreInfo: RectangleEllipsis,
+  Users,
+  UserCircle,
 };

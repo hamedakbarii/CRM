@@ -7,6 +7,7 @@ import {
 } from "./models/getSupportContracts";
 import { ICreateSupportContractBody } from "./models/createSupportContract";
 import { IEditSupportContractBody } from "./models/editSupportContract";
+import { IGetSupportContractResponse } from "./models/getSupportContract";
 
 const getSupportContracts = async (
   params: IGetSupportContractsParams,
@@ -18,6 +19,18 @@ const getSupportContracts = async (
       ...config,
       params,
     }
+  );
+
+  return res.data;
+};
+
+const getSupportContract = async (
+  id: number,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetSupportContractResponse>>(
+    `V1/ContractSupport/${id}`,
+    config
   );
 
   return res.data;
@@ -60,6 +73,7 @@ const deleteSupportContract = async (
 
 export {
   getSupportContracts,
+  getSupportContract,
   createSupportContract,
   editSupportContract,
   deleteSupportContract,

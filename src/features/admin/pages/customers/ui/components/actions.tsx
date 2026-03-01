@@ -18,9 +18,9 @@ import { ICONS } from "@/shared/constants/icons";
 export const Actions = () => {
   const navigate = useNavigate();
   const {
-    states: { isLoading, selectedCustomer },
-    actions: { setSelectedCustomer },
-    handlers: { getCustomersList },
+    states: { isLoading, selectedCustomer, customer },
+    actions: { setSelectedCustomer, setCustomer },
+    handlers: { getCustomersList, getCustomerById },
   } = useCustomersCtx();
 
   const [actions, setActions] = useState({
@@ -65,7 +65,10 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
+        if (!selectedCustomer) return;
+
         setActions((prev) => ({ ...prev, edit: true }));
+        getCustomerById(selectedCustomer.customerId);
       },
       disabled: !selectedCustomer || isLoading,
     },
@@ -97,7 +100,7 @@ export const Actions = () => {
 
         const customerId = selectedCustomer.customerId;
         setSelectedCustomer(null);
-        navigate(`/customers/support-contracts/${customerId}`);
+        navigate(`/customers/${customerId}/support-contracts`);
       },
       disabled: !selectedCustomer || isLoading,
     },
@@ -137,7 +140,7 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && selectedCustomer && (
+      {actions.edit && customer && (
         <EditCustomer
           onClose={() => {
             setActions((prev) => ({
@@ -145,6 +148,7 @@ export const Actions = () => {
               edit: false,
             }));
             setSelectedCustomer(null);
+            setCustomer(null);
           }}
         />
       )}

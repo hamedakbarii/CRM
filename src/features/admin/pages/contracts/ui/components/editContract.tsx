@@ -24,7 +24,7 @@ type IForm = z.infer<typeof AddContractSchema>;
 
 export const EditContract = ({ onClose }: EditContractProps) => {
   const {
-    states: { selectedContract },
+    states: { contract },
     handlers: { getContractsList },
   } = useContractsCtx();
   const {
@@ -34,8 +34,8 @@ export const EditContract = ({ onClose }: EditContractProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      name: selectedContract?.name ?? "",
-      description: selectedContract?.description ?? "",
+      name: contract?.name ?? "",
+      description: contract?.description ?? "",
     },
     resolver: zodResolver(AddContractSchema),
   });
@@ -47,11 +47,11 @@ export const EditContract = ({ onClose }: EditContractProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!selectedContract) return null;
+      if (!contract) return null;
 
       const { message } = await editContract(
         {
-          id: selectedContract.id,
+          id: contract.id,
           name: values.name,
           description: values.description,
         },
@@ -74,7 +74,7 @@ export const EditContract = ({ onClose }: EditContractProps) => {
   return (
     <DialogUI
       open
-      title={`ویرایش قرارداد ${selectedContract?.name}`}
+      title={`ویرایش قرارداد ${contract?.name}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >

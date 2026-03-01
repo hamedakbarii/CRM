@@ -24,6 +24,12 @@ const menuItems: IBasicMenu[] = [
         path: AdminRoutes.Products,
         show: true,
       },
+      {
+        id: 2,
+        subTitle: AdminRoutesLabel[AdminRoutes.TaskBoards],
+        path: AdminRoutes.TaskBoards,
+        show: true,
+      },
     ],
   },
   {

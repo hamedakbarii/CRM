@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { SidebarFilter } from "@/shared/ui/sidebarFilter";
+import { SidebarFilter } from "@/shared/modules/sidebarFilter";
 import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
 import { getCustomersSelectList } from "@/shared/services";
 

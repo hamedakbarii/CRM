@@ -1,7 +1,7 @@
 import { Grid } from "@mui/material";
 
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
-import { Container } from "@/shared/ui/container";
+import { Container } from "@/shared/modules/container";
 
 import { TicketsProvider } from "./context";
 import { Sidebar } from "./components/sidebar";

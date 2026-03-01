@@ -7,6 +7,7 @@ import {
 } from "./models/getCustomers";
 import { ICreateCustomerBody } from "./models/createCustomer";
 import { IEditCustomerBody } from "./models/editCustomer";
+import { IGetCustomerResponse } from "./models/getCustomer";
 
 const getCustomers = async (
   params: IGetCustomersParams,
@@ -16,6 +17,15 @@ const getCustomers = async (
     ...config,
     params,
   });
+
+  return res.data;
+};
+
+const getCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IGetCustomerResponse>>(
+    `V1/Customer/${id}`,
+    config
+  );
 
   return res.data;
 };
@@ -45,4 +55,10 @@ const deleteCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
-export { getCustomers, createCustomer, editCustomer, deleteCustomer };
+export {
+  getCustomers,
+  getCustomer,
+  createCustomer,
+  editCustomer,
+  deleteCustomer,
+};
