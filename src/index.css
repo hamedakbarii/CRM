@@ -5,6 +5,8 @@
   --color-primary-dark: #1d4ed8;
   --color-secondary: #ceffeb;
   --color-secondary-dark: #00c0d7;
+  --color-action: #5b61fa;
+  --color-action-dark: #565be0;
 
   --animate-wiggle: wiggle 1s ease-in-out infinite;
   --animate-alert: alert 0.3s ease-in-out 2;

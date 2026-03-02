@@ -1,0 +1,26 @@
+import { Priority } from "@/shared/constants/enums/priority";
+import { TaskStatus } from "@/shared/constants/enums/taskStatus";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
+import { z } from "zod";
+
+const MAX_CONTENT_LENGTH = 2_000;
+
+const AddTaskSchema = z.object({
+  title: z
+    .string("عنوان را وارد کنید")
+    .min(1, "عنوان را وارد کنید")
+    .max(200, `عنوان حداکثر ${(200).toLocaleString("fa-IR")} کلمه‌ای می‌باشد`),
+  taskStatus: z.enum(TaskStatus, "وضعیت تسک رو مشخص کنید"),
+  priority: z.enum(Priority),
+  dueDate: z.custom<DayValue>(
+    (data) => {
+      return data;
+    },
+    {
+      error: "تاریخ پایان را انتخاب کنید",
+    }
+  ),
+  description: z.string().nullable(),
+});
+
+export { AddTaskSchema, MAX_CONTENT_LENGTH };

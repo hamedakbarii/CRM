@@ -30,7 +30,7 @@ type IForm = z.infer<typeof AddCustomerNoteSchema>;
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { customerNote },
+    states: { customerNote, selectedCustomerNote },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
   const {
@@ -41,7 +41,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   } = useForm<IForm>({
     defaultValues: {
       customer: {
-        label: customerNote?.customerFullName ?? "",
+        label: selectedCustomerNote?.customerFullName ?? "",
         value: customerNote?.customerId ?? 0,
       },
       content: customerNote?.content ?? "",
@@ -90,7 +90,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
       const { message } = await editCustomerNote(
         {
-          id: customerNote.customerNoteId,
+          id: customerNote.id,
           employeeId: userInfo.employeeId,
           customerId: values.customer.value,
           content: values.content,
@@ -114,7 +114,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   return (
     <DialogUI
       open
-      title={`ویرایش یادداشت ${customerNote?.customerFullName}`}
+      title={`ویرایش یادداشت ${selectedCustomerNote?.customerFullName}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >

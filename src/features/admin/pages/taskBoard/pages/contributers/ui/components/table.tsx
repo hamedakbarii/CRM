@@ -32,11 +32,13 @@ export const Table = () => {
         key: "employeeName",
         dataIndex: "employeeName",
         title: "نام کارمند",
+        width: 250,
       },
       {
         key: "taskBoardName",
         dataIndex: "taskBoardName",
         title: "نام بورد",
+        width: 250,
       },
       {
         key: "createDate",

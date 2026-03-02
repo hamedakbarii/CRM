@@ -1,11 +1,9 @@
 interface IGetCustomerNoteResponse {
-  customerNoteId: number;
+  id: number;
   content: string;
   createdAt: string;
   employeeId: number;
-  employeeFullName: string;
   customerId: number;
-  customerFullName: string;
 }
 
 export { IGetCustomerNoteResponse };

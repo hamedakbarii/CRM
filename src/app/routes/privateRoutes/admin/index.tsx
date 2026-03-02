@@ -6,12 +6,13 @@ import AdminLayout from "@/features/admin/layout";
 import AdminHomePage from "@/features/admin/pages/home";
 import UsersPage from "@/features/admin/pages/users/ui";
 import EmployeesPage from "@/features/admin/pages/employees/ui";
+import CustomerPage from "@/features/admin/pages/customers/pages/customer";
 import CustomersPage from "@/features/admin/pages/customers/ui";
 import ContractsPage from "@/features/admin/pages/contracts/ui";
 import ProductsPage from "@/features/admin/pages/products/ui";
-import SupportContractsPage from "@/features/admin/pages/customers/pages/supportContracts/ui";
 import TaskBoardsPage from "@/features/admin/pages/taskBoard/ui";
 import TaskBoardContributersPage from "@/features/admin/pages/taskBoard/pages/contributers/ui";
+import TasksPage from "@/features/admin/pages/taskBoard/pages/tasks/ui";
 
 import { AdminRoutes } from "./types";
 
@@ -25,13 +26,17 @@ const adminRoutes: RouteObject[] = [
       { path: AdminRoutes.Users, element: <UsersPage /> },
       { path: AdminRoutes.Employees, element: <EmployeesPage /> },
       { path: AdminRoutes.Customers, element: <CustomersPage /> },
+      { path: AdminRoutes.Customer, element: <CustomerPage /> },
       { path: AdminRoutes.Contracts, element: <ContractsPage /> },
       { path: AdminRoutes.Products, element: <ProductsPage /> },
-      { path: AdminRoutes.SupportContract, element: <SupportContractsPage /> },
       { path: AdminRoutes.TaskBoards, element: <TaskBoardsPage /> },
       {
         path: AdminRoutes.TaskBoardContributers,
         element: <TaskBoardContributersPage />,
+      },
+      {
+        path: AdminRoutes.Tasks,
+        element: <TasksPage />,
       },
     ],
   },

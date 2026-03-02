@@ -116,6 +116,7 @@ import {
   RectangleEllipsis,
   Users,
   UserCircle,
+  Workflow,
 } from "lucide-react";
 
 export const ICONS = {
@@ -236,4 +237,5 @@ export const ICONS = {
   MoreInfo: RectangleEllipsis,
   Users,
   UserCircle,
+  Task: Workflow,
 };

@@ -80,6 +80,7 @@ export const ModifyTaskBoardContributer = ({
       open
       title="تغییر اعضا"
       onClose={handleClose}
+      fullScreen
       contentClassName="!pb-12 !pt-4"
     >
       <form

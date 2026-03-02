@@ -1,6 +1,6 @@
 import { createContext, useState } from "react";
+import { useParams } from "react-router-dom";
 
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomerNote, getCustomerNotes } from "../../services";
 
@@ -9,11 +9,18 @@ import { IGetCustomerNotesResponse } from "../../services/models/getCustomerNote
 import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetCustomerNoteResponse } from "../../services/models/getCustomerNote";
 
+interface CustomerNotesProviderProps {
+  employeeId?: number;
+  children: React.ReactNode;
+}
+
 const CustomerNotesContext = createContext<ICtxValue | null>(null);
 
-const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
-  const { userInfo } = useAppSelector((s) => s.user);
-
+const CustomerNotesProvider = ({
+  employeeId,
+  children,
+}: CustomerNotesProviderProps) => {
+  const { customerId } = useParams<{ customerId: string }>();
   const [customerNotesList, setCustomerNotesList] =
     useState<IGetCustomerNotesResponse | null>(null);
   const [customerNote, setCustomerNote] =
@@ -35,8 +42,6 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
     onSubmit: getCustomerNotesList,
   } = useAbortableCall(
     async (values: { reset?: boolean }, { signal }) => {
-      if (!userInfo?.employeeId) return null;
-
       const { reset } = values;
 
       if (reset) {
@@ -47,14 +52,16 @@ const CustomerNotesProvider = ({ children }: { children: React.ReactNode }) => {
 
       setSelectedCustomerNote(null);
 
+      const CustomerId = customerId
+        ? Number(customerId)
+        : customer
+        ? customer.value
+        : undefined;
+
       const { data } = await getCustomerNotes(
         {
-          CustomerId: !reset
-            ? customer
-              ? customer.value
-              : undefined
-            : undefined,
-          EmployeeId: userInfo.employeeId,
+          CustomerId: !reset ? CustomerId : undefined,
+          EmployeeId: employeeId,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },

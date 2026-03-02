@@ -103,6 +103,23 @@ export const Actions = () => {
       disabled: !selectedTaskBoard || isLoading,
     },
     {
+      label: "تسک‌‌ها",
+      icon: (
+        <ICONS.Task
+          className={cn(
+            "size-5",
+            selectedTaskBoard && !isLoading && "text-action"
+          )}
+        />
+      ),
+      onClick: () => {
+        if (!selectedTaskBoard) return;
+
+        navigate(`/task-boards/${selectedTaskBoard.id}/tasks`);
+      },
+      disabled: !selectedTaskBoard || isLoading,
+    },
+    {
       label: "بازنشانی",
       icon: (
         <ICONS.Refresh

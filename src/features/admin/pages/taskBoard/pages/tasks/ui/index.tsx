@@ -1,25 +1,36 @@
 import { Grid } from "@mui/material";
 
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
-import { Container } from "@/shared/modules/container";
+import Container from "@/shared/modules/container";
 
-import { SupportContractsProvider } from "./context";
+import { TasksProvider } from "./context";
+import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-const SupportContractsPage = () => {
+const TasksPage = () => {
   return (
     <Container>
       <Breadcrumb
         prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="قرارداد پشتیبانی"
+        currentRoute="تسک‌ها"
       />
 
-      <SupportContractsProvider>
+      <TasksProvider>
         <Grid container spacing={3} className="h-[calc(100vh-140px)]">
           <Grid
             size={{
               xs: 12,
+              sm: 2,
+            }}
+            className="overflow-y-auto h-full relative !pt-1.5"
+          >
+            <Sidebar />
+          </Grid>
+          <Grid
+            size={{
+              xs: 12,
+              sm: 10,
             }}
             className="!space-y-2 h-11/12 !pt-0.5"
           >
@@ -27,9 +38,9 @@ const SupportContractsPage = () => {
             <Table />
           </Grid>
         </Grid>
-      </SupportContractsProvider>
+      </TasksProvider>
     </Container>
   );
 };
 
-export default SupportContractsPage;
+export default TasksPage;

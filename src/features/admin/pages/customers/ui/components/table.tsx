@@ -1,4 +1,6 @@
 import { useEffect } from "react";
+import { Link } from "react-router-dom";
+
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 import MuiTable from "@/shared/ui/table/muiTable";
@@ -52,6 +54,17 @@ export const Table = () => {
       key: "name",
       dataIndex: "name",
       title: "نام",
+      render: (v, r) => (
+        <Link
+          to={`/customers/${r.customerId}`}
+          className="hover:underline"
+          onClick={(e) => {
+            e.stopPropagation();
+          }}
+        >
+          {v}
+        </Link>
+      ),
     },
     {
       key: "accountType",

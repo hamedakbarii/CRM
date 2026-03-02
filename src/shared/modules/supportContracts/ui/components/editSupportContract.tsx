@@ -138,11 +138,11 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
       const startDate = moment(
         `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
         "jYYYY/jMM/jDD"
-      ).format("YYYY-M-D");
+      ).toISOString();
       const endDate = moment(
         `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
         "jYYYY/jMM/jDD"
-      ).format("YYYY-M-D");
+      ).toISOString();
 
       const { message } = await editSupportContract(
         {

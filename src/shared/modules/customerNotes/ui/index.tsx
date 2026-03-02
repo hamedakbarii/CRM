@@ -1,23 +1,20 @@
 import { Grid } from "@mui/material";
 
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
-import { Container } from "@/shared/modules/container";
-
 import { CustomerNotesProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-export const CustomerNotesPage = () => {
-  return (
-    <Container>
-      <Breadcrumb
-        prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="یادداشت مشتری"
-      />
+interface CustomerNotesProps {
+  employeeId?: number;
+  withFilter?: boolean;
+}
 
-      <CustomerNotesProvider>
-        <Grid container spacing={3} className="h-[calc(100vh-140px)]">
+const CustomerNotes = ({ employeeId, withFilter }: CustomerNotesProps) => {
+  if (withFilter)
+    return (
+      <CustomerNotesProvider employeeId={employeeId}>
+        <Grid container spacing={3} className="h-full">
           <Grid
             size={{
               xs: 12,
@@ -39,6 +36,23 @@ export const CustomerNotesPage = () => {
           </Grid>
         </Grid>
       </CustomerNotesProvider>
-    </Container>
+    );
+
+  return (
+    <CustomerNotesProvider employeeId={employeeId}>
+      <Grid container spacing={3} className="h-full">
+        <Grid
+          size={{
+            xs: 12,
+          }}
+          className="!space-y-2 h-11/12 !pt-0.5"
+        >
+          <Actions />
+          <Table />
+        </Grid>
+      </Grid>
+    </CustomerNotesProvider>
   );
 };
+
+export default CustomerNotes;

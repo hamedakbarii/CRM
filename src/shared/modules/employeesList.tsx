@@ -137,7 +137,7 @@ export const EmployeesList = ({
           color="primary"
           checked={selectedAll}
           onChange={(_, checked) => handleSelectAll(checked)}
-          className="!bg-white !rounded-sm !p-0"
+          className="!bg-gray-100 !rounded-sm !p-0"
         />
       ),
       render: (v) => (

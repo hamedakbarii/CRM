@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import { deleteCustomer } from "../../services";
 import { cn } from "@/shared/lib";
@@ -16,7 +15,6 @@ import { EditCustomer } from "./editCustomer";
 import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
-  const navigate = useNavigate();
   const {
     states: { isLoading, selectedCustomer, customer },
     actions: { setSelectedCustomer, setCustomer },
@@ -83,25 +81,6 @@ export const Actions = () => {
         />
       ),
       onClick: handleRemove,
-      disabled: !selectedCustomer || isLoading,
-    },
-    {
-      label: "قرارداد پشتیبانی",
-      icon: (
-        <ICONS.Contract
-          className={cn(
-            "size-5",
-            selectedCustomer && !isLoading && "text-sky-600"
-          )}
-        />
-      ),
-      onClick: () => {
-        if (!selectedCustomer) return;
-
-        const customerId = selectedCustomer.customerId;
-        setSelectedCustomer(null);
-        navigate(`/customers/${customerId}/support-contracts`);
-      },
       disabled: !selectedCustomer || isLoading,
     },
     {
