@@ -16,6 +16,7 @@ interface IStates {
   pageNumber: number;
   pageSize: number;
   name: string;
+  code: string;
 }
 interface IActions {
   setProduct: Dispatch<SetStateAction<IGetProductResponse | null>>;
@@ -25,6 +26,7 @@ interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
   setName: Dispatch<SetStateAction<string>>;
+  setCode: Dispatch<SetStateAction<string>>;
 }
 interface IHandlers {
   getProductsList: (values: { reset?: boolean }) => void;

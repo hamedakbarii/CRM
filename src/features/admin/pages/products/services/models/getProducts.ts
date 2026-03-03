@@ -2,6 +2,7 @@ import { IPagination } from "@/shared/constants/types";
 
 interface IGetProductsParams {
   Q?: string;
+  Code?: string;
   PageNumber?: number;
   PageSize?: number;
 }
@@ -16,7 +17,7 @@ interface IList {
   name: string;
   description: string;
   code: string;
-  price: number;
+  status: boolean;
 }
 
 export { IGetProductsParams, IGetProductsResponse };

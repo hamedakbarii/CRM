@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { createCustomerNote } from "../../services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomersSelectList } from "@/shared/services";
 
@@ -28,8 +27,8 @@ interface AddCustomerNoteProps {
 type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
 export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
-  const { userInfo } = useAppSelector((s) => s.user);
   const {
+    states: { employeeId, customerInfo },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
   const {
@@ -39,7 +38,10 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      customer: { label: "", value: 0 },
+      customer: {
+        label: customerInfo?.name ?? "",
+        value: customerInfo?.id ?? 0,
+      },
       content: "",
     },
     resolver: zodResolver(AddCustomerNoteSchema),
@@ -53,6 +55,8 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
+    if (customerInfo) return;
+
     const { data } = await getCustomersSelectList(
       {
         Q: params.searchedValue,
@@ -82,11 +86,11 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo?.employeeId) return;
+      if (!employeeId) return;
 
       const { message } = await createCustomerNote(
         {
-          employeeId: userInfo.employeeId,
+          employeeId,
           customerId: values.customer.value,
           content: values.content,
         },
@@ -122,7 +126,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
             renderField={(field) => (
               <AutocompleteCustom
                 {...field}
-                disabled={isPending}
+                disabled={isPending || Boolean(customerInfo)}
                 label="مشتری"
                 selectOption={customerOptions}
                 onLoadMore={loadCustomerOptions}

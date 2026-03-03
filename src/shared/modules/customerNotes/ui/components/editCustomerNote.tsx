@@ -4,7 +4,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { editCustomerNote } from "../../services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomersSelectList } from "@/shared/services";
 
@@ -28,9 +27,8 @@ interface EditCustomerNoteProps {
 type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
-  const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { customerNote, selectedCustomerNote },
+    states: { customerNote, selectedCustomerNote, employeeId },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
   const {
@@ -86,12 +84,12 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo?.employeeId || !customerNote) return;
+      if (!employeeId || !customerNote) return;
 
       const { message } = await editCustomerNote(
         {
           id: customerNote.id,
-          employeeId: userInfo.employeeId,
+          employeeId,
           customerId: values.customer.value,
           content: values.content,
         },

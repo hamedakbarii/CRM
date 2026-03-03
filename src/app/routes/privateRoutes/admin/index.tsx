@@ -2,6 +2,7 @@ import { Navigate, RouteObject } from "react-router-dom";
 
 import Error from "@/shared/ui/error";
 
+import { AdminLayoutProvider } from "@/features/admin/layout/context";
 import AdminLayout from "@/features/admin/layout";
 import AdminHomePage from "@/features/admin/pages/home";
 import UsersPage from "@/features/admin/pages/users/ui";
@@ -10,16 +11,23 @@ import CustomerPage from "@/features/admin/pages/customers/pages/customer";
 import CustomersPage from "@/features/admin/pages/customers/ui";
 import ContractsPage from "@/features/admin/pages/contracts/ui";
 import ProductsPage from "@/features/admin/pages/products/ui";
-import TaskBoardsPage from "@/features/admin/pages/taskBoard/ui";
-import TaskBoardContributersPage from "@/features/admin/pages/taskBoard/pages/contributers/ui";
-import TasksPage from "@/features/admin/pages/taskBoard/pages/tasks/ui";
+import TaskBoardsPage from "@/features/admin/pages/taskBoards/ui";
+import TaskBoardContributersPage from "@/features/admin/pages/taskBoards/pages/contributers/ui";
+import TasksPage from "@/features/admin/pages/tasks/ui";
+import TaskLabelsPage from "@/features/admin/pages/taskLabels/ui";
+import NewTaskPage from "@/features/admin/pages/tasks/pages/new/ui";
+import EditTaskPage from "@/features/admin/pages/tasks/pages/task/ui";
 
 import { AdminRoutes } from "./types";
 
 const adminRoutes: RouteObject[] = [
   {
     path: AdminRoutes.Home,
-    element: <AdminLayout />,
+    element: (
+      <AdminLayoutProvider>
+        <AdminLayout />
+      </AdminLayoutProvider>
+    ),
     errorElement: <Error />,
     children: [
       { path: AdminRoutes.Home, element: <AdminHomePage /> },
@@ -37,6 +45,18 @@ const adminRoutes: RouteObject[] = [
       {
         path: AdminRoutes.Tasks,
         element: <TasksPage />,
+      },
+      {
+        path: AdminRoutes.NewTask,
+        element: <NewTaskPage />,
+      },
+      {
+        path: AdminRoutes.EditTask,
+        element: <EditTaskPage />,
+      },
+      {
+        path: AdminRoutes.TaskLabels,
+        element: <TaskLabelsPage />,
       },
     ],
   },

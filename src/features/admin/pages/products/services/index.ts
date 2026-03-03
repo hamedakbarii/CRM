@@ -46,9 +46,4 @@ const editProduct = async (
   return res.data;
 };
 
-const deleteProduct = async (id: number, config?: AxiosRequestConfig<any>) => {
-  const res = await http.delete<IResBase<null>>(`V1/Product/${id}`, config);
-  return res.data;
-};
-
-export { getProducts, getProduct, createProduct, editProduct, deleteProduct };
+export { getProducts, getProduct, createProduct, editProduct };

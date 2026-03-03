@@ -18,6 +18,7 @@ type OnSuccess<TResult> =
 type CommonReturn<TSubmit> = {
   onSubmit: TSubmit;
   isPending: boolean;
+  isError: boolean;
 };
 
 // ─── Overloads ─────────────────────────────────────────────
@@ -44,6 +45,7 @@ export function useAbortableCall<TValues, TResult>(
 ) {
   const controllerRef = useRef<AbortController | null>(null);
   const [isPending, setIsPending] = useState(false);
+  const [isError, setIsError] = useState(false);
 
   const onSubmit = useCallback(
     async (values?: TValues) => {
@@ -71,11 +73,13 @@ export function useAbortableCall<TValues, TResult>(
       } catch (err) {
         if (isAbortError(err)) return;
         onError?.(err);
+        setIsError(true);
         console.error("Abortable submit error:", err);
       } finally {
         if (controllerRef.current === controller) {
           controllerRef.current = null;
           setIsPending(false);
+          setIsError(false);
           onLoad?.(false);
         }
       }
@@ -87,10 +91,10 @@ export function useAbortableCall<TValues, TResult>(
     return () => controllerRef.current?.abort();
   }, []);
 
-  return { onSubmit, isPending };
+  return { isPending, isError, onSubmit };
 }
 
 // ─── Helpers ────────────────────────────────────────────────
-function isAbortError(err: unknown) {
-  return err instanceof DOMException && err.name === "AbortError";
+function isAbortError(err: any) {
+  return err.name === "CanceledError";
 }

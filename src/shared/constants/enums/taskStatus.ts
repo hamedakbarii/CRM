@@ -1,13 +1,12 @@
-// TODO: Modify enum
 enum TaskStatus {
   /**
-   * نامشخص
+   * برای انجام
    */
-  None,
+  Todo,
   /**
    * درحال انجام
    */
-  Pending,
+  Doing,
   /**
    * انجام شده
    */
@@ -15,14 +14,14 @@ enum TaskStatus {
 }
 
 const TaskStatusLabel = {
-  [TaskStatus.None]: "نامشخص",
-  [TaskStatus.Pending]: "درحال انجام",
+  [TaskStatus.Todo]: "برای انجام",
+  [TaskStatus.Doing]: "درحال انجام",
   [TaskStatus.Done]: "انجام شده",
 } as const;
 
 const TaskStatusColor = {
-  [TaskStatus.None]: "#b9b9b9",
-  [TaskStatus.Pending]: "#207be4",
+  [TaskStatus.Todo]: "#b9b9b9",
+  [TaskStatus.Doing]: "#207be4",
   [TaskStatus.Done]: "#1dc84b",
 } as const;
 

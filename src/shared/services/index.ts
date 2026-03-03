@@ -11,6 +11,7 @@ import {
   IGetSupportContractSelectListParams,
   IGetSupportContractSelectListResponse,
 } from "./models/supportContractSelectList";
+import { IGetTaskBoardSelectListResponse } from "./models/getTaskBoardSelectList";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
@@ -76,10 +77,22 @@ const getSupportContractSelectList = async (
   return res.data;
 };
 
+const getTaskBoardSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetTaskBoardSelectListResponse>>(
+    "V1/TaskBoard/SelectList",
+    { ...config, params }
+  );
+  return res.data;
+};
+
 export {
   getUserDetail,
   getCustomersSelectList,
   getUsersSelectList,
   getProductsSelectList,
   getSupportContractSelectList,
+  getTaskBoardSelectList,
 };

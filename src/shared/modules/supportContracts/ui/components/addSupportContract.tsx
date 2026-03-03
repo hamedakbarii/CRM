@@ -183,7 +183,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 {...field}
                 fullWidth
                 disabled={isPending}
-                placeholder="تاریخ شروع"
+                label="تاریخ شروع"
                 mode="single"
               />
             )}
@@ -199,7 +199,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 {...field}
                 fullWidth
                 disabled={isPending}
-                placeholder="تاریخ پایان"
+                label="تاریخ پایان"
                 mode="single"
               />
             )}

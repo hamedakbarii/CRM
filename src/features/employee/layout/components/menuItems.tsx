@@ -18,6 +18,12 @@ const menuItems: IBasicMenu[] = [
         path: EmployeeRoutes.CustomerNotes,
         show: true,
       },
+      {
+        id: 2,
+        subTitle: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
+        path: EmployeeRoutes.CustomerActivities,
+        show: true,
+      },
     ],
   },
 ];

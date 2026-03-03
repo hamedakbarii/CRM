@@ -6,14 +6,26 @@ import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
 interface CustomerNotesProps {
+  customerInfo?: {
+    id: number;
+    name: string;
+    picture: string | null;
+  };
   employeeId?: number;
   withFilter?: boolean;
 }
 
-const CustomerNotes = ({ employeeId, withFilter }: CustomerNotesProps) => {
+const CustomerNotes = ({
+  customerInfo,
+  employeeId,
+  withFilter,
+}: CustomerNotesProps) => {
   if (withFilter)
     return (
-      <CustomerNotesProvider employeeId={employeeId}>
+      <CustomerNotesProvider
+        customerInfo={customerInfo}
+        employeeId={employeeId}
+      >
         <Grid container spacing={3} className="h-full">
           <Grid
             size={{
@@ -39,7 +51,7 @@ const CustomerNotes = ({ employeeId, withFilter }: CustomerNotesProps) => {
     );
 
   return (
-    <CustomerNotesProvider employeeId={employeeId}>
+    <CustomerNotesProvider customerInfo={customerInfo} employeeId={employeeId}>
       <Grid container spacing={3} className="h-full">
         <Grid
           size={{

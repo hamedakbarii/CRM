@@ -7,6 +7,7 @@ import { useProductsCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetProductsResponse } from "../../services/models/getProducts";
+import { BadgeUI } from "@/shared/ui/badgeUI";
 
 export const Table = () => {
   const {
@@ -33,18 +34,25 @@ export const Table = () => {
       width: 150,
     },
     {
-      key: "price",
-      dataIndex: "price",
-      title: "مبلغ (ريال)",
-      width: 150,
-      render: (v: number) => v.toLocaleString("fa-IR"),
-    },
-    {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
       render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
       width: 250,
+    },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "وضعیت",
+      width: 150,
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            label={v ? "فعال" : "غیر فعال"}
+            varriant={v ? "success" : "error"}
+          />
+        </div>
+      ),
     },
   ];
 

@@ -8,12 +8,22 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
+import {
+  CustomerRoutes,
+  CustomerRoutesLabel,
+} from "@/app/routes/privateRoutes/customer/types";
+
 const TicketsPage = () => {
   return (
     <Container>
       <Breadcrumb
-        prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="یادداشت مشتری"
+        prevRoutes={[
+          {
+            title: CustomerRoutesLabel[CustomerRoutes.Home],
+            path: CustomerRoutes.Home,
+          },
+        ]}
+        currentRoute={CustomerRoutesLabel[CustomerRoutes.Tickets]}
       />
 
       <TicketsProvider>

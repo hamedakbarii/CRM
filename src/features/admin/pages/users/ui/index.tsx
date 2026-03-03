@@ -8,12 +8,19 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
+
 const UsersPage = () => {
   return (
     <Container>
       <Breadcrumb
-        prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="کاربران"
+        prevRoutes={[
+          { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
+        ]}
+        currentRoute={AdminRoutesLabel[AdminRoutes.Users]}
       />
 
       <UsersProvider>

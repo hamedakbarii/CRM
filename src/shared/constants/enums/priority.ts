@@ -1,28 +1,27 @@
-// TODO: Modify enum
 enum Priority {
   /**
-   * نامشخص
+   * پایین
    */
-  None,
-  /**
-   * فوری
-   */
-  Immediate,
+  Low,
   /**
    * متوسط
    */
-  Regular,
+  Medium,
   /**
-   * کم اهمیت
+   * بالا
    */
-  NotImportant,
+  High,
+  /**
+   * حیاتی
+   */
+  Critical,
 }
 
 const PriorityLabel = {
-  [Priority.None]: "نامشخص",
-  [Priority.Immediate]: "فوری",
-  [Priority.Regular]: "متوسط",
-  [Priority.NotImportant]: "کم اهمیت",
+  [Priority.Low]: "پایین",
+  [Priority.Medium]: "متوسط",
+  [Priority.High]: "بالا",
+  [Priority.Critical]: "حیاتی",
 } as const;
 
 type IPriorityLabel = (typeof PriorityLabel)[Priority];

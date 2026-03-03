@@ -40,9 +40,10 @@ import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
+import { useAdminLayoutCtx } from "./context/hooks";
 
 import { ICONS } from "@/shared/constants/icons";
-import { ITabItems } from "./components/urlTab";
+import { ITabItems } from "./types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
 import { adminRoutes } from "@/app/routes/privateRoutes/admin";
 import { localStoragesName } from "@/shared/constants/enums";
@@ -55,15 +56,14 @@ interface ICachedView {
 function AdminLayout() {
   const location = useLocation();
   const navigate = useNavigate();
-  const navigationTabs =
-    (localStorageUtils.getItem(localStoragesName.navigationTabsKey) as
-      | ITabItems[]
-      | undefined) || [];
+  const {
+    states: { tabItems },
+    actions: { setTabItems },
+  } = useAdminLayoutCtx();
 
   const sensors = useSensors(useSensor(PointerSensor));
   const { userInfo } = useAppSelector((s) => s.user);
 
-  const [tabItems, setTabItems] = useState<ITabItems[]>(navigationTabs);
   const [cache, setCache] = useState<ICachedView[]>([]);
   const [activeMenu, setActiveMenu] = useState<IBasicMenu | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -102,9 +102,7 @@ function AdminLayout() {
     setTabItems(list);
 
     setCache((prev) => prev.filter((c) => c.path !== `/${tab.path}`));
-    const isActive =
-      location.pathname === tab.path ||
-      location.pathname.startsWith(`${tab.path}/`);
+    const isActive = location.pathname === tab.path;
 
     if (isActive) {
       const lastTab = list.at(-1);

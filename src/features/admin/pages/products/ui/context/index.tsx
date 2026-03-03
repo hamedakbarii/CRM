@@ -20,6 +20,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
+  const [code, setCode] = useState("");
 
   const { isPending: isGetProductsListLoading, onSubmit: getProductsList } =
     useAbortableCall(
@@ -28,6 +29,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (reset) {
           setName("");
+          setCode("");
           setPageNumber(1);
           setPageSize(25);
         }
@@ -37,6 +39,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
         const { data } = await getProducts(
           {
             Q: !reset ? (name ? name : undefined) : undefined,
+            Code: !reset ? (code ? code : undefined) : undefined,
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 25,
           },
@@ -77,6 +80,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
       pageNumber,
       pageSize,
       name,
+      code
     },
     actions: {
       setProduct,
@@ -84,6 +88,7 @@ const ProductsProvider = ({ children }: { children: React.ReactNode }) => {
       setPageNumber,
       setPageSize,
       setName,
+      setCode
     },
     handlers: {
       getProductsList,

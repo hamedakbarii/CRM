@@ -21,7 +21,7 @@ const AddProductSchema = z.object({
       MAX_CODE_LENGTH,
       `حداکثر طول کد ${MAX_CODE_LENGTH.toLocaleString("fa-IR")} کلمه است`
     ),
-  price: z.number("مبلغ الزامیست").min(1, "مبلغ الزامیست"),
+  price: z.number("مبلغ را وارد کنید").min(1, "مبلغ را وارد کنید"),
 });
 
 export { AddProductSchema, MAX_CONTENT_LENGTH, MAX_CODE_LENGTH };

@@ -1,5 +1,4 @@
 import { createContext, useState } from "react";
-import { useParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomerNote, getCustomerNotes } from "../../services";
@@ -10,6 +9,11 @@ import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetCustomerNoteResponse } from "../../services/models/getCustomerNote";
 
 interface CustomerNotesProviderProps {
+  customerInfo?: {
+    id: number;
+    name: string;
+    picture: string | null;
+  };
   employeeId?: number;
   children: React.ReactNode;
 }
@@ -17,10 +21,10 @@ interface CustomerNotesProviderProps {
 const CustomerNotesContext = createContext<ICtxValue | null>(null);
 
 const CustomerNotesProvider = ({
+  customerInfo,
   employeeId,
   children,
 }: CustomerNotesProviderProps) => {
-  const { customerId } = useParams<{ customerId: string }>();
   const [customerNotesList, setCustomerNotesList] =
     useState<IGetCustomerNotesResponse | null>(null);
   const [customerNote, setCustomerNote] =
@@ -35,7 +39,15 @@ const CustomerNotesProvider = ({
     number,
     never,
     string | null
-  > | null>(null);
+  > | null>(
+    customerInfo
+      ? {
+          label: customerInfo.name,
+          value: customerInfo.id,
+          picture: customerInfo.picture,
+        }
+      : null
+  );
 
   const {
     isPending: isGetCustomerNotesListLoading,
@@ -52,8 +64,8 @@ const CustomerNotesProvider = ({
 
       setSelectedCustomerNote(null);
 
-      const CustomerId = customerId
-        ? Number(customerId)
+      const CustomerId = customerInfo
+        ? customerInfo.id
         : customer
         ? customer.value
         : undefined;
@@ -98,6 +110,8 @@ const CustomerNotesProvider = ({
       isLoading,
       customerNotesList,
       customerNote,
+      customerInfo,
+      employeeId,
       selectedCustomerNote,
       pageNumber,
       pageSize,

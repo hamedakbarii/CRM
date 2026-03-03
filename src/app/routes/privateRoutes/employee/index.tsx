@@ -4,6 +4,7 @@ import Error from "@/shared/ui/error";
 import EmployeeLayout from "@/features/employee/layout";
 import EmployeeHomePage from "@/features/employee/pages/home";
 import CustomerNotesPage from "@/features/employee/pages/customerNotes";
+import CustomerActivitiesPage from "@/features/employee/pages/customerActivity";
 
 import { EmployeeRoutes } from "./types";
 
@@ -17,6 +18,10 @@ const employeeRoutes: RouteObject[] = [
       {
         path: EmployeeRoutes.CustomerNotes,
         element: <CustomerNotesPage />,
+      },
+      {
+        path: EmployeeRoutes.CustomerActivities,
+        element: <CustomerActivitiesPage />,
       },
     ],
   },

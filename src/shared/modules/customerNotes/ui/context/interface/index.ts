@@ -14,6 +14,12 @@ interface IStates {
   customerNotesList: IGetCustomerNotesResponse | null;
   customerNote: IGetCustomerNoteResponse | null;
   selectedCustomerNote: IGetCustomerNotesResponse["list"][number] | null;
+  customerInfo?: {
+    id: number;
+    name: string;
+    picture: string | null;
+  };
+  employeeId?: number;
   pageNumber: number;
   pageSize: number;
   customer: ICustomAutoCompleteOptions<

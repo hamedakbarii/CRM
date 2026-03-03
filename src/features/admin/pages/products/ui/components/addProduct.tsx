@@ -9,9 +9,9 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { CurrencyTextFieldUI } from "@/shared/ui/currencyTextField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { CurrencyTextFieldUI } from "@/shared/ui/currencyTextField";
 
 import { useProductsCtx } from "../context/hooks";
 
@@ -36,6 +36,7 @@ export const AddProduct = ({ onClose }: AddProductProps) => {
     defaultValues: {
       name: "",
       description: "",
+      price: 0,
     },
     resolver: zodResolver(AddProductSchema),
   });
@@ -91,6 +92,7 @@ export const AddProduct = ({ onClose }: AddProductProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}

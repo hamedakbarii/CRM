@@ -28,17 +28,29 @@ enum AdminRoutes {
    */
   Products = "/products",
   /**
-   * بورد تسک‌ها
+   * بورد تسک‌
    */
   TaskBoards = "/task-boards",
   /**
-   * اعضای بورد تسک‌ها
+   * اعضای بورد تسک‌
    */
   TaskBoardContributers = "/task-boards/:taskBoardId/contributers",
   /**
-   * تسک‌ها
+   * تسک‌
    */
-  Tasks = "/task-boards/:taskBoardId/tasks",
+  Tasks = "/tasks",
+  /**
+   * ایحاد تسک‌
+   */
+  NewTask = "/tasks/new",
+  /**
+   * ویرایش تسک‌
+   */
+  EditTask = "/tasks/:taskId",
+  /**
+   * برچسب تسک
+   */
+  TaskLabels = "/task-labels",
 }
 
 const AdminRoutesLabel = {
@@ -48,9 +60,12 @@ const AdminRoutesLabel = {
   [AdminRoutes.Customers]: "مشتری",
   [AdminRoutes.Contracts]: "قرارداد ها",
   [AdminRoutes.Products]: "محصولات",
-  [AdminRoutes.TaskBoards]: "بورد تسک‌ها",
-  [AdminRoutes.TaskBoardContributers]: "اعضای بورد تسک‌ها",
-  [AdminRoutes.Tasks]: "تسک‌ها",
+  [AdminRoutes.TaskBoards]: "بورد تسک‌",
+  [AdminRoutes.TaskBoardContributers]: "اعضای بورد تسک‌",
+  [AdminRoutes.Tasks]: "تسک‌",
+  [AdminRoutes.NewTask]: "ایحاد تسک‌",
+  [AdminRoutes.EditTask]: "ویرایش تسک‌",
+  [AdminRoutes.TaskLabels]: "برچسب تسک",
 } as const;
 
 export { AdminRoutes, AdminRoutesLabel };

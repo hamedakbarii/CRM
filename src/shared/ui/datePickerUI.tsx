@@ -44,6 +44,7 @@ export interface DateRangePickerUIProps {
     from: string;
     upTo: string;
   };
+  label?: string;
   minimummDate?: Day;
   fullWidth?: boolean;
   placeholder?: string | null;
@@ -59,6 +60,7 @@ export const DatePickerUI = memo(
     updateUrl,
     queryKeys,
     mode,
+    label,
     fullWidth,
     placeholder = "تاریخ",
     disabled,
@@ -220,7 +222,7 @@ export const DatePickerUI = memo(
                 <TextFieldUI
                   {...props}
                   disabled={disabled}
-                  label={placeholder || ""}
+                  label={label}
                   value={formattedValue}
                   slotProps={{
                     input: { autoComplete: "off" },
@@ -272,7 +274,7 @@ export const DatePickerUI = memo(
                 <TextFieldUI
                   {...props}
                   disabled={disabled}
-                  label={placeholder || ""}
+                  label={label}
                   value={formattedValue}
                   slotProps={{
                     input: { autoComplete: "off" },

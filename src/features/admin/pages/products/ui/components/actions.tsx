@@ -1,12 +1,9 @@
 import { useState } from "react";
-import toast from "@/shared/ui/toast";
 
-import { deleteProduct } from "../../services";
 import { cn } from "@/shared/lib";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useProductsCtx } from "../context/hooks";
 import { AddProduct } from "./addProduct";
@@ -25,23 +22,6 @@ export const Actions = () => {
     add: false,
     edit: false,
   });
-  const confirm = useConfirm();
-
-  const handleRemove = async () => {
-    if (!selectedProduct) return;
-
-    await confirm({
-      description: "آیا از حذف این محصول مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteProduct(selectedProduct.id);
-      if (!res) return;
-
-      const { message } = res;
-      toast.success(message);
-      getProductsList({});
-      setSelectedProduct(null);
-    });
-  };
 
   const actionButtons = [
     {
@@ -68,19 +48,6 @@ export const Actions = () => {
         setActions((prev) => ({ ...prev, edit: true }));
         getProductById(selectedProduct.id);
       },
-      disabled: !selectedProduct || isLoading,
-    },
-    {
-      label: "حذف",
-      icon: (
-        <ICONS.Remove
-          className={cn(
-            "size-5",
-            selectedProduct && !isLoading && "text-rose-600 "
-          )}
-        />
-      ),
-      onClick: handleRemove,
       disabled: !selectedProduct || isLoading,
     },
     {

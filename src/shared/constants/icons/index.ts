@@ -117,6 +117,8 @@ import {
   Users,
   UserCircle,
   Workflow,
+  PaintBucket,
+  DropletOff,
 } from "lucide-react";
 
 export const ICONS = {
@@ -238,4 +240,6 @@ export const ICONS = {
   Users,
   UserCircle,
   Task: Workflow,
+  PaintBucket,
+  NoColor: DropletOff,
 };

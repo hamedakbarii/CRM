@@ -9,9 +9,9 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { CurrencyTextFieldUI } from "@/shared/ui/currencyTextField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { CurrencyTextFieldUI } from "@/shared/ui/currencyTextField";
 
 import { useProductsCtx } from "../context/hooks";
 
@@ -38,7 +38,6 @@ export const EditProduct = ({ onClose }: EditProductProps) => {
       name: selectedProduct?.name ?? "",
       description: selectedProduct?.description ?? "",
       code: selectedProduct?.code ?? "",
-      price: selectedProduct?.price ?? 0,
     },
     resolver: zodResolver(AddProductSchema),
   });
@@ -83,7 +82,10 @@ export const EditProduct = ({ onClose }: EditProductProps) => {
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="space-y-3 grid grid-cols-1 sm:grid-cols-2 gap-x-2"
+      >
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -94,16 +96,7 @@ export const EditProduct = ({ onClose }: EditProductProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="code"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="کد" />
-            )}
-          />
-        </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -118,7 +111,17 @@ export const EditProduct = ({ onClose }: EditProductProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="!space-y-1 sm:col-span-2">
+          <FormField
+            control={control}
+            name="code"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="کد" />
+            )}
+          />
+        </div>
+        <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
             name="description"

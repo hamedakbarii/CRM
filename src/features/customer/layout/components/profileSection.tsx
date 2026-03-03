@@ -1,4 +1,4 @@
-import { MouseEvent, useEffect, useState } from "react";
+import { MouseEvent, useCallback, useEffect, useState } from "react";
 import { Avatar, Menu, MenuItem, Tooltip } from "@mui/material";
 import Box from "@mui/material/Box";
 
@@ -20,15 +20,15 @@ const ProfileSection = () => {
   const [openWorkPlace, setOpenWorkPlace] = useState(false);
   const open = Boolean(anchorEl);
 
-  const handleLogoutClick = () => {
+  const handleLogoutClick = useCallback(() => {
     if (!userType) return;
 
     dispatch(logout());
-  };
+  }, [dispatch, userType]);
 
-  const handleChangeWorkplaceClick = () => {
+  const handleChangeWorkplaceClick = useCallback(() => {
     setOpenWorkPlace(true);
-  };
+  }, []);
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
@@ -52,7 +52,7 @@ const ProfileSection = () => {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, []);
+  }, [handleLogoutClick, handleChangeWorkplaceClick]);
 
   return (
     <>

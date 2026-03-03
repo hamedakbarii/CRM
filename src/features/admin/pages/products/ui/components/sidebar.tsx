@@ -5,8 +5,8 @@ import { useProductsCtx } from "../context/hooks";
 
 export const Sidebar = () => {
   const {
-    states: { isLoading, name },
-    actions: { setName },
+    states: { isLoading, name, code },
+    actions: { setName, setCode },
     handlers: { getProductsList },
   } = useProductsCtx();
 
@@ -17,6 +17,12 @@ export const Sidebar = () => {
         label="عنوان محصول"
         value={name}
         onChange={setName}
+      />
+      <TextFieldUI
+        disabled={isLoading}
+        label="کد محصول"
+        value={code}
+        onChange={setCode}
       />
     </SidebarFilter>
   );

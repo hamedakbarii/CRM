@@ -8,12 +8,19 @@ import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 import { Sidebar } from "./components/sidebar";
 
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
+
 const EmployeesPage = () => {
   return (
     <Container>
       <Breadcrumb
-        prevRoutes={[{ title: "داشبورد", path: "/" }]}
-        currentRoute="کارمندان"
+        prevRoutes={[
+          { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
+        ]}
+        currentRoute={AdminRoutesLabel[AdminRoutes.Employees]}
       />
 
       <EmployeesProvider>
@@ -43,4 +50,4 @@ const EmployeesPage = () => {
   );
 };
 
-export default EmployeesPage
+export default EmployeesPage;

@@ -188,7 +188,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                 {...field}
                 fullWidth
                 disabled={isPending}
-                placeholder="تاریخ شروع"
+                label="تاریخ شروع"
                 mode="single"
               />
             )}
@@ -204,7 +204,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                 {...field}
                 fullWidth
                 disabled={isPending}
-                placeholder="تاریخ پایان"
+                label="تاریخ پایان"
                 mode="single"
               />
             )}
