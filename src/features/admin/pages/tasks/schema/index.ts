@@ -29,6 +29,14 @@ const AddTaskSchema = z.object({
     }
   ),
   description: z.string().nullable(),
+  taskLabels: z
+    .array(
+      z.object({
+        label: z.string("بورد تسک را انتخاب کنید"),
+        value: z.number("بورد تسک را انتخاب کنید"),
+      })
+    )
+    .min(1, "حداقل یک برچسب انتخاب کنید"),
 });
 
 export { AddTaskSchema, MAX_CONTENT_LENGTH };

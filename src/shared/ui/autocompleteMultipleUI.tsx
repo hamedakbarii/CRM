@@ -1,0 +1,306 @@
+"use client";
+
+import { throttle } from "lodash";
+import {
+  Fragment,
+  ReactNode,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
+import {
+  Autocomplete,
+  AutocompleteClasses,
+  BaseTextFieldProps,
+  Checkbox,
+  FilterOptionsState,
+} from "@mui/material";
+
+import { useAbortableCall } from "../hooks/useAbortableCall";
+
+import { TextFieldUI } from "./textFieldUI";
+
+import { IPagination, IReactFormHookProps } from "@/shared/constants/types";
+import { ICONS } from "@/shared/constants/icons";
+import useDebounce from "../hooks/useDebounce";
+import { IAutoCompleteUIOptions } from "./autoCompleteUI";
+
+interface IApiResponse<TApi> {
+  list: TApi[];
+  pagination: IPagination;
+}
+
+type ILoadMoreParams = {
+  searchedValue?: string;
+  PageNumber?: number;
+  PageSize?: number;
+};
+
+export interface IAutoCompleteMultipleProps<TApi, TOption>
+  extends BaseTextFieldProps,
+    IReactFormHookProps {
+  label?: string;
+  textFieldRef?: React.Ref<any> | undefined;
+  loading?: boolean;
+  fullWidth?: boolean;
+  disabled?: boolean;
+  className?: string;
+  classes?: Partial<AutocompleteClasses>;
+  textFieldProps?: BaseTextFieldProps;
+  selectOption: TOption[];
+  value?: TOption[];
+  error?: boolean;
+  popupIcon?: ReactNode;
+  requierd?: boolean;
+  noOptionsText?: string;
+  limitTags?: number;
+  disableCloseOnSelect?: boolean;
+  pageSize?: number;
+  onChange: (value: TOption[]) => void;
+  filterOptions?:
+    | ((options: TOption[], state: FilterOptionsState<TOption>) => TOption[])
+    | undefined;
+  onLoadMore?: (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => Promise<IApiResponse<TApi> | undefined>;
+  onTextFieldKeyDown?: React.KeyboardEventHandler<HTMLDivElement> | undefined;
+}
+
+const AutocompleteMultipleUI = <
+  TApi,
+  TOption extends IAutoCompleteUIOptions<
+    string,
+    string | number | boolean,
+    string | number,
+    string | null
+  >
+>(
+  props: IAutoCompleteMultipleProps<TApi, TOption>
+) => {
+  const {
+    textFieldRef,
+    label,
+    loading,
+    selectOption,
+    value,
+    fullWidth,
+    className,
+    classes,
+    textFieldProps,
+    disabled,
+    error,
+    validation,
+    name,
+    popupIcon,
+    requierd,
+    noOptionsText = "انتخابی وجود ندارد",
+    limitTags = 1,
+    disableCloseOnSelect = true,
+    pageSize = 10,
+    register,
+    onChange,
+    filterOptions,
+    onTextFieldKeyDown,
+    onLoadMore,
+  } = props;
+
+  const [inputValue, setInputValue] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [pageNumber, setPageNumber] = useState(1);
+  const [totalPages, setTotalPages] = useState<number | null>(null);
+  const lastScrollTop = useRef(0);
+  const throttledScrollRef = useRef<
+    (((node: HTMLUListElement | null) => void) & { cancel?: () => void }) | null
+  >(null);
+
+  const { onSubmit: fetchPage, isPending: isFetchingMore } = useAbortableCall<
+    ILoadMoreParams,
+    IApiResponse<TApi> | undefined
+  >(
+    async (params, { signal }) => {
+      return onLoadMore?.(params, signal);
+    },
+    (res) => {
+      if (res) {
+        setTotalPages(res.pagination.totalPages);
+      }
+    },
+    (err) => console.error("Load more error:", err)
+  );
+
+  const handleScroll = useEffectEvent(
+    (listboxNode: HTMLUListElement | null) => {
+      if (!listboxNode) return;
+
+      const { scrollTop, clientHeight, scrollHeight } = listboxNode;
+
+      const isScrollingDown = scrollTop > lastScrollTop.current;
+      lastScrollTop.current = scrollTop;
+
+      if (!isScrollingDown) return;
+
+      if (isFetchingMore || (totalPages !== null && pageNumber >= totalPages))
+        return;
+
+      const isNearBottom = scrollTop + clientHeight >= scrollHeight - 50;
+
+      if (isNearBottom) {
+        const nextPage = pageNumber + 1;
+        setPageNumber(nextPage);
+
+        fetchPage({
+          searchedValue: inputValue || undefined,
+          PageNumber: nextPage,
+          PageSize: pageSize,
+        });
+      }
+    }
+  );
+
+  const filter = (
+    options: TOption[],
+    state: FilterOptionsState<TOption>
+  ): TOption[] => {
+    return options.filter((x) =>
+      x.label?.toLowerCase().includes(state.inputValue?.toLowerCase())
+    );
+  };
+
+  const debouncedValue = useDebounce(searchQuery, 700);
+  // const syncInputValue = useEffectEvent((val:TOption[]) => {
+  //   setInputValue(val);
+  // });
+  const resetPageNumber = useEffectEvent(() => {
+    setPageNumber(1);
+  });
+
+  useEffect(() => {
+    resetPageNumber();
+    fetchPage({
+      searchedValue: debouncedValue || undefined,
+      PageNumber: 1,
+      PageSize: pageSize,
+    });
+  }, [debouncedValue]);
+
+  useEffect(() => {
+    fetchPage({
+      PageNumber: 1,
+      PageSize: pageSize,
+    });
+  }, []);
+
+  // useEffect(() => {
+  //   syncInputValue(value ?? []);
+  // }, [value]);
+
+  useEffect(() => {
+    throttledScrollRef.current = throttle(
+      (node: HTMLUListElement | null) => handleScroll(node),
+      300
+    );
+
+    return () => {
+      throttledScrollRef.current?.cancel?.();
+    };
+  }, []);
+
+  const isLoading = pageNumber === 1 ? isFetchingMore : loading;
+  const memoizedOptions = useMemo(() => selectOption, [selectOption]);
+
+  return (
+    <Autocomplete
+      multiple
+      disableCloseOnSelect={disableCloseOnSelect}
+      limitTags={limitTags}
+      disabled={disabled}
+      className={className}
+      classes={classes}
+      loading={isLoading}
+      fullWidth={fullWidth}
+      popupIcon={popupIcon}
+      size="small"
+      value={value}
+      filterOptions={filterOptions || filter}
+      onChange={(_, newValue) => {
+        onChange(newValue);
+      }}
+      inputValue={inputValue}
+      onInputChange={(_, newInputValue, reason) => {
+        if (reason === "input") {
+          setInputValue(newInputValue);
+          setSearchQuery(newInputValue);
+        }
+        if (reason === "clear") {
+          setInputValue("");
+          setSearchQuery("");
+          setPageNumber(1);
+
+          fetchPage({
+            PageNumber: 1,
+            PageSize: pageSize,
+          });
+        }
+      }}
+      options={memoizedOptions}
+      isOptionEqualToValue={(option, value) => option.value === value.value}
+      getOptionLabel={(option) => option?.label ?? ""}
+      noOptionsText={noOptionsText}
+      slotProps={{
+        listbox: {
+          style: {
+            maxHeight: 300,
+            overflow: "auto",
+          },
+          onScroll: (event: React.UIEvent<HTMLUListElement>) => {
+            throttledScrollRef.current?.(event.currentTarget);
+          },
+        },
+      }}
+      renderInput={(params) => (
+        <TextFieldUI
+          {...params}
+          {...textFieldProps}
+          name={name}
+          label={label}
+          error={error}
+          required={requierd}
+          register={register}
+          validation={validation}
+          inputRef={textFieldRef}
+          onKeyDown={onTextFieldKeyDown}
+        />
+      )}
+      renderOption={(props, option, { selected, index }) => {
+        const { key, ...rest } = props;
+
+        const isLastOption = index === selectOption.length - 1;
+
+        return (
+          <Fragment key={`frag-${option.value}-${index}`}>
+            <li key={key} {...rest}>
+              <Checkbox
+                icon={<ICONS.Square className="size-5 ml-3" />}
+                checkedIcon={<ICONS.SquareCheck className="size-5 ml-3" />}
+                style={{ marginRight: 8 }}
+                checked={selected}
+                className="!m-0 !p-0"
+              />
+              {option.label}
+            </li>
+            {isLastOption && isFetchingMore && (
+              <li key={`loader-${index}`} className="flex justify-center py-2">
+                <ICONS.Loader className="size-7 text-gray-500 animate-spin" />
+              </li>
+            )}
+          </Fragment>
+        );
+      }}
+    />
+  );
+};
+
+export { AutocompleteMultipleUI };

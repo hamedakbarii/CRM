@@ -6,7 +6,7 @@ import { getEmployee, getEmployees } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetEmployeesResponse } from "../../services/models/employees";
 import { IGetEmployeeResponse } from "../../services/models/employee";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IJobPositionLabels, JobPosition } from "@/shared/constants/enums/jobPosition";
 
 const EmployeesContext = createContext<ICtxValue | null>(null);
@@ -21,7 +21,7 @@ const EmployeesProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
-  const [position, setPosition] = useState<ICustomAutoCompleteOptions<
+  const [position, setPosition] = useState<IAutoCompleteUIOptions<
     IJobPositionLabels,
     JobPosition
   > | null>(null);

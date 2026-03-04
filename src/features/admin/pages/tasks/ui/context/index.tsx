@@ -6,7 +6,7 @@ import { getTask, getTasks } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetTasksResponse } from "../../services/models/getTasks";
 import { IGetTaskResponse } from "../../services/models/getTask";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 const TasksContext = createContext<ICtxValue | null>(null);
 
@@ -19,7 +19,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
-  const [taskBoard, setTaskBoard] = useState<ICustomAutoCompleteOptions<
+  const [taskBoard, setTaskBoard] = useState<IAutoCompleteUIOptions<
     string,
     number
   > | null>(null);

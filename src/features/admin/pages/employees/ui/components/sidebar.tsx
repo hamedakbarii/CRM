@@ -1,6 +1,6 @@
 import { SidebarFilter } from "@/shared/modules/sidebarFilter";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 
 import { useEmployeesCtx } from "../context/hooks";
 
@@ -31,7 +31,7 @@ export const Sidebar = () => {
         value={name}
         onChange={setName}
       />
-      <AutocompleteCustom
+      <AutocompleteUI
         disabled={isLoading}
         label="نقش"
         selectOption={positionOptions}

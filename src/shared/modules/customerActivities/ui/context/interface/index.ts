@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetCustomerActivitiesResponse } from "../../../services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "../../../services/models/getCustomerActivity";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 export interface ICtxValue {
   states: IStates;
@@ -20,7 +20,7 @@ interface IStates {
   customerId?: number;
   pageNumber: number;
   pageSize: number;
-  customer: ICustomAutoCompleteOptions<
+  customer: IAutoCompleteUIOptions<
     string,
     number,
     never,
@@ -37,7 +37,7 @@ interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
   setCustomer: Dispatch<
-    SetStateAction<ICustomAutoCompleteOptions<
+    SetStateAction<IAutoCompleteUIOptions<
       string,
       number,
       never,

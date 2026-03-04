@@ -10,14 +10,16 @@ import { useNavigate } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createTask } from "../../../../services";
 import { getTaskBoards } from "@/features/admin/pages/taskBoards/services";
+import { getTaskLabels } from "@/features/admin/pages/taskLabels/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePickerUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 import { AddTaskSchema, MAX_CONTENT_LENGTH } from "../../../../schema";
 import {
@@ -26,7 +28,7 @@ import {
   TaskStatusColor,
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 
 const priorityOptions = Object.entries(Priority)
@@ -64,13 +66,18 @@ const CreateTaskForm = () => {
   const navigate = useNavigate();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
+    // TODO: Use SelectList API
     const { data } = await getTaskBoards(
       {
         Q: params.searchedValue,
@@ -87,6 +94,33 @@ const CreateTaskForm = () => {
     }));
 
     setTaskBoardOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const loadTaskLabelOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    // TODO: Use SelectList API
+    const { data } = await getTaskLabels(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setTaskLabelOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
@@ -110,6 +144,7 @@ const CreateTaskForm = () => {
           taskStatus: values.taskStatus,
           priority: values.priority,
           dueDate,
+          taskLabelId: values.taskLabels.map((l) => l.value),
           description: values.description ?? undefined,
         },
         { signal }
@@ -206,13 +241,33 @@ const CreateTaskForm = () => {
                 <span className="text-sm font-semibold shrink-0">
                   تسک بورد:
                 </span>
-                <AutocompleteCustom
+                <AutocompleteUI
                   {...field}
                   disabled={isPending}
                   fullWidth
                   placeholder="Front-End"
                   selectOption={taskBoardOptions}
                   onLoadMore={loadTaskBoardOptions}
+                />
+              </div>
+            )}
+          />
+        </div>
+        <div className="!space-y-1 w-full xl:max-w-2xs">
+          <FormField
+            control={control}
+            name="taskLabels"
+            errors={errors}
+            renderField={(field) => (
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold shrink-0">برچسب:</span>
+                <AutocompleteMultipleUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  placeholder="Front-End"
+                  selectOption={taskLabelOptions}
+                  onLoadMore={loadTaskLabelOptions}
                 />
               </div>
             )}

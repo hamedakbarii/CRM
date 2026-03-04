@@ -5,7 +5,7 @@ import { getCustomerNote, getCustomerNotes } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetCustomerNotesResponse } from "../../services/models/getCustomerNotes";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetCustomerNoteResponse } from "../../services/models/getCustomerNote";
 
 interface CustomerNotesProviderProps {
@@ -34,7 +34,7 @@ const CustomerNotesProvider = ({
   >(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [customer, setCustomer] = useState<ICustomAutoCompleteOptions<
+  const [customer, setCustomer] = useState<IAutoCompleteUIOptions<
     string,
     number,
     never,

@@ -10,14 +10,14 @@ import { getCustomersSelectList } from "@/shared/services";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 
 import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditCustomerNoteProps {
@@ -48,7 +48,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   });
 
   const [customerOptions, setCustomOptions] = useState<
-    ICustomAutoCompleteOptions<string, number, never, string | null>[]
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
   const loadCustomerOptions = async (
@@ -123,7 +123,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             name="customer"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="مشتری"

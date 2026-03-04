@@ -46,4 +46,9 @@ const editProduct = async (
   return res.data;
 };
 
-export { getProducts, getProduct, createProduct, editProduct };
+const toggleProduct = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.put<IResBase<null>>(`V1/Product/${id}/Toggle`, config);
+  return res.data;
+};
+
+export { getProducts, getProduct, createProduct, editProduct, toggleProduct };

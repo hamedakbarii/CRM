@@ -24,7 +24,7 @@ import { TextFieldUI } from "./textFieldUI";
 import { IPagination, IReactFormHookProps } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
-export interface ICustomAutoCompleteOptions<
+export interface IAutoCompleteUIOptions<
   L extends string,
   V extends number | string | boolean,
   E extends number | string = never,
@@ -82,9 +82,9 @@ export interface ICustomAutoCompleteProps<TApi, TOption>
   autoFocus?: boolean;
 }
 
-export const AutocompleteCustom = <
+export const AutocompleteUI = <
   TApi,
-  TOption extends ICustomAutoCompleteOptions<
+  TOption extends IAutoCompleteUIOptions<
     string,
     string | number | boolean,
     string | number,
@@ -119,12 +119,12 @@ export const AutocompleteCustom = <
     onLoadMore,
     onTextFieldKeyDown,
   } = props;
-  const lastScrollTop = useRef(0);
 
   const [inputValue, setInputValue] = useState(value ? value.label : "");
   const [searchQuery, setSearchQuery] = useState("");
   const [pageNumber, setPageNumber] = useState(1);
   const [totalPages, setTotalPages] = useState<number | null>(null);
+  const lastScrollTop = useRef(0);
   const throttledScrollRef = useRef<
     (((node: HTMLUListElement | null) => void) & { cancel?: () => void }) | null
   >(null);

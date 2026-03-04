@@ -1,7 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetTasksResponse } from "../../../services/models/getTasks";
 import { IGetTaskResponse } from "../../../services/models/getTask";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 export interface ICtxValue {
   states: IStates;
@@ -17,7 +17,7 @@ interface IStates {
   pageNumber: number;
   pageSize: number;
   name: string;
-  taskBoard: ICustomAutoCompleteOptions<string, number> | null;
+  taskBoard: IAutoCompleteUIOptions<string, number> | null;
 }
 interface IActions {
   setTask: Dispatch<SetStateAction<IGetTaskResponse | null>>;
@@ -28,7 +28,7 @@ interface IActions {
   setPageSize: Dispatch<SetStateAction<number>>;
   setName: Dispatch<SetStateAction<string>>;
   setTaskBoard: Dispatch<
-    SetStateAction<ICustomAutoCompleteOptions<string, number> | null>
+    SetStateAction<IAutoCompleteUIOptions<string, number> | null>
   >;
 }
 interface IHandlers {

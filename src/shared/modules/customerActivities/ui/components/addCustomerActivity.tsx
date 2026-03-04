@@ -6,22 +6,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { createCustomerActivity } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getSupportContractSelectList } from "@/shared/services";
-import { getEmployees } from "@/features/admin/pages/employees/services";
+import {
+  getEmployeeSelectList,
+  getSupportContractSelectList,
+} from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePickerUI";
 
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
 import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
   ActivityRecurrence,
@@ -74,10 +76,10 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
   });
 
   const [supportContractOptions, setSupportContractOptions] = useState<
-    ICustomAutoCompleteOptions<string, number, never, string | null>[]
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
   const [employeeOptions, setٍEmployeeOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const loadEmployeeOptions = async (
@@ -86,10 +88,9 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
   ) => {
     if (employeeId) return;
 
-    // TODO: Use the selectList
-    const { data } = await getEmployees(
+    const { data } = await getEmployeeSelectList(
       {
-        Name: params.searchedValue,
+        Q: params.searchedValue,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
@@ -198,7 +199,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
               name="employee"
               errors={errors}
               renderField={(field) => (
-                <AutocompleteCustom
+                <AutocompleteUI
                   {...field}
                   disabled={isPending}
                   label="کارمند"
@@ -215,7 +216,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
             name="activityType"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="نوع فعالیت"
@@ -235,7 +236,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
             name="activityRecurrence"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="تکرار فعالیت"
@@ -256,7 +257,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
             name="supportContract"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="قرارداد پشتیبانی"

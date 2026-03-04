@@ -1,5 +1,6 @@
-import { useForm } from "react-hook-form";
+import moment from "jalali-moment";
 import { z } from "zod";
+import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 
@@ -7,72 +8,180 @@ import { createCustomer } from "../../services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
-import { FormField } from "@/shared/ui/formField";
-import { FileUploadUI } from "@/shared/ui/fileUploadUI";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { TabUI } from "@/shared/ui/tabUI";
 
 import { useCustomersCtx } from "../context/hooks";
+import { BaseInfo } from "./baseInfo";
+import { ProductInfo } from "./productInfo";
+import { CorporationInfo } from "./corporationInfo";
+import { SmsInfo } from "./smsInfo";
 
 import { AddCustomerSchema } from "../../schema";
-import { AccountType, AccountTypeLabel } from "@/shared/constants/enums/accountType";
-import { ICONS } from "@/shared/constants/icons";
+import { ITabChildren } from "@/shared/ui/tabUI";
+import { useState } from "react";
+import { AccountType } from "@/shared/constants/enums/accountType";
+import { CenterTypes } from "@/shared/constants/enums/centerTypes";
+import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
+import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
+import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
+import { ServerTypes } from "@/shared/constants/enums/serverTypes";
+import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
+import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 
 interface AddCustomerProps {
   onClose: () => void;
 }
+enum TabKind {
+  /**
+   * اطلاعات پایه
+   */
+  BaseInfo,
+  /**
+   * اطلاعات محصول
+   */
+  ProductInfo,
+  /**
+   * اطلاعات مجموعه
+   */
+  CorporationInfo,
+  /**
+   * اطلاعات پیامک
+   */
+  SmsInfo,
+}
 
-const accountTypeOptions = Object.entries(AccountType)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: AccountTypeLabel[v as AccountType],
-    value: v as AccountType,
-  }));
+const TabKindLabel = {
+  [TabKind.BaseInfo]: "اطلاعات پایه",
+  [TabKind.ProductInfo]: "اطلاعات محصول",
+  [TabKind.CorporationInfo]: "اطلاعات مجموعه",
+  [TabKind.SmsInfo]: "اطلاعات پیامک",
+} as const;
+const defaultValues = {
+  name: "",
+  userName: "",
+  picture: null,
+  logo: null,
+  accountType: AccountType.None,
+  centerType: CenterTypes.Office,
+  departmentType: DepartmentTypes.Emergency,
+  deploymentType: DeploymentTypes.InPerson,
+  purchaseStatus: PurchaseStatus.UnPaid,
+  serverType: ServerTypes.Cloud,
+  serviceType: ServiceTypes.Public,
+  sofwareStatus: SoftwareStatus.Deployment,
+  posDeviceIPAddress: null,
+  province: null,
+  city: null,
+  phones: [],
+  address: null,
+  centerDetailsType: [],
+  centerName: null,
+  guideName: null,
+  guidePhone: null,
+  psbCompanyName: null,
+  purchaseDate: null,
+  smsPassword: null,
+  smsPrivateLineNumber: null,
+  smsUserName: null,
+  terminalNumber: null,
+  uniqId: null,
+};
+type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
 
 export const AddCustomer = ({ onClose }: AddCustomerProps) => {
   const {
     handlers: { getCustomersList },
   } = useCustomersCtx();
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    reset,
-  } = useForm<IForm>({
-    defaultValues: {
-      name: "",
-      userName: "",
-      accountType: AccountType.None,
-      picture: null,
-    },
+  const form = useForm<IForm>({
+    defaultValues,
     resolver: zodResolver(AddCustomerSchema),
   });
 
+  const [tab, setTab] = useState(TabKind.BaseInfo);
+
   const handleClose = () => {
-    reset();
+    form.reset();
     onClose();
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      let picture: string | undefined;
-      let pictureExtension: string | undefined;
-      if (values.picture) {
-        picture = values.picture.base64;
-        pictureExtension = `.${(
-          values.picture.path.split(".").pop() || "png"
+      let pictureFile: string | undefined;
+      let pictureFileExtension: string | undefined;
+      let logoFile: string | undefined;
+      let logoFileExtension: string | undefined;
+      const picture = values.picture;
+      const logo = values.logo;
+      if (picture && typeof picture.file !== "string") {
+        const file = picture.file;
+        pictureFile = file.base64;
+        pictureFileExtension = `.${(
+          file.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
+      if (logo && typeof logo.file !== "string") {
+        const file = logo.file;
+        logoFile = file.base64;
+        logoFileExtension = `.${(
+          file.path.split(".").pop() || "png"
+        ).toLocaleLowerCase()}`;
+      }
+
+      const date = values.purchaseDate;
+      const purchaseDate = date
+        ? moment(
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
+        : undefined;
 
       const { message } = await createCustomer(
         {
           name: values.name,
           userName: values.userName,
           accountType: values.accountType,
-          picture,
-          pictureExtension,
+          picture:
+            picture && pictureFile && pictureFileExtension && picture.type
+              ? {
+                  picture: pictureFile,
+                  pictureExtension: pictureFileExtension,
+                  type: picture.type,
+                }
+              : undefined,
+          logo:
+            logo && logoFile && logoFileExtension && logo.type
+              ? {
+                  picture: logoFile,
+                  pictureExtension: logoFileExtension,
+                  type: logo.type,
+                }
+              : undefined,
+          address: values.address ?? undefined,
+          centerDetailsType: values.centerDetailsType
+            ? values.centerDetailsType.map((o) => o.value)
+            : undefined,
+          centerName: values.centerName ?? undefined,
+          centerType: values.centerType,
+          departmentType: values.departmentType,
+          deploymentType: values.deploymentType,
+          guideName: values.guideName ?? undefined,
+          guidePhone: values.guidePhone ?? undefined,
+          iranCityId: values.city?.value,
+          phones: values.phones ?? undefined,
+          posDeviceIPAddress: values.posDeviceIPAddress ?? undefined,
+          psbCompanyName: values.psbCompanyName ?? undefined,
+          purchaseDate,
+          purchaseStatus: values.purchaseStatus ?? undefined,
+          serverType: values.serverType,
+          serviceType: values.serviceType,
+          smsPassword: values.smsPassword ?? undefined,
+          smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
+          smsUserName: values.smsUserName ?? undefined,
+          sofwareStatus: values.sofwareStatus,
+          terminalNumber: values.terminalNumber ?? undefined,
+          uniqId: values.uniqId ?? undefined,
         },
         {
           signal,
@@ -90,81 +199,70 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
+  const renderContent = () => {
+    switch (tab) {
+      case TabKind.BaseInfo:
+        return <BaseInfo disabled={isPending} />;
+      case TabKind.ProductInfo:
+        return <ProductInfo disabled={isPending} />;
+      case TabKind.CorporationInfo:
+        return <CorporationInfo disabled={isPending} />;
+      case TabKind.SmsInfo:
+        return <SmsInfo disabled={isPending} />;
+    }
+  };
+
+  const tabs: ITabChildren<ITabKindLabel, TabKind>[] = [
+    {
+      key: TabKind.BaseInfo,
+      label: TabKindLabel[TabKind.BaseInfo],
+      value: TabKind.BaseInfo,
+      disabled: isPending,
+    },
+    {
+      key: TabKind.ProductInfo,
+      label: TabKindLabel[TabKind.ProductInfo],
+      value: TabKind.ProductInfo,
+      disabled: isPending,
+    },
+    {
+      key: TabKind.CorporationInfo,
+      label: TabKindLabel[TabKind.CorporationInfo],
+      value: TabKind.CorporationInfo,
+      disabled: isPending,
+    },
+    {
+      key: TabKind.SmsInfo,
+      label: TabKindLabel[TabKind.SmsInfo],
+      value: TabKind.SmsInfo,
+      disabled: isPending,
+    },
+  ];
+
   return (
     <DialogUI
       open
       title="افزودن مشتری"
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
+      fullScreen
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
-        <div className="!space-y-1 w-full">
-          <FormField
-            control={control}
-            name="picture"
-            errors={errors}
-            renderField={(field) => (
-              <FileUploadUI
-                {...field}
-                disabled={isPending}
-                className="size-44 min-h-fit rounded-full"
-                imageClassName="size-[150px]"
-                fileWrapperClassName="mx-auto w-fit"
-                inputLabel={<ICONS.Image />}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="userName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="name"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="نام" />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="accountType"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteCustom
-                {...field}
-                disabled={isPending}
-                label="نوع حساب"
-                selectOption={accountTypeOptions}
-                value={
-                  accountTypeOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(o) => field.onChange(o ? o.value : AccountType.None)}
-              />
-            )}
-          />
-        </div>
+      <FormProvider {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+          <TabUI tabs={tabs} value={tab} onChange={(_, v) => setTab(v)} />
 
-        <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
-          <SubmitButtons
-            loading={isPending}
-            disabled={isPending}
-            cancelLabel="لغو"
-            onCancel={handleClose}
-          />
-        </div>
-      </form>
+          {renderContent()}
+
+          <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+            <SubmitButtons
+              loading={isPending}
+              disabled={isPending}
+              cancelLabel="لغو"
+              onCancel={handleClose}
+            />
+          </div>
+        </form>
+      </FormProvider>
     </DialogUI>
   );
 };

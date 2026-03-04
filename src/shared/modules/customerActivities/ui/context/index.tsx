@@ -6,7 +6,7 @@ import { getCustomerActivity, getCustomerActivities } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "../../services/models/getCustomerActivity";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 interface CustomerActivitiesProviderProps {
   customerId?: number;
@@ -30,7 +30,7 @@ const CustomerActivitiesProvider = ({
   >(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [customer, setCustomer] = useState<ICustomAutoCompleteOptions<
+  const [customer, setCustomer] = useState<IAutoCompleteUIOptions<
     string,
     number,
     never,

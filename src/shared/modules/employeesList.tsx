@@ -8,17 +8,15 @@ import { cn } from "../lib";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
-import {
-  AutocompleteCustom,
-  ICustomAutoCompleteOptions,
-} from "@/shared/ui/autoCompleteUI";
 import {
   IJobPositionLabels,
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetEmployeesResponse } from "@/features/admin/pages/employees/services/models/employees";
 import { ICONS } from "../constants/icons";
 
@@ -48,7 +46,7 @@ export const EmployeesList = ({
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
-  const [position, setPosition] = useState<ICustomAutoCompleteOptions<
+  const [position, setPosition] = useState<IAutoCompleteUIOptions<
     IJobPositionLabels,
     JobPosition
   > | null>(null);
@@ -173,7 +171,7 @@ export const EmployeesList = ({
           value={name}
           onChange={setName}
         />
-        <AutocompleteCustom
+        <AutocompleteUI
           fullWidth
           disabled={disabled || isLoading}
           label="نقش"

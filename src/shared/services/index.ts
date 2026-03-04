@@ -12,6 +12,11 @@ import {
   IGetSupportContractSelectListResponse,
 } from "./models/supportContractSelectList";
 import { IGetTaskBoardSelectListResponse } from "./models/getTaskBoardSelectList";
+import {
+  IGetEmployeeSelectListParams,
+  IGetEmployeeSelectListResponse,
+} from "./models/getEmployeeSelectList";
+import { IGetProvinceSelectListResponse } from "./models/getProvinceSelectList";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
@@ -88,6 +93,28 @@ const getTaskBoardSelectList = async (
   return res.data;
 };
 
+const getEmployeeSelectList = async (
+  params: IGetEmployeeSelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetEmployeeSelectListResponse>>(
+    "V1/Employees/SelectList",
+    { ...config, params }
+  );
+  return res.data;
+};
+
+const getProvinceSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetProvinceSelectListResponse>>(
+    "V1/IranProvince/SelectList",
+    { ...config, params }
+  );
+  return res.data;
+};
+
 export {
   getUserDetail,
   getCustomersSelectList,
@@ -95,4 +122,6 @@ export {
   getProductsSelectList,
   getSupportContractSelectList,
   getTaskBoardSelectList,
+  getEmployeeSelectList,
+  getProvinceSelectList,
 };

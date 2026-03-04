@@ -11,14 +11,14 @@ import { getSupportContractSelectList } from "@/shared/services";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useTicketsCtx } from "../context/hooks";
 
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddTicketProps {
@@ -47,7 +47,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
   });
 
   const [supportContractOptions, setSupportContractOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const loadSupportContractOptions = async (
@@ -143,7 +143,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
             name="contractSupport"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="قراداد پشتیبانی"

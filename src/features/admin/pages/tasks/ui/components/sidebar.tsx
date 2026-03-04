@@ -5,13 +5,13 @@ import { getTaskBoards } from "../../../taskBoards/services";
 
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 
 import { useTasksCtx } from "../context/hooks";
 
 import { ICONS } from "@/shared/constants/icons";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 export const Sidebar = () => {
   const {
@@ -21,7 +21,7 @@ export const Sidebar = () => {
   } = useTasksCtx();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const loadTaskBoardOptions = async (
@@ -59,7 +59,7 @@ export const Sidebar = () => {
         value={name}
         onChange={setName}
       />
-      <AutocompleteCustom
+      <AutocompleteUI
         disabled={isLoading}
         label="تسک بورد"
         selectOption={taskBoardOptions}

@@ -12,15 +12,15 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useEmployeesCtx } from "../context/hooks";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
 
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddEmployeeProps {
@@ -55,7 +55,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
   } = useEmployeesCtx();
 
   const [usersOptions, setUsersOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const handleClose = () => {
@@ -129,7 +129,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
             name="user"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="کاربر"
@@ -145,7 +145,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
             name="jobPosition"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 selectOption={positionOptions}

@@ -1,12 +1,12 @@
 import { useState } from "react";
 
 import { SidebarFilter } from "@/shared/modules/sidebarFilter";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { getCustomersSelectList } from "@/shared/services";
 
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 
 export const Sidebar = () => {
@@ -17,7 +17,7 @@ export const Sidebar = () => {
   } = useCustomerActivitiesCtx();
 
   const [customerOptions, setCustomOptions] = useState<
-    ICustomAutoCompleteOptions<string, number, never, string | null>[]
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
   const loadCustomerOptions = async (
@@ -52,7 +52,7 @@ export const Sidebar = () => {
       disabled={isLoading}
       onSearch={() => getCustomerActivitiesList({})}
     >
-      <AutocompleteCustom
+      <AutocompleteUI
         disabled={isLoading}
         label="نام مشتری"
         selectOption={customerOptions}

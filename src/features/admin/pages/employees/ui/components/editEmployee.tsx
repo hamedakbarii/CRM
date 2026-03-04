@@ -1,26 +1,30 @@
 import { z } from "zod";
-import { EditEmployeeSchema } from "../../schemas";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { editEmployee } from "../../services";
+import { getUsersSelectList } from "@/shared/services";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { numberCheck } from "@/shared/lib/helper/numberCheck";
+
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { editEmployee } from "../../services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import toast from "@/shared/ui/toast";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+
 import { useEmployeesCtx } from "../context/hooks";
-import {
-  AutocompleteCustom,
-  ICustomAutoCompleteOptions,
-} from "@/shared/ui/autoCompleteUI";
+
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { EditEmployeeSchema } from "../../schemas";
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { useState } from "react";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { getUsersSelectList } from "@/shared/services";
 
 interface EditEmployeeProps {
   onClose: () => void;
@@ -51,7 +55,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
     defaultValues: {
       user: {
         label: employee?.employeeName ?? "",
-        value: employee?.employeeId ?? 0,
+        value: employee?.userId ?? 0,
       },
       jobPosition: employee?.position ?? JobPosition.None,
       email: employee?.email ?? "",
@@ -61,7 +65,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
   });
 
   const [usersOptions, setUsersOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const handleClose = () => {
@@ -128,19 +132,21 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
       open
       title={`ویرایش کارمند ${employee?.employeeName}`}
       onClose={handleClose}
-      contentClassName="!pb-12"
-      maxWidth="xs"
+      contentClassName="!pb-16 !pt-4"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
         <div className="!space-y-1">
           <FormField
             control={control}
             name="user"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
-                disabled={isPending}
+                disabled
                 label="کاربر"
                 selectOption={usersOptions}
                 onLoadMore={loadUsersOptions}
@@ -154,7 +160,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
             name="jobPosition"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 selectOption={positionOptions}
@@ -163,6 +169,43 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 label="نقش"
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="email"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                type="email"
+                placeholder="examole@gmail.com"
+                label="ایمیل"
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="phoneNumber"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="...09"
+                label="شماره همراه"
+                onChange={(v) => numberCheck(v, field.onChange)}
+                slotProps={{
+                  htmlInput: {
+                    maxLength: 11,
+                  },
+                }}
               />
             )}
           />

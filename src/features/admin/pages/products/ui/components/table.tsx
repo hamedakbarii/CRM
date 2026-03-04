@@ -1,13 +1,16 @@
 import { useEffect } from "react";
 
+import { toggleProduct } from "../../services";
+
+import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { ToggleButton } from "@/shared/ui/toggleButton";
 
 import { useProductsCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetProductsResponse } from "../../services/models/getProducts";
-import { BadgeUI } from "@/shared/ui/badgeUI";
 
 export const Table = () => {
   const {
@@ -15,6 +18,16 @@ export const Table = () => {
     actions: { setPageNumber, setPageSize, setSelectedProduct },
     handlers: { getProductsList },
   } = useProductsCtx();
+
+  const handleToggle = async (id: number, signal: AbortSignal) => {
+    const res = await toggleProduct(id, { signal });
+    if (!res) return;
+
+    const { message } = res;
+
+    toast.success(message);
+    getProductsList({});
+  };
 
   useEffect(() => {
     getProductsList({});
@@ -45,13 +58,14 @@ export const Table = () => {
       dataIndex: "status",
       title: "وضعیت",
       width: 150,
-      render: (v: boolean) => (
+      render: (v: boolean, r) => (
         <div className="flex justify-center">
-          <BadgeUI
-            label={v ? "فعال" : "غیر فعال"}
-            varriant={v ? "success" : "error"}
+
+        <ToggleButton
+          currentStatus={v}
+          onToggle={(_, signal) => handleToggle(r.id, signal)}
           />
-        </div>
+          </div>
       ),
     },
   ];

@@ -9,7 +9,7 @@ import { ICustomFile } from "@/shared/constants/types";
 
 interface FileUploadUIProps {
   value: ICustomFile | string | null;
-  onChange: (image: ICustomFile | null) => void;
+  onChange: (file: ICustomFile | null) => void;
   inputLabel?: React.ReactNode;
   className?: string;
   fullWidth?: boolean;

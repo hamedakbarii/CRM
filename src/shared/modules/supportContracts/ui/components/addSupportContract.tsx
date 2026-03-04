@@ -17,13 +17,13 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { AutocompleteCustom } from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePickerUI";
 
 import { useSupportContractsCtx } from "../context/hooks";
 
 import { AddSupportContractSchema } from "../../schema";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddSupportContractProps {
@@ -60,10 +60,10 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
   });
 
   const [contractOptions, setContractOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [productsOptions, setProductsOptions] = useState<
-    ICustomAutoCompleteOptions<string, number>[]
+    IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const handleClose = () => {
@@ -211,7 +211,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
             name="contract"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 selectOption={contractOptions}
@@ -227,7 +227,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
             name="product"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteCustom
+              <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 selectOption={productsOptions}

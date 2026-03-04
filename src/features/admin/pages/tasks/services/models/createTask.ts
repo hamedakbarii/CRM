@@ -7,5 +7,6 @@ export interface ICreateTaskBody {
   priority: Priority;
   taskBoardId: number;
   dueDate: string;
+  taskLabelId: number[];
   description?: string;
 }

@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IJobPositionLabels, JobPosition } from "@/shared/constants/enums/jobPosition";
 import { IGetEmployeesResponse } from "../../../services/models/employees";
 import { IGetEmployeeResponse } from "../../../services/models/employee";
@@ -18,7 +18,7 @@ interface IStates {
   pageNumber: number;
   pageSize: number;
   name: string;
-  position: ICustomAutoCompleteOptions<IJobPositionLabels, JobPosition> | null;
+  position: IAutoCompleteUIOptions<IJobPositionLabels, JobPosition> | null;
 }
 interface IActions {
   setEmployee: Dispatch<SetStateAction<IGetEmployeeResponse | null>>;
@@ -29,7 +29,7 @@ interface IActions {
   setPageSize: Dispatch<SetStateAction<number>>;
   setName: Dispatch<SetStateAction<string>>;
   setPosition: Dispatch<
-    SetStateAction<ICustomAutoCompleteOptions<
+    SetStateAction<IAutoCompleteUIOptions<
       IJobPositionLabels,
       JobPosition
     > | null>

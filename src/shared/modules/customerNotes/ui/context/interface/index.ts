@@ -1,6 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetCustomerNotesResponse } from "../../../services/models/getCustomerNotes";
-import { ICustomAutoCompleteOptions } from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetCustomerNoteResponse } from "../../../services/models/getCustomerNote";
 
 export interface ICtxValue {
@@ -22,7 +22,7 @@ interface IStates {
   employeeId?: number;
   pageNumber: number;
   pageSize: number;
-  customer: ICustomAutoCompleteOptions<
+  customer: IAutoCompleteUIOptions<
     string,
     number,
     never,
@@ -37,7 +37,7 @@ interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
   setCustomer: Dispatch<
-    SetStateAction<ICustomAutoCompleteOptions<
+    SetStateAction<IAutoCompleteUIOptions<
       string,
       number,
       never,

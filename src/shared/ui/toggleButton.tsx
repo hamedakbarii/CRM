@@ -1,0 +1,30 @@
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+
+import { ButtonUI } from "./buttonUI";
+
+interface ToggleButtonProps {
+  currentStatus: boolean;
+  onToggle: (newStatus: boolean, signal: AbortSignal) => Promise<void>;
+}
+
+export const ToggleButton = ({
+  currentStatus,
+  onToggle,
+}: ToggleButtonProps) => {
+  const { isPending, onSubmit: handleToggle } = useAbortableCall<void>(
+    async ({ signal }) => await onToggle(!currentStatus, signal)
+  );
+
+  return (
+    <ButtonUI
+      loading={isPending}
+      color={currentStatus ? "success" : "error"}
+      onClick={(e) => {
+        e.stopPropagation();
+        handleToggle();
+      }}
+    >
+      {currentStatus ? "فعال" : "غیرفعال"}
+    </ButtonUI>
+  );
+};

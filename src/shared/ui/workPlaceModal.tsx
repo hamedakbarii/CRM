@@ -11,10 +11,10 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import { DialogUI } from "./dialogUI";
-import { AutocompleteCustom } from "./autoCompleteUI";
+import { AutocompleteUI } from "./autoCompleteUI";
 import { SubmitButtons } from "./submitButtons";
 
-import { ICustomAutoCompleteOptions } from "./autoCompleteUI";
+import { IAutoCompleteUIOptions } from "./autoCompleteUI";
 import {
   IUserLabelFa,
   localStoragesName,
@@ -52,7 +52,7 @@ export const WorkPlaceModal = ({ userType, onClose }: WorkPlaceModalProps) => {
 
   const [isLoadingUserData, setIsLoadingUserData] = useState(false);
   const [userRolesOptions, setUserRolesOptions] = useState<
-    ICustomAutoCompleteOptions<IUserLabelFa, User>[]
+    IAutoCompleteUIOptions<IUserLabelFa, User>[]
   >(
     userRoles ? userRoles.map((r) => ({ label: UserLabelFa[r], value: r })) : []
   );
@@ -150,7 +150,7 @@ export const WorkPlaceModal = ({ userType, onClose }: WorkPlaceModalProps) => {
                 control={control}
                 name="userType"
                 render={({ field }) => (
-                  <AutocompleteCustom
+                  <AutocompleteUI
                     {...field}
                     disabled={disabled}
                     label="نقش"

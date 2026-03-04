@@ -59,7 +59,7 @@ const CustomerDetail = () => {
                 ? {
                     id: Number(customerId),
                     name: customer.userName,
-                    picture: customer.picture,
+                    picture: customer.picture?.picture ?? null,
                   }
                 : undefined
             }
