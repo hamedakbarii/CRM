@@ -3,7 +3,6 @@ import { CenterDetailsTypes } from "@/shared/constants/enums/centerDetailsTypes"
 import { CenterTypes } from "@/shared/constants/enums/centerTypes";
 import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
 import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
-import { PictureTypes } from "@/shared/constants/enums/pictureTypes";
 import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
@@ -17,14 +16,8 @@ interface IGetCustomerResponse {
   status: boolean;
   userId: number;
   userName: string;
-  picture?: {
-    picture: string;
-    type: PictureTypes;
-  };
-  logo?: {
-    picture: string;
-    type: PictureTypes;
-  };
+  picture: string | null;
+  logo: string | null;
   iranProvinceName?: string;
   iranProvinceId?: number;
   iranCityName?: string;

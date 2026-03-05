@@ -6,7 +6,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editEmployee } from "../../services";
 import { getUsersSelectList } from "@/shared/services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -40,7 +39,6 @@ const positionOptions = Object.entries(JobPosition)
   }));
 
 export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
-  const { userInfo } = useAppSelector((s) => s.user);
   const {
     states: { employee },
     handlers: { getEmployeesList },
@@ -101,13 +99,13 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo || !employee) return null;
+      if (!employee) return null;
 
       const { message } = await editEmployee(
         {
           id: employee.employeeId,
           position: values.jobPosition,
-          userId: userInfo.userId,
+          userId: values.user.value,
           email: values.email,
           phoneNumber: values.phoneNumber,
         },

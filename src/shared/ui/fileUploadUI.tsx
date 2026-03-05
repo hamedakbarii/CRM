@@ -115,14 +115,10 @@ export const FileUploadUI = ({
                   src={value.preview}
                   alt={value.name}
                   onLoad={() => URL.revokeObjectURL(value.preview)}
-                  className="w-full h-full object-cover"
+                  className="size-full object-fill"
                 />
               ) : url ? (
-                <img
-                  src={url}
-                  alt="image"
-                  className="w-full h-full object-cover"
-                />
+                <img src={url} alt="image" className="size-full object-fill" />
               ) : null}
             </div>
           )}

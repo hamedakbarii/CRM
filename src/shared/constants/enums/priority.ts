@@ -1,27 +1,37 @@
 enum Priority {
   /**
+   * نامشخص
+   */
+  Unspecified,
+  /**
+   * بی اهمیت
+   */
+  NoImportance,
+  /**
    * پایین
    */
-  Low,
+  LowImportance,
   /**
    * متوسط
    */
   Medium,
   /**
-   * بالا
+   * فوری
    */
-  High,
+  Urgent,
   /**
-   * حیاتی
+   * خیلی فوری
    */
-  Critical,
+  VeryUrgent,
 }
 
 const PriorityLabel = {
-  [Priority.Low]: "پایین",
+  [Priority.Unspecified]: "نامشخص",
+  [Priority.NoImportance]: "بی اهمیت",
+  [Priority.LowImportance]: "پایین",
   [Priority.Medium]: "متوسط",
-  [Priority.High]: "بالا",
-  [Priority.Critical]: "حیاتی",
+  [Priority.Urgent]: "فوری",
+  [Priority.VeryUrgent]: "خیلی فوری",
 } as const;
 
 type IPriorityLabel = (typeof PriorityLabel)[Priority];

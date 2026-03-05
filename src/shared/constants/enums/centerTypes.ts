@@ -3,15 +3,15 @@ enum CenterTypes {
   /**
    * مطب
    */
-  Office,
+  MedicalOffice,
   /**
    * کلینیک
    */
   Clinic,
   /**
-   * شروع تستی
+   * درمانگاه
    */
-  Polyclinic,
+  TreatmentCenter,
   /**
    * مرکز تصویربرداری
    */
@@ -23,9 +23,9 @@ enum CenterTypes {
 }
 
 const CenterTypesLabel = {
-  [CenterTypes.Office]: "مطب",
+  [CenterTypes.MedicalOffice]: "مطب",
   [CenterTypes.Clinic]: "کلینیک",
-  [CenterTypes.Polyclinic]: "شروع تستی",
+  [CenterTypes.TreatmentCenter]: "درمانگاه",
   [CenterTypes.ImagingCenter]: "مرکز تصویربرداری",
   [CenterTypes.Laboratory]: "آزمایشگاه",
 } as const;

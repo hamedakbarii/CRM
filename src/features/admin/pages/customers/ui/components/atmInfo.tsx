@@ -14,7 +14,7 @@ interface CorporationInfoProps {
 
 type IForm = z.infer<typeof AddCustomerSchema>;
 
-export const CorporationInfo = ({ disabled }: CorporationInfoProps) => {
+export const ATMInfo = ({ disabled }: CorporationInfoProps) => {
   const {
     control,
     formState: { errors },

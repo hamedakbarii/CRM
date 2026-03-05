@@ -163,7 +163,7 @@ export const EmployeesList = ({
 
   return (
     <div className="space-y-1 w-full h-11/12">
-      <div className="flex flex-col sm:flex-row items-center gap-2">
+      <div className="flex flex-col sm:flex-row items-center gap-2 sm:max-w-lg">
         <TextFieldUI
           fullWidth
           disabled={disabled || isLoading}
@@ -182,7 +182,7 @@ export const EmployeesList = ({
         <ButtonUI
           disabled={disabled || isLoading}
           type="button"
-          className="!size-fit !px-3 !py-2.5 !min-w-fit"
+          className="size-fit w-full sm:w-fit !px-3 !py-2.5 !min-w-fit"
           onClick={() => getEmployeesList({})}
         >
           {isLoading ? (
@@ -194,7 +194,7 @@ export const EmployeesList = ({
         <ButtonUI
           disabled={disabled || isLoading}
           type="button"
-          className="!min-w-fit !px-3 !py-2.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+          className="!min-w-fit w-full sm:w-fit !px-3 !py-2.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
           onClick={() => getEmployeesList({ reset: true })}
         >
           <ICONS.Refresh

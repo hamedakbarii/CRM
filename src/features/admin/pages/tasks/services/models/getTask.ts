@@ -1,13 +1,24 @@
+import { Priority } from "@/shared/constants/enums/priority";
+import { TaskStatus } from "@/shared/constants/enums/taskStatus";
+
 interface IGetTaskResponse {
   id: number;
   title: string;
   description: string;
-  priority: number;
-  taskStatus: number;
+  priority: Priority;
+  taskStatus: TaskStatus;
   taskBoardId: number;
   taskBoardName: string;
   createDate: string;
   dueDate: string;
+  lables: {
+    id: number;
+    name: string;
+  }[];
+  customers: {
+    id: number;
+    name: string;
+  }[];
 }
 
 export { IGetTaskResponse };

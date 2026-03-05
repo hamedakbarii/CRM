@@ -211,13 +211,14 @@ function EmployeeLayout() {
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
   return (
-    <Box sx={{ display: "flex" }} className="superAdminMainContainer">
+    <Box sx={{ display: "flex" }}>
       <AppBar
         position="fixed"
         className="!bg-primary-dark"
         color="default"
         sx={{
           zIndex: (theme) => theme.zIndex.drawer - 1,
+          boxShadow: "none",
         }}
       >
         <Toolbar className="flex flex-1 justify-between items-center">

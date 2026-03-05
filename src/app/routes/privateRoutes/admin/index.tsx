@@ -4,7 +4,7 @@ import Error from "@/shared/ui/error";
 
 import { AdminLayoutProvider } from "@/features/admin/layout/context";
 import AdminLayout from "@/features/admin/layout";
-import AdminHomePage from "@/features/admin/pages/home";
+import AdminHomePage from "@/features/admin/pages/home/ui";
 import UsersPage from "@/features/admin/pages/users/ui";
 import EmployeesPage from "@/features/admin/pages/employees/ui";
 import CustomerPage from "@/features/admin/pages/customers/pages/customer";

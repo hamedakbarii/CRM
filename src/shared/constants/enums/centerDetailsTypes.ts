@@ -3,15 +3,15 @@ enum CenterDetailsTypes {
   /**
    * عمومی
    */
-  Public,
+  General,
   /**
    * تخصصی
    */
-  Expertised,
+  Specialty,
   /**
    * دندان پزشکی
    */
-  Dental,
+  Dentistry,
   /**
    * فیزیوتراپی
    */
@@ -27,9 +27,9 @@ enum CenterDetailsTypes {
 }
 
 const CenterDetailsTypesLabel = {
-  [CenterDetailsTypes.Public]: "عمومی",
-  [CenterDetailsTypes.Expertised]: "تخصصی",
-  [CenterDetailsTypes.Dental]: "دندانپزشکی",
+  [CenterDetailsTypes.General]: "عمومی",
+  [CenterDetailsTypes.Specialty]: "تخصصی",
+  [CenterDetailsTypes.Dentistry]: "دندانپزشکی",
   [CenterDetailsTypes.Physiotherapy]: "فیزیوتراپی ",
   [CenterDetailsTypes.Imaging]: "تصویربرداری ",
   [CenterDetailsTypes.Laboratory]: "آزمایشگاه",

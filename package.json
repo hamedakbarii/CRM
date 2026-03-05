@@ -20,6 +20,7 @@
     "@hookform/error-message": "^2.0.1",
     "@hookform/resolvers": "^5.2.2",
     "@mui/material": "^7.3.8",
+    "@mui/x-date-pickers": "^8.10.0",
     "@reduxjs/toolkit": "^2.11.2",
     "@tailwindcss/vite": "^4.2.0",
     "axios": "^1.13.5",

@@ -11,6 +11,7 @@ import {
   getSupportContractSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -19,6 +20,8 @@ import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePickerUI";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { TimePickerUI } from "@/shared/ui/timePickerUI";
 
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
@@ -26,23 +29,33 @@ import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
-  ActivityRecurrence,
-  ActivityRecurrenceLabel,
-} from "@/shared/constants/enums/activityRecurrence";
-import {
   ActivityType,
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
+import {
+  ActivityCallStatus,
+  ActivityCallStatusLabel,
+} from "@/shared/constants/enums/activityCallStatus";
+import {
+  ActivityPriorityLevel,
+  ActivityPriorityLevelLabel,
+} from "@/shared/constants/enums/activityPriorityLevel";
 
 interface AddCustomerActivityProps {
   onClose: () => void;
 }
 
-const activityRecurrenceOptions = Object.entries(ActivityRecurrence)
+const activityCallStatusOptions = Object.entries(ActivityCallStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
-    label: ActivityRecurrenceLabel[v as ActivityRecurrence],
-    value: v as ActivityRecurrence,
+    label: ActivityCallStatusLabel[v as ActivityCallStatus],
+    value: v as ActivityCallStatus,
+  }));
+const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: ActivityPriorityLevelLabel[v as ActivityPriorityLevel],
+    value: v as ActivityPriorityLevel,
   }));
 const activityTypeOptions = Object.entries(ActivityType)
   .filter(([, v]) => typeof v === "number")
@@ -66,10 +79,15 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
   } = useForm<IForm>({
     defaultValues: {
       employee: { label: employeeId ? "test" : "", value: employeeId ?? 0 },
-      activityRecurrence: ActivityRecurrence.Daily,
+      callStatus: ActivityCallStatus.NotCompleted,
+      priorityLevel: ActivityPriorityLevel.Low,
       activityType: ActivityType.Call,
-      supportContract: { label: "", value: 0 },
+      completionHour: moment(new Date()),
+      reminderHour: moment(new Date()),
+      completionTime: null,
+      reminderDate: null,
       scheduledAt: null,
+      supportContract: { label: "", value: 0 },
       description: "",
     },
     resolver: zodResolver(AddCustomerActivitySchema),
@@ -146,18 +164,34 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
     async (values: IForm, { signal }) => {
       if (!values.scheduledAt) return;
 
-      const date = values.scheduledAt;
+      const scheduleDateObj = values.scheduledAt;
+      const completionDateObj = values.scheduledAt;
+      const reminderDateObj = values.scheduledAt;
 
       const scheduledAt = moment(
-        `${date.year}/${date.month}/${date.day}`,
+        `${scheduleDateObj.year}/${scheduleDateObj.month}/${scheduleDateObj.day}`,
+        "jYYYY/jMM/jDD"
+      ).toISOString();
+      const completionTime = moment(
+        `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
+        "jYYYY/jMM/jDD"
+      ).toISOString();
+      const reminderDate = moment(
+        `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
         "jYYYY/jMM/jDD"
       ).toISOString();
       const supportContract = values.supportContract;
 
       const { message } = await createCustomerActivity(
         {
+          title: values.title,
           employeeId: values.employee.value,
-          recurrence: values.activityRecurrence,
+          callStatus: values.callStatus,
+          completionHour: timeToQueryString(values.completionHour, false),
+          completionTime,
+          priorityLevel: values.priorityLevel,
+          reminderDate,
+          reminderHour: timeToQueryString(values.reminderHour, false),
           scheduledAt,
           type: values.activityType,
           contractSupportId: supportContract
@@ -190,7 +224,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
         {!employeeId && (
           <div className="!space-y-1">
@@ -205,11 +239,27 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                   label="کارمند"
                   selectOption={employeeOptions}
                   onLoadMore={loadEmployeeOptions}
+                  required
                 />
               )}
             />
           </div>
         )}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                required
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -226,6 +276,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                   null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
+                required
               />
             )}
           />
@@ -233,20 +284,43 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="activityRecurrence"
+            name="callStatus"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="تکرار فعالیت"
-                selectOption={activityRecurrenceOptions}
+                label="وضعیت تماس"
+                selectOption={activityCallStatusOptions}
                 value={
-                  activityRecurrenceOptions.find(
+                  activityCallStatusOptions.find(
                     (o) => o.value === field.value
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="priorityLevel"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="سطح اولویت"
+                selectOption={activityPriorityLevelOptions}
+                value={
+                  activityPriorityLevelOptions.find(
+                    (o) => o.value === field.value
+                  ) || null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
+                required
               />
             )}
           />
@@ -263,6 +337,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
+                required
               />
             )}
           />
@@ -280,6 +355,72 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="completionTime"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ اتمام"
+                mode="single"
+                minimummDate={today}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="completionHour"
+            errors={errors}
+            renderField={(field) => (
+              <TimePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="زمان اتمام"
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="reminderDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ یادآوری"
+                mode="single"
+                minimummDate={today}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="reminderHour"
+            errors={errors}
+            renderField={(field) => (
+              <TimePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="زمان اتمام"
+                required
               />
             )}
           />

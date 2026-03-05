@@ -14,12 +14,15 @@ import { FormField } from "@/shared/ui/formField";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 
 import { useTicketsCtx } from "../context/hooks";
 
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { ICONS } from "@/shared/constants/icons";
 
 interface AddTicketProps {
   onClose: () => void;
@@ -42,6 +45,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       title: "",
       description: "",
       contractSupport: { label: "", value: 0 },
+      file: null,
     },
     resolver: zodResolver(AddTicketSchema),
   });
@@ -88,11 +92,28 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
     async (values: IForm, { signal }) => {
       if (!userInfo?.employeeId) return;
 
+      let picture: string | undefined;
+      let pictureExtension: string | undefined;
+      if (values.file && typeof values.file !== "string") {
+        picture = values.file.base64;
+        pictureExtension = `.${(
+          values.file.path.split(".").pop() || "png"
+        ).toLocaleLowerCase()}`;
+      }
+
       const { message } = await createTicket(
         {
           title: values.title,
           description: values.description,
           contractSupportId: values.contractSupport.value,
+          file:
+            values.file && picture && pictureExtension
+              ? {
+                  picture,
+                  pictureExtension,
+                  type: FolderFileTypes.Ticket,
+                }
+              : undefined,
         },
         {
           signal,
@@ -115,12 +136,31 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       open
       title="افزودن تیکت"
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
+      contentClassName="!pb-16 !pt-4"
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        <div className="!space-y-1 w-full sm:col-span-2">
+          <FormField
+            control={control}
+            name="file"
+            errors={errors}
+            renderField={(field) => (
+              <div className="border border-gray-200 rounded-sm space-y-3 p-3">
+                <p className="text-gray-700 text-center my-2">الصاق فایل</p>
+                <FileUploadUI
+                  {...field}
+                  disabled={isPending}
+                  className="w-full min-h-[250px]"
+                  imageClassName="size-full h-56 object-fill rounded-none"
+                  inputLabel={<ICONS.File />}
+                />
+              </div>
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}

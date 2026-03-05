@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { AccountType } from "@/shared/constants/enums/accountType";
-import { PictureTypes } from "@/shared/constants/enums/pictureTypes";
 import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
 import { CenterTypes } from "@/shared/constants/enums/centerTypes";
@@ -21,31 +20,23 @@ const AddCustomerSchema = z.object({
   userName: z.string("نام کاربری الزامیست").min(1, "نام کاربری الزامیست"),
   picture: z
     .object({
-      file: z
-        .object({
-          name: z.string(),
-          type: z.string(),
-          preview: z.string(),
-          base64: z.string(),
-          path: z.string(),
-        })
-        .or(z.string()),
-      type: z.enum(PictureTypes, "نوع تصویر را انتخاب کنید"),
+      name: z.string(),
+      type: z.string(),
+      preview: z.string(),
+      base64: z.string(),
+      path: z.string(),
     })
+    .or(z.string())
     .nullable(),
   logo: z
     .object({
-      file: z
-        .object({
-          name: z.string(),
-          type: z.string(),
-          preview: z.string(),
-          base64: z.string(),
-          path: z.string(),
-        })
-        .or(z.string()),
-      type: z.enum(PictureTypes, "نوع تصویر را انتخاب کنید"),
+      name: z.string(),
+      type: z.string(),
+      preview: z.string(),
+      base64: z.string(),
+      path: z.string(),
     })
+    .or(z.string())
     .nullable(),
   province: z
     .object({
@@ -80,7 +71,14 @@ const AddCustomerSchema = z.object({
       })
     )
     .nullable(),
-  purchaseDate: z.custom<DayValue>().nullable(),
+  purchaseDate: z.custom<DayValue>(
+    (data) => {
+      return data;
+    },
+    {
+      error: "تاریخ خرید را انتخاب کنید",
+    }
+  ),
   psbCompanyName: z.string().nullable(),
   posDeviceIPAddress: z.string().nullable(),
   terminalNumber: z.string().nullable(),

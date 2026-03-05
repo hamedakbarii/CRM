@@ -24,17 +24,28 @@ export const TabUI = <L extends ReactNode, V>({
     <Tabs
       {...props}
       sx={{
+        ...props.sx,
+        ".material-ui-rtl-j16lzr-MuiButtonBase-root-MuiTab-root.Mui-selected": {
+          borderRadius: "10px",
+          backgroundColor: "#3b82f6",
+          color: "#fff",
+        },
+        ".material-ui-rtl-j16lzr-MuiButtonBase-root-MuiTab-root": {
+          borderRadius: "10px",
+          background: "#b7cff6",
+          color: "#fff",
+          margin: "0 2px",
+        },
         "& .MuiTabs-indicator": {
           display: "flex",
           justifyContent: "center",
           backgroundColor: "transparent",
         },
         "& .MuiTabs-indicatorSpan": {
-          maxWidth: 40,
-          width: "100%",
-          backgroundColor: "#3b82f6",
+          display: "none",
         },
       }}
+      className="!flex !justify-center !items-center"
       slotProps={{
         indicator: {
           children: <span className="MuiTabs-indicatorSpan" />,

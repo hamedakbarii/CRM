@@ -103,7 +103,6 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     onAddClick,
   } = props;
 
-  // const [selectedRow, setSelectedRow] = useState<T | null>(null);
   const [searchedData, setSearchedData] = useState<any[]>([]);
   const [order, setOrder] = useState<Order>({
     orderBy: "",
@@ -114,10 +113,6 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
   useEffect(() => {
     setSearchedData(data);
   }, [data]);
-
-  // useEffect(() => {
-  //   setSelectedRow(null);
-  // }, [loading]);
 
   const calcRightValue = (key: string) => {
     const index = columns.findIndex((x) => x.key === key);

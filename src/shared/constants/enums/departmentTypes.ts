@@ -7,11 +7,11 @@ enum DepartmentTypes {
   /**
    * تخصصی
    */
-  Expertised,
+  Specialty,
   /**
    * دندانپزشکی
    */
-  Dental,
+  Dentistry,
   /**
    * فیزیوتراپی
    */
@@ -28,8 +28,8 @@ enum DepartmentTypes {
 
 const DepartmentTypesLabel = {
   [DepartmentTypes.Emergency]: "اورژانس ",
-  [DepartmentTypes.Expertised]: "تخصصی",
-  [DepartmentTypes.Dental]: "دندانپزشکی",
+  [DepartmentTypes.Specialty]: "تخصصی",
+  [DepartmentTypes.Dentistry]: "دندانپزشکی",
   [DepartmentTypes.Physiotherapy]: "فیزیوتراپی ",
   [DepartmentTypes.Imaging]: "تصویربرداری ",
   [DepartmentTypes.Laboratory]: "آزمایشگاه",

@@ -1,10 +1,7 @@
-import { useNavigate } from "react-router-dom";
-
-import toast from "@/shared/ui/toast";
-
 import { deleteTask } from "../../services";
 import { cn } from "@/shared/lib";
 
+import toast from "@/shared/ui/toast";
 import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
@@ -20,15 +17,13 @@ import {
 
 export const Actions = () => {
   const {
-    states: { tabItems },
-    actions: { setTabItems },
+    handlers: { onNavigate },
   } = useAdminLayoutCtx();
   const {
     states: { isLoading, selectedTask },
     actions: { setSelectedTask },
     handlers: { getTasksList },
   } = useTasksCtx();
-  const navigate = useNavigate();
   const confirm = useConfirm();
 
   const handleRemove = async () => {
@@ -55,18 +50,10 @@ export const Actions = () => {
       ),
       onClick: () => {
         const path = AdminRoutes.NewTask;
-        const exist = tabItems.find((tab) => tab.path === path);
-        if (!exist) {
-          setTabItems((prev) => [
-            ...prev,
-            {
-              title: AdminRoutesLabel[AdminRoutes.NewTask],
-              path,
-            },
-          ]);
-        }
-
-        navigate(path);
+        onNavigate({
+          title: AdminRoutesLabel[AdminRoutes.NewTask],
+          path,
+        });
       },
       disabled: isLoading,
     },
@@ -81,20 +68,12 @@ export const Actions = () => {
         if (!selectedTask) return;
 
         const path = `${AdminRoutes.Tasks}/${selectedTask.id}`;
-        const exist = tabItems.find((tab) => tab.path === path);
-        if (!exist) {
-          setTabItems((prev) => [
-            ...prev,
-            {
-              title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${
-                selectedTask.title
-              }`,
-              path,
-            },
-          ]);
-        }
-
-        navigate(path);
+        onNavigate({
+          title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${
+            selectedTask.title
+          }`,
+          path,
+        });
       },
       disabled: !selectedTask || isLoading,
     },

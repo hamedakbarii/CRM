@@ -1,8 +1,8 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
+import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 
@@ -12,11 +12,15 @@ import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
 import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
 import { ICONS } from "@/shared/constants/icons";
+import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Table = () => {
+  const {
+    handlers: { onNavigate },
+  } = useAdminLayoutCtx();
   const {
     states: {
       isLoading,
@@ -29,6 +33,15 @@ export const Table = () => {
     handlers: { getCustomersList },
   } = useCustomersCtx();
 
+  const handleNavigate = (customer: { id: number; name: string }) => {
+    const path = `${AdminRoutes.Customers}/${customer.id}`;
+
+    onNavigate({
+      title: `جزئیات مشتری ${customer.name}`,
+      path,
+    });
+  };
+
   useEffect(() => {
     getCustomersList({});
   }, [pageNumber, pageSize]);
@@ -37,7 +50,7 @@ export const Table = () => {
     {
       key: "picture",
       dataIndex: "picture",
-      title: "کد",
+      title: "تصویر",
       render: (v: string, r) => (
         <div className="flex justify-center">
           {v ? (
@@ -55,15 +68,12 @@ export const Table = () => {
       dataIndex: "name",
       title: "نام",
       render: (v, r) => (
-        <Link
-          to={`/customers/${r.customerId}`}
-          className="hover:underline"
-          onClick={(e) => {
-            e.stopPropagation();
-          }}
+        <button
+          className="hover:underline cursor-pointer"
+          onClick={() => handleNavigate({ id: r.customerId, name: r.name })}
         >
           {v}
-        </Link>
+        </button>
       ),
     },
     {

@@ -5,14 +5,17 @@ import { useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { MenuItem, Select } from "@mui/material";
-import { useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editTask } from "../../../../services";
-import { getTaskBoards } from "@/features/admin/pages/taskBoards/services";
+import {
+  getCustomersSelectList,
+  getTaskBoardSelectList,
+  getTaskLabelSelectList,
+} from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
-import { getTaskLabels } from "@/features/admin/pages/taskLabels/services";
 
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
@@ -21,6 +24,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePickerUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 
 import { AddTaskSchema, MAX_CONTENT_LENGTH } from "../../../../schema";
 import {
@@ -55,18 +59,36 @@ type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const {
+    handlers: { onCloseTab },
+  } = useAdminLayoutCtx();
+  const location = useLocation();
+  const {
     control,
     formState: { errors },
     handleSubmit,
+    reset,
+    clearErrors,
   } = useForm<IForm>({
     defaultValues: {
       title: task?.title ?? "",
       taskStatus: task?.taskStatus ?? TaskStatus.Todo,
-      priority: task?.priority ?? Priority.Low,
+      priority: task?.priority ?? Priority.Unspecified,
       dueDate: task ? convertISOToDayValue(task.dueDate) : null,
       taskBoard: task
         ? { label: task.taskBoardName, value: task.taskBoardId }
         : { label: "", value: 0 },
+      customers: task
+        ? task.customers.map((c) => ({
+            label: c.name,
+            value: c.id,
+          }))
+        : [],
+      taskLabels: task
+        ? task.lables.map((c) => ({
+            label: c.name,
+            value: c.id,
+          }))
+        : [],
       description: task?.description ?? "",
     },
     resolver: zodResolver(AddTaskSchema),
@@ -76,8 +98,10 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-
   const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -85,7 +109,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    const { data } = await getTaskBoards(
+    const { data } = await getTaskBoardSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -111,8 +135,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    // TODO: Use SelectList API
-    const { data } = await getTaskLabels(
+    const { data } = await getTaskLabelSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -128,6 +151,32 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setTaskLabelOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const loadCustomerOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getCustomersSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setCustomerOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
@@ -155,6 +204,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           priority: values.priority,
           dueDate,
           taskLabelId: values.taskLabels.map((l) => l.value),
+          customerIds: values.customers.map((c) => c.value),
           description: values.description ?? undefined,
         },
         { signal }
@@ -165,7 +215,10 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     (message) => {
       if (message) toast.success(message);
 
-      navigate("/tasks");
+      const path = location.pathname;
+      onCloseTab(path);
+      reset();
+      clearErrors();
     }
   );
 
@@ -279,6 +332,26 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   placeholder="Front-End"
                   selectOption={taskLabelOptions}
                   onLoadMore={loadTaskLabelOptions}
+                />
+              </div>
+            )}
+          />
+        </div>
+        <div className="!space-y-1 w-full xl:max-w-2xs">
+          <FormField
+            control={control}
+            name="customers"
+            errors={errors}
+            renderField={(field) => (
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-semibold shrink-0">مشتری:</span>
+                <AutocompleteMultipleUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  placeholder="Front-End"
+                  selectOption={customerOptions}
+                  onLoadMore={loadCustomerOptions}
                 />
               </div>
             )}

@@ -34,10 +34,6 @@ import {
   SoftwareStatus,
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
-import {
-  PictureTypes,
-  PictureTypesLabel,
-} from "@/shared/constants/enums/pictureTypes";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
@@ -46,12 +42,6 @@ interface BaseInfoProps {
   disabled?: boolean;
 }
 
-const pictureTypesOptions = Object.entries(PictureTypes)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: PictureTypesLabel[v as PictureTypes],
-    value: v as PictureTypes,
-  }));
 const centerTypesOptions = Object.entries(CenterTypes)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -157,31 +147,15 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           name="picture"
           errors={errors}
           renderField={(field) => (
-            <div className="border border-gray-200 rounded-sm space-y-3">
-              <p className="text-gray-700 text-center mt-1 mb-2">تصویر مرکز</p>
+            <div className="border border-gray-200 rounded-sm space-y-3 py-2">
+              <p className="text-gray-700 text-center">تصویر مرکز</p>
               <FileUploadUI
+                {...field}
                 disabled={disabled}
-                value={field.value?.file || null}
-                onChange={(file) => field.onChange({ ...field.value, file })}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[150px]"
                 fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
-              />
-              <AutocompleteUI
-                label="نوع تصویر"
-                selectOption={pictureTypesOptions}
-                value={
-                  pictureTypesOptions.find(
-                    (o) => o.value === field.value?.type
-                  ) || null
-                }
-                onChange={(o) =>
-                  field.onChange({
-                    ...field.value,
-                    type: o ? o.value : PictureTypes.None,
-                  })
-                }
               />
             </div>
           )}
@@ -193,43 +167,17 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           name="logo"
           errors={errors}
           renderField={(field) => (
-            <div className="border border-gray-200 rounded-sm space-y-3">
-              <p className="text-gray-700 text-center mt-1 mb-2">لوگو مرکز</p>
+            <div className="border border-gray-200 rounded-sm space-y-3 py-2">
+              <p className="text-gray-700 text-center">لوگو مرکز</p>
               <FileUploadUI
+                {...field}
                 disabled={disabled}
-                value={field.value?.file || null}
-                onChange={(file) => field.onChange({ ...field.value, file })}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[150px]"
                 fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
-              <AutocompleteUI
-                label="نوع تصویر"
-                selectOption={pictureTypesOptions}
-                value={
-                  pictureTypesOptions.find(
-                    (o) => o.value === field.value?.type
-                  ) || null
-                }
-                onChange={(o) =>
-                  field.onChange({
-                    ...field.value,
-                    type: o ? o.value : PictureTypes.None,
-                  })
-                }
-              />
             </div>
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="userName"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI {...field} disabled={disabled} label="نام کاربری" />
           )}
         />
       </div>
@@ -239,7 +187,32 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           name="name"
           errors={errors}
           renderField={(field) => (
-            <TextFieldUI {...field} disabled={disabled} label="نام" />
+            <TextFieldUI
+              {...field}
+              required
+              disabled={disabled}
+              label="نام خلاصه مرکز"
+            />
+          )}
+        />
+      </div>
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="accountType"
+          errors={errors}
+          renderField={(field) => (
+            <AutocompleteUI
+              {...field}
+              disabled={disabled}
+              label="نوع حساب"
+              requierd
+              selectOption={accountTypeOptions}
+              value={
+                accountTypeOptions.find((o) => o.value === field.value) || null
+              }
+              onChange={(o) => field.onChange(o ? o.value : AccountType.None)}
+            />
           )}
         />
       </div>
@@ -305,25 +278,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                 null
               }
               onChange={(o) => field.onChange(o ? o.value : null)}
-            />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="accountType"
-          errors={errors}
-          renderField={(field) => (
-            <AutocompleteUI
-              {...field}
-              disabled={disabled}
-              label="نوع حساب"
-              selectOption={accountTypeOptions}
-              value={
-                accountTypeOptions.find((o) => o.value === field.value) || null
-              }
-              onChange={(o) => field.onChange(o ? o.value : AccountType.None)}
             />
           )}
         />

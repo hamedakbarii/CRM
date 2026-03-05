@@ -2,8 +2,8 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createCustomer } from "../../services";
 
 import toast from "@/shared/ui/toast";
@@ -14,7 +14,7 @@ import { TabUI } from "@/shared/ui/tabUI";
 import { useCustomersCtx } from "../context/hooks";
 import { BaseInfo } from "./baseInfo";
 import { ProductInfo } from "./productInfo";
-import { CorporationInfo } from "./corporationInfo";
+import { ATMInfo } from "./atmInfo";
 import { SmsInfo } from "./smsInfo";
 
 import { AddCustomerSchema } from "../../schema";
@@ -28,6 +28,7 @@ import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 
 interface AddCustomerProps {
   onClose: () => void;
@@ -42,9 +43,9 @@ enum TabKind {
    */
   ProductInfo,
   /**
-   * اطلاعات مجموعه
+   * اطلاعات درگاه پرداخت
    */
-  CorporationInfo,
+  ATMInfo,
   /**
    * اطلاعات پیامک
    */
@@ -54,7 +55,7 @@ enum TabKind {
 const TabKindLabel = {
   [TabKind.BaseInfo]: "اطلاعات پایه",
   [TabKind.ProductInfo]: "اطلاعات محصول",
-  [TabKind.CorporationInfo]: "اطلاعات مجموعه",
+  [TabKind.ATMInfo]: "اطلاعات درگاه پرداخت",
   [TabKind.SmsInfo]: "اطلاعات پیامک",
 } as const;
 const defaultValues = {
@@ -63,13 +64,13 @@ const defaultValues = {
   picture: null,
   logo: null,
   accountType: AccountType.None,
-  centerType: CenterTypes.Office,
+  centerType: CenterTypes.MedicalOffice,
   departmentType: DepartmentTypes.Emergency,
-  deploymentType: DeploymentTypes.InPerson,
+  deploymentType: DeploymentTypes.OnSite,
   purchaseStatus: PurchaseStatus.UnPaid,
   serverType: ServerTypes.Cloud,
-  serviceType: ServiceTypes.Public,
-  sofwareStatus: SoftwareStatus.Deployment,
+  serviceType: ServiceTypes.Shared,
+  sofwareStatus: SoftwareStatus.DeploymentPhase,
   posDeviceIPAddress: null,
   province: null,
   city: null,
@@ -114,18 +115,16 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
       let logoFileExtension: string | undefined;
       const picture = values.picture;
       const logo = values.logo;
-      if (picture && typeof picture.file !== "string") {
-        const file = picture.file;
-        pictureFile = file.base64;
+      if (picture && typeof picture !== "string") {
+        pictureFile = picture.base64;
         pictureFileExtension = `.${(
-          file.path.split(".").pop() || "png"
+          picture.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
-      if (logo && typeof logo.file !== "string") {
-        const file = logo.file;
-        logoFile = file.base64;
+      if (logo && typeof logo !== "string") {
+        logoFile = logo.base64;
         logoFileExtension = `.${(
-          file.path.split(".").pop() || "png"
+          logo.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
 
@@ -143,19 +142,19 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
           userName: values.userName,
           accountType: values.accountType,
           picture:
-            picture && pictureFile && pictureFileExtension && picture.type
+            picture && pictureFile && pictureFileExtension
               ? {
                   picture: pictureFile,
                   pictureExtension: pictureFileExtension,
-                  type: picture.type,
+                  type: FolderFileTypes.User,
                 }
               : undefined,
           logo:
-            logo && logoFile && logoFileExtension && logo.type
+            logo && logoFile && logoFileExtension
               ? {
                   picture: logoFile,
                   pictureExtension: logoFileExtension,
-                  type: logo.type,
+                  type: FolderFileTypes.User,
                 }
               : undefined,
           address: values.address ?? undefined,
@@ -205,8 +204,8 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
         return <BaseInfo disabled={isPending} />;
       case TabKind.ProductInfo:
         return <ProductInfo disabled={isPending} />;
-      case TabKind.CorporationInfo:
-        return <CorporationInfo disabled={isPending} />;
+      case TabKind.ATMInfo:
+        return <ATMInfo disabled={isPending} />;
       case TabKind.SmsInfo:
         return <SmsInfo disabled={isPending} />;
     }
@@ -226,9 +225,9 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
       disabled: isPending,
     },
     {
-      key: TabKind.CorporationInfo,
-      label: TabKindLabel[TabKind.CorporationInfo],
-      value: TabKind.CorporationInfo,
+      key: TabKind.ATMInfo,
+      label: TabKindLabel[TabKind.ATMInfo],
+      value: TabKind.ATMInfo,
       disabled: isPending,
     },
     {
@@ -249,7 +248,16 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
     >
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          <TabUI tabs={tabs} value={tab} onChange={(_, v) => setTab(v)} />
+          <TabUI
+            tabs={tabs}
+            value={tab}
+            onChange={(_, v) => setTab(v)}
+            sx={{
+              ".material-ui-rtl-hzcega-MuiTabs-list": {
+                justifyContent: "center",
+              },
+            }}
+          />
 
           {renderContent()}
 

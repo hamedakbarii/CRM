@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
 
 import { deleteTaskBoard } from "../../services";
 import { cn } from "@/shared/lib";
@@ -8,33 +7,25 @@ import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 
 import { useTaskBoardsCtx } from "../context/hooks";
 import { AddTaskBoard } from "./addTaskBoard";
 import { EditTaskBoard } from "./editTaskBoard";
 
 import { ICONS } from "@/shared/constants/icons";
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+import TaskBoardContributersPage from "../../pages/contributers/ui";
 
 export const Actions = () => {
-  const {
-    states: { tabItems },
-    actions: { setTabItems },
-  } = useAdminLayoutCtx();
   const {
     states: { isLoading, selectedTaskBoard, taskBoard },
     actions: { setSelectedTaskBoard, setTaskBoard },
     handlers: { getTaskBoardsList, getTaskBoardById },
   } = useTaskBoardsCtx();
-  const navigate = useNavigate();
 
   const [actions, setActions] = useState({
     add: false,
     edit: false,
+    contributersManagement: false,
   });
   const confirm = useConfirm();
 
@@ -105,23 +96,7 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
-        if (!selectedTaskBoard) return;
-
-        const path = `${AdminRoutes.TaskBoards}/${selectedTaskBoard.id}/contributers`;
-        const exist = tabItems.find((tab) => tab.path === path);
-        if (!exist) {
-          setTabItems((prev) => [
-            ...prev,
-            {
-              title: `${AdminRoutesLabel[AdminRoutes.TaskBoardContributers]} ${
-                selectedTaskBoard.name
-              }`,
-              path,
-            },
-          ]);
-        }
-
-        navigate(path);
+        setActions((prev) => ({ ...prev, contributersManagement: true }));
       },
       disabled: !selectedTaskBoard || isLoading,
     },
@@ -170,6 +145,20 @@ export const Actions = () => {
             }));
             setSelectedTaskBoard(null);
             setTaskBoard(null);
+          }}
+        />
+      )}
+
+      {actions.contributersManagement && selectedTaskBoard && (
+        <TaskBoardContributersPage
+          isModal
+          taskBoardId={selectedTaskBoard.id}
+          onClose={() => {
+            setActions((prev) => ({
+              ...prev,
+              contributersManagement: false,
+            }));
+            setSelectedTaskBoard(null);
           }}
         />
       )}

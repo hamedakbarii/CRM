@@ -2,9 +2,10 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editCustomer } from "../../services";
+import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -14,7 +15,7 @@ import { TabUI } from "@/shared/ui/tabUI";
 import { useCustomersCtx } from "../context/hooks";
 import { BaseInfo } from "./baseInfo";
 import { ProductInfo } from "./productInfo";
-import { CorporationInfo } from "./corporationInfo";
+import { ATMInfo } from "./atmInfo";
 import { SmsInfo } from "./smsInfo";
 
 import { AddCustomerSchema } from "../../schema";
@@ -29,7 +30,7 @@ import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
-import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 
 interface EditCustomerProps {
   onClose: () => void;
@@ -44,9 +45,9 @@ enum TabKind {
    */
   ProductInfo,
   /**
-   * اطلاعات مجموعه
+   * اطلاعات درگاه پرداخت
    */
-  CorporationInfo,
+  ATMInfo,
   /**
    * اطلاعات پیامک
    */
@@ -56,7 +57,7 @@ enum TabKind {
 const TabKindLabel = {
   [TabKind.BaseInfo]: "اطلاعات پایه",
   [TabKind.ProductInfo]: "اطلاعات محصول",
-  [TabKind.CorporationInfo]: "اطلاعات مجموعه",
+  [TabKind.ATMInfo]: "اطلاعات درگاه پرداخت",
   [TabKind.SmsInfo]: "اطلاعات پیامک",
 } as const;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
@@ -71,26 +72,16 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
     defaultValues: {
       name: customer?.name ?? "",
       userName: customer?.userName ?? "",
-      picture: customer?.picture
-        ? {
-            file: customer.picture.picture,
-            type: customer.picture.type,
-          }
-        : null,
-      logo: customer?.logo
-        ? {
-            file: customer.logo.picture,
-            type: customer.logo.type,
-          }
-        : null,
+      picture: customer?.picture ?? null,
+      logo: customer?.logo ?? null,
       accountType: customer?.accountType ?? AccountType.None,
-      centerType: customer?.centerType ?? CenterTypes.Office,
+      centerType: customer?.centerType ?? CenterTypes.MedicalOffice,
       departmentType: customer?.departmentType ?? DepartmentTypes.Emergency,
-      deploymentType: customer?.deploymentType ?? DeploymentTypes.InPerson,
+      deploymentType: customer?.deploymentType ?? DeploymentTypes.OnSite,
       purchaseStatus: customer?.purchaseStatus ?? PurchaseStatus.UnPaid,
       serverType: customer?.serverType ?? ServerTypes.Cloud,
-      serviceType: customer?.serviceType ?? ServiceTypes.Public,
-      sofwareStatus: customer?.sofwareStatus ?? SoftwareStatus.Deployment,
+      serviceType: customer?.serviceType ?? ServiceTypes.Shared,
+      sofwareStatus: customer?.sofwareStatus ?? SoftwareStatus.DeploymentPhase,
       posDeviceIPAddress: customer?.posDeviceIPAddress ?? null,
       province:
         customer?.iranProvinceName && customer?.iranProvinceId
@@ -141,18 +132,16 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       let logoFileExtension: string | undefined;
       const picture = values.picture;
       const logo = values.logo;
-      if (picture && typeof picture.file !== "string") {
-        const file = picture.file;
-        pictureFile = file.base64;
+      if (picture && typeof picture !== "string") {
+        pictureFile = picture.base64;
         pictureFileExtension = `.${(
-          file.path.split(".").pop() || "png"
+          picture.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
-      if (logo && typeof logo.file !== "string") {
-        const file = logo.file;
-        logoFile = file.base64;
+      if (logo && typeof logo !== "string") {
+        logoFile = logo.base64;
         logoFileExtension = `.${(
-          file.path.split(".").pop() || "png"
+          logo.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
 
@@ -171,19 +160,19 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
           userName: values.userName,
           accountType: values.accountType,
           picture:
-            picture && pictureFile && pictureFileExtension && picture.type
+            picture && pictureFile && pictureFileExtension
               ? {
                   picture: pictureFile,
                   pictureExtension: pictureFileExtension,
-                  type: picture.type,
+                  type: FolderFileTypes.User,
                 }
               : undefined,
           logo:
-            logo && logoFile && logoFileExtension && logo.type
+            logo && logoFile && logoFileExtension
               ? {
                   picture: logoFile,
                   pictureExtension: logoFileExtension,
-                  type: logo.type,
+                  type: FolderFileTypes.User,
                 }
               : undefined,
           address: values.address ?? undefined,
@@ -233,8 +222,8 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
         return <BaseInfo disabled={isPending} />;
       case TabKind.ProductInfo:
         return <ProductInfo disabled={isPending} />;
-      case TabKind.CorporationInfo:
-        return <CorporationInfo disabled={isPending} />;
+      case TabKind.ATMInfo:
+        return <ATMInfo disabled={isPending} />;
       case TabKind.SmsInfo:
         return <SmsInfo disabled={isPending} />;
     }
@@ -254,9 +243,9 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       disabled: isPending,
     },
     {
-      key: TabKind.CorporationInfo,
-      label: TabKindLabel[TabKind.CorporationInfo],
-      value: TabKind.CorporationInfo,
+      key: TabKind.ATMInfo,
+      label: TabKindLabel[TabKind.ATMInfo],
+      value: TabKind.ATMInfo,
       disabled: isPending,
     },
     {
@@ -277,7 +266,16 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
     >
       <FormProvider {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          <TabUI tabs={tabs} value={tab} onChange={(_, v) => setTab(v)} />
+          <TabUI
+            tabs={tabs}
+            value={tab}
+            onChange={(_, v) => setTab(v)}
+            sx={{
+              ".material-ui-rtl-hzcega-MuiTabs-list": {
+                justifyContent: "center",
+              },
+            }}
+          />
 
           {renderContent()}
 

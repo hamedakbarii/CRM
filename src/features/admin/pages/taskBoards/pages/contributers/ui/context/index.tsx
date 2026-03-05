@@ -1,5 +1,4 @@
 import { createContext, useState } from "react";
-import { useParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTaskBoardContributers } from "../../services";
@@ -7,14 +6,17 @@ import { getTaskBoardContributers } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetTaskBoardContributersResponse } from "../../services/models/getTaskBoardContributers";
 
+interface TaskBoardContributersProviderProps {
+  taskBoardId: number;
+  children: React.ReactNode;
+}
+
 const TaskBoardContributersContext = createContext<ICtxValue | null>(null);
 
 const TaskBoardContributersProvider = ({
+  taskBoardId,
   children,
-}: {
-  children: React.ReactNode;
-}) => {
-  const { taskBoardId } = useParams<{ taskBoardId: string }>();
+}: TaskBoardContributersProviderProps) => {
   const [taskBoardContributersList, setTaskBoardContributersList] =
     useState<IGetTaskBoardContributersResponse | null>(null);
   const [selectedTaskBoardContributer, setSelectedTaskBoardContributer] =
@@ -61,6 +63,7 @@ const TaskBoardContributersProvider = ({
   const values: ICtxValue = {
     states: {
       isLoading,
+      taskBoardId,
       taskBoardContributersList,
       selectedTaskBoardContributer,
       pageNumber,

@@ -3,16 +3,16 @@ enum ServiceTypes {
   /**
    * اشتراکی
    */
-  Public,
+  Shared,
   /**
    * اختصاصی
    */
-  Private,
+  Dedicated,
 }
 
 const ServiceTypesLabel = {
-  [ServiceTypes.Public]: "اشتراکی",
-  [ServiceTypes.Private]: "اختصاصی",
+  [ServiceTypes.Shared]: "اشتراکی",
+  [ServiceTypes.Dedicated]: "اختصاصی",
 } as const;
 
 type IServiceTypesLabel = (typeof ServiceTypesLabel)[ServiceTypes];

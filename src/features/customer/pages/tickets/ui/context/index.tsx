@@ -2,10 +2,11 @@ import { createContext, useState } from "react";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getTickets } from "../../services";
+import { getTicket, getTickets } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
+import { IGetTicketResponse } from "../../services/models/getTicket";
 
 const TicketsContext = createContext<ICtxValue | null>(null);
 
@@ -15,6 +16,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
   const [ticketsList, setTicketsList] = useState<IGetTicketsResponse | null>(
     null
   );
+  const [ticket, setTicket] = useState<IGetTicketResponse | null>(null);
   const [selectedTicket, setSelectedTicket] = useState<
     IGetTicketsResponse["list"][number] | null
   >(null);
@@ -52,10 +54,24 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTicketsList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTES_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_TICKETS_LIST", error)
     );
 
-  const isLoading = isGetTicketsListLoading;
+  const { isPending: isGetTicketByIdLoading, onSubmit: getTicketById } =
+    useAbortableCall(
+      async (id: number, { signal }) => {
+        const { data } = await getTicket(id, { signal });
+        if (!data) return null;
+
+        return data;
+      },
+      (data) => {
+        setTicket(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_TICKET", error)
+    );
+
+  const isLoading = isGetTicketsListLoading || isGetTicketByIdLoading;
 
   const values: ICtxValue = {
     states: {
@@ -65,8 +81,10 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       pageNumber,
       pageSize,
       name,
+      ticket,
     },
     actions: {
+      setTicket,
       setSelectedTicket,
       setPageNumber,
       setPageSize,
@@ -74,6 +92,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
     },
     handlers: {
       getTicketsList,
+      getTicketById,
     },
   };
 

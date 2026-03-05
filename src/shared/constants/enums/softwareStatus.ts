@@ -3,36 +3,36 @@ enum SoftwareStatus {
   /**
    * مرحله استقرار
    */
-  Deployment,
+  DeploymentPhase,
   /**
    * آموزش داده شده
    */
-  Teached,
+  TrainingCompleted,
   /**
    * شروع تستی
    */
-  TestInProgress,
-  /**
-   * در حال بهره برداری
-   */
-  InUsed,
-  /**
-   * غیرفعال
-   */
-  Offline,
+  TestingStarted,
   /**
    * نیاز به پیگیری مدیریت
    */
-  ManagerFollowUp,
+  ManagementFollowUp,
+  /**
+   * در حال بهره برداری
+   */
+  InProduction,
+  /**
+   * غیرفعال
+   */
+  Inactive,
 }
 
 const SoftwareStatusLabel = {
-  [SoftwareStatus.Deployment]: "مرحله استقرار",
-  [SoftwareStatus.Teached]: "آموزش داده شده",
-  [SoftwareStatus.TestInProgress]: "شروع تستی",
-  [SoftwareStatus.InUsed]: "در حال بهره برداری",
-  [SoftwareStatus.Offline]: "غیرفعال",
-  [SoftwareStatus.ManagerFollowUp]: "نیاز به پیگیری مدیریت",
+  [SoftwareStatus.DeploymentPhase]: "مرحله استقرار",
+  [SoftwareStatus.TrainingCompleted]: "آموزش داده شده",
+  [SoftwareStatus.TestingStarted]: "شروع تستی",
+  [SoftwareStatus.ManagementFollowUp]: "نیاز به پیگیری مدیریت",
+  [SoftwareStatus.InProduction]: "در حال بهره برداری",
+  [SoftwareStatus.Inactive]: "غیرفعال",
 } as const;
 
 type ISoftwareStatusLabel = (typeof SoftwareStatusLabel)[SoftwareStatus];

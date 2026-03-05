@@ -2,6 +2,7 @@ import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
 import { AxiosRequestConfig } from "axios";
 import { IGetTicketsParams, IGetTicketsResponse } from "./models/getTickets";
+import { IGetTicketResponse } from "./models/getTicket";
 import { ICreateTicketBody } from "./models/createTicket";
 import { IEditTicketBody } from "./models/editTicket";
 
@@ -13,6 +14,15 @@ const getTickets = async (
     ...config,
     params,
   });
+
+  return res.data;
+};
+
+const getTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IGetTicketResponse>>(
+    `V1/Ticket/${id}`,
+    config
+  );
 
   return res.data;
 };
@@ -42,4 +52,4 @@ const deleteTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
-export { getTickets, createTicket, editTicket, deleteTicket };
+export { getTickets, getTicket, createTicket, editTicket, deleteTicket };

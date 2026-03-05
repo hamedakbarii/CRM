@@ -59,7 +59,7 @@ const CustomerDetail = () => {
                 ? {
                     id: Number(customerId),
                     name: customer.userName,
-                    picture: customer.picture?.picture ?? null,
+                    picture: customer.picture ?? null,
                   }
                 : undefined
             }
@@ -69,7 +69,7 @@ const CustomerDetail = () => {
         <Card accordion title="قرارداد پشتیبانی">
           <SupportContracts />
         </Card>
-        <Card accordion title="پیغام">
+        <Card accordion title="فعالیت مشتری">
           <CustomerActivities customerId={Number(customerId)} />
         </Card>
       </Stack>

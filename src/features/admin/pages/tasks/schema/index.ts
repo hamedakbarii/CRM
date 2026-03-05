@@ -37,6 +37,14 @@ const AddTaskSchema = z.object({
       })
     )
     .min(1, "حداقل یک برچسب انتخاب کنید"),
+  customers: z
+    .array(
+      z.object({
+        label: z.string("مشتری را انتخاب کنید"),
+        value: z.number("مشتری را انتخاب کنید"),
+      })
+    )
+    .min(1, "حداقل یک مشتری انتخاب کنید"),
 });
 
 export { AddTaskSchema, MAX_CONTENT_LENGTH };

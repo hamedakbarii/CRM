@@ -14,12 +14,15 @@ import { FormField } from "@/shared/ui/formField";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 
 import { useTicketsCtx } from "../context/hooks";
 
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { ICONS } from "@/shared/constants/icons";
 
 interface EditTicketProps {
   onClose: () => void;
@@ -30,7 +33,7 @@ type IForm = z.infer<typeof AddTicketSchema>;
 export const EditTicket = ({ onClose }: EditTicketProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { selectedTicket },
+    states: { ticket },
     handlers: { getTicketsList },
   } = useTicketsCtx();
   const {
@@ -41,11 +44,12 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
   } = useForm<IForm>({
     defaultValues: {
       contractSupport: {
-        label: selectedTicket?.title ?? "",
-        value: selectedTicket?.id ?? 0,
+        label: ticket?.title ?? "",
+        value: ticket?.id ?? 0,
       },
-      title: selectedTicket?.title ?? "",
-      description: selectedTicket?.description ?? "",
+      title: ticket?.title ?? "",
+      description: ticket?.description ?? "",
+      file: ticket?.file ?? null,
     },
     resolver: zodResolver(AddTicketSchema),
   });
@@ -90,14 +94,32 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo?.employeeId || !selectedTicket) return;
+      if (!userInfo?.employeeId || !ticket) return;
+
+      let picture: string | undefined;
+      let pictureExtension: string | undefined;
+      const file = values.file;
+      if (file && typeof file !== "string") {
+        picture = file.base64;
+        pictureExtension = `.${(
+          file.path.split(".").pop() || "png"
+        ).toLocaleLowerCase()}`;
+      }
 
       const { message } = await editTicket(
         {
-          id: selectedTicket.id,
+          id: ticket.id,
           title: values.title,
           description: values.description,
           contractSupportId: values.contractSupport.value,
+          file:
+            values.file && picture && pictureExtension
+              ? {
+                  picture,
+                  pictureExtension,
+                  type: FolderFileTypes.Ticket,
+                }
+              : undefined,
         },
         {
           signal,
@@ -118,7 +140,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
   return (
     <DialogUI
       open
-      title={`ویرایش تیکت ${selectedTicket?.title}`}
+      title={`ویرایش تیکت ${ticket?.title}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >
@@ -126,6 +148,28 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        <div className="!space-y-1 w-full sm:col-span-2">
+          <FormField
+            control={control}
+            name="file"
+            errors={errors}
+            renderField={(field) => (
+              <div className="border border-gray-200 rounded-sm space-y-3">
+                <p className="text-gray-700 text-center mt-1 mb-2">
+                  الصاق فایل
+                </p>
+                <FileUploadUI
+                  {...field}
+                  disabled={isPending}
+                  className="size-36 min-h-fit rounded-full"
+                  imageClassName="size-[150px]"
+                  fileWrapperClassName="mx-auto w-fit"
+                  inputLabel={<ICONS.Image />}
+                />
+              </div>
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}

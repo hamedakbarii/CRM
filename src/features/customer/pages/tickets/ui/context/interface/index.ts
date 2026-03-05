@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetTicketsResponse } from "../../../services/models/getTickets";
+import { IGetTicketResponse } from "../../../services/models/getTicket";
 
 export interface ICtxValue {
   states: IStates;
@@ -10,12 +11,14 @@ export interface ICtxValue {
 interface IStates {
   isLoading: boolean;
   ticketsList: IGetTicketsResponse | null;
+  ticket: IGetTicketResponse | null;
   selectedTicket: IGetTicketsResponse["list"][number] | null;
   pageNumber: number;
   pageSize: number;
   name: string;
 }
 interface IActions {
+  setTicket: Dispatch<SetStateAction<IGetTicketResponse | null>>;
   setSelectedTicket: Dispatch<
     SetStateAction<IGetTicketsResponse["list"][number] | null>
   >;
@@ -25,4 +28,5 @@ interface IActions {
 }
 interface IHandlers {
   getTicketsList: (values: { reset?: boolean }) => void;
+  getTicketById: (id: number) => void;
 }

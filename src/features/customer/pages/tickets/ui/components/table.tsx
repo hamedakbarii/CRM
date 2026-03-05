@@ -24,11 +24,20 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
+      width: 250,
+    },
+    {
+      key: "contractName",
+      dataIndex: "contractName",
+      title: "قرارداد",
+      width: 250,
+      render: (v) => (v ? <PopoverCol title={v} maxLengthValue={50} /> : "-"),
     },
     {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
+      width: 250,
       render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
     },
   ];

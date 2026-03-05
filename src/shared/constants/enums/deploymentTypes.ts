@@ -3,16 +3,16 @@ enum DeploymentTypes {
   /**
    * حضوری
    */
-  InPerson,
+  OnSite,
   /**
    * غیر حضوری
    */
-  OnCall,
+  Remote,
 }
 
 const DeploymentTypesLabel = {
-  [DeploymentTypes.InPerson]: "حضوری",
-  [DeploymentTypes.OnCall]: "غیر حضوری",
+  [DeploymentTypes.OnSite]: "حضوری",
+  [DeploymentTypes.Remote]: "غیر حضوری",
 } as const;
 
 type IDeploymentTypesLabel = (typeof DeploymentTypesLabel)[DeploymentTypes];

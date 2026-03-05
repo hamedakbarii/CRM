@@ -9,6 +9,7 @@ export interface ICtxValue {
 
 interface IStates {
   isLoading: boolean;
+  taskBoardId: number;
   taskBoardContributersList: IGetTaskBoardContributersResponse | null;
   selectedTaskBoardContributer:
     | IGetTaskBoardContributersResponse["list"][number]

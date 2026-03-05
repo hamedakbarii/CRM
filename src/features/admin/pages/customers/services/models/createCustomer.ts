@@ -3,7 +3,7 @@ import { CenterDetailsTypes } from "@/shared/constants/enums/centerDetailsTypes"
 import { CenterTypes } from "@/shared/constants/enums/centerTypes";
 import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
 import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
-import { PictureTypes } from "@/shared/constants/enums/pictureTypes";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
@@ -16,12 +16,12 @@ export interface ICreateCustomerBody {
   picture?: {
     picture: string;
     pictureExtension: string;
-    type: PictureTypes;
+    type: FolderFileTypes;
   };
   logo?: {
     picture: string;
     pictureExtension: string;
-    type: PictureTypes;
+    type: FolderFileTypes;
   };
   iranCityId?: number;
   centerName?: string;

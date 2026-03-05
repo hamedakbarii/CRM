@@ -7,12 +7,12 @@ enum ServerTypes {
   /**
    * محلی
    */
-  Local,
+  OnPremises,
 }
 
 const ServerTypesLabel = {
   [ServerTypes.Cloud]: "ابری",
-  [ServerTypes.Local]: "محلی",
+  [ServerTypes.OnPremises]: "محلی",
 } as const;
 
 type IServerTypesLabel = (typeof ServerTypesLabel)[ServerTypes];

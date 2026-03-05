@@ -16,9 +16,9 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedTicket },
-    actions: { setSelectedTicket },
-    handlers: { getTicketsList },
+    states: { isLoading, selectedTicket, ticket },
+    actions: { setSelectedTicket, setTicket },
+    handlers: { getTicketsList, getTicketById },
   } = useTicketsCtx();
 
   const [actions, setActions] = useState({
@@ -63,7 +63,10 @@ export const Actions = () => {
         />
       ),
       onClick: () => {
+        if (!selectedTicket) return;
+
         setActions((prev) => ({ ...prev, edit: true }));
+        getTicketById(selectedTicket.id);
       },
       disabled: !selectedTicket || isLoading,
     },
@@ -116,7 +119,7 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && selectedTicket && (
+      {actions.edit && ticket && (
         <EditTicket
           onClose={() => {
             setActions((prev) => ({
@@ -124,6 +127,7 @@ export const Actions = () => {
               edit: false,
             }));
             setSelectedTicket(null);
+            setTicket(null);
           }}
         />
       )}

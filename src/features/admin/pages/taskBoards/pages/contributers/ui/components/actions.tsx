@@ -15,7 +15,7 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedTaskBoardContributer },
+    states: { isLoading, selectedTaskBoardContributer, taskBoardId },
     actions: { setSelectedTaskBoardContributer },
     handlers: { getTaskBoardContributersList },
   } = useTaskBoardContributersCtx();
@@ -96,6 +96,7 @@ export const Actions = () => {
 
       {actions.modify && (
         <ModifyTaskBoardContributer
+          taskBoardId={taskBoardId}
           onClose={() =>
             setActions((prev) => ({
               ...prev,

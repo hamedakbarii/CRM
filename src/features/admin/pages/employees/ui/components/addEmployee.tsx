@@ -7,7 +7,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { getUsersSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createEmployee } from "../../services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -37,7 +36,6 @@ const positionOptions = Object.entries(JobPosition)
   }));
 
 export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
-  const { userInfo } = useAppSelector((s) => s.user);
   const {
     control,
     formState: { errors },
@@ -91,12 +89,10 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo) return null;
-
       const { message } = await createEmployee(
         {
           position: values.jobPosition,
-          userId: userInfo.userId,
+          userId: values.user.value,
         },
         {
           signal,

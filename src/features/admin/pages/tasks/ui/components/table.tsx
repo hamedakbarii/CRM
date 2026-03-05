@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
@@ -15,8 +16,10 @@ import {
   TaskStatusColor,
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
+import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
 export const Table = () => {
+  const location = useLocation();
   const {
     states: { isLoading, tasksList, selectedTask, pageNumber, pageSize },
     actions: { setPageNumber, setPageSize, setSelectedTask },
@@ -24,8 +27,8 @@ export const Table = () => {
   } = useTasksCtx();
 
   useEffect(() => {
-    getTasksList({});
-  }, [pageNumber, pageSize]);
+    if (location.pathname === AdminRoutes.Tasks) getTasksList({});
+  }, [pageNumber, pageSize, location.pathname]);
 
   const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
@@ -76,7 +79,7 @@ export const Table = () => {
     {
       key: "dueDate",
       dataIndex: "dueDate",
-      title: "تاریخ انجام",
+      title: "ددلاین",
       width: 120,
       render: (v) => ToShamsiDate(v),
     },

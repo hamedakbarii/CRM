@@ -12,6 +12,7 @@ import {
 } from "@/shared/services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -20,30 +21,41 @@ import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePickerUI";
-
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { TimePickerUI } from "@/shared/ui/timePickerUI";
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
 import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
-  ActivityRecurrence,
-  ActivityRecurrenceLabel,
-} from "@/shared/constants/enums/activityRecurrence";
-import {
   ActivityType,
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
+import {
+  ActivityCallStatus,
+  ActivityCallStatusLabel,
+} from "@/shared/constants/enums/activityCallStatus";
+import {
+  ActivityPriorityLevel,
+  ActivityPriorityLevelLabel,
+} from "@/shared/constants/enums/activityPriorityLevel";
 
 interface EditCustomerActivityProps {
   onClose: () => void;
 }
 
-const activityRecurrenceOptions = Object.entries(ActivityRecurrence)
+const activityCallStatusOptions = Object.entries(ActivityCallStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
-    label: ActivityRecurrenceLabel[v as ActivityRecurrence],
-    value: v as ActivityRecurrence,
+    label: ActivityCallStatusLabel[v as ActivityCallStatus],
+    value: v as ActivityCallStatus,
+  }));
+const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: ActivityPriorityLevelLabel[v as ActivityPriorityLevel],
+    value: v as ActivityPriorityLevel,
   }));
 const activityTypeOptions = Object.entries(ActivityType)
   .filter(([, v]) => typeof v === "number")
@@ -73,12 +85,21 @@ export const EditCustomerActivity = ({
     reset,
   } = useForm<IForm>({
     defaultValues: {
+      title: customerActivity ? customerActivity.title : "",
       employee: {
         label: selectedCustomerActivity?.employeeFullName ?? "",
-        value: employeeId ?? customerActivity?.employeeId,
+        value: employeeId ?? customerActivity?.employeeId ?? 0,
       },
-      activityRecurrence:
-        customerActivity?.recurrence ?? ActivityRecurrence.Daily,
+      callStatus:
+        customerActivity?.callStatus ?? ActivityCallStatus.NotCompleted,
+      priorityLevel:
+        customerActivity?.priorityLevel ?? ActivityPriorityLevel.Low,
+      completionHour: customerActivity
+        ? moment(customerActivity.completionHour, "HH:mm")
+        : moment(new Date()),
+      reminderHour: customerActivity
+        ? moment(customerActivity.reminderHour, "HH:mm")
+        : moment(new Date()),
       activityType: customerActivity?.type ?? ActivityType.Call,
       supportContract: {
         label: selectedCustomerActivity?.contractSupport.contractName ?? "",
@@ -86,6 +107,12 @@ export const EditCustomerActivity = ({
       },
       scheduledAt: customerActivity
         ? convertISOToDayValue(customerActivity.scheduledAt)
+        : null,
+      completionTime: customerActivity
+        ? convertISOToDayValue(customerActivity.completionTime)
+        : null,
+      reminderDate: customerActivity
+        ? convertISOToDayValue(customerActivity.reminderDate)
         : null,
       description: customerActivity?.description ?? "",
     },
@@ -163,10 +190,20 @@ export const EditCustomerActivity = ({
     async (values: IForm, { signal }) => {
       if (!values.scheduledAt || !customerActivity) return;
 
-      const date = values.scheduledAt;
+      const scheduleDateObj = values.scheduledAt;
+      const completionDateObj = values.scheduledAt;
+      const reminderDateObj = values.scheduledAt;
 
       const scheduledAt = moment(
-        `${date.year}/${date.month}/${date.day}`,
+        `${scheduleDateObj.year}/${scheduleDateObj.month}/${scheduleDateObj.day}`,
+        "jYYYY/jMM/jDD"
+      ).toISOString();
+      const completionTime = moment(
+        `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
+        "jYYYY/jMM/jDD"
+      ).toISOString();
+      const reminderDate = moment(
+        `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
         "jYYYY/jMM/jDD"
       ).toISOString();
       const supportContract = values.supportContract;
@@ -174,8 +211,14 @@ export const EditCustomerActivity = ({
       const { message } = await editCustomerActivity(
         {
           id: customerActivity.id,
+          title: values.title,
           employeeId: values.employee.value,
-          recurrence: values.activityRecurrence,
+          callStatus: values.callStatus,
+          completionHour: timeToQueryString(values.completionHour, false),
+          completionTime,
+          priorityLevel: values.priorityLevel,
+          reminderDate,
+          reminderHour: timeToQueryString(values.reminderHour, false),
           scheduledAt,
           type: values.activityType,
           contractSupportId: supportContract
@@ -208,7 +251,7 @@ export const EditCustomerActivity = ({
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
         {!employeeId && (
           <div className="!space-y-1">
@@ -228,6 +271,16 @@ export const EditCustomerActivity = ({
             />
           </div>
         )}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="عنوان" />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -251,16 +304,37 @@ export const EditCustomerActivity = ({
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="activityRecurrence"
+            name="callStatus"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="تکرار فعالیت"
-                selectOption={activityRecurrenceOptions}
+                label="وضعیت تماس"
+                selectOption={activityCallStatusOptions}
                 value={
-                  activityRecurrenceOptions.find(
+                  activityCallStatusOptions.find(
+                    (o) => o.value === field.value
+                  ) || null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="priorityLevel"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="سطح اولویت"
+                selectOption={activityPriorityLevelOptions}
+                value={
+                  activityPriorityLevelOptions.find(
                     (o) => o.value === field.value
                   ) || null
                 }
@@ -298,6 +372,72 @@ export const EditCustomerActivity = ({
                 label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="completionTime"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ اتمام"
+                mode="single"
+                minimummDate={today}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="completionHour"
+            errors={errors}
+            renderField={(field) => (
+              <TimePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ اتمام"
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="reminderDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ یادآوری"
+                mode="single"
+                minimummDate={today}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="reminderHour"
+            errors={errors}
+            renderField={(field) => (
+              <TimePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ اتمام"
+                required
               />
             )}
           />

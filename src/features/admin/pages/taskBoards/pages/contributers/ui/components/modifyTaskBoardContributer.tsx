@@ -1,6 +1,5 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -9,23 +8,24 @@ import { createTaskBoardContributer } from "../../services";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { FormField } from "@/shared/ui/formField";
+import { EmployeesList } from "@/shared/modules/employeesList";
 
 import { useTaskBoardContributersCtx } from "../context/hooks";
 
 import { ModifyContributersSchema } from "../../schema";
-import { FormField } from "@/shared/ui/formField";
-import { EmployeesList } from "@/shared/modules/employeesList";
 
 interface ModifyTaskBoardContributerProps {
+  taskBoardId: number;
   onClose: () => void;
 }
 
 type IForm = z.infer<typeof ModifyContributersSchema>;
 
 export const ModifyTaskBoardContributer = ({
+  taskBoardId,
   onClose,
 }: ModifyTaskBoardContributerProps) => {
-  const { taskBoardId } = useParams<{ taskBoardId: string }>();
   const {
     states: { taskBoardContributersList },
     handlers: { getTaskBoardContributersList },
@@ -56,7 +56,7 @@ export const ModifyTaskBoardContributer = ({
       const { message } = await createTaskBoardContributer(
         {
           employeeId: values.employeeIds,
-          taskBoardId: Number(taskBoardId),
+          taskBoardId,
         },
         {
           signal,

@@ -7,12 +7,7 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import {
-  matchRoutes,
-  NavLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { matchRoutes, NavLink, useLocation } from "react-router-dom";
 import {
   closestCenter,
   DndContext,
@@ -55,10 +50,10 @@ interface ICachedView {
 
 function AdminLayout() {
   const location = useLocation();
-  const navigate = useNavigate();
   const {
     states: { tabItems },
     actions: { setTabItems },
+    handlers: { onNavigate, onCloseTab },
   } = useAdminLayoutCtx();
 
   const sensors = useSensors(useSensor(PointerSensor));
@@ -81,38 +76,17 @@ function AdminLayout() {
   };
 
   const handleBeforeNavigate = (item: IBasicSubMenu) => {
-    if (item.path) {
-      const isExist = tabItems.some((i) => i.path === item.path);
+    if (!item.path) return;
 
-      if (isExist) return;
-
-      setTabItems((prev) => [
-        ...prev,
-        {
-          title: item.subTitle,
-          path: item.path!,
-        },
-      ]);
-    }
+    onNavigate({
+      title: item.subTitle,
+      path: item.path,
+    });
   };
 
   const handleTabClose = (tab: ITabItems) => {
-    const list = tabItems.filter((item) => item.path !== tab.path);
-
-    setTabItems(list);
-
     setCache((prev) => prev.filter((c) => c.path !== `/${tab.path}`));
-    const isActive = location.pathname === tab.path;
-
-    if (isActive) {
-      const lastTab = list.at(-1);
-
-      if (lastTab) {
-        navigate(`/${lastTab.path}`);
-      } else {
-        navigate("/");
-      }
-    }
+    onCloseTab(tab.path);
   };
 
   const handleMenuClick = (item: IBasicMenu) => {
@@ -209,13 +183,14 @@ function AdminLayout() {
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
   return (
-    <Box sx={{ display: "flex" }} className="superAdminMainContainer">
+    <Box sx={{ display: "flex" }}>
       <AppBar
         position="fixed"
         className="!bg-primary-dark"
         color="default"
         sx={{
           zIndex: (theme) => theme.zIndex.drawer - 1,
+          boxShadow: "none",
         }}
       >
         <Toolbar className="flex flex-1 justify-between items-center">
