@@ -11,6 +11,8 @@ interface IGetTaskResponse {
   taskBoardName: string;
   createDate: string;
   dueDate: string;
+  employeeId: number;
+  employeeName: string;
   lables: {
     id: number;
     name: string;
@@ -18,6 +20,9 @@ interface IGetTaskResponse {
   customers: {
     id: number;
     name: string;
+  }[];
+  files: {
+    picture: string;
   }[];
 }
 

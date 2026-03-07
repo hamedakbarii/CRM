@@ -1,0 +1,8 @@
+.DatePicker {
+  z-index: unset !important;
+}
+
+.DatePicker__calendarContainer {
+  z-index: unset !important;
+  z-index: 100 !important;
+}

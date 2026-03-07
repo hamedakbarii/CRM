@@ -2,6 +2,7 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editCustomer } from "../../services";
@@ -20,17 +21,9 @@ import { SmsInfo } from "./smsInfo";
 
 import { AddCustomerSchema } from "../../schema";
 import { ITabChildren } from "@/shared/ui/tabUI";
-import { useState } from "react";
 import { AccountType } from "@/shared/constants/enums/accountType";
-import { CenterTypes } from "@/shared/constants/enums/centerTypes";
-import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
-import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
-import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
-import { ServerTypes } from "@/shared/constants/enums/serverTypes";
-import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
-import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
-import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 
 interface EditCustomerProps {
   onClose: () => void;
@@ -75,13 +68,13 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       picture: customer?.picture ?? null,
       logo: customer?.logo ?? null,
       accountType: customer?.accountType ?? AccountType.None,
-      centerType: customer?.centerType ?? CenterTypes.MedicalOffice,
-      departmentType: customer?.departmentType ?? DepartmentTypes.Emergency,
-      deploymentType: customer?.deploymentType ?? DeploymentTypes.OnSite,
-      purchaseStatus: customer?.purchaseStatus ?? PurchaseStatus.UnPaid,
-      serverType: customer?.serverType ?? ServerTypes.Cloud,
-      serviceType: customer?.serviceType ?? ServiceTypes.Shared,
-      sofwareStatus: customer?.sofwareStatus ?? SoftwareStatus.DeploymentPhase,
+      centerType: customer?.centerType ?? null,
+      departmentType: customer?.departmentType ?? null,
+      deploymentType: customer?.deploymentType ?? null,
+      purchaseStatus: customer?.purchaseStatus ?? null,
+      serverType: customer?.serverType ?? null,
+      serviceType: customer?.serviceType ?? null,
+      sofwareStatus: customer?.sofwareStatus ?? null,
       posDeviceIPAddress: customer?.posDeviceIPAddress ?? null,
       province:
         customer?.iranProvinceName && customer?.iranProvinceId
@@ -91,14 +84,14 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
         customer?.iranCityName && customer?.iranCityId
           ? { label: customer.iranCityName, value: customer.iranCityId }
           : null,
-      phones: customer?.phones ?? [],
+      phones: customer?.phones ?? null,
       address: customer?.address ?? null,
       centerDetailsType: customer?.centerDetailsType
         ? customer.centerDetailsType.map((t) => ({
             label: CenterDetailsTypesLabel[t],
             value: t,
           }))
-        : [],
+        : null,
       centerName: customer?.centerName ?? null,
       guideName: customer?.guideName ?? null,
       guidePhone: customer?.guidePhone ?? null,
@@ -180,9 +173,9 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
             ? values.centerDetailsType.map((o) => o.value)
             : undefined,
           centerName: values.centerName ?? undefined,
-          centerType: values.centerType,
-          departmentType: values.departmentType,
-          deploymentType: values.deploymentType,
+          centerType: values.centerType ?? undefined,
+          departmentType: values.departmentType ?? undefined,
+          deploymentType: values.deploymentType ?? undefined,
           guideName: values.guideName ?? undefined,
           guidePhone: values.guidePhone ?? undefined,
           iranCityId: values.city?.value,
@@ -191,12 +184,12 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
           psbCompanyName: values.psbCompanyName ?? undefined,
           purchaseDate,
           purchaseStatus: values.purchaseStatus ?? undefined,
-          serverType: values.serverType,
-          serviceType: values.serviceType,
+          serverType: values.serverType ?? undefined,
+          serviceType: values.serviceType ?? undefined,
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          sofwareStatus: values.sofwareStatus,
+          sofwareStatus: values.sofwareStatus ?? undefined,
           terminalNumber: values.terminalNumber ?? undefined,
           uniqId: values.uniqId ?? undefined,
         },

@@ -19,7 +19,7 @@ import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { DatePickerUI } from "@/shared/ui/datePickerUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { TimePickerUI } from "@/shared/ui/timePickerUI";
 
@@ -218,7 +218,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
   return (
     <DialogUI
       open
-      title="افزودن پیغام"
+      title="افزودن فعالیت"
       onClose={handleClose}
       contentClassName="!pb-16 !pt-4"
     >
@@ -226,6 +226,21 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
+        <div className="!space-y-1 sm:col-span-2">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                required
+              />
+            )}
+          />
+        </div>
         {!employeeId && (
           <div className="!space-y-1">
             <FormField
@@ -245,21 +260,6 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
             />
           </div>
         )}
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                label="عنوان"
-                required
-              />
-            )}
-          />
-        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -355,6 +355,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
+                required
               />
             )}
           />
@@ -372,6 +373,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="تاریخ اتمام"
                 mode="single"
                 minimummDate={today}
+                required
               />
             )}
           />
@@ -405,6 +407,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="تاریخ یادآوری"
                 mode="single"
                 minimummDate={today}
+                required
               />
             )}
           />
@@ -438,6 +441,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="متن"
                 multiline
                 minRows={5}
+                required
                 maxContextLength={MAX_CONTENT_LENGTH}
               />
             )}

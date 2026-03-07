@@ -66,7 +66,6 @@ export interface ICustomAutoCompleteProps<TApi, TOption>
   value: TOption | null;
   error?: boolean;
   popupIcon?: ReactNode;
-  requierd?: boolean;
   noOptionsText?: string;
   onChange?: (value: TOption | null) => void;
   filterOptions?: (
@@ -109,7 +108,7 @@ export const AutocompleteUI = <
     validation,
     name,
     popupIcon,
-    requierd,
+    required,
     noOptionsText = "انتخابی وجود ندارد",
     pageSize = 10,
     autoFocus,
@@ -315,7 +314,7 @@ export const AutocompleteUI = <
           name={name}
           label={label}
           error={error}
-          required={requierd}
+          required={required}
           register={register}
           validation={validation}
           inputRef={textFieldRef}

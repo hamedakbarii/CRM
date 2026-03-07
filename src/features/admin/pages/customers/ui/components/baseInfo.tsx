@@ -206,7 +206,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               {...field}
               disabled={disabled}
               label="نوع حساب"
-              requierd
+              required
               selectOption={accountTypeOptions}
               value={
                 accountTypeOptions.find((o) => o.value === field.value) || null

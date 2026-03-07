@@ -53,7 +53,7 @@ export interface IAutoCompleteMultipleProps<TApi, TOption>
   value?: TOption[];
   error?: boolean;
   popupIcon?: ReactNode;
-  requierd?: boolean;
+  required?: boolean;
   noOptionsText?: string;
   limitTags?: number;
   disableCloseOnSelect?: boolean;
@@ -95,7 +95,7 @@ const AutocompleteMultipleUI = <
     validation,
     name,
     popupIcon,
-    requierd,
+    required,
     noOptionsText = "انتخابی وجود ندارد",
     limitTags = 1,
     disableCloseOnSelect = true,
@@ -267,7 +267,7 @@ const AutocompleteMultipleUI = <
           name={name}
           label={label}
           error={error}
-          required={requierd}
+          required={required}
           register={register}
           validation={validation}
           inputRef={textFieldRef}

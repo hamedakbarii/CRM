@@ -55,13 +55,19 @@ const AddCustomerSchema = z.object({
   address: z.string().nullable(),
   guideName: z.string().nullable(),
   guidePhone: z.string().nullable(),
-  sofwareStatus: z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
-  departmentType: z.enum(DepartmentTypes, "نوع بخش را تعیین کنید"),
-  centerType: z.enum(CenterTypes, "نوع مرکز را تعیین کنید"),
-  serviceType: z.enum(ServiceTypes, "نوع سرویس را تعیین کنید"),
-  serverType: z.enum(ServerTypes, "نوع سرور را تعیین کنید"),
-  deploymentType: z.enum(DeploymentTypes, "وضعیت استقرار را تعیین کنید"),
-  purchaseStatus: z.enum(PurchaseStatus, "وضعیت پردخت را تعیین کنید"),
+  sofwareStatus: z
+    .enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید")
+    .nullable(),
+  departmentType: z.enum(DepartmentTypes, "نوع بخش را تعیین کنید").nullable(),
+  centerType: z.enum(CenterTypes, "نوع مرکز را تعیین کنید").nullable(),
+  serviceType: z.enum(ServiceTypes, "نوع سرویس را تعیین کنید").nullable(),
+  serverType: z.enum(ServerTypes, "نوع سرور را تعیین کنید").nullable(),
+  deploymentType: z
+    .enum(DeploymentTypes, "وضعیت استقرار را تعیین کنید")
+    .nullable(),
+  purchaseStatus: z
+    .enum(PurchaseStatus, "وضعیت پردخت را تعیین کنید")
+    .nullable(),
   phones: z.array(z.string()).nullable(),
   centerDetailsType: z
     .array(

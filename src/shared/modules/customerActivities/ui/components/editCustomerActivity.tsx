@@ -20,7 +20,7 @@ import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { DatePickerUI } from "@/shared/ui/datePickerUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { TimePickerUI } from "@/shared/ui/timePickerUI";
 import { useCustomerActivitiesCtx } from "../context/hooks";
@@ -245,7 +245,7 @@ export const EditCustomerActivity = ({
   return (
     <DialogUI
       open
-      title={`ویرایش پیغام ${selectedCustomerActivity?.customerFullName}`}
+      title={`ویرایش فعالیت ${selectedCustomerActivity?.customerFullName}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >
@@ -253,6 +253,16 @@ export const EditCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
+        <div className="!space-y-1 sm:col-span-2">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="عنوان" />
+            )}
+          />
+        </div>
         {!employeeId && (
           <div className="!space-y-1">
             <FormField
@@ -271,16 +281,6 @@ export const EditCustomerActivity = ({
             />
           </div>
         )}
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="عنوان" />
-            )}
-          />
-        </div>
         <div className="!space-y-1">
           <FormField
             control={control}

@@ -12,22 +12,18 @@ const AddTaskSchema = z.object({
     .max(200, `عنوان حداکثر ${(200).toLocaleString("fa-IR")} کلمه‌ای می‌باشد`),
   taskStatus: z.enum(TaskStatus, "وضعیت تسک رو مشخص کنید"),
   priority: z.enum(Priority),
-  taskBoard: z.object({
-    label: z
-      .string("بورد تسک را انتخاب کنید")
-      .min(1, "بورد تسک را انتخاب کنید"),
-    value: z
-      .number("بورد تسک را انتخاب کنید")
-      .min(1, "بورد تسک را انتخاب کنید"),
-  }),
-  dueDate: z.custom<DayValue>(
-    (data) => {
-      return data;
-    },
+  taskBoard: z.object(
     {
-      error: "تاریخ پایان را انتخاب کنید",
-    }
+      label: z
+        .string("بورد تسک را انتخاب کنید")
+        .min(1, "بورد تسک را انتخاب کنید"),
+      value: z
+        .number("بورد تسک را انتخاب کنید")
+        .min(1, "بورد تسک را انتخاب کنید"),
+    },
+    "بورد تسک را انتخاب کنید"
   ),
+  dueDate: z.custom<DayValue>().nullable(),
   description: z.string().nullable(),
   taskLabels: z
     .array(
@@ -44,7 +40,28 @@ const AddTaskSchema = z.object({
         value: z.number("مشتری را انتخاب کنید"),
       })
     )
-    .min(1, "حداقل یک مشتری انتخاب کنید"),
+    .nullable(),
+  employee: z.object(
+    {
+      label: z
+        .string("مشتری را انتخاب کنید")
+        .min(1, "حداقل یک مشتری انتخاب کنید"),
+      value: z
+        .number("مشتری را انتخاب کنید")
+        .min(1, "حداقل یک مشتری انتخاب کنید"),
+    },
+    "حداقل یک مشتری انتخاب کنید"
+  ),
+  files: z
+    .array(
+      z.object({
+        id: z.number(),
+        file: z.string(),
+        fileName:z.string(),
+        fileExtension: z.string(),
+      })
+    )
+    .nullable(),
 });
 
 export { AddTaskSchema, MAX_CONTENT_LENGTH };

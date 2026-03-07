@@ -24,6 +24,7 @@
     "@reduxjs/toolkit": "^2.11.2",
     "@tailwindcss/vite": "^4.2.0",
     "axios": "^1.13.5",
+    "ckeditor4-react": "^5.2.1",
     "jalali-moment": "^3.3.11",
     "lodash": "^4.17.23",
     "lucide-react": "^0.575.0",

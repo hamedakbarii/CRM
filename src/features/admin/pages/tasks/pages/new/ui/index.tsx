@@ -12,7 +12,7 @@ import {
 
 const NewTaskPage = () => {
   return (
-    <Container className="overflow-y-auto">
+    <Container className="overflow-hidden">
       <Breadcrumb
         prevRoutes={[
           {

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { lazy, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { MenuItem, Select } from "@mui/material";
@@ -11,22 +11,27 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editTask } from "../../../../services";
 import {
   getCustomersSelectList,
+  getEmployeeSelectList,
   getTaskBoardSelectList,
   getTaskLabelSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
+import fileHelper from "@/shared/lib/helper/fileHelper";
 
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
-import { DatePickerUI } from "@/shared/ui/datePickerUI";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+const RichTextEditor = lazy(
+  () => import("@/shared/ui/richTextEditor/richTextEditor")
+);
+import { PopoverCol } from "@/shared/ui/popoverCol";
 
-import { AddTaskSchema, MAX_CONTENT_LENGTH } from "../../../../schema";
+import { AddTaskSchema } from "../../../../schema";
 import {
   TaskStatus,
   TaskStatusLabel,
@@ -34,8 +39,12 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
+import { ICONS } from "@/shared/constants/icons";
+import { TaskTypes } from "@/shared/constants/enums/taskType";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -59,6 +68,7 @@ type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const {
+    states: { tabItems },
     handlers: { onCloseTab },
   } = useAdminLayoutCtx();
   const location = useLocation();
@@ -76,20 +86,39 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       dueDate: task ? convertISOToDayValue(task.dueDate) : null,
       taskBoard: task
         ? { label: task.taskBoardName, value: task.taskBoardId }
-        : { label: "", value: 0 },
+        : undefined,
+      employee: task
+        ? { label: task.employeeName, value: task.employeeId }
+        : undefined,
       customers: task
         ? task.customers.map((c) => ({
             label: c.name,
             value: c.id,
           }))
-        : [],
+        : null,
       taskLabels: task
         ? task.lables.map((c) => ({
             label: c.name,
             value: c.id,
           }))
-        : [],
+        : undefined,
       description: task?.description ?? "",
+      files: task
+        ? task.files.map((f, index) => {
+            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
+            const fileName = fileNameWithExtension.substring(
+              0,
+              fileNameWithExtension.indexOf(".")
+            );
+
+            return {
+              id: index,
+              file: f.picture,
+              fileName,
+              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
+            };
+          })
+        : null,
     },
     resolver: zodResolver(AddTaskSchema),
   });
@@ -102,6 +131,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -183,9 +215,43 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     return data;
   };
 
+  const loadEmployeeOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getEmployeeSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.employeeName,
+      value: u.employeeId,
+    }));
+
+    setEmployeeOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const resetForm = () => {
+    reset();
+    clearErrors();
+  };
+
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!task) return null;
+      if (!task || !location.search) return null;
+
+      const type = Number(location.search.slice(1)) as TaskTypes;
+      if (!type) return;
 
       const date = values.dueDate;
       if (!date) return null;
@@ -202,10 +268,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           taskBoardId: values.taskBoard.value,
           taskStatus: values.taskStatus,
           priority: values.priority,
-          dueDate,
+          type,
+          dueDate: dueDate ?? undefined,
+          employeeId: values.employee.value,
           taskLabelId: values.taskLabels.map((l) => l.value),
-          customerIds: values.customers.map((c) => c.value),
+          customerIds: values.customers
+            ? values.customers.map((c) => c.value)
+            : undefined,
           description: values.description ?? undefined,
+          files: values.files
+            ? values.files
+                .filter((f) => !f.file.startsWith("/"))
+                .map((f) => ({
+                  picture: f.file,
+                  pictureExtension: f.fileExtension,
+                  type: FolderFileTypes.Task,
+                }))
+            : undefined,
         },
         { signal }
       );
@@ -217,31 +296,62 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const path = location.pathname;
       onCloseTab(path);
-      reset();
-      clearErrors();
+      resetForm();
     }
   );
 
+  useEffect(() => {
+    if (!task) return;
+
+    const path = `${AdminRoutes.Tasks}/${task.id}`;
+    const exist = Boolean(tabItems.find((t) => t.path === path));
+    if (!exist) resetForm();
+  }, [location.pathname]);
+
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="h-full space-y-3">
-      <div className="!space-y-1 w-full">
-        <FormField
-          control={control}
-          name="title"
-          errors={errors}
-          renderField={(field) => (
-            <div className="flex items-center gap-1.5">
-              <span className="text-sm font-semibold shrink-0">عنوان:</span>
+    <form
+      onSubmit={handleSubmit(onSubmit)}
+      className="h-full pt-1.5 space-y-3 overflow-y-auto"
+    >
+      <div className="flex flex-col md:flex-row gap-4">
+        <div className="!space-y-1 w-full md:max-w-xs">
+          <FormField
+            control={control}
+            name="employee"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                value={field.value ?? null}
+                fullWidth
+                disabled={isPending}
+                label="کاربر"
+                placeholder="user1.."
+                selectOption={employeeOptions}
+                required
+                onLoadMore={loadEmployeeOptions}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1 w-full">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
               <TextFieldUI
                 {...field}
                 disabled={isPending}
+                label="عنوان"
                 placeholder="Task1"
+                required
               />
-            </div>
-          )}
-        />
+            )}
+          />
+        </div>
       </div>
-      <div className="flex flex-1 flex-col lg:flex-row gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-5">
         <div className="!space-y-1 w-full xl:max-w-2xs">
           <FormField
             control={control}
@@ -251,7 +361,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               // TODO: Refactor with SelectUI component
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold">وضعیت:</span>
-                <Select {...field} disabled={isPending} fullWidth size="small">
+                <Select
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  size="small"
+                  required
+                >
                   {taskStatusOptions.map((o) => (
                     <MenuItem key={o.label} value={o.value}>
                       <div className="flex items-center gap-2">
@@ -272,7 +388,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1 w-full xl:max-w-[150px]">
+        <div className="!space-y-1">
           <FormField
             control={control}
             name="priority"
@@ -281,7 +397,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               // TODO: Refactor with SelectUI component
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold">اولویت:</span>
-                <Select {...field} disabled={isPending} fullWidth size="small">
+                <Select
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  size="small"
+                  required
+                >
                   {priorityOptions.map((o) => (
                     <MenuItem key={o.label} value={o.value}>
                       <div className="flex items-center gap-2">
@@ -300,40 +422,37 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             name="taskBoard"
             errors={errors}
             renderField={(field) => (
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold shrink-0">
-                  تسک بورد:
-                </span>
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  placeholder="Front-End"
-                  selectOption={taskBoardOptions}
-                  onLoadMore={loadTaskBoardOptions}
-                />
-              </div>
+              <AutocompleteUI
+                {...field}
+                value={field.value ?? null}
+                disabled={isPending}
+                required
+                fullWidth
+                label="بورد تسک"
+                placeholder="Front-End"
+                selectOption={taskBoardOptions}
+                onLoadMore={loadTaskBoardOptions}
+              />
             )}
           />
         </div>
-
         <div className="!space-y-1 w-full xl:max-w-2xs">
           <FormField
             control={control}
             name="taskLabels"
             errors={errors}
             renderField={(field) => (
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold shrink-0">برچسب:</span>
-                <AutocompleteMultipleUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  placeholder="Front-End"
-                  selectOption={taskLabelOptions}
-                  onLoadMore={loadTaskLabelOptions}
-                />
-              </div>
+              <AutocompleteMultipleUI
+                {...field}
+                value={field.value ?? null}
+                disabled={isPending}
+                fullWidth
+                label="برچسب"
+                placeholder="Front-End"
+                selectOption={taskLabelOptions}
+                onLoadMore={loadTaskLabelOptions}
+                required
+              />
             )}
           />
         </div>
@@ -343,17 +462,16 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             name="customers"
             errors={errors}
             renderField={(field) => (
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold shrink-0">مشتری:</span>
-                <AutocompleteMultipleUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  placeholder="Front-End"
-                  selectOption={customerOptions}
-                  onLoadMore={loadCustomerOptions}
-                />
-              </div>
+              <AutocompleteMultipleUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="مشتری"
+                placeholder="Front-End"
+                value={field.value ?? []}
+                selectOption={customerOptions}
+                onLoadMore={loadCustomerOptions}
+              />
             )}
           />
         </div>
@@ -363,36 +481,111 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             name="dueDate"
             errors={errors}
             renderField={(field) => (
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold shrink-0">ددلاین:</span>
-                <DatePickerUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  placeholder="14..."
-                  mode="single"
-                  minimummDate={today}
-                />
-              </div>
+              <DatePickerUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="ددلاین"
+                mode="single"
+                minimummDate={today}
+              />
             )}
           />
         </div>
       </div>
-      <div className="!space-y-1 w-full">
-        <p className="text-sm font-semibold shrink-0">توضیحات:</p>
+      <div className="space-y-2 h-2/3">
+        <p className="font-semibold">توضیحات:</p>
+        <div className="space-y-2 w-full h-11/12">
+          <FormField
+            control={control}
+            name="description"
+            errors={errors}
+            renderField={(field) => (
+              <RichTextEditor {...field} disabled={isPending} />
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1 flex items-center gap-2">
+        <p className="font-semibold">پیوست:</p>
         <FormField
           control={control}
-          name="description"
+          name="files"
           errors={errors}
           renderField={(field) => (
-            <TextAreaUI
-              {...field}
-              placeholder="توضیح"
-              multiline
-              minRows={25}
-              maxRows={25}
-              maxContextLength={MAX_CONTENT_LENGTH}
-            />
+            <div className="flex items-center gap-2">
+              {field.value?.map((file) => (
+                <div className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2">
+                  <PopoverCol title={file.fileName} maxLengthValue={30} />
+                  <button
+                    onClick={() => {
+                      if (!field.value) return;
+
+                      const newFiles = [...field.value].filter(
+                        (f) => f.id !== file.id
+                      );
+
+                      if (newFiles.length === 0) return field.onChange(null);
+
+                      field.onChange(newFiles);
+                    }}
+                    className="hover:text-rose-400 cursor-pointer"
+                  >
+                    <ICONS.Close className="size-4" />
+                  </button>
+                </div>
+              ))}
+              <div>
+                <input
+                  type="file"
+                  name="file-input"
+                  id="file-input"
+                  className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
+                  onChange={async (e) => {
+                    const acceptedFile = e.target.files?.[0];
+                    if (!acceptedFile) return;
+
+                    const base64 = (
+                      (await fileHelper().toBase64(acceptedFile)) as string
+                    )
+                      .replace("data:image/jpeg;base64,", "")
+                      .replace("data:image/png;base64,", "")
+                      .replace("data:application/pdf;base64,", "");
+
+                    const result: ICustomFile = {
+                      name: acceptedFile.name,
+                      type: acceptedFile.type,
+                      preview: URL.createObjectURL(acceptedFile),
+                      base64,
+                      path: acceptedFile.name,
+                    };
+
+                    const lastItem = field.value
+                      ? field.value.at(-1)
+                      : undefined;
+
+                    const fileArray = field.value ? [...field.value] : [];
+                    const newFile = {
+                      id: lastItem ? lastItem.id + 1 : 1,
+                      fileName: result.name,
+                      file: result.base64,
+                      fileExtension: `.${(
+                        result.path.split(".").pop() || "png"
+                      ).toLocaleLowerCase()}`,
+                    };
+                    fileArray.push(newFile);
+                    field.onChange(fileArray);
+                  }}
+                />
+                <label
+                  className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                  htmlFor="file-input"
+                >
+                  <span>انتخاب فایل</span>
+                </label>
+              </div>
+            </div>
           )}
         />
       </div>

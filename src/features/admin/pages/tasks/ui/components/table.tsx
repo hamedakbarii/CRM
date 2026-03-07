@@ -46,6 +46,13 @@ export const Table = () => {
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
+      key: "employeeName",
+      dataIndex: "employeeName",
+      title: "انجام دهنده",
+      width: 120,
+      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+    },
+    {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
@@ -82,13 +89,6 @@ export const Table = () => {
       title: "ددلاین",
       width: 120,
       render: (v) => ToShamsiDate(v),
-    },
-    {
-      key: "description",
-      dataIndex: "description",
-      title: "توضیحات",
-      width: 250,
-      render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
     },
   ];
 

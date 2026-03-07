@@ -19,7 +19,7 @@ import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
-import { DatePickerUI } from "@/shared/ui/datePickerUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
 
 import { useSupportContractsCtx } from "../context/hooks";
 

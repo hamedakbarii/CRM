@@ -9,6 +9,7 @@ import { globalStore } from "@/app/store";
 import { rtlCache, theme } from "@/app/config/theme.ts";
 
 function App() {
+
   return (
     <CacheProvider value={rtlCache}>
       <ThemeProvider theme={theme}>

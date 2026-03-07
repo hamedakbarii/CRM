@@ -4,7 +4,7 @@ import { useFormContext } from "react-hook-form";
 import { FormField } from "@/shared/ui/formField";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { DatePickerUI } from "@/shared/ui/datePickerUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
 
 import { AddCustomerSchema } from "../../schema";
 import {
@@ -64,6 +64,7 @@ export const ProductInfo = ({ disabled }: ProductInfoProps) => {
               disabled={disabled}
               label="تاریخ خرید نرم افزار"
               mode="single"
+              required
             />
           )}
         />

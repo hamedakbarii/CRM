@@ -2,6 +2,7 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createCustomer } from "../../services";
@@ -19,16 +20,8 @@ import { SmsInfo } from "./smsInfo";
 
 import { AddCustomerSchema } from "../../schema";
 import { ITabChildren } from "@/shared/ui/tabUI";
-import { useState } from "react";
-import { AccountType } from "@/shared/constants/enums/accountType";
-import { CenterTypes } from "@/shared/constants/enums/centerTypes";
-import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
-import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
-import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
-import { ServerTypes } from "@/shared/constants/enums/serverTypes";
-import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
-import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { AccountType } from "@/shared/constants/enums/accountType";
 
 interface AddCustomerProps {
   onClose: () => void;
@@ -58,36 +51,7 @@ const TabKindLabel = {
   [TabKind.ATMInfo]: "اطلاعات درگاه پرداخت",
   [TabKind.SmsInfo]: "اطلاعات پیامک",
 } as const;
-const defaultValues = {
-  name: "",
-  userName: "",
-  picture: null,
-  logo: null,
-  accountType: AccountType.None,
-  centerType: CenterTypes.MedicalOffice,
-  departmentType: DepartmentTypes.Emergency,
-  deploymentType: DeploymentTypes.OnSite,
-  purchaseStatus: PurchaseStatus.UnPaid,
-  serverType: ServerTypes.Cloud,
-  serviceType: ServiceTypes.Shared,
-  sofwareStatus: SoftwareStatus.DeploymentPhase,
-  posDeviceIPAddress: null,
-  province: null,
-  city: null,
-  phones: [],
-  address: null,
-  centerDetailsType: [],
-  centerName: null,
-  guideName: null,
-  guidePhone: null,
-  psbCompanyName: null,
-  purchaseDate: null,
-  smsPassword: null,
-  smsPrivateLineNumber: null,
-  smsUserName: null,
-  terminalNumber: null,
-  uniqId: null,
-};
+// const defaultValues =;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
 
@@ -96,7 +60,36 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
     handlers: { getCustomersList },
   } = useCustomersCtx();
   const form = useForm<IForm>({
-    defaultValues,
+    defaultValues: {
+      name: "",
+      userName: "",
+      picture: null,
+      logo: null,
+      accountType: AccountType.None,
+      centerType: null,
+      departmentType: null,
+      deploymentType: null,
+      purchaseStatus: null,
+      serverType: null,
+      serviceType: null,
+      sofwareStatus: null,
+      posDeviceIPAddress: null,
+      province: null,
+      city: null,
+      phones: null,
+      address: null,
+      centerDetailsType: null,
+      centerName: null,
+      guideName: null,
+      guidePhone: null,
+      psbCompanyName: null,
+      purchaseDate: null,
+      smsPassword: null,
+      smsPrivateLineNumber: null,
+      smsUserName: null,
+      terminalNumber: null,
+      uniqId: null,
+    },
     resolver: zodResolver(AddCustomerSchema),
   });
 
@@ -162,9 +155,9 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
             ? values.centerDetailsType.map((o) => o.value)
             : undefined,
           centerName: values.centerName ?? undefined,
-          centerType: values.centerType,
-          departmentType: values.departmentType,
-          deploymentType: values.deploymentType,
+          centerType: values.centerType ?? undefined,
+          departmentType: values.departmentType ?? undefined,
+          deploymentType: values.deploymentType ?? undefined,
           guideName: values.guideName ?? undefined,
           guidePhone: values.guidePhone ?? undefined,
           iranCityId: values.city?.value,
@@ -173,12 +166,12 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
           psbCompanyName: values.psbCompanyName ?? undefined,
           purchaseDate,
           purchaseStatus: values.purchaseStatus ?? undefined,
-          serverType: values.serverType,
-          serviceType: values.serviceType,
+          serverType: values.serverType ?? undefined,
+          serviceType: values.serviceType ?? undefined,
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          sofwareStatus: values.sofwareStatus,
+          sofwareStatus: values.sofwareStatus ?? undefined,
           terminalNumber: values.terminalNumber ?? undefined,
           uniqId: values.uniqId ?? undefined,
         },

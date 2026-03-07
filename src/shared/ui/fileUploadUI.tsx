@@ -88,7 +88,7 @@ export const FileUploadUI = ({
       {value ? (
         <div
           className={cn(
-            "relative w-full h-full",
+            "relative size-full",
             fileWrapperClassName,
             fullWidth && "w-full"
           )}
@@ -97,17 +97,17 @@ export const FileUploadUI = ({
             <iframe
               src={value.preview}
               title={value.name}
-              className={cn("w-full h-full rounded-md", imageClassName)}
+              className={cn("size-full rounded-md", imageClassName)}
             />
           ) : (
             <div
               className={cn(
-                "relative w-36 h-36 rounded-full border-2 border-dashed border-gray-500 shadow-lg overflow-hidden",
+                "relative size-36 rounded-full border-2 border-dashed border-gray-500 shadow-lg overflow-hidden",
                 imageClassName
               )}
             >
               {disabled && (
-                <div className="w-full h-full absolute inset-0 bg-gray-200/80 z-10" />
+                <div className="size-full absolute inset-0 bg-gray-200/80 z-10" />
               )}
 
               {isValueFile ? (
@@ -126,10 +126,10 @@ export const FileUploadUI = ({
           <button
             disabled={disabled}
             type="button"
-            className="w-7 h-7 cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-[#a8afbb] disabled:hover:text-[#a8afbb] border border-gray-400 text-gray-400 bg-primary-400 rounded-full flex justify-center items-center absolute -top-2 right-0 z-10 bg-white hover:bg-rose-500 hover:text-white transition-colors"
+            className="size-7 cursor-pointer disabled:cursor-not-allowed disabled:bg-gray-300 disabled:text-[#a8afbb] disabled:hover:text-[#a8afbb] border border-gray-400 text-gray-400 bg-primary-400 rounded-full flex justify-center items-center absolute -top-2 right-0 z-10 bg-white hover:bg-rose-500 hover:text-white transition-colors"
             onClick={removeFile}
           >
-            <ICONS.Close className="w-5 h-5" />
+            <ICONS.Close className="size-5" />
           </button>
 
           {showFileName && (

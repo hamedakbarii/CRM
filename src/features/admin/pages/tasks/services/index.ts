@@ -5,6 +5,8 @@ import { IGetTasksParams, IGetTasksResponse } from "./models/getTasks";
 import { ICreateTaskBody } from "./models/createTask";
 import { IGetTaskResponse } from "./models/getTask";
 import { IEditTaskBody } from "./models/editTask";
+import { IAttachFileBody } from "./models/attachFile";
+import { IDeleteAttachedFileBody } from "./models/deleteAttachedFile";
 
 const getTasks = async (
   params: IGetTasksParams,
@@ -52,4 +54,34 @@ const deleteTask = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
-export { getTasks, getTask, createTask, editTask, deleteTask };
+const attachFile = async (
+  body: IAttachFileBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.post<IResBase<null>>(
+    `V1/Task/${body.taskId}/File`,
+    config
+  );
+  return res.data;
+};
+
+const deleteAttachedFile = async (
+  body: IDeleteAttachedFileBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.delete(
+    `V1/Task/${body.taskId}/${body.fileId}`,
+    config
+  );
+  return res.data;
+};
+
+export {
+  getTasks,
+  getTask,
+  createTask,
+  editTask,
+  deleteTask,
+  attachFile,
+  deleteAttachedFile,
+};

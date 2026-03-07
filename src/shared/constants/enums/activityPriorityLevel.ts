@@ -11,12 +11,17 @@ enum ActivityPriorityLevel {
    * زیاد
    */
   High,
+  /**
+   * حیاتی
+   */
+  Critical,
 }
 
 const ActivityPriorityLevelLabel = {
   [ActivityPriorityLevel.Low]: "کم",
   [ActivityPriorityLevel.Medium]: "متوسط",
   [ActivityPriorityLevel.High]: "زیاد",
+  [ActivityPriorityLevel.Critical]: "حیاتی",
 };
 
 type IActivityPriorityLevelLabel =

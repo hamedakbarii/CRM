@@ -119,6 +119,8 @@ import {
   Workflow,
   PaintBucket,
   DropletOff,
+  Bug,
+  AnvilIcon
 } from "lucide-react";
 
 export const ICONS = {
@@ -242,4 +244,6 @@ export const ICONS = {
   Task: Workflow,
   PaintBucket,
   NoColor: DropletOff,
+  Bug,
+  Feature:AnvilIcon
 };
