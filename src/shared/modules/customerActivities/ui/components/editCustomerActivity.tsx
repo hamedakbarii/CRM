@@ -248,6 +248,7 @@ export const EditCustomerActivity = ({
       title={`ویرایش فعالیت ${selectedCustomerActivity?.customerFullName}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
+      fullScreen
     >
       <form
         onSubmit={handleSubmit(onSubmit)}

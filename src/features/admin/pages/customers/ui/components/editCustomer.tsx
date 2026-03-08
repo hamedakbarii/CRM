@@ -24,6 +24,7 @@ import { ITabChildren } from "@/shared/ui/tabUI";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
+import { SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 
 interface EditCustomerProps {
   onClose: () => void;
@@ -74,7 +75,12 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       purchaseStatus: customer?.purchaseStatus ?? null,
       serverType: customer?.serverType ?? null,
       serviceType: customer?.serviceType ?? null,
-      sofwareStatus: customer?.sofwareStatus ?? null,
+      sofwareStatus: customer?.softwareStatus
+        ? customer.softwareStatus.map((item) => ({
+            label: SoftwareStatusLabel[item.softwareStatus],
+            value: item.softwareStatus,
+          }))
+        : [],
       posDeviceIPAddress: customer?.posDeviceIPAddress ?? null,
       province:
         customer?.iranProvinceName && customer?.iranProvinceId
@@ -104,6 +110,27 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       smsUserName: customer?.smsUserName ?? null,
       terminalNumber: customer?.terminalNumber ?? null,
       uniqId: customer?.uniqId ?? null,
+      managementFollowUp: customer?.managementFollowUp ?? undefined,
+      status: customer?.status ?? undefined,
+      nationalId: customer?.nationalId ?? undefined,
+      registrationNumber: customer?.registrationNumber ?? undefined,
+      files: customer
+        ? customer.files?.map((f, index) => {
+            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
+            const fileName = fileNameWithExtension.substring(
+              0,
+              fileNameWithExtension.indexOf(".")
+            );
+
+            return {
+              id: index,
+              file: f.picture,
+              fileName,
+              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
+            };
+          })
+        : null,
+      password: "",
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -189,9 +216,25 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          sofwareStatus: values.sofwareStatus ?? undefined,
+          softwareStatusList: values.sofwareStatus.map((item) => ({
+            softwareStatus: item.value,
+            id: item.value,
+          })),
           terminalNumber: values.terminalNumber ?? undefined,
           uniqId: values.uniqId ?? undefined,
+          password: values.password ? values.password : undefined,
+          managementFollowUp: values.managementFollowUp,
+          status: values.status,
+          nationalId: values.nationalId ?? undefined,
+          registrationNumber: values.registrationNumber ?? undefined,
+          files: values.files
+            ? values.files.map((f) => ({
+                picture: f.file,
+                pictureExtension: f.fileExtension,
+                type: FolderFileTypes.User,
+                pictureType: FolderFileTypes.User,
+              }))
+            : undefined,
         },
         {
           signal,

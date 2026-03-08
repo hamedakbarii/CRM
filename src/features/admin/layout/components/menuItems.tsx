@@ -58,12 +58,6 @@ const menuItems: IBasicMenu[] = [
       },
       {
         id: 2,
-        subTitle: AdminRoutesLabel[AdminRoutes.Employees],
-        path: AdminRoutes.Employees,
-        show: true,
-      },
-      {
-        id: 3,
         subTitle: AdminRoutesLabel[AdminRoutes.Customers],
         path: AdminRoutes.Customers,
         show: true,

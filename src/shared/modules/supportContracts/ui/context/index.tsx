@@ -1,5 +1,4 @@
 import { createContext, useState } from "react";
-import { useParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getSupportContract, getSupportContracts } from "../../services";
@@ -8,14 +7,17 @@ import { ICtxValue } from "./interface";
 import { IGetSupportContractsResponse } from "../../services/models/getSupportContracts";
 import { IGetSupportContractResponse } from "../../services/models/getSupportContract";
 
+interface SupportContractsProviderProps {
+  customerId: number;
+  children: React.ReactNode;
+}
+
 const SupportContractsContext = createContext<ICtxValue | null>(null);
 
 const SupportContractsProvider = ({
+  customerId,
   children,
-}: {
-  children: React.ReactNode;
-}) => {
-  const { customerId } = useParams<{ customerId: string }>();
+}: SupportContractsProviderProps) => {
   const [supportContractsList, setSupportContractsList] =
     useState<IGetSupportContractsResponse | null>(null);
   const [supportContract, setSupportContract] =
@@ -84,6 +86,7 @@ const SupportContractsProvider = ({
       isLoading,
       supportContractsList,
       supportContract,
+      customerId,
       selectedSupportContract,
       pageNumber,
       pageSize,

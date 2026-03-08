@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { lazy, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { MenuItem, Select } from "@mui/material";
@@ -25,9 +25,7 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
-const RichTextEditor = lazy(
-  () => import("@/shared/ui/richTextEditor/richTextEditor")
-);
+import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { AddTaskSchema } from "../../../../schema";
@@ -440,7 +438,7 @@ const CreateTaskForm = () => {
                 {...field}
                 disabled={isPending}
                 fullWidth
-                label="ددلاین"
+                label="تاریخ سر رسید"
                 mode="single"
                 minimummDate={today}
               />
@@ -471,7 +469,10 @@ const CreateTaskForm = () => {
           renderField={(field) => (
             <div className="flex items-center gap-2">
               {field.value?.map((file) => (
-                <div className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2">
+                <div
+                  key={file.id}
+                  className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
+                >
                   <PopoverCol title={file.fileName} maxLengthValue={30} />
                   <button
                     onClick={() => {

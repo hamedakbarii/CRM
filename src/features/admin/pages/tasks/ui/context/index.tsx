@@ -7,6 +7,13 @@ import { ICtxValue } from "./interface";
 import { IGetTasksResponse } from "../../services/models/getTasks";
 import { IGetTaskResponse } from "../../services/models/getTask";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
+import moment from "jalali-moment";
+import { IPriorityLabel, Priority } from "@/shared/constants/enums/priority";
+import {
+  ITaskStatusLabel,
+  TaskStatus,
+} from "@/shared/constants/enums/taskStatus";
 
 const TasksContext = createContext<ICtxValue | null>(null);
 
@@ -23,6 +30,23 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     string,
     number
   > | null>(null);
+  const [employee, setEmployee] = useState<IAutoCompleteUIOptions<
+    string,
+    number
+  > | null>(null);
+  const [user, setUser] = useState<IAutoCompleteUIOptions<
+    string,
+    number
+  > | null>(null);
+  const [dueDate, setDueDate] = useState<DayValue>(null);
+  const [priority, setPriority] = useState<IAutoCompleteUIOptions<
+    IPriorityLabel,
+    Priority
+  > | null>(null);
+  const [taskStatus, setTaskStatus] = useState<IAutoCompleteUIOptions<
+    ITaskStatusLabel,
+    TaskStatus
+  > | null>(null);
 
   const { isPending: isGetTasksListLoading, onSubmit: getTasksList } =
     useAbortableCall(
@@ -32,9 +56,21 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         if (reset) {
           setName("");
           setTaskBoard(null);
+          setEmployee(null);
+          setUser(null);
+          setDueDate(null);
+          setPriority(null);
+          setTaskStatus(null);
           setPageNumber(1);
           setPageSize(25);
         }
+
+        const DueDate = dueDate
+          ? moment(
+              `${dueDate.year}/${dueDate.month}/${dueDate.day}`,
+              "jYYYY/jMM/jDD"
+            ).format("YYYY-M-D")
+          : undefined;
 
         setSelectedTask(null);
 
@@ -44,6 +80,23 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
             TaskBoardId: !reset
               ? taskBoard
                 ? taskBoard.value
+                : undefined
+              : undefined,
+            CreatedById: !reset ? (user ? user.value : undefined) : undefined,
+            DueDate,
+            EmployeeId: !reset
+              ? employee
+                ? employee.value
+                : undefined
+              : undefined,
+            Priority: !reset
+              ? priority
+                ? priority.value
+                : undefined
+              : undefined,
+            TaskStatus: !reset
+              ? taskStatus
+                ? taskStatus.value
                 : undefined
               : undefined,
             PageNumber: !reset ? pageNumber : 1,
@@ -87,6 +140,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize,
       name,
       taskBoard,
+      employee,
+      user,
+      dueDate,
+      priority,
+      taskStatus,
     },
     actions: {
       setTask,
@@ -95,6 +153,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       setPageSize,
       setName,
       setTaskBoard,
+      setEmployee,
+      setUser,
+      setDueDate,
+      setPriority,
+      setTaskStatus,
     },
     handlers: {
       getTasksList,

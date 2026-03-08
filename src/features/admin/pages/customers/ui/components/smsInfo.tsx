@@ -56,21 +56,6 @@ export const SmsInfo = ({ disabled }: SmsInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
-          name="userName"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI
-              {...field}
-              required
-              disabled={disabled}
-              label="نام کاربری"
-            />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
           name="smsPassword"
           errors={errors}
           renderField={(field) => (

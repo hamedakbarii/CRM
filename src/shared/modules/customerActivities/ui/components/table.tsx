@@ -1,10 +1,18 @@
 import { useEffect } from "react";
+
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { deleteCustomerActivity } from "../../services";
 
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { BadgeUI } from "@/shared/ui/badgeUI";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useCustomerActivitiesCtx } from "../context/hooks";
+import { EditCustomerActivity } from "./editCustomerActivity";
+import toast from "@/shared/ui/toast";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
@@ -16,9 +24,7 @@ import {
   ActivityRecurrence,
   ActivityRecurrenceLabel,
 } from "@/shared/constants/enums/activityRecurrence";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ICONS } from "@/shared/constants/icons";
-import { BadgeUI } from "@/shared/ui/badgeUI";
 
 export const Table = () => {
   const {
@@ -28,10 +34,34 @@ export const Table = () => {
       selectedCustomerActivity,
       pageNumber,
       pageSize,
+      actions,
+      customerActivity,
     },
-    actions: { setPageNumber, setPageSize, setSelectedCustomerActivity },
-    handlers: { getCustomerActivitiesList },
+    actions: {
+      setPageNumber,
+      setPageSize,
+      setSelectedCustomerActivity,
+      setActions,
+      setCustomerActivity,
+    },
+    handlers: { getCustomerActivitiesList, getCustomerActivityById },
   } = useCustomerActivitiesCtx();
+
+  const confirm = useConfirm();
+
+  const handleRemove = async (id: number) => {
+    await confirm({
+      description: "آیا از حذف این فعالیت مطمئنید؟",
+    }).then(async () => {
+      const res = await deleteCustomerActivity(id);
+      if (!res) return;
+
+      const { message } = res;
+      toast.success(message);
+      getCustomerActivitiesList({});
+      setSelectedCustomerActivity(null);
+    });
+  };
 
   useEffect(() => {
     getCustomerActivitiesList({});
@@ -103,6 +133,49 @@ export const Table = () => {
       title: "توضیحات",
       render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
     },
+    {
+      key: "customerActivityId",
+      dataIndex: "customerActivityId",
+      title: "عملیات",
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerActivity(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+                getCustomerActivityById(r.customerActivityId);
+              }}
+            >
+              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
+            </ButtonUI>
+          </TooltipUI>
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerActivity(r);
+                handleRemove(r.customerActivityId);
+              }}
+            >
+              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -123,6 +196,19 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
+
+      {actions.edit && customerActivity && selectedCustomerActivity && (
+        <EditCustomerActivity
+          onClose={() => {
+            setActions((prev) => ({
+              ...prev,
+              edit: false,
+            }));
+            setSelectedCustomerActivity(null);
+            setCustomerActivity(null);
+          }}
+        />
+      )}
     </div>
   );
 };

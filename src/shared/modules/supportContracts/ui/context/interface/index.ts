@@ -13,6 +13,7 @@ interface IStates {
   supportContractsList: IGetSupportContractsResponse | null;
   supportContract: IGetSupportContractResponse | null;
   selectedSupportContract: IGetSupportContractsResponse["list"][number] | null;
+  customerId: number;
   pageNumber: number;
   pageSize: number;
   name: string;

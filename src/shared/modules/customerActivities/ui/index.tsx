@@ -16,7 +16,6 @@ const CustomerActivities = ({
   employeeId,
   withFilter,
 }: CustomerActivitiesProps) => {
-  console.log({ customerId });
   if (withFilter)
     return (
       <CustomerActivitiesProvider

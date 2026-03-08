@@ -35,10 +35,10 @@ const TaskBoardContributersPage = ({
 
   if (isModalable && taskBoardId && onClose) {
     return (
-      <DialogUI open title="مدیریت اعضا" onClose={onClose} fullScreen>
+      <DialogUI open title="مدیریت اعضا" onClose={onClose}>
         <Container>
           <TaskBoardContributersProvider taskBoardId={taskBoardId}>
-            <Grid container spacing={3} className="h-[calc(100vh-140px)]">
+            <Grid container spacing={3}>
               <Grid
                 size={{
                   xs: 12,

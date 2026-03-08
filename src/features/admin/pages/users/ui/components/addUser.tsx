@@ -35,6 +35,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
   } = useForm<IForm>({
     defaultValues: {
       name: "",
+      userName: "",
       email: "",
       password: "",
       phoneNumber: "",
@@ -52,6 +53,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
       const { message } = await createUser(
         {
           name: values.name,
+          userName: values.userName,
           email: values.email,
           password: values.password,
           phoneNumber: values.phoneNumber ?? undefined,
@@ -90,6 +92,16 @@ export const AddUser = ({ onClose }: AddUserProps) => {
             errors={errors}
             renderField={(field) => (
               <TextFieldUI {...field} disabled={isPending} label="نام" />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="userName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
             )}
           />
         </div>

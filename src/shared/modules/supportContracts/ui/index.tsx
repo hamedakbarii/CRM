@@ -6,13 +6,17 @@ import { Table } from "./components/table";
 import { Sidebar } from "./components/sidebar";
 
 interface SupportContractsProps {
+  customerId: number;
   withFilter?: boolean;
 }
 
-const SupportContracts = ({ withFilter }: SupportContractsProps) => {
+const SupportContracts = ({
+  customerId,
+  withFilter,
+}: SupportContractsProps) => {
   if (withFilter)
     return (
-      <SupportContractsProvider>
+      <SupportContractsProvider customerId={customerId}>
         <Grid container spacing={3} className="h-[calc(100vh-140px)]">
           <Grid
             size={{
@@ -38,7 +42,7 @@ const SupportContracts = ({ withFilter }: SupportContractsProps) => {
     );
 
   return (
-    <SupportContractsProvider>
+    <SupportContractsProvider customerId={customerId}>
       <Grid container spacing={3}>
         <Grid
           size={{

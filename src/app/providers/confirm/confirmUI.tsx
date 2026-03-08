@@ -2,6 +2,7 @@ import { createContext, useState, ReactNode, useCallback } from "react";
 
 import { DialogUI } from "../../../shared/ui/dialogUI";
 import { ButtonUI } from "../../../shared/ui/buttonUI";
+import { ICONS } from "@/shared/constants/icons";
 
 interface ConfirmOptions {
   description: string;
@@ -60,16 +61,18 @@ const ConfirmProvider = ({ children }: { children: ReactNode }) => {
     <ConfirmContext.Provider value={{ confirm }}>
       {children}
       <DialogUI open={state.open} onClose={handleClose} maxWidth="sm">
-        <div className="space-y-10 px-2 py-5 pb-3">
-          <p className="text-lg lg:text-base text-justify">
-            {state.description}{" "}
-            {!state.canRollBack ? "(این عملیات غیرقابل بازگشت است.)" : ""}
-          </p>
+        <div className="flex flex-col items-center gap-y-10 px-2 py-5 pb-3">
+          <ICONS.CircleAlert className="size-26 text-amber-500/80" />
+
+          <div className="space-y-5">
+            <p className="text-xl text-justify">{state.description} </p>
+            <p className="text-sm text-center text-slate-500">
+              {!state.canRollBack ? "این عملیات غیرقابل بازگشت است" : ""}
+            </p>
+          </div>
+
           <div className="flex flex-1 gap-2 justify-center">
-            <ButtonUI
-              onClick={handleConfirm}
-              className="!text-base !px-6"
-            >
+            <ButtonUI onClick={handleConfirm} className="!text-base !px-6">
               {state.submitLabel}
             </ButtonUI>
             <ButtonUI

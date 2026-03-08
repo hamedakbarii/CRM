@@ -4,6 +4,10 @@ interface IGetCustomerNoteResponse {
   createdAt: string;
   employeeId: number;
   customerId: number;
+  file?: {
+    picture: string;
+    pictureExtension: string;
+  }[];
 }
 
 export { IGetCustomerNoteResponse };

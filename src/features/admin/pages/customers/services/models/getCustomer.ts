@@ -13,7 +13,6 @@ interface IGetCustomerResponse {
   name: string;
   accountType: AccountType;
   createDate: string;
-  status: boolean;
   userId: number;
   userName: string;
   picture: string | null;
@@ -27,7 +26,6 @@ interface IGetCustomerResponse {
   address?: string;
   guideName?: string;
   guidePhone?: string;
-  sofwareStatus?: SoftwareStatus;
   departmentType?: DepartmentTypes;
   centerType?: CenterTypes;
   serviceType?: ServiceTypes;
@@ -43,6 +41,20 @@ interface IGetCustomerResponse {
   smsPrivateLineNumber?: string;
   smsUserName?: string;
   smsPassword?: string;
+  managementFollowUp: boolean;
+  status: boolean;
+  nationalId?: string;
+  registrationNumber?: string;
+  files: {
+    picture: string;
+    pictureExtension: string;
+  }[];
+  softwareStatus: {
+    id: number;
+    softwareStatus: SoftwareStatus;
+    updateDate: string;
+    updateById: number;
+  }[];
 }
 
 export { IGetCustomerResponse };

@@ -1,49 +1,19 @@
-import { useState } from "react";
-import toast from "@/shared/ui/toast";
-
-import { deleteCustomerActivity } from "../../services";
 import { cn } from "@/shared/lib";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useCustomerActivitiesCtx } from "../context/hooks";
 import { AddCustomerActivity } from "./addCustomerActivity";
-import { EditCustomerActivity } from "./editCustomerActivity";
 
 import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedCustomerActivity, customerActivity },
-    actions: { setSelectedCustomerActivity, setCustomerActivity },
-    handlers: { getCustomerActivitiesList, getCustomerActivityById },
+    states: { isLoading, actions },
+    actions: { setActions },
+    handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
-
-  const [actions, setActions] = useState({
-    add: false,
-    edit: false,
-  });
-  const confirm = useConfirm();
-
-  const handleRemove = async () => {
-    if (!selectedCustomerActivity) return;
-
-    await confirm({
-      description: "آیا از حذف این پیغام مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteCustomerActivity(
-        selectedCustomerActivity.customerActivityId
-      );
-      if (!res) return;
-
-      const { message } = res;
-      toast.success(message);
-      getCustomerActivitiesList({});
-      setSelectedCustomerActivity(null);
-    });
-  };
 
   const actionButtons = [
     {
@@ -53,37 +23,6 @@ export const Actions = () => {
       ),
       onClick: () => setActions((prev) => ({ ...prev, add: true })),
       disabled: isLoading,
-    },
-    {
-      label: "ویرایش",
-      icon: (
-        <ICONS.Edit
-          className={cn(
-            "size-5",
-            selectedCustomerActivity && !isLoading && "text-sky-600"
-          )}
-        />
-      ),
-      onClick: () => {
-        if (!selectedCustomerActivity) return;
-
-        setActions((prev) => ({ ...prev, edit: true }));
-        getCustomerActivityById(selectedCustomerActivity.customerActivityId);
-      },
-      disabled: !selectedCustomerActivity || isLoading,
-    },
-    {
-      label: "حذف",
-      icon: (
-        <ICONS.Remove
-          className={cn(
-            "size-5",
-            selectedCustomerActivity && !isLoading && "text-rose-600 "
-          )}
-        />
-      ),
-      onClick: handleRemove,
-      disabled: !selectedCustomerActivity || isLoading,
     },
     {
       label: "بازنشانی",
@@ -118,19 +57,6 @@ export const Actions = () => {
               add: false,
             }))
           }
-        />
-      )}
-
-      {actions.edit && customerActivity && (
-        <EditCustomerActivity
-          onClose={() => {
-            setActions((prev) => ({
-              ...prev,
-              edit: false,
-            }));
-            setSelectedCustomerActivity(null);
-            setCustomerActivity(null);
-          }}
         />
       )}
     </div>

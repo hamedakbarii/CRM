@@ -87,7 +87,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
       completionTime: null,
       reminderDate: null,
       scheduledAt: null,
-      supportContract: { label: "", value: 0 },
+      supportContract: undefined,
       description: "",
     },
     resolver: zodResolver(AddCustomerActivitySchema),
@@ -221,6 +221,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
       title="افزودن فعالیت"
       onClose={handleClose}
       contentClassName="!pb-16 !pt-4"
+      fullScreen
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -334,10 +335,10 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
+                value={field.value ?? null}
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
-                required
               />
             )}
           />

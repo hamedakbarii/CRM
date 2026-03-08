@@ -12,6 +12,7 @@ import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 export interface ICreateCustomerBody {
   name: string;
   accountType: AccountType;
+  password: string;
   userName: string;
   picture?: {
     picture: string;
@@ -27,9 +28,6 @@ export interface ICreateCustomerBody {
   centerName?: string;
   uniqId?: string;
   address?: string;
-  guideName?: string;
-  guidePhone?: string;
-  sofwareStatus?: SoftwareStatus;
   departmentType?: DepartmentTypes;
   centerType?: CenterTypes;
   serviceType?: ServiceTypes;
@@ -45,4 +43,17 @@ export interface ICreateCustomerBody {
   smsPrivateLineNumber?: string;
   smsUserName?: string;
   smsPassword?: string;
+  managementFollowUp: boolean;
+  status: boolean;
+  nationalId?: string;
+  registrationNumber?: string;
+  files?: {
+    picture: string;
+    pictureExtension: string;
+    type: FolderFileTypes;
+    pictureType: number;
+  }[];
+  guideName?: string;
+  guidePhone?: string;
+  softwareStatus: { softwareStatus: SoftwareStatus }[];
 }

@@ -7,6 +7,10 @@ const AddCustomerNoteSchema = z.object({
     label: z.string("مشتری را انتخاب کنید").min(1, "مشتری را انتخاب کنید"),
     value: z.number("مشتری را انتخاب کنید").min(1, "مشتری را انتخاب کنید"),
   }),
+  employee: z.object({
+    label: z.string("کارمند را انتخاب کنید").min(1, "کارمند را انتخاب کنید"),
+    value: z.number("کارمند را انتخاب کنید").min(1, "کارمند را انتخاب کنید"),
+  }),
   content: z
     .string("یادداشت را وارد کنید")
     .min(1, "یادداشت را وارد کنید")
@@ -16,6 +20,16 @@ const AddCustomerNoteSchema = z.object({
         "fa-IR"
       )} کلمه است`
     ),
+  files: z
+    .array(
+      z.object({
+        id: z.number(),
+        file: z.string(),
+        fileName: z.string(),
+        fileExtension: z.string(),
+      })
+    )
+    .nullable(),
 });
 
 export { AddCustomerNoteSchema, MAX_CONTENT_LENGTH };

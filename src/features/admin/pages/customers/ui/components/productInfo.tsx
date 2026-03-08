@@ -1,6 +1,8 @@
 import { z } from "zod";
 import { useFormContext } from "react-hook-form";
 
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+
 import { FormField } from "@/shared/ui/formField";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -42,6 +44,8 @@ const deploymentTypesOptions = Object.entries(DeploymentTypes)
     label: DeploymentTypesLabel[v as DeploymentTypes],
     value: v as DeploymentTypes,
   }));
+const today = utils("fa").getToday();
+
 type IForm = z.infer<typeof AddCustomerSchema>;
 
 export const ProductInfo = ({ disabled }: ProductInfoProps) => {
@@ -65,6 +69,7 @@ export const ProductInfo = ({ disabled }: ProductInfoProps) => {
               label="تاریخ خرید نرم افزار"
               mode="single"
               required
+              minimummDate={today}
             />
           )}
         />

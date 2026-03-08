@@ -16,10 +16,6 @@ enum AdminRoutes {
    */
   Customers = "/customers",
   /**
-   * جزئیات مشتری
-   */
-  Customer = "/customers/:customerId",
-  /**
    * قرارداد ها
    */
   Contracts = "/contracts",

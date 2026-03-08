@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import { AccountType } from "@/shared/constants/enums/accountType";
-import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
+import {
+  ISoftwareStatusLabel,
+  SoftwareStatus,
+} from "@/shared/constants/enums/softwareStatus";
 import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
 import { CenterTypes } from "@/shared/constants/enums/centerTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
@@ -16,6 +19,7 @@ import {
 
 const AddCustomerSchema = z.object({
   name: z.string("نام الزامیست").min(1, "نام الزامیست"),
+  password: z.string().min(1, "رمز عبور را وارد کنید"),
   accountType: z.enum(AccountType, "نوع حساب رو انتخاب کنید"),
   userName: z.string("نام کاربری الزامیست").min(1, "نام کاربری الزامیست"),
   picture: z
@@ -53,11 +57,6 @@ const AddCustomerSchema = z.object({
   centerName: z.string().nullable(),
   uniqId: z.string().nullable(),
   address: z.string().nullable(),
-  guideName: z.string().nullable(),
-  guidePhone: z.string().nullable(),
-  sofwareStatus: z
-    .enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید")
-    .nullable(),
   departmentType: z.enum(DepartmentTypes, "نوع بخش را تعیین کنید").nullable(),
   centerType: z.enum(CenterTypes, "نوع مرکز را تعیین کنید").nullable(),
   serviceType: z.enum(ServiceTypes, "نوع سرویس را تعیین کنید").nullable(),
@@ -91,6 +90,30 @@ const AddCustomerSchema = z.object({
   smsPrivateLineNumber: z.string().nullable(),
   smsUserName: z.string().nullable(),
   smsPassword: z.string().nullable(),
+  managementFollowUp: z.boolean(),
+  status: z.boolean(),
+  nationalId: z.string().nullable(),
+  registrationNumber: z.string().nullable(),
+  files: z
+    .array(
+      z.object({
+        id: z.number(),
+        file: z.string(),
+        fileName: z.string(),
+        fileExtension: z.string(),
+      })
+    )
+    .nullable(),
+  guideName: z.string().nullable(),
+  guidePhone: z.string().nullable(),
+  sofwareStatus: z
+    .array(
+      z.object({
+        label: z.custom<ISoftwareStatusLabel>(),
+        value: z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
+      })
+    )
+    .min(1, "وضعیت نرم افزار را تعیین کنید"),
 });
 
 export { AddCustomerSchema };

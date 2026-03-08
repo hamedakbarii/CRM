@@ -39,6 +39,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
     defaultValues: {
       name: user?.name ?? "",
       email: user?.email ?? "",
+      userName: user?.userName ?? "",
       phoneNumber: user?.phoneNumber ?? "",
     },
     resolver: zodResolver(EditUserSchema),
@@ -57,6 +58,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
         {
           id: user.userId,
           name: values.name,
+          userName: values.userName,
           email: values.email,
           phoneNumber: values.phoneNumber ?? undefined,
         },
@@ -94,6 +96,16 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             errors={errors}
             renderField={(field) => (
               <TextFieldUI {...field} disabled={isPending} label="نام" />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="userName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
             )}
           />
         </div>

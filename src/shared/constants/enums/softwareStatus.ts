@@ -1,9 +1,16 @@
-// TODO: Replace this with actual enum
 enum SoftwareStatus {
   /**
-   * مرحله استقرار
+   *  ایجاد لایسنس
    */
-  DeploymentPhase,
+  LicenseCreated,
+  /**
+   *  ایجاد کلینیک در نرم افزار
+   */
+  ClinicCreated,
+  /**
+   * مرحله استقرار و آنبوردینگ
+   */
+  DeploymentAndOnboarding,
   /**
    * آموزش داده شده
    */
@@ -13,10 +20,6 @@ enum SoftwareStatus {
    */
   TestingStarted,
   /**
-   * نیاز به پیگیری مدیریت
-   */
-  ManagementFollowUp,
-  /**
    * در حال بهره برداری
    */
   InProduction,
@@ -24,15 +27,21 @@ enum SoftwareStatus {
    * غیرفعال
    */
   Inactive,
+  /**
+   * نیاز به پیگیری مدیریت
+   */
+  ManagementFollowUp,
 }
 
 const SoftwareStatusLabel = {
-  [SoftwareStatus.DeploymentPhase]: "مرحله استقرار",
+  [SoftwareStatus.LicenseCreated]: "ایجاد لایسنس",
+  [SoftwareStatus.ClinicCreated]: "ایجاد کلینیک در نرم افزار",
+  [SoftwareStatus.DeploymentAndOnboarding]: "مرحله استقرار و آنبوردینگ",
   [SoftwareStatus.TrainingCompleted]: "آموزش داده شده",
   [SoftwareStatus.TestingStarted]: "شروع تستی",
-  [SoftwareStatus.ManagementFollowUp]: "نیاز به پیگیری مدیریت",
   [SoftwareStatus.InProduction]: "در حال بهره برداری",
   [SoftwareStatus.Inactive]: "غیرفعال",
+  [SoftwareStatus.ManagementFollowUp]: "نیاز به پیگیری مدیریت",
 } as const;
 
 type ISoftwareStatusLabel = (typeof SoftwareStatusLabel)[SoftwareStatus];

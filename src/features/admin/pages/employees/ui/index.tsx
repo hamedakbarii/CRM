@@ -12,19 +12,36 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+import { cn } from "@/shared/lib";
 
-const EmployeesPage = () => {
+interface EmployeesPageProps {
+  isModal?: boolean;
+}
+
+const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
   return (
     <Container>
-      <Breadcrumb
-        prevRoutes={[
-          { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
-        ]}
-        currentRoute={AdminRoutesLabel[AdminRoutes.Employees]}
-      />
+      {!isModal && (
+        <Breadcrumb
+          prevRoutes={[
+            {
+              title: AdminRoutesLabel[AdminRoutes.Home],
+              path: AdminRoutes.Home,
+            },
+          ]}
+          currentRoute={AdminRoutesLabel[AdminRoutes.Employees]}
+        />
+      )}
 
       <EmployeesProvider>
-        <Grid container spacing={3} className="h-[calc(100vh-140px)]">
+        <Grid
+          container
+          spacing={3}
+          className={cn(
+            "h-[calc(100vh-140px)]",
+            isModal && "h-[calc(100vh-70px)]"
+          )}
+        >
           <Grid
             size={{
               xs: 12,

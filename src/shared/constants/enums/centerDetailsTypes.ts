@@ -1,4 +1,3 @@
-// TODO: Replace this with actual enum
 enum CenterDetailsTypes {
   /**
    * عمومی

@@ -21,6 +21,7 @@ const AddCustomerActivitySchema = z.object({
       label: z.string(),
       value: z.number(),
     })
+    .optional()
     .nullable(),
   scheduledAt: z.custom<DayValue>(
     (data) => {

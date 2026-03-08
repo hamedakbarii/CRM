@@ -30,11 +30,11 @@ const TaskStatusLabel = {
 } as const;
 
 const TaskStatusColor = {
-  [TaskStatus.Todo]: "#b9b9b9",
-  [TaskStatus.InProgress]: "#207be4",
-  [TaskStatus.Incomplete]: "#e17100",
-  [TaskStatus.Completed]: "#1dc84b",
-  [TaskStatus.Deleted]: "#ec003f",
+  [TaskStatus.Todo]: "#d1d5dc",
+  [TaskStatus.InProgress]: "#51a2ff",
+  [TaskStatus.Incomplete]: "#ffb900",
+  [TaskStatus.Completed]: "#7bf1a8 ",
+  [TaskStatus.Deleted]: "#ffa1ad",
 } as const;
 
 type ITaskStatusLabel = (typeof TaskStatusLabel)[TaskStatus];

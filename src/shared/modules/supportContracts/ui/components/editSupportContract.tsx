@@ -190,6 +190,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                 disabled={isPending}
                 label="تاریخ شروع"
                 mode="single"
+                required
               />
             )}
           />
@@ -206,6 +207,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                 disabled={isPending}
                 label="تاریخ پایان"
                 mode="single"
+                required
               />
             )}
           />
@@ -223,6 +225,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                   selectOption={contractOptions}
                   label="قرارداد"
                   onLoadMore={loadContractOptions}
+                  required
                 />
               )}
             />
@@ -239,6 +242,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                   selectOption={productsOptions}
                   label="محصول"
                   onLoadMore={loadProductsOptions}
+                  required
                 />
               )}
             />

@@ -17,6 +17,7 @@ import { BaseInfo } from "./baseInfo";
 import { ProductInfo } from "./productInfo";
 import { ATMInfo } from "./atmInfo";
 import { SmsInfo } from "./smsInfo";
+import { UserInfo } from "./userInfo";
 
 import { AddCustomerSchema } from "../../schema";
 import { ITabChildren } from "@/shared/ui/tabUI";
@@ -43,6 +44,10 @@ enum TabKind {
    * اطلاعات پیامک
    */
   SmsInfo,
+  /**
+   * اطلاعات کاربر
+   */
+  UserInfo,
 }
 
 const TabKindLabel = {
@@ -50,6 +55,7 @@ const TabKindLabel = {
   [TabKind.ProductInfo]: "اطلاعات محصول",
   [TabKind.ATMInfo]: "اطلاعات درگاه پرداخت",
   [TabKind.SmsInfo]: "اطلاعات پیامک",
+  [TabKind.UserInfo]: "اطلاعات کاربر",
 } as const;
 // const defaultValues =;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
@@ -64,6 +70,7 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
       name: "",
       userName: "",
       picture: null,
+      password: "",
       logo: null,
       accountType: AccountType.None,
       centerType: null,
@@ -72,7 +79,7 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
       purchaseStatus: null,
       serverType: null,
       serviceType: null,
-      sofwareStatus: null,
+      sofwareStatus: [],
       posDeviceIPAddress: null,
       province: null,
       city: null,
@@ -89,6 +96,11 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
       smsUserName: null,
       terminalNumber: null,
       uniqId: null,
+      managementFollowUp: false,
+      status: true,
+      nationalId: null,
+      registrationNumber: null,
+      files: null,
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -171,9 +183,24 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          sofwareStatus: values.sofwareStatus ?? undefined,
+          softwareStatus: values.sofwareStatus.map((item) => ({
+            softwareStatus: item.value,
+          })),
           terminalNumber: values.terminalNumber ?? undefined,
           uniqId: values.uniqId ?? undefined,
+          password: values.password,
+          managementFollowUp: values.managementFollowUp,
+          status: values.status,
+          nationalId: values.nationalId ?? undefined,
+          registrationNumber: values.registrationNumber ?? undefined,
+          files: values.files
+            ? values.files.map((f) => ({
+                picture: f.file,
+                pictureExtension: f.fileExtension,
+                type: FolderFileTypes.User,
+                pictureType: FolderFileTypes.User,
+              }))
+            : undefined,
         },
         {
           signal,
@@ -201,6 +228,8 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
         return <ATMInfo disabled={isPending} />;
       case TabKind.SmsInfo:
         return <SmsInfo disabled={isPending} />;
+      case TabKind.UserInfo:
+        return <UserInfo disabled={isPending} />;
     }
   };
 
@@ -227,6 +256,12 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
       key: TabKind.SmsInfo,
       label: TabKindLabel[TabKind.SmsInfo],
       value: TabKind.SmsInfo,
+      disabled: isPending,
+    },
+    {
+      key: TabKind.UserInfo,
+      label: TabKindLabel[TabKind.UserInfo],
+      value: TabKind.UserInfo,
       disabled: isPending,
     },
   ];

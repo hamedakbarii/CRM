@@ -36,6 +36,10 @@ const CustomerActivitiesProvider = ({
     never,
     string | null
   > | null>(null);
+  const [actions, setActions] = useState({
+    add: false,
+    edit: false,
+  });
 
   const {
     isPending: isGetCustomerActivitiesListLoading,
@@ -108,6 +112,7 @@ const CustomerActivitiesProvider = ({
       pageNumber,
       pageSize,
       customer,
+      actions
     },
     actions: {
       setSelectedCustomerActivity,
@@ -115,6 +120,7 @@ const CustomerActivitiesProvider = ({
       setPageNumber,
       setPageSize,
       setCustomer,
+      setActions
     },
     handlers: {
       getCustomerActivitiesList,

@@ -39,10 +39,6 @@ export const Shortcuts = () => {
       path: AdminRoutes.Users,
     },
     {
-      label: AdminRoutesLabel[AdminRoutes.Employees],
-      path: AdminRoutes.Employees,
-    },
-    {
       label: AdminRoutesLabel[AdminRoutes.Customers],
       path: AdminRoutes.Customers,
     },

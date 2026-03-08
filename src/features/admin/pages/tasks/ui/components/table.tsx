@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
@@ -32,6 +32,13 @@ export const Table = () => {
 
   const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
+      key: "id",
+      dataIndex: "id",
+      title: "کد",
+      width: 60,
+      render: (v) => toPersianDigits(v),
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
@@ -39,9 +46,46 @@ export const Table = () => {
       render: (v) => <PopoverCol title={v} maxLengthValue={25} />,
     },
     {
-      key: "taskBoardName",
-      dataIndex: "taskBoardName",
-      title: "نام بورد",
+      key: "taskStatus",
+      dataIndex: "taskStatus",
+      title: "وضعیت",
+      width: 120,
+      render: (v: TaskStatus) => {
+        const backgroundColor = TaskStatusColor[v];
+        if (!backgroundColor)
+          return (
+            <div className="flex items-center justify-center">
+              <p className="size-fit py-1.5 px-4 rounded-sm bg-gray-400">
+                نامشخص
+              </p>
+            </div>
+          );
+
+        return (
+          <div className="flex items-center justify-center">
+            <p
+              className="size-fit py-1.5 px-4 rounded-sm"
+              style={{
+                backgroundColor,
+              }}
+            >
+              {TaskStatusLabel[v]}
+            </p>
+          </div>
+        );
+      },
+    },
+    {
+      key: "priority",
+      dataIndex: "priority",
+      title: "اولویت",
+      render: (v: Priority) => PriorityLabel[v],
+      width: 120,
+    },
+    {
+      key: "creatorName",
+      dataIndex: "creatorName",
+      title: "ایحاد کننده",
       width: 120,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
@@ -53,42 +97,20 @@ export const Table = () => {
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
-      key: "priority",
-      dataIndex: "priority",
-      title: "اولویت",
-      render: (v: Priority) => PriorityLabel[v],
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "مشتری",
       width: 120,
+      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
-      key: "taskStatus",
-      dataIndex: "taskStatus",
-      title: "وضعیت",
+      key: "labels",
+      dataIndex: "labels",
+      title: "برچسب",
       width: 120,
-      render: (v: TaskStatus) => (
-        <div className="flex items-center justify-center gap-2">
-          <span
-            className="inline-block size-3 rounded-full"
-            style={{
-              backgroundColor: TaskStatusColor[v],
-            }}
-          />
-          <span>{TaskStatusLabel[v]}</span>
-        </div>
+      render: (v) => (
+        <PopoverCol title={v ? v.join(", ") : "-"} maxLengthValue={25} />
       ),
-    },
-    {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      width: 120,
-      render: (v) => ToShamsiDate(v),
-    },
-    {
-      key: "dueDate",
-      dataIndex: "dueDate",
-      title: "ددلاین",
-      width: 120,
-      render: (v) => ToShamsiDate(v),
     },
   ];
 

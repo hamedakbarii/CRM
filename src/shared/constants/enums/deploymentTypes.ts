@@ -1,4 +1,4 @@
-// TODO: Replace this with actual enum
+
 enum DeploymentTypes {
   /**
    * حضوری

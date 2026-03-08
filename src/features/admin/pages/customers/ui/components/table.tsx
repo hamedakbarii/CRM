@@ -1,46 +1,39 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 
+import CustomerDetails from "./customer";
 import { useCustomersCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
 import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
 import { ICONS } from "@/shared/constants/icons";
-import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
+import {
+  SoftwareStatus,
+  SoftwareStatusLabel,
+} from "@/shared/constants/enums/softwareStatus";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Table = () => {
   const {
-    handlers: { onNavigate },
-  } = useAdminLayoutCtx();
-  const {
     states: {
       isLoading,
       customersList,
+      customer,
       selectedCustomer,
       pageNumber,
       pageSize,
     },
-    actions: { setPageNumber, setPageSize, setSelectedCustomer },
-    handlers: { getCustomersList },
+    actions: { setPageNumber, setPageSize, setSelectedCustomer, setCustomer },
+    handlers: { getCustomersList, getCustomerById },
   } = useCustomersCtx();
-
-  const handleNavigate = (customer: { id: number; name: string }) => {
-    const path = `${AdminRoutes.Customers}/${customer.id}`;
-
-    onNavigate({
-      title: `جزئیات مشتری ${customer.name}`,
-      path,
-    });
-  };
+  const [showCustomerDetail, setShowCustomerDetail] = useState(false);
 
   useEffect(() => {
     getCustomersList({});
@@ -70,7 +63,10 @@ export const Table = () => {
       render: (v, r) => (
         <button
           className="hover:underline cursor-pointer"
-          onClick={() => handleNavigate({ id: r.customerId, name: r.name })}
+          onClick={() => {
+            setShowCustomerDetail(true);
+            getCustomerById(r.customerId);
+          }}
         >
           {v}
         </button>
@@ -87,6 +83,12 @@ export const Table = () => {
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
       render: (v) => ToShamsiDate(v),
+    },
+    {
+      key: "softwareStatus",
+      dataIndex: "softwareStatus",
+      title: "وضعیت نرم افزار",
+      render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
     },
     {
       key: "status",
@@ -121,6 +123,14 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
+      {showCustomerDetail && customer && (
+        <CustomerDetails
+          onClose={() => {
+            setShowCustomerDetail(false);
+            setCustomer(null);
+          }}
+        />
+      )}
     </div>
   );
 };

@@ -20,16 +20,21 @@ interface IStates {
   customerId?: number;
   pageNumber: number;
   pageSize: number;
-  customer: IAutoCompleteUIOptions<
-    string,
-    number,
-    never,
-    string | null
-  > | null;
+  customer: IAutoCompleteUIOptions<string, number, never, string | null> | null;
+  actions: {
+    add: boolean;
+    edit: boolean;
+  };
 }
 interface IActions {
   setSelectedCustomerActivity: Dispatch<
     SetStateAction<IGetCustomerActivitiesResponse["list"][number] | null>
+  >;
+  setActions: Dispatch<
+    SetStateAction<{
+      add: boolean;
+      edit: boolean;
+    }>
   >;
   setCustomerActivity: Dispatch<
     SetStateAction<IGetCustomerActivityResponse | null>

@@ -27,6 +27,11 @@ export const Table = () => {
       title: "نام",
     },
     {
+      key: "userName",
+      dataIndex: "userName",
+      title: "نام کاربری",
+    },
+    {
       key: "email",
       dataIndex: "email",
       title: "ایمیل",

@@ -25,12 +25,15 @@ import { useSupportContractsCtx } from "../context/hooks";
 import { AddSupportContractSchema } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface AddSupportContractProps {
   onClose: () => void;
 }
 
 type IForm = z.infer<typeof AddSupportContractSchema>;
+
+const toady = utils("fa").getToday();
 
 export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
   const { customerId } = useParams<{ customerId: string }>();
@@ -185,6 +188,8 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 disabled={isPending}
                 label="تاریخ شروع"
                 mode="single"
+                minimummDate={toady}
+                required
               />
             )}
           />
@@ -201,6 +206,8 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 disabled={isPending}
                 label="تاریخ پایان"
                 mode="single"
+                minimummDate={toady}
+                required
               />
             )}
           />
@@ -217,6 +224,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 selectOption={contractOptions}
                 label="قرارداد"
                 onLoadMore={loadContractOptions}
+                required
               />
             )}
           />
@@ -233,6 +241,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 selectOption={productsOptions}
                 label="محصول"
                 onLoadMore={loadProductsOptions}
+                required
               />
             )}
           />

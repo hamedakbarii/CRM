@@ -120,7 +120,11 @@ import {
   PaintBucket,
   DropletOff,
   Bug,
-  AnvilIcon
+  AnvilIcon,
+  LucideShieldUser,
+  CircleAlert,
+  BookOpenTextIcon,
+  TestTube2,
 } from "lucide-react";
 
 export const ICONS = {
@@ -245,5 +249,9 @@ export const ICONS = {
   PaintBucket,
   NoColor: DropletOff,
   Bug,
-  Feature:AnvilIcon
+  Feature: AnvilIcon,
+  RoleManagement: LucideShieldUser,
+  CircleAlert,
+  Teach: BookOpenTextIcon,
+  Test: TestTube2,
 };
