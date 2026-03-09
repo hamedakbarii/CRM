@@ -1,30 +1,32 @@
-import { useState } from "react";
-
 import { deleteCustomer } from "../../services";
 import { cn } from "@/shared/lib";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
+import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 
 import { useCustomersCtx } from "../context/hooks";
-import { AddCustomer } from "./addCustomer";
-import { EditCustomer } from "./editCustomer";
 
 import { ICONS } from "@/shared/constants/icons";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedCustomer, customer },
-    actions: { setSelectedCustomer, setCustomer },
-    handlers: { getCustomersList, getCustomerById },
+    states: { tabItems },
+    handlers: { onNavigate },
+  } = useAdminLayoutCtx();
+  const {
+    states: { isLoading, selectedCustomer },
+    actions: { setSelectedCustomer },
+    handlers: { getCustomersList },
   } = useCustomersCtx();
 
-  const [actions, setActions] = useState({
-    add: false,
-    edit: false,
-  });
   const confirm = useConfirm();
 
   const handleRemove = async () => {
@@ -49,7 +51,24 @@ export const Actions = () => {
       icon: (
         <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
       ),
-      onClick: () => setActions((prev) => ({ ...prev, add: true })),
+      onClick: () => {
+        // TODO: Write more advanced algorithm
+        const newTabsLength =
+          tabItems.filter((t) =>
+            t.path.startsWith(`${AdminRoutes.NewCustomer}?n=`)
+          ).length + 1;
+
+        const path = `${AdminRoutes.NewCustomer}?n=${newTabsLength}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${
+              AdminRoutesLabel[AdminRoutes.NewCustomer]
+            } (${toPersianDigits(newTabsLength)})`,
+            path,
+          });
+        }
+      },
       disabled: isLoading,
     },
     {
@@ -65,8 +84,16 @@ export const Actions = () => {
       onClick: () => {
         if (!selectedCustomer) return;
 
-        setActions((prev) => ({ ...prev, edit: true }));
-        getCustomerById(selectedCustomer.customerId);
+        const path = `${AdminRoutes.Customers}/${selectedCustomer.customerId}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
+              selectedCustomer.name
+            }`,
+            path,
+          });
+        }
       },
       disabled: !selectedCustomer || isLoading,
     },
@@ -107,30 +134,6 @@ export const Actions = () => {
           </ButtonUI>
         </TooltipUI>
       ))}
-
-      {actions.add && (
-        <AddCustomer
-          onClose={() =>
-            setActions((prev) => ({
-              ...prev,
-              add: false,
-            }))
-          }
-        />
-      )}
-
-      {actions.edit && customer && (
-        <EditCustomer
-          onClose={() => {
-            setActions((prev) => ({
-              ...prev,
-              edit: false,
-            }));
-            setSelectedCustomer(null);
-            setCustomer(null);
-          }}
-        />
-      )}
     </div>
   );
 };

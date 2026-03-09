@@ -2,32 +2,35 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { editCustomer } from "../../services";
+import { editCustomer } from "../../../services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 
 import toast from "@/shared/ui/toast";
-import { DialogUI } from "@/shared/ui/dialogUI";
+import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TabUI } from "@/shared/ui/tabUI";
 
-import { useCustomersCtx } from "../context/hooks";
-import { BaseInfo } from "./baseInfo";
-import { ProductInfo } from "./productInfo";
-import { ATMInfo } from "./atmInfo";
-import { SmsInfo } from "./smsInfo";
+import { BaseInfo } from "../../shared/ui/baseInfo";
+import { ProductInfo } from "../../shared/ui/productInfo";
+import { ATMInfo } from "../../shared/ui/atmInfo";
+import { SmsInfo } from "../../shared/ui/smsInfo";
+import { UserInfo } from "../../shared/ui/userInfo";
 
-import { AddCustomerSchema } from "../../schema";
+import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tabUI";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
+import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
+import { IGetCustomerResponse } from "../../../services/models/getCustomer";
+import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
-interface EditCustomerProps {
-  onClose: () => void;
+interface EditCustomerFormProps {
+  customer: IGetCustomerResponse | null;
 }
 enum TabKind {
   /**
@@ -46,6 +49,10 @@ enum TabKind {
    * اطلاعات پیامک
    */
   SmsInfo,
+  /**
+   * اطلاعات کاربر
+   */
+  UserInfo,
 }
 
 const TabKindLabel = {
@@ -53,24 +60,37 @@ const TabKindLabel = {
   [TabKind.ProductInfo]: "اطلاعات محصول",
   [TabKind.ATMInfo]: "اطلاعات درگاه پرداخت",
   [TabKind.SmsInfo]: "اطلاعات پیامک",
+  [TabKind.UserInfo]: "اطلاعات کاربر",
 } as const;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
-type IForm = z.infer<typeof AddCustomerSchema>;
+// TODO: Find a better solution for making optional the password property
+AddCustomerSchema.omit({
+  password: true,
+});
+const EditCustomerFormSchema = AddCustomerSchema.extend({
+  password: z.string().nullable().optional(),
+});
 
-export const EditCustomer = ({ onClose }: EditCustomerProps) => {
+type IForm = z.infer<typeof EditCustomerFormSchema>;
+
+export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
   const {
-    states: { customer },
-    handlers: { getCustomersList },
-  } = useCustomersCtx();
+    states: { tabItems },
+    handlers: { onCloseTab },
+  } = useAdminLayoutCtx();
   const form = useForm<IForm>({
     defaultValues: {
       name: customer?.name ?? "",
       userName: customer?.userName ?? "",
-      picture: customer?.picture ?? null,
       logo: customer?.logo ?? null,
       accountType: customer?.accountType ?? AccountType.None,
       centerType: customer?.centerType ?? null,
-      departmentType: customer?.departmentType ?? null,
+      departmentType: customer?.departmentType
+        ? customer.departmentType.map((t) => ({
+            label: DepartmentTypesLabel[t],
+            value: t,
+          }))
+        : null,
       deploymentType: customer?.deploymentType ?? null,
       purchaseStatus: customer?.purchaseStatus ?? null,
       serverType: customer?.serverType ?? null,
@@ -110,54 +130,37 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       smsUserName: customer?.smsUserName ?? null,
       terminalNumber: customer?.terminalNumber ?? null,
       uniqId: customer?.uniqId ?? null,
-      managementFollowUp: customer?.managementFollowUp ?? undefined,
-      status: customer?.status ?? undefined,
-      nationalId: customer?.nationalId ?? undefined,
-      registrationNumber: customer?.registrationNumber ?? undefined,
+      managementFollowUp: customer?.managementFollowUp ?? false,
+      status: customer?.status ?? false,
+      nationalId: customer?.nationalId ?? null,
+      registrationNumber: customer?.registrationNumber ?? null,
       files: customer
-        ? customer.files?.map((f, index) => {
-            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
-            const fileName = fileNameWithExtension.substring(
-              0,
-              fileNameWithExtension.indexOf(".")
-            );
-
-            return {
-              id: index,
-              file: f.picture,
-              fileName,
-              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
-            };
-          })
+        ? customer.files?.map((f, index) => ({
+            id: index,
+            file: f.filePath,
+            fileName: f.fileName,
+            fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
+          }))
         : null,
-      password: "",
+      password: null,
     },
-    resolver: zodResolver(AddCustomerSchema),
+    resolver: zodResolver(EditCustomerFormSchema),
   });
 
   const [tab, setTab] = useState(TabKind.BaseInfo);
 
-  const handleClose = () => {
+  const resetForm = () => {
     form.reset();
-    onClose();
+    form.clearErrors();
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (!customer) return;
 
-      let pictureFile: string | undefined;
-      let pictureFileExtension: string | undefined;
       let logoFile: string | undefined;
       let logoFileExtension: string | undefined;
-      const picture = values.picture;
       const logo = values.logo;
-      if (picture && typeof picture !== "string") {
-        pictureFile = picture.base64;
-        pictureFileExtension = `.${(
-          picture.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
-      }
       if (logo && typeof logo !== "string") {
         logoFile = logo.base64;
         logoFileExtension = `.${(
@@ -175,18 +178,11 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
 
       const { message } = await editCustomer(
         {
+          id: customer.customerId,
           userId: customer.userId,
           name: values.name,
           userName: values.userName,
           accountType: values.accountType,
-          picture:
-            picture && pictureFile && pictureFileExtension
-              ? {
-                  picture: pictureFile,
-                  pictureExtension: pictureFileExtension,
-                  type: FolderFileTypes.User,
-                }
-              : undefined,
           logo:
             logo && logoFile && logoFileExtension
               ? {
@@ -197,11 +193,15 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
               : undefined,
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
-            ? values.centerDetailsType.map((o) => o.value)
+            ? values.centerDetailsType.map((o) => ({
+                centerDetailsType: o.value,
+              }))
             : undefined,
           centerName: values.centerName ?? undefined,
           centerType: values.centerType ?? undefined,
-          departmentType: values.departmentType ?? undefined,
+          departmentType: values.departmentType
+            ? values.departmentType.map((o) => ({ departmentType: o.value }))
+            : undefined,
           deploymentType: values.deploymentType ?? undefined,
           guideName: values.guideName ?? undefined,
           guidePhone: values.guidePhone ?? undefined,
@@ -218,11 +218,13 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
           smsUserName: values.smsUserName ?? undefined,
           softwareStatusList: values.sofwareStatus.map((item) => ({
             softwareStatus: item.value,
-            id: item.value,
+            id:
+              customer.softwareStatus?.find(
+                (s) => s.softwareStatus === item.value
+              )?.id ?? 0,
           })),
           terminalNumber: values.terminalNumber ?? undefined,
           uniqId: values.uniqId ?? undefined,
-          password: values.password ? values.password : undefined,
           managementFollowUp: values.managementFollowUp,
           status: values.status,
           nationalId: values.nationalId ?? undefined,
@@ -235,6 +237,7 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
                 pictureType: FolderFileTypes.User,
               }))
             : undefined,
+          password: values.password ?? undefined,
         },
         {
           signal,
@@ -246,8 +249,9 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
     (message) => {
       if (message) toast.success(message);
 
-      getCustomersList({});
-      handleClose();
+      const path = location.pathname;
+      onCloseTab(path);
+      resetForm();
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
@@ -262,6 +266,8 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
         return <ATMInfo disabled={isPending} />;
       case TabKind.SmsInfo:
         return <SmsInfo disabled={isPending} />;
+      case TabKind.UserInfo:
+        return <UserInfo disabled={isPending} />;
     }
   };
 
@@ -290,41 +296,47 @@ export const EditCustomer = ({ onClose }: EditCustomerProps) => {
       value: TabKind.SmsInfo,
       disabled: isPending,
     },
+    {
+      key: TabKind.UserInfo,
+      label: TabKindLabel[TabKind.UserInfo],
+      value: TabKind.UserInfo,
+      disabled: isPending,
+    },
   ];
 
+  useEffect(() => {
+    if (!customer) return;
+
+    const path = `${AdminRoutes.Customers}/${customer.customerId}`;
+    const exist = Boolean(tabItems.find((t) => t.path === path));
+    if (!exist) resetForm();
+  }, [location.pathname]);
+
   return (
-    <DialogUI
-      open
-      title={`ویرایش مشتری ${customer?.name}`}
-      onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
-      fullScreen
-    >
-      <FormProvider {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          <TabUI
-            tabs={tabs}
-            value={tab}
-            onChange={(_, v) => setTab(v)}
-            sx={{
-              ".material-ui-rtl-hzcega-MuiTabs-list": {
-                justifyContent: "center",
-              },
-            }}
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+        <TabUI
+          tabs={tabs}
+          value={tab}
+          onChange={(_, v) => setTab(v)}
+          sx={{
+            ".material-ui-rtl-hzcega-MuiTabs-list": {
+              justifyContent: "center",
+            },
+          }}
+        />
+
+        {renderContent()}
+
+        <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+          <SubmitButtons
+            loading={isPending}
+            disabled={isPending}
+            cancelLabel="لغو"
+            onCancel={() => onCloseTab(location.pathname)}
           />
-
-          {renderContent()}
-
-          <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
-            <SubmitButtons
-              loading={isPending}
-              disabled={isPending}
-              cancelLabel="لغو"
-              onCancel={handleClose}
-            />
-          </div>
-        </form>
-      </FormProvider>
-    </DialogUI>
+        </div>
+      </form>
+    </FormProvider>
   );
 };

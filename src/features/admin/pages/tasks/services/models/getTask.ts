@@ -10,7 +10,7 @@ interface IGetTaskResponse {
   taskBoardId: number;
   taskBoardName: string;
   createDate: string;
-  dueDate: string;
+  dueDate: string | null;
   employeeId: number;
   employeeName: string;
   lables: {

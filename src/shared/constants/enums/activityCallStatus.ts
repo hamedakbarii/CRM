@@ -2,16 +2,16 @@ enum ActivityCallStatus {
   /**
    * انجام شده
    */
-  Completed,
+  Open,
   /**
    * انجام نشده
    */
-  NotCompleted,
+  Close,
 }
 
 const ActivityCallStatusLabel = {
-  [ActivityCallStatus.Completed]: "انجام شده",
-  [ActivityCallStatus.NotCompleted]: "انجام نشده",
+  [ActivityCallStatus.Open]: "انجام شده",
+  [ActivityCallStatus.Close]: "انجام نشده",
 };
 
 type IActivityCallStatusLabel =

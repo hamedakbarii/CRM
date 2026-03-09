@@ -2,7 +2,6 @@ import moment from "jalali-moment";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -36,8 +35,8 @@ type IForm = z.infer<typeof AddSupportContractSchema>;
 const toady = utils("fa").getToday();
 
 export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
-  const { customerId } = useParams<{ customerId: string }>();
   const {
+    states: { customerId },
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
   const {
@@ -143,7 +142,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
       const { message } = await createSupportContract(
         {
           contractId: values.contract.value,
-          customerId: Number(customerId),
+          customerId,
           productId: values.product.value,
           endDate,
           startDate,

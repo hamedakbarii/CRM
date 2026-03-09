@@ -10,6 +10,7 @@
 
   --animate-wiggle: wiggle 1s ease-in-out infinite;
   --animate-alert: alert 0.3s ease-in-out 2;
+
   @keyframes wiggle {
     0%,
     100% {

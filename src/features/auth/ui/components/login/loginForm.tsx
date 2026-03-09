@@ -142,7 +142,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         onClick={handleSubmit(onSubmit)}
         className="w-full !text-sm !py-2"
       >
-        ورورد
+        ورود
       </ButtonUI>
     </form>
   );

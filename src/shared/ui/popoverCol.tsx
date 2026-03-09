@@ -51,7 +51,7 @@ const PopoverCol = ({
       <Popover
         className="!text-justify"
         sx={{
-          pointerEvents: "none",
+          pointerEvents:"painted",
         }}
         open={open && title.length > maxLengthValue}
         anchorEl={anchorEl}
@@ -66,7 +66,7 @@ const PopoverCol = ({
         onClose={handlePopoverClose}
         disableRestoreFocus
       >
-        <div className="py-1 px-4">
+        <div className="py-1 px-4 cursor-text">
           {code ? `( ${code} )  ${title}` : title}
         </div>
       </Popover>

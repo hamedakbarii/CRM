@@ -43,7 +43,7 @@ const editCustomer = async (
   config?: AxiosRequestConfig<any>
 ) => {
   const res = await http.put<IResBase<null>>(
-    `V1/Customer/${body.userId}`,
+    `V1/Customer/${body.id}`,
     body,
     config
   );
@@ -55,10 +55,19 @@ const deleteCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
+const toggleCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
+  const res = await http.put<IResBase<null>>(
+    `V1/Customer/${id}/Toggle`,
+    config
+  );
+  return res.data;
+};
+
 export {
   getCustomers,
   getCustomer,
   createCustomer,
   editCustomer,
   deleteCustomer,
+  toggleCustomer,
 };

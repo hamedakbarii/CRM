@@ -1,21 +1,19 @@
 import { z } from "zod";
 import { useFormContext } from "react-hook-form";
 
-import { numberCheck } from "@/shared/lib/helper/numberCheck";
-
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
 
-import { AddCustomerSchema } from "../../schema";
+import { AddCustomerSchema } from "../schema";
 
-interface SmsInfoProps {
+interface UserInfoProps {
   disabled?: boolean;
 }
 
 type IForm = z.infer<typeof AddCustomerSchema>;
 
-export const SmsInfo = ({ disabled }: SmsInfoProps) => {
+export const UserInfo = ({ disabled }: UserInfoProps) => {
   const {
     control,
     formState: { errors },
@@ -26,14 +24,14 @@ export const SmsInfo = ({ disabled }: SmsInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
-          name="smsPrivateLineNumber"
+          name="userName"
           errors={errors}
           renderField={(field) => (
             <TextFieldUI
               {...field}
+              required
               disabled={disabled}
-              label="شماره پیامک اختصاصی"
-              onChange={(v) => numberCheck(v, field.onChange)}
+              label="نام کاربری"
             />
           )}
         />
@@ -42,28 +40,10 @@ export const SmsInfo = ({ disabled }: SmsInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
-          name="smsUserName"
+          name="password"
           errors={errors}
           renderField={(field) => (
-            <TextFieldUI
-              {...field}
-              disabled={disabled}
-              label="نام کاربری پیامک"
-            />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="smsPassword"
-          errors={errors}
-          renderField={(field) => (
-            <PasswordFieldUI
-              {...field}
-              disabled={disabled}
-              label="رمز عبور پیامک"
-            />
+            <PasswordFieldUI {...field} disabled={disabled} label="رمز عبور" />
           )}
         />
       </div>

@@ -60,12 +60,11 @@ export const Table = () => {
       width: 150,
       render: (v: boolean, r) => (
         <div className="flex justify-center">
-
-        <ToggleButton
-          currentStatus={v}
-          onToggle={(_, signal) => handleToggle(r.id, signal)}
+          <ToggleButton
+            currentStatus={v}
+            onToggle={(_, signal) => handleToggle(r.id, signal)}
           />
-          </div>
+        </div>
       ),
     },
   ];

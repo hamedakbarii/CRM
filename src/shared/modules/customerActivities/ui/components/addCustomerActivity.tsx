@@ -79,7 +79,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
   } = useForm<IForm>({
     defaultValues: {
       employee: { label: employeeId ? "test" : "", value: employeeId ?? 0 },
-      callStatus: ActivityCallStatus.NotCompleted,
+      callStatus: ActivityCallStatus.Open,
       priorityLevel: ActivityPriorityLevel.Low,
       activityType: ActivityType.Call,
       completionHour: moment(new Date()),

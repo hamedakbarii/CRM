@@ -1,5 +1,9 @@
 enum SoftwareStatus {
   /**
+   *  راه اندازی سرور
+   */
+  StartupServer,
+  /**
    *  ایجاد لایسنس
    */
   LicenseCreated,
@@ -34,6 +38,7 @@ enum SoftwareStatus {
 }
 
 const SoftwareStatusLabel = {
+  [SoftwareStatus.StartupServer]: "راه اندازی سرور",
   [SoftwareStatus.LicenseCreated]: "ایجاد لایسنس",
   [SoftwareStatus.ClinicCreated]: "ایجاد کلینیک در نرم افزار",
   [SoftwareStatus.DeploymentAndOnboarding]: "مرحله استقرار و آنبوردینگ",

@@ -1,9 +1,11 @@
 import { useEffect, useState } from "react";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { toggleCustomer } from "../../services";
 
 import MuiTable from "@/shared/ui/table/muiTable";
-import { BadgeUI } from "@/shared/ui/badgeUI";
+import toast from "@/shared/ui/toast";
+import { ToggleButton } from "@/shared/ui/toggleButton";
 
 import CustomerDetails from "./customer";
 import { useCustomersCtx } from "../context/hooks";
@@ -34,6 +36,16 @@ export const Table = () => {
     handlers: { getCustomersList, getCustomerById },
   } = useCustomersCtx();
   const [showCustomerDetail, setShowCustomerDetail] = useState(false);
+
+  const handleToggle = async (id: number, signal: AbortSignal) => {
+    const res = await toggleCustomer(id, { signal });
+    if (!res) return;
+
+    const { message } = res;
+
+    toast.success(message);
+    getCustomersList({});
+  };
 
   useEffect(() => {
     getCustomersList({});
@@ -94,11 +106,11 @@ export const Table = () => {
       key: "status",
       dataIndex: "status",
       title: "وضعیت",
-      render: (v: boolean) => (
+      render: (v: boolean, r) => (
         <div className="flex justify-center">
-          <BadgeUI
-            label={v ? "فعال" : "غیرفعال"}
-            varriant={v ? "success" : "error"}
+          <ToggleButton
+            currentStatus={v}
+            onToggle={(_, signal) => handleToggle(r.customerId, signal)}
           />
         </div>
       ),

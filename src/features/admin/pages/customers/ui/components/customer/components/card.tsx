@@ -17,7 +17,7 @@ interface CardProps {
 }
 
 export const Card = ({ title, accordion, children }: CardProps) => {
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
   if (accordion)

@@ -11,6 +11,7 @@ import { useCustomersCtx } from "../../context/hooks";
 import { Info } from "./components/info";
 import { Card } from "./components/card";
 import { SoftwareStatusStage } from "./components/softwareStatusStage";
+import CustomerContacts from "@/shared/modules/customerContacts/ui";
 
 interface CustomerDetailsProps {
   onClose: () => void;
@@ -42,6 +43,9 @@ const CustomerDetails = ({ onClose }: CustomerDetailsProps) => {
           </Card>
           <Card title="وضعیت بهره برداری">
             <SoftwareStatusStage />
+          </Card>
+          <Card accordion title="مخاطبین">
+            <CustomerContacts customerId={customer.customerId} />
           </Card>
           <Card accordion title="یادداشت‌ها">
             <CustomerNotes

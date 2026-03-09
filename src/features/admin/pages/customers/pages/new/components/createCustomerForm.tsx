@@ -2,31 +2,29 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { createCustomer } from "../../services";
+import { createCustomer } from "../../../services";
 
 import toast from "@/shared/ui/toast";
-import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TabUI } from "@/shared/ui/tabUI";
+import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
 
-import { useCustomersCtx } from "../context/hooks";
-import { BaseInfo } from "./baseInfo";
-import { ProductInfo } from "./productInfo";
-import { ATMInfo } from "./atmInfo";
-import { SmsInfo } from "./smsInfo";
-import { UserInfo } from "./userInfo";
+import { BaseInfo } from "../../shared/ui/baseInfo";
+import { ProductInfo } from "../../shared/ui/productInfo";
+import { ATMInfo } from "../../shared/ui/atmInfo";
+import { SmsInfo } from "../../shared/ui/smsInfo";
+import { UserInfo } from "../../shared/ui/userInfo";
 
-import { AddCustomerSchema } from "../../schema";
+import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tabUI";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 
-interface AddCustomerProps {
-  onClose: () => void;
-}
+let init = true;
+
 enum TabKind {
   /**
    * اطلاعات پایه
@@ -57,19 +55,18 @@ const TabKindLabel = {
   [TabKind.SmsInfo]: "اطلاعات پیامک",
   [TabKind.UserInfo]: "اطلاعات کاربر",
 } as const;
-// const defaultValues =;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
 
-export const AddCustomer = ({ onClose }: AddCustomerProps) => {
+export const CreateCustomerForm = () => {
   const {
-    handlers: { getCustomersList },
-  } = useCustomersCtx();
+    states: { tabItems },
+    handlers: { onCloseTab },
+  } = useAdminLayoutCtx();
   const form = useForm<IForm>({
     defaultValues: {
       name: "",
       userName: "",
-      picture: null,
       password: "",
       logo: null,
       accountType: AccountType.None,
@@ -107,25 +104,16 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
 
   const [tab, setTab] = useState(TabKind.BaseInfo);
 
-  const handleClose = () => {
+  const resetForm = () => {
     form.reset();
-    onClose();
+    form.clearErrors();
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      let pictureFile: string | undefined;
-      let pictureFileExtension: string | undefined;
       let logoFile: string | undefined;
       let logoFileExtension: string | undefined;
-      const picture = values.picture;
       const logo = values.logo;
-      if (picture && typeof picture !== "string") {
-        pictureFile = picture.base64;
-        pictureFileExtension = `.${(
-          picture.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
-      }
       if (logo && typeof logo !== "string") {
         logoFile = logo.base64;
         logoFileExtension = `.${(
@@ -146,14 +134,6 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
           name: values.name,
           userName: values.userName,
           accountType: values.accountType,
-          picture:
-            picture && pictureFile && pictureFileExtension
-              ? {
-                  picture: pictureFile,
-                  pictureExtension: pictureFileExtension,
-                  type: FolderFileTypes.User,
-                }
-              : undefined,
           logo:
             logo && logoFile && logoFileExtension
               ? {
@@ -164,11 +144,15 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
               : undefined,
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
-            ? values.centerDetailsType.map((o) => o.value)
+            ? values.centerDetailsType.map((o) => ({
+                centerDetailsType: o.value,
+              }))
             : undefined,
           centerName: values.centerName ?? undefined,
           centerType: values.centerType ?? undefined,
-          departmentType: values.departmentType ?? undefined,
+          departmentType: values.departmentType
+            ? values.departmentType.map((o) => ({ departmentType: o.value }))
+            : undefined,
           deploymentType: values.deploymentType ?? undefined,
           guideName: values.guideName ?? undefined,
           guidePhone: values.guidePhone ?? undefined,
@@ -188,7 +172,6 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
           })),
           terminalNumber: values.terminalNumber ?? undefined,
           uniqId: values.uniqId ?? undefined,
-          password: values.password,
           managementFollowUp: values.managementFollowUp,
           status: values.status,
           nationalId: values.nationalId ?? undefined,
@@ -201,6 +184,7 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
                 pictureType: FolderFileTypes.User,
               }))
             : undefined,
+          password: values.password,
         },
         {
           signal,
@@ -212,8 +196,9 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
     (message) => {
       if (message) toast.success(message);
 
-      getCustomersList({});
-      handleClose();
+      const path = `${location.pathname}${location.search}`;
+      onCloseTab(path);
+      resetForm();
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
@@ -266,39 +251,43 @@ export const AddCustomer = ({ onClose }: AddCustomerProps) => {
     },
   ];
 
+  useEffect(() => {
+    if (init) {
+      resetForm();
+      init = false;
+    }
+    const path = `${location.pathname}${location.search}`;
+    const exist = Boolean(tabItems.find((t) => t.path === path));
+    if (!exist) resetForm();
+  }, [location.pathname]);
+
   return (
-    <DialogUI
-      open
-      title="افزودن مشتری"
-      onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
-      fullScreen
-    >
-      <FormProvider {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-          <TabUI
-            tabs={tabs}
-            value={tab}
-            onChange={(_, v) => setTab(v)}
-            sx={{
-              ".material-ui-rtl-hzcega-MuiTabs-list": {
-                justifyContent: "center",
-              },
-            }}
+    <FormProvider {...form}>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+        <TabUI
+          tabs={tabs}
+          value={tab}
+          onChange={(_, v) => setTab(v)}
+          sx={{
+            ".material-ui-rtl-hzcega-MuiTabs-list": {
+              justifyContent: "center",
+            },
+          }}
+        />
+
+        {renderContent()}
+
+        <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+          <SubmitButtons
+            loading={isPending}
+            disabled={isPending}
+            cancelLabel="لغو"
+            onCancel={() =>
+              onCloseTab(`${location.pathname}${location.search}`)
+            }
           />
-
-          {renderContent()}
-
-          <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
-            <SubmitButtons
-              loading={isPending}
-              disabled={isPending}
-              cancelLabel="لغو"
-              onCancel={handleClose}
-            />
-          </div>
-        </form>
-      </FormProvider>
-    </DialogUI>
+        </div>
+      </form>
+    </FormProvider>
   );
 };

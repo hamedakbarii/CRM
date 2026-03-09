@@ -4,13 +4,11 @@ import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 import MuiTable from "@/shared/ui/table/muiTable";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { useSupportContractsCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetSupportContractsResponse } from "../../services/models/getSupportContracts";
-import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
   const {
@@ -39,22 +37,6 @@ export const Table = () => {
       key: "customerFullName",
       dataIndex: "customerFullName",
       title: "مشتری",
-    },
-    {
-      key: "contract",
-      dataIndex: "contract",
-      title: "قرارداد",
-      render: (v) =>
-        v ? (
-          <div className="flex items-center justify-center gap-1.5">
-            <span>{v.name}</span>
-            <TooltipUI title={`توضیحات قرارداد: ${v.description}`}>
-              <ICONS.MoreInfo className="size-4.5" />
-            </TooltipUI>
-          </div>
-        ) : (
-          "-"
-        ),
     },
     {
       key: "startDate",

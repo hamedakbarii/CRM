@@ -6,7 +6,7 @@ import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 
-import { AddCustomerSchema } from "../../schema";
+import { AddCustomerSchema } from "../schema";
 
 interface CorporationInfoProps {
   disabled?: boolean;

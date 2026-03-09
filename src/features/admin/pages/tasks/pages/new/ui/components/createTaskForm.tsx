@@ -74,7 +74,7 @@ const CreateTaskForm = () => {
     defaultValues: {
       title: "",
       taskStatus: TaskStatus.Todo,
-      priority: Priority.Unspecified,
+      priority: Priority.Medium,
       dueDate: null,
       customers: null,
       taskLabels: undefined,

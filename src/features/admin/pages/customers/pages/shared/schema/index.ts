@@ -5,7 +5,10 @@ import {
   ISoftwareStatusLabel,
   SoftwareStatus,
 } from "@/shared/constants/enums/softwareStatus";
-import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
+import {
+  DepartmentTypes,
+  IDepartmentTypesLabel,
+} from "@/shared/constants/enums/departmentTypes";
 import { CenterTypes } from "@/shared/constants/enums/centerTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
@@ -22,16 +25,6 @@ const AddCustomerSchema = z.object({
   password: z.string().min(1, "رمز عبور را وارد کنید"),
   accountType: z.enum(AccountType, "نوع حساب رو انتخاب کنید"),
   userName: z.string("نام کاربری الزامیست").min(1, "نام کاربری الزامیست"),
-  picture: z
-    .object({
-      name: z.string(),
-      type: z.string(),
-      preview: z.string(),
-      base64: z.string(),
-      path: z.string(),
-    })
-    .or(z.string())
-    .nullable(),
   logo: z
     .object({
       name: z.string(),
@@ -57,7 +50,14 @@ const AddCustomerSchema = z.object({
   centerName: z.string().nullable(),
   uniqId: z.string().nullable(),
   address: z.string().nullable(),
-  departmentType: z.enum(DepartmentTypes, "نوع بخش را تعیین کنید").nullable(),
+  departmentType: z
+    .array(
+      z.object({
+        label: z.custom<IDepartmentTypesLabel>(),
+        value: z.enum(DepartmentTypes, "نوع بخش را تعیین کنید"),
+      })
+    )
+    .nullable(),
   centerType: z.enum(CenterTypes, "نوع مرکز را تعیین کنید").nullable(),
   serviceType: z.enum(ServiceTypes, "نوع سرویس را تعیین کنید").nullable(),
   serverType: z.enum(ServerTypes, "نوع سرور را تعیین کنید").nullable(),
@@ -104,8 +104,8 @@ const AddCustomerSchema = z.object({
       })
     )
     .nullable(),
-  guideName: z.string().nullable(),
-  guidePhone: z.string().nullable(),
+  guideName: z.string().nullable().optional(),
+  guidePhone: z.string().nullable().optional(),
   sofwareStatus: z
     .array(
       z.object({

@@ -19,7 +19,7 @@ import {
   AccountType,
   AccountTypeLabel,
 } from "@/shared/constants/enums/accountType";
-import { AddCustomerSchema } from "../../schema";
+import { AddCustomerSchema } from "../schema";
 import { ICONS } from "@/shared/constants/icons";
 import {
   CenterTypes,
@@ -44,6 +44,9 @@ import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProv
 interface BaseInfoProps {
   disabled?: boolean;
 }
+
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 const centerTypesOptions = Object.entries(CenterTypes)
   .filter(([, v]) => typeof v === "number")
@@ -251,16 +254,12 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           name="departmentType"
           errors={errors}
           renderField={(field) => (
-            <AutocompleteUI
+            <AutocompleteMultipleUI
               {...field}
               disabled={disabled}
               label="جزئیات بخش های مرکز"
               selectOption={departmentTypesOptions}
-              value={
-                departmentTypesOptions.find((o) => o.value === field.value) ||
-                null
-              }
-              onChange={(o) => field.onChange(o ? o.value : null)}
+              value={field.value ?? []}
             />
           )}
         />
@@ -365,7 +364,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               label="وضعیت نرم افزار"
               selectOption={softwareStatusOptions}
               value={field.value ?? []}
-              limitTags={4}
+              limitTags={6}
               required
             />
           )}
@@ -455,11 +454,21 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                   key={file.id}
                   className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
                 >
-                  <PopoverCol
-                    title={file.fileName}
-                    className="w-fit"
-                    maxLengthValue={30}
-                  />
+                  {file.file.startsWith("/") ? (
+                    <a href={BASE_URL + file.file} target="_blank">
+                      <PopoverCol
+                        title={file.fileName}
+                        className="w-fit"
+                        maxLengthValue={30}
+                      />
+                    </a>
+                  ) : (
+                    <PopoverCol
+                      title={file.fileName}
+                      className="w-fit"
+                      maxLengthValue={30}
+                    />
+                  )}
                   <button
                     type="button"
                     onClick={() => {

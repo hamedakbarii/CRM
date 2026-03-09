@@ -4,6 +4,7 @@ import { ICreateCustomerBody } from "./createCustomer";
 export interface IEditCustomerBody
   extends Omit<ICreateCustomerBody, "softwareStatus" | "password"> {
   userId: number;
+  id: number;
   softwareStatusList: {
     softwareStatus: SoftwareStatus;
     id: number;

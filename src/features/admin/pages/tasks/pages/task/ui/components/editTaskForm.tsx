@@ -81,7 +81,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       title: task?.title ?? "",
       taskStatus: task?.taskStatus ?? TaskStatus.Todo,
       priority: task?.priority ?? Priority.Unspecified,
-      dueDate: task ? convertISOToDayValue(task.dueDate) : null,
+      dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
       taskBoard: task
         ? { label: task.taskBoardName, value: task.taskBoardId }
         : undefined,

@@ -90,8 +90,7 @@ export const EditCustomerActivity = ({
         label: selectedCustomerActivity?.employeeFullName ?? "",
         value: employeeId ?? customerActivity?.employeeId ?? 0,
       },
-      callStatus:
-        customerActivity?.callStatus ?? ActivityCallStatus.NotCompleted,
+      callStatus: customerActivity?.callStatus ?? ActivityCallStatus.Open,
       priorityLevel:
         customerActivity?.priorityLevel ?? ActivityPriorityLevel.Low,
       completionHour: customerActivity

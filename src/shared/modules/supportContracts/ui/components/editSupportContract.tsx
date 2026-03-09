@@ -2,7 +2,6 @@ import moment from "jalali-moment";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
-import { useParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -34,9 +33,8 @@ interface EditSupportContractProps {
 type IForm = z.infer<typeof AddSupportContractSchema>;
 
 export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
-  const { customerId } = useParams<{ customerId: string }>();
   const {
-    states: { selectedSupportContract },
+    states: { customerId, selectedSupportContract },
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
   const {
@@ -52,14 +50,14 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
       upToDate: selectedSupportContract
         ? convertISOToDayValue(selectedSupportContract.endDate)
         : null,
-      contract: {
-        label: selectedSupportContract?.contract.name ?? "",
-        value: selectedSupportContract?.contract.id ?? 0,
-      },
-      product: {
-        label: selectedSupportContract?.productName ?? "",
-        value: selectedSupportContract?.productId ?? 0,
-      },
+      // contract: {
+      //   label: selectedSupportContract?.contract.name ?? "",
+      //   value: selectedSupportContract?.contract.id ?? 0,
+      // },
+      // product: {
+      //   label: selectedSupportContract?.productName ?? "",
+      //   value: selectedSupportContract?.productId ?? 0,
+      // },
       description: selectedSupportContract?.description ?? "",
     },
     resolver: zodResolver(AddSupportContractSchema),
@@ -148,7 +146,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         {
           id: selectedSupportContract.id,
           contractId: values.contract.value,
-          customerId: Number(customerId),
+          customerId,
           productId: values.product.value,
           endDate,
           startDate,

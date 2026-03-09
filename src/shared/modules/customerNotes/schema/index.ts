@@ -29,7 +29,8 @@ const AddCustomerNoteSchema = z.object({
         fileExtension: z.string(),
       })
     )
-    .nullable(),
+    .nullable()
+    .optional(),
 });
 
 export { AddCustomerNoteSchema, MAX_CONTENT_LENGTH };
