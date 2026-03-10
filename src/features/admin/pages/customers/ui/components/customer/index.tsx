@@ -12,6 +12,10 @@ import { Info } from "./components/info";
 import { Card } from "./components/card";
 import { SoftwareStatusStage } from "./components/softwareStatusStage";
 import CustomerContacts from "@/shared/modules/customerContacts/ui";
+import {
+  ActivityType,
+  ActivityTypeLabel,
+} from "@/shared/constants/enums/activityType";
 
 interface CustomerDetailsProps {
   onClose: () => void;
@@ -44,10 +48,10 @@ const CustomerDetails = ({ onClose }: CustomerDetailsProps) => {
           <Card title="وضعیت بهره برداری">
             <SoftwareStatusStage />
           </Card>
-          <Card accordion title="مخاطبین">
+          <Card title="مخاطبین">
             <CustomerContacts customerId={customer.customerId} />
           </Card>
-          <Card accordion title="یادداشت‌ها">
+          <Card title="یادداشت‌ها">
             <CustomerNotes
               customerInfo={
                 customer
@@ -63,12 +67,29 @@ const CustomerDetails = ({ onClose }: CustomerDetailsProps) => {
               }
             />
           </Card>
-          <Card accordion title="قرارداد پشتیبانی">
+          <Card title="قرارداد پشتیبانی">
             <SupportContracts customerId={customer.customerId} />
           </Card>
-          <Card accordion title="فعالیت مشتری">
-            <CustomerActivities customerId={Number(customer.customerId)} />
-          </Card>
+          <Stack className="!flex-row gap-3">
+            <Card
+              title={`فعالیت ${ActivityTypeLabel[ActivityType.Call]} مشتری`}
+              className="w-1/2"
+            >
+              <CustomerActivities
+                customerId={Number(customer.customerId)}
+                type={ActivityType.Call}
+              />
+            </Card>
+            <Card
+              title={`فعالیت ${ActivityTypeLabel[ActivityType.Task]} مشتری`}
+              className="w-1/2"
+            >
+              <CustomerActivities
+                customerId={Number(customer.customerId)}
+                type={ActivityType.Task}
+              />
+            </Card>
+          </Stack>
         </Stack>
       </Container>
     </DialogUI>

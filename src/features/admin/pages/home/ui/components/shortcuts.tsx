@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import {
@@ -11,7 +11,7 @@ import {
 export const Shortcuts = () => {
   const {
     handlers: { onNavigate },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
 
   const shortCutItems = [
     {

@@ -4,16 +4,19 @@ import { CustomerActivitiesProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
+import { ActivityType } from "@/shared/constants/enums/activityType";
 
 interface CustomerActivitiesProps {
   customerId?: number;
   employeeId?: number;
+  type?: ActivityType;
   withFilter?: boolean;
 }
 
 const CustomerActivities = ({
   customerId,
   employeeId,
+  type,
   withFilter,
 }: CustomerActivitiesProps) => {
   if (withFilter)
@@ -21,6 +24,7 @@ const CustomerActivities = ({
       <CustomerActivitiesProvider
         customerId={customerId}
         employeeId={employeeId}
+        type={type}
       >
         <Grid container spacing={3} className="h-full">
           <Grid
@@ -47,7 +51,11 @@ const CustomerActivities = ({
     );
 
   return (
-    <CustomerActivitiesProvider customerId={customerId} employeeId={employeeId}>
+    <CustomerActivitiesProvider
+      customerId={customerId}
+      employeeId={employeeId}
+      type={type}
+    >
       <Grid container spacing={3} className="h-full">
         <Grid
           size={{

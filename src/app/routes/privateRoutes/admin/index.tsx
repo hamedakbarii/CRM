@@ -2,10 +2,11 @@ import { Navigate, RouteObject } from "react-router-dom";
 
 import Error from "@/shared/ui/error";
 
-import { AdminLayoutProvider } from "@/features/admin/layout/context";
+import { TabProvider } from "@/app/providers/tabProvider";
 import AdminLayout from "@/features/admin/layout";
 import AdminHomePage from "@/features/admin/pages/home/ui";
 import UsersPage from "@/features/admin/pages/users/ui";
+import EmployeesPage from "@/features/admin/pages/employees/ui";
 import CustomersPage from "@/features/admin/pages/customers/ui";
 import NewCustomerPage from "@/features/admin/pages/customers/pages/new";
 import EditCustomerPage from "@/features/admin/pages/customers/pages/customer";
@@ -14,9 +15,9 @@ import ProductsPage from "@/features/admin/pages/products/ui";
 import TaskBoardsPage from "@/features/admin/pages/taskBoards/ui";
 import TaskBoardContributersPage from "@/features/admin/pages/taskBoards/pages/contributers/ui";
 import TasksPage from "@/features/admin/pages/tasks/ui";
-import TaskLabelsPage from "@/features/admin/pages/taskLabels/ui";
 import NewTaskPage from "@/features/admin/pages/tasks/pages/new/ui";
 import EditTaskPage from "@/features/admin/pages/tasks/pages/task/ui";
+import TaskLabelsPage from "@/features/admin/pages/taskLabels/ui";
 
 import { AdminRoutes } from "./types";
 
@@ -24,14 +25,15 @@ const adminRoutes: RouteObject[] = [
   {
     path: AdminRoutes.Home,
     element: (
-      <AdminLayoutProvider>
+      <TabProvider>
         <AdminLayout />
-      </AdminLayoutProvider>
+      </TabProvider>
     ),
     errorElement: <Error />,
     children: [
       { path: AdminRoutes.Home, element: <AdminHomePage /> },
       { path: AdminRoutes.Users, element: <UsersPage /> },
+      { path: AdminRoutes.Employees, element: <EmployeesPage /> },
       { path: AdminRoutes.Customers, element: <CustomersPage /> },
       { path: AdminRoutes.NewCustomer, element: <NewCustomerPage /> },
       { path: AdminRoutes.EditCustomer, element: <EditCustomerPage /> },

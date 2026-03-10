@@ -2,8 +2,10 @@ import { useState } from "react";
 import { Stack } from "@mui/material";
 
 import {
+  getCustomersSelectList,
   getEmployeeSelectList,
   getTaskBoardSelectList,
+  getTaskLabelSelectList,
   getUsersSelectList,
 } from "@/shared/services";
 
@@ -11,6 +13,7 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
 import { useTasksCtx } from "../context/hooks";
 
@@ -24,6 +27,7 @@ import {
   TaskStatus,
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -49,6 +53,10 @@ export const Sidebar = () => {
       dueDate,
       priority,
       taskStatus,
+      createDate,
+      taskId,
+      customers,
+      taskLabels,
     },
     actions: {
       setName,
@@ -58,6 +66,10 @@ export const Sidebar = () => {
       setDueDate,
       setPriority,
       setTaskStatus,
+      setCreateDate,
+      setTaskId,
+      setCustomers,
+      setTaskLabels,
     },
     handlers: { getTasksList },
   } = useTasksCtx();
@@ -70,6 +82,12 @@ export const Sidebar = () => {
   >([]);
   const [userOptions, setUserOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
   const loadUserOptions = async (
@@ -150,6 +168,59 @@ export const Sidebar = () => {
     return data;
   };
 
+  const loadTaskLabelOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getTaskLabelSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setTaskLabelOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const loadCustomerOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getCustomersSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((c) => ({
+      label: c.name,
+      value: c.id,
+      picture: c.picture?.startsWith("/") ? c.picture : null,
+    }));
+
+    setCustomerOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
   return (
     <Stack className="!space-y-3">
       <TextFieldUI
@@ -158,6 +229,29 @@ export const Sidebar = () => {
         value={name}
         onChange={setName}
       />
+      <TextFieldUI
+        disabled={isLoading}
+        label="شماره تسک"
+        value={taskId}
+        onChange={(v) => numberCheck(v, setTaskId)}
+      />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        mode="single"
+        label="تاریخ ایجاد"
+        value={createDate}
+        onChange={(v) => setCreateDate(v as DayValue)}
+      />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        mode="single"
+        label="تاریخ سر رسید"
+        value={dueDate}
+        onChange={(v) => setDueDate(v as DayValue)}
+      />
+
       <AutocompleteUI
         disabled={isLoading}
         label="تسک بورد"
@@ -183,29 +277,38 @@ export const Sidebar = () => {
         onLoadMore={loadUserOptions}
       />
 
-      <DatePickerUI
-        fullWidth
-        disabled={isLoading}
-        mode="single"
-        label="تاریخ سر رسید"
-        value={dueDate}
-        onChange={(v) => setDueDate(v as DayValue)}
-      />
-
       <AutocompleteUI
         disabled={isLoading}
         label="وضعیت"
         selectOption={taskStatusOptions}
-        value={taskStatus}
-        onChange={setTaskStatus}
+        value={taskStatusOptions.find((o) => o.value === taskStatus) || null}
+        onChange={(o) => setTaskStatus(o ? o.value : null)}
       />
 
       <AutocompleteUI
         disabled={isLoading}
         label="اولویت"
         selectOption={priorityOptions}
-        value={priority}
-        onChange={setPriority}
+        value={priorityOptions.find((o) => o.value === priority) || null}
+        onChange={(o) => setPriority(o ? o.value : null)}
+      />
+
+      <AutocompleteMultipleUI
+        disabled={isLoading}
+        label="مشتری"
+        selectOption={customerOptions}
+        value={customers}
+        onChange={setCustomers}
+        onLoadMore={loadCustomerOptions}
+      />
+
+      <AutocompleteMultipleUI
+        disabled={isLoading}
+        label="برچسب"
+        selectOption={taskLabelOptions}
+        value={taskLabels}
+        onChange={setTaskLabels}
+        onLoadMore={loadTaskLabelOptions}
       />
 
       <ButtonUI

@@ -1,9 +1,10 @@
-import { ActivityRecurrence } from "@/shared/constants/enums/activityRecurrence";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetCustomerActivitiesParams {
   CustomerId?: number;
+  Employee?: number;
+  Type?: ActivityType;
   PageNumber?: number;
   PageSize?: number;
 }
@@ -17,13 +18,11 @@ interface IList {
   customerActivityId: number;
   description: string;
   type: ActivityType;
-  scheduledAt: string;
-  recurrence: ActivityRecurrence;
   employeeId: number;
+  customerId: number;
+  customerFullName: number;
   employeeFullName: string;
   contractSupportId: number;
-  customerFullName: string;
-  customerId: number;
   contractSupport: {
     contractSupportId: number;
     startDate: string;

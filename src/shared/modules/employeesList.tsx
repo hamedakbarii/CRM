@@ -12,11 +12,9 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import {
-  IJobPositionLabels,
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetEmployeesResponse } from "@/features/admin/pages/employees/services/models/employees";
 import { ICONS } from "../constants/icons";
 
@@ -46,10 +44,7 @@ export const EmployeesList = ({
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
-  const [position, setPosition] = useState<IAutoCompleteUIOptions<
-    IJobPositionLabels,
-    JobPosition
-  > | null>(null);
+  const [position, setPosition] = useState<JobPosition | null>(null);
   const selectedAll = useMemo(() => {
     if (value.length === 0 || !employeesList) return false;
 
@@ -72,8 +67,8 @@ export const EmployeesList = ({
       const { data } = await getEmployees(
         {
           Position: !reset
-            ? position
-              ? position.value
+            ? position !== null
+              ? position
               : undefined
             : undefined,
           Name: !reset ? (name ? name : undefined) : undefined,
@@ -176,8 +171,8 @@ export const EmployeesList = ({
           disabled={disabled || isLoading}
           label="نقش"
           selectOption={positionOptions}
-          value={position}
-          onChange={setPosition}
+          value={positionOptions.find((o) => o.value === position) || null}
+          onChange={(o) => setPosition(o ? o.value : null)}
         />
         <ButtonUI
           disabled={disabled || isLoading}

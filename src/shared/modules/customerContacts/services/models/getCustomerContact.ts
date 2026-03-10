@@ -7,5 +7,5 @@ export interface IGetCustomerContactResponse {
   phone: string;
   position: JobPosition;
   customerId: number;
-  isPrimaryForSoftwareic: boolean;
+  isPrimaryForSoftware: boolean;
 }

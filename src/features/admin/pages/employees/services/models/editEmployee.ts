@@ -1,7 +1,9 @@
-import { ICreateEmployeeBody } from "./createEmployee";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
 
-export interface IEditEmployeeBody extends ICreateEmployeeBody {
+export interface IEditEmployeeBody {
   id: number;
+  position: JobPosition[];
+  userId: number;
   phoneNumber: string;
   email: string;
 }

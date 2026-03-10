@@ -38,6 +38,9 @@ type ILoadMoreParams = {
   PageSize?: number;
 };
 
+const BASE_URL =
+  import.meta.env.VITE_PUBLIC_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 export interface IAutoCompleteMultipleProps<TApi, TOption>
   extends BaseTextFieldProps,
     IReactFormHookProps {
@@ -289,6 +292,17 @@ const AutocompleteMultipleUI = <
                 checked={selected}
                 className="!m-0 !p-0"
               />
+
+              {option.picture && (
+                <div className="relative size-10 rounded-full">
+                  <img
+                    src={BASE_URL + option.picture}
+                    alt={option.label}
+                    className="object-fill"
+                  />
+                </div>
+              )}
+
               {option.label}
             </li>
             {isLastOption && isFetchingMore && (

@@ -11,10 +11,14 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 
 import { useUsersCtx } from "../context/hooks";
 
 import { AddUserSchema } from "../../schema";
+import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { ICONS } from "@/shared/constants/icons";
 
 interface EditUserProps {
   onClose: () => void;
@@ -22,7 +26,12 @@ interface EditUserProps {
 
 const EditUserSchema = AddUserSchema.omit({
   password: true,
+  email: true,
+}).extend({
+  email: z.email("ایمیل نامعتبر است").min(1, "ایمیل الزامیست"),
+  password: z.string().nullable().optional(),
 });
+
 type IForm = z.infer<typeof EditUserSchema>;
 
 export const EditUser = ({ onClose }: EditUserProps) => {
@@ -41,6 +50,8 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       email: user?.email ?? "",
       userName: user?.userName ?? "",
       phoneNumber: user?.phoneNumber ?? "",
+      password: null,
+      file: null,
     },
     resolver: zodResolver(EditUserSchema),
   });
@@ -54,13 +65,32 @@ export const EditUser = ({ onClose }: EditUserProps) => {
     async (values: IForm, { signal }) => {
       if (!user) return null;
 
+      let picture: string | undefined;
+      let pictureExtension: string | undefined;
+      const file = values.file;
+      if (file && typeof file !== "string") {
+        picture = file.base64;
+        pictureExtension = `.${(
+          file.path.split(".").pop() || "png"
+        ).toLocaleLowerCase()}`;
+      }
+
       const { message } = await editUser(
         {
           id: user.userId,
           name: values.name,
-          userName: values.userName,
+          userName: values.userName ?? undefined,
           email: values.email,
+          password: values.password ?? undefined,
           phoneNumber: values.phoneNumber ?? undefined,
+          picture:
+            picture && pictureExtension
+              ? {
+                  picture,
+                  pictureExtension,
+                  type: FolderFileTypes.User,
+                }
+              : undefined,
         },
         {
           signal,
@@ -89,13 +119,50 @@ export const EditUser = ({ onClose }: EditUserProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        <div className="!space-y-1 w-full sm:col-span-2">
+          <FormField
+            control={control}
+            name="file"
+            errors={errors}
+            renderField={(field) => (
+              <FileUploadUI
+                {...field}
+                disabled={isPending}
+                className="size-36 min-h-fit rounded-full"
+                imageClassName="size-[118px]"
+                fileWrapperClassName="mx-auto w-fit"
+                inputLabel={<ICONS.Image />}
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
             name="name"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="نام" />
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="نام"
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="password"
+            errors={errors}
+            renderField={(field) => (
+              <PasswordFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="****"
+                label="رمز عبور"
+              />
             )}
           />
         </div>
@@ -121,6 +188,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
                 type="email"
                 placeholder="examole@gmail.com"
                 label="ایمیل"
+                required
               />
             )}
           />

@@ -4,6 +4,30 @@ enum EmployeeRoutes {
    */
   Home = "/",
   /**
+   * مشتری
+   */
+  Customers = "/customers",
+  /**
+   * ایجاد مشتری
+   */
+  NewCustomer = "/customers/new",
+  /**
+   * ویرایش مشتری
+   */
+  EditCustomer = "/customers/:customerId",
+  /**
+   * تسک‌
+   */
+  Tasks = "/tasks",
+  /**
+   * ایحاد تسک‌
+   */
+  NewTask = "/tasks/new",
+  /**
+   * ویرایش تسک‌
+   */
+  EditTask = "/tasks/:taskId",
+  /**
    * یادداشت مشتری
    */
   CustomerNotes = "/customer-notes",
@@ -15,6 +39,12 @@ enum EmployeeRoutes {
 
 const EmployeeRoutesLabel = {
   [EmployeeRoutes.Home]: "صفحه اصلی",
+  [EmployeeRoutes.Customers]: "مشتری",
+  [EmployeeRoutes.NewCustomer]: "ایجاد مشتری",
+  [EmployeeRoutes.EditCustomer]: "ویرایش مشتری",
+  [EmployeeRoutes.Tasks]: "تسک‌",
+  [EmployeeRoutes.NewTask]: "ایحاد تسک‌",
+  [EmployeeRoutes.EditTask]: "ویرایش تسک‌",
   [EmployeeRoutes.CustomerNotes]: "یادداشت مشتری",
   [EmployeeRoutes.CustomerActivities]: "فعالیت مشتری",
 } as const;

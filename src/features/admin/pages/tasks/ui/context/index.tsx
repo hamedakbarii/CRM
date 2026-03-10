@@ -1,3 +1,4 @@
+import moment from "jalali-moment";
 import { createContext, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -8,12 +9,8 @@ import { IGetTasksResponse } from "../../services/models/getTasks";
 import { IGetTaskResponse } from "../../services/models/getTask";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
-import moment from "jalali-moment";
-import { IPriorityLabel, Priority } from "@/shared/constants/enums/priority";
-import {
-  ITaskStatusLabel,
-  TaskStatus,
-} from "@/shared/constants/enums/taskStatus";
+import { Priority } from "@/shared/constants/enums/priority";
+import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 
 const TasksContext = createContext<ICtxValue | null>(null);
 
@@ -39,14 +36,16 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     number
   > | null>(null);
   const [dueDate, setDueDate] = useState<DayValue>(null);
-  const [priority, setPriority] = useState<IAutoCompleteUIOptions<
-    IPriorityLabel,
-    Priority
-  > | null>(null);
-  const [taskStatus, setTaskStatus] = useState<IAutoCompleteUIOptions<
-    ITaskStatusLabel,
-    TaskStatus
-  > | null>(null);
+  const [priority, setPriority] = useState<Priority | null>(null);
+  const [taskStatus, setTaskStatus] = useState<TaskStatus | null>(null);
+  const [createDate, setCreateDate] = useState<DayValue>(null);
+  const [taskId, setTaskId] = useState("");
+  const [customers, setCustomers] = useState<
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
+  >([]);
+  const [taskLabels, setTaskLabels] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const { isPending: isGetTasksListLoading, onSubmit: getTasksList } =
     useAbortableCall(
@@ -61,10 +60,20 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           setDueDate(null);
           setPriority(null);
           setTaskStatus(null);
+          setCreateDate(null);
+          setTaskId("");
+          setCustomers([]);
+          setTaskLabels([]);
           setPageNumber(1);
           setPageSize(25);
         }
 
+        const CreateDate = createDate
+          ? moment(
+              `${createDate.year}/${createDate.month}/${createDate.day}`,
+              "jYYYY/jMM/jDD"
+            ).format("YYYY-M-D")
+          : undefined;
         const DueDate = dueDate
           ? moment(
               `${dueDate.year}/${dueDate.month}/${dueDate.day}`,
@@ -76,27 +85,39 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
 
         const { data } = await getTasks(
           {
+            CreateDate,
             Q: !reset ? (name ? name : undefined) : undefined,
             TaskBoardId: !reset
               ? taskBoard
                 ? taskBoard.value
                 : undefined
               : undefined,
-            CreatedById: !reset ? (user ? user.value : undefined) : undefined,
+            TaskId: !reset ? (taskId ? +taskId : undefined) : undefined,
             DueDate,
+            CreatedById: !reset ? (user ? user.value : undefined) : undefined,
+            TaskStatus: !reset
+              ? taskStatus !== null
+                ? taskStatus
+                : undefined
+              : undefined,
+            Priority: !reset
+              ? priority !== null
+                ? priority
+                : undefined
+              : undefined,
             EmployeeId: !reset
               ? employee
                 ? employee.value
                 : undefined
               : undefined,
-            Priority: !reset
-              ? priority
-                ? priority.value
+            CustomerIds: !reset
+              ? customers.length > 0
+                ? customers.map((c) => c.value)
                 : undefined
               : undefined,
-            TaskStatus: !reset
-              ? taskStatus
-                ? taskStatus.value
+            LabelIds: !reset
+              ? taskLabels.length > 0
+                ? taskLabels.map((t) => t.value)
                 : undefined
               : undefined,
             PageNumber: !reset ? pageNumber : 1,
@@ -145,6 +166,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       dueDate,
       priority,
       taskStatus,
+      createDate,
+      taskId,
+      customers,
+      taskLabels,
     },
     actions: {
       setTask,
@@ -158,6 +183,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       setDueDate,
       setPriority,
       setTaskStatus,
+      setCreateDate,
+      setTaskId,
+      setCustomers,
+      setTaskLabels,
     },
     handlers: {
       getTasksList,

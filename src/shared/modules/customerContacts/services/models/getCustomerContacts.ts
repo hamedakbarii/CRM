@@ -20,6 +20,7 @@ interface IList {
   phone: string;
   position: JobPosition;
   customerId: number;
+  isPrimaryForSoftware: boolean;
 }
 
 export { IGetCustomerContactsParams, IGetCustomerContactsResponse };

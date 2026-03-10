@@ -6,7 +6,7 @@ import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { useCustomersCtx } from "../context/hooks";
 
@@ -20,7 +20,7 @@ export const Actions = () => {
   const {
     states: { tabItems },
     handlers: { onNavigate },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
   const {
     states: { isLoading, selectedCustomer },
     actions: { setSelectedCustomer },

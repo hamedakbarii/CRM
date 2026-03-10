@@ -10,7 +10,7 @@ import { createCustomer } from "../../../services";
 import toast from "@/shared/ui/toast";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TabUI } from "@/shared/ui/tabUI";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
@@ -62,7 +62,7 @@ export const CreateCustomerForm = () => {
   const {
     states: { tabItems },
     handlers: { onCloseTab },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
   const form = useForm<IForm>({
     defaultValues: {
       name: "",

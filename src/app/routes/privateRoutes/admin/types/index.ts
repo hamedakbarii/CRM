@@ -20,7 +20,7 @@ enum AdminRoutes {
    */
   NewCustomer = "/customers/new",
   /**
-   * ایجاد مشتری
+   * ویرایش مشتری
    */
   EditCustomer = "/customers/:customerId",
   /**

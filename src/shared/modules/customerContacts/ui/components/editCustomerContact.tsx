@@ -50,7 +50,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
       email: customerContact?.email ? customerContact?.email : null,
       phone: customerContact?.phone ?? "",
       position: customerContact?.position ?? JobPosition.None,
-      isPrimaryForSoftware: customerContact?.isPrimaryForSoftwareic ?? false,
+      isPrimaryForSoftware: customerContact?.isPrimaryForSoftware ?? false,
     },
     resolver: zodResolver(AddCustomerContactSchema),
   });

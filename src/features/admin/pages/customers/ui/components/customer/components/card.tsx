@@ -13,10 +13,11 @@ import { cn } from "@/shared/lib";
 interface CardProps {
   title: string;
   accordion?: boolean;
+  className?: string;
   children: React.ReactNode;
 }
 
-export const Card = ({ title, accordion, children }: CardProps) => {
+export const Card = ({ title, accordion, className, children }: CardProps) => {
   const [expanded, setExpanded] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
@@ -75,7 +76,7 @@ export const Card = ({ title, accordion, children }: CardProps) => {
     );
 
   return (
-    <div className="border border-gray-200 rounded-sm">
+    <div className={cn("border border-gray-200 rounded-sm", className)}>
       <h1 className="p-3">{title}</h1>
       <hr className="text-gray-300" />
       <div className="p-2">{children}</div>

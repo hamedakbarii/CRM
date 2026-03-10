@@ -6,8 +6,7 @@ import { getEmployee, getEmployees } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetEmployeesResponse } from "../../services/models/employees";
 import { IGetEmployeeResponse } from "../../services/models/employee";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IJobPositionLabels, JobPosition } from "@/shared/constants/enums/jobPosition";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
 
 const EmployeesContext = createContext<ICtxValue | null>(null);
 
@@ -21,10 +20,7 @@ const EmployeesProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
-  const [position, setPosition] = useState<IAutoCompleteUIOptions<
-    IJobPositionLabels,
-    JobPosition
-  > | null>(null);
+  const [position, setPosition] = useState<JobPosition | null>(null);
 
   const { isPending: isGetEmployeesListLoading, onSubmit: getEmployeesList } =
     useAbortableCall(
@@ -43,8 +39,8 @@ const EmployeesProvider = ({ children }: { children: React.ReactNode }) => {
         const { data } = await getEmployees(
           {
             Position: !reset
-              ? position
-                ? position.value
+              ? position !== null
+                ? position
                 : undefined
               : undefined,
             Name: !reset ? (name ? name : undefined) : undefined,

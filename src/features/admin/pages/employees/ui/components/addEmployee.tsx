@@ -1,26 +1,29 @@
 import { z } from "zod";
 import { AddEmployeeSchema } from "../../schemas";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { getUsersSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { createEmployee } from "../../services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
+import { FileUploadUI } from "@/shared/ui/fileUploadUI";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+
 import { useEmployeesCtx } from "../context/hooks";
 
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { ICONS } from "@/shared/constants/icons";
 
 interface AddEmployeeProps {
   onClose: () => void;
@@ -43,8 +46,13 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      user: { label: "", value: 0 },
-      jobPosition: JobPosition.None,
+      name: "",
+      password: "",
+      jobPosition: [],
+      email: null,
+      file: null,
+      phoneNumber: null,
+      userName: null,
     },
     resolver: zodResolver(AddEmployeeSchema),
   });
@@ -52,47 +60,39 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
     handlers: { getEmployeesList },
   } = useEmployeesCtx();
 
-  const [usersOptions, setUsersOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-
   const handleClose = () => {
     reset();
     onClose();
   };
 
-  const loadUsersOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal
-  ) => {
-    const { data } = await getUsersSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
-
-    const newOptions = data.list.map((u) => ({
-      label: u.name,
-      value: u.id,
-    }));
-
-    setUsersOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
-
-    return data;
-  };
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      let picture: string | undefined;
+      let pictureExtension: string | undefined;
+      const file = values.file;
+      if (file && typeof file !== "string") {
+        picture = file.base64;
+        pictureExtension = `.${(
+          file.path.split(".").pop() || "png"
+        ).toLocaleLowerCase()}`;
+      }
+
       const { message } = await createEmployee(
         {
-          position: values.jobPosition,
-          userId: values.user.value,
+          name: values.name,
+          password: values.password,
+          position: values.jobPosition.map((o) => o.value),
+          email: values.email ?? undefined,
+          phoneNumber: values.phoneNumber ?? undefined,
+          userName: values.userName ?? undefined,
+          picture:
+            picture && pictureExtension
+              ? {
+                  picture,
+                  pictureExtension,
+                  type: FolderFileTypes.User,
+                }
+              : undefined,
         },
         {
           signal,
@@ -115,22 +115,56 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
       open
       title="افزودن کارمند"
       onClose={handleClose}
-      contentClassName="!pb-12"
-      maxWidth="xs"
+      contentClassName="!pb-16 !pt-4"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+      >
+        <div className="!space-y-1 w-full sm:col-span-2 mb-2">
+          <FormField
+            control={control}
+            name="file"
+            errors={errors}
+            renderField={(field) => (
+              <FileUploadUI
+                {...field}
+                disabled={isPending}
+                className="size-36 min-h-fit rounded-full"
+                imageClassName="size-[118px]"
+                fileWrapperClassName="mx-auto w-fit"
+                inputLabel={<ICONS.Image />}
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="user"
+            name="name"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteUI
+              <TextFieldUI
                 {...field}
                 disabled={isPending}
-                label="کاربر"
-                selectOption={usersOptions}
-                onLoadMore={loadUsersOptions}
+                label="نام"
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="password"
+            errors={errors}
+            renderField={(field) => (
+              <PasswordFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="****"
+                label="رمز عبور"
+                required
               />
             )}
           />
@@ -141,15 +175,61 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
             name="jobPosition"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteUI
+              <AutocompleteMultipleUI
                 {...field}
                 disabled={isPending}
                 selectOption={positionOptions}
-                value={
-                  positionOptions.find((o) => o.value === field.value) || null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
                 label="نقش"
+                limitTags={1}
+                required
+              />
+            )}
+          />
+        </div>
+
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="userName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="email"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                type="email"
+                placeholder="examole@gmail.com"
+                label="ایمیل"
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="phoneNumber"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="...09"
+                label="شماره همراه"
+                onChange={(v) => numberCheck(v, field.onChange)}
+                slotProps={{
+                  htmlInput: {
+                    maxLength: 11,
+                  },
+                }}
               />
             )}
           />

@@ -23,6 +23,7 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { TimePickerUI } from "@/shared/ui/timePickerUI";
+
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
 import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
@@ -33,9 +34,9 @@ import {
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
 import {
-  ActivityCallStatus,
-  ActivityCallStatusLabel,
-} from "@/shared/constants/enums/activityCallStatus";
+  ActivityStatus,
+  ActivityStatusLabel,
+} from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
@@ -45,11 +46,11 @@ interface EditCustomerActivityProps {
   onClose: () => void;
 }
 
-const activityCallStatusOptions = Object.entries(ActivityCallStatus)
+const ActivityStatusOptions = Object.entries(ActivityStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
-    label: ActivityCallStatusLabel[v as ActivityCallStatus],
-    value: v as ActivityCallStatus,
+    label: ActivityStatusLabel[v as ActivityStatus],
+    value: v as ActivityStatus,
   }));
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -74,6 +75,7 @@ export const EditCustomerActivity = ({
       customerId,
       employeeId,
       customerActivity,
+      type,
       selectedCustomerActivity,
     },
     handlers: { getCustomerActivitiesList },
@@ -90,7 +92,7 @@ export const EditCustomerActivity = ({
         label: selectedCustomerActivity?.employeeFullName ?? "",
         value: employeeId ?? customerActivity?.employeeId ?? 0,
       },
-      callStatus: customerActivity?.callStatus ?? ActivityCallStatus.Open,
+      activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
       priorityLevel:
         customerActivity?.priorityLevel ?? ActivityPriorityLevel.Low,
       completionHour: customerActivity
@@ -104,9 +106,6 @@ export const EditCustomerActivity = ({
         label: selectedCustomerActivity?.contractSupport.contractName ?? "",
         value: customerActivity?.contractSupportId ?? 0,
       },
-      scheduledAt: customerActivity
-        ? convertISOToDayValue(customerActivity.scheduledAt)
-        : null,
       completionTime: customerActivity
         ? convertISOToDayValue(customerActivity.completionTime)
         : null,
@@ -187,16 +186,12 @@ export const EditCustomerActivity = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.scheduledAt || !customerActivity) return;
+      if (!values.completionTime || !values.reminderHour || !customerActivity)
+        return;
 
-      const scheduleDateObj = values.scheduledAt;
-      const completionDateObj = values.scheduledAt;
-      const reminderDateObj = values.scheduledAt;
+      const completionDateObj = values.completionTime;
+      const reminderDateObj = values.reminderHour;
 
-      const scheduledAt = moment(
-        `${scheduleDateObj.year}/${scheduleDateObj.month}/${scheduleDateObj.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD"
@@ -212,13 +207,12 @@ export const EditCustomerActivity = ({
           id: customerActivity.id,
           title: values.title,
           employeeId: values.employee.value,
-          callStatus: values.callStatus,
+          activityStatus: values.activityStatus,
           completionHour: timeToQueryString(values.completionHour, false),
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
           reminderHour: timeToQueryString(values.reminderHour, false),
-          scheduledAt,
           type: values.activityType,
           contractSupportId: supportContract
             ? supportContract.value
@@ -281,41 +275,42 @@ export const EditCustomerActivity = ({
             />
           </div>
         )}
+        {type === undefined && (
+          <div className="!space-y-1">
+            <FormField
+              control={control}
+              name="activityType"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={isPending}
+                  label="نوع فعالیت"
+                  selectOption={activityTypeOptions}
+                  value={
+                    activityTypeOptions.find((o) => o.value === field.value) ||
+                    null
+                  }
+                  onChange={(o) => field.onChange(o ? o.value : null)}
+                />
+              )}
+            />
+          </div>
+        )}
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="activityType"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="نوع فعالیت"
-                selectOption={activityTypeOptions}
-                value={
-                  activityTypeOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="callStatus"
+            name="activityStatus"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="وضعیت تماس"
-                selectOption={activityCallStatusOptions}
+                selectOption={ActivityStatusOptions}
                 value={
-                  activityCallStatusOptions.find(
-                    (o) => o.value === field.value
-                  ) || null
+                  ActivityStatusOptions.find((o) => o.value === field.value) ||
+                  null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
               />
@@ -355,23 +350,6 @@ export const EditCustomerActivity = ({
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="scheduledAt"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ انجام"
-                mode="single"
-                minimummDate={today}
               />
             )}
           />

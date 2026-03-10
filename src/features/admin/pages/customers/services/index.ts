@@ -16,6 +16,9 @@ const getCustomers = async (
   const res = await http.get<IResBase<IGetCustomersResponse>>("V1/Customer", {
     ...config,
     params,
+    paramsSerializer: {
+      indexes: null,
+    },
   });
 
   return res.data;

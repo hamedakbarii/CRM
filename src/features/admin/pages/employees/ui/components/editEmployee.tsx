@@ -1,29 +1,25 @@
 import { z } from "zod";
-import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editEmployee } from "../../services";
-import { getUsersSelectList } from "@/shared/services";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
+import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import toast from "@/shared/ui/toast";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 import { useEmployeesCtx } from "../context/hooks";
 
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { EditEmployeeSchema } from "../../schemas";
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditEmployeeProps {
   onClose: () => void;
@@ -51,50 +47,21 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      user: {
-        label: employee?.employeeName ?? "",
-        value: employee?.userId ?? 0,
-      },
-      jobPosition: employee?.position ?? JobPosition.None,
+      jobPosition: employee?.position
+        ? employee.position.map((p) => ({
+            label: JobPositionLabels[p],
+            value: p,
+          }))
+        : [],
       email: employee?.email ?? "",
       phoneNumber: employee?.phoneNumber ?? "",
     },
     resolver: zodResolver(EditEmployeeSchema),
   });
 
-  const [usersOptions, setUsersOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-
   const handleClose = () => {
     reset();
     onClose();
-  };
-
-  const loadUsersOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal
-  ) => {
-    const { data } = await getUsersSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
-
-    const newOptions = data.list.map((u) => ({
-      label: u.name,
-      value: u.id,
-    }));
-
-    setUsersOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
-
-    return data;
   };
 
   const { isPending, onSubmit } = useAbortableCall(
@@ -104,8 +71,8 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
       const { message } = await editEmployee(
         {
           id: employee.employeeId,
-          position: values.jobPosition,
-          userId: values.user.value,
+          position: values.jobPosition.map((o) => o.value),
+          userId: employee.userId,
           email: values.email,
           phoneNumber: values.phoneNumber,
         },
@@ -122,7 +89,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
       getEmployeesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_CREATING_EMPLOYEE", error)
+    (error) => console.error("ERROR_IN_EDITING_EMPLOYEE", error)
   );
 
   return (
@@ -139,38 +106,21 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="user"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled
-                label="کاربر"
-                selectOption={usersOptions}
-                onLoadMore={loadUsersOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
             name="jobPosition"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteUI
+              <AutocompleteMultipleUI
                 {...field}
                 disabled={isPending}
                 selectOption={positionOptions}
-                value={
-                  positionOptions.find((o) => o.value === field.value) || null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
                 label="نقش"
+                limitTags={1}
+                required
               />
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}

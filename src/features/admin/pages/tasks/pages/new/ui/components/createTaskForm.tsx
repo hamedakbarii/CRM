@@ -24,7 +24,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
@@ -62,7 +62,7 @@ const CreateTaskForm = () => {
   const {
     states: { tabItems },
     handlers: { onCloseTab },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
   const { search } = useLocation();
   const {
     control,

@@ -3,6 +3,7 @@ import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetTasksParams {
+  CreateDate?: string;
   Q?: string;
   TaskBoardId?: number;
   TaskId?: number;
@@ -11,6 +12,8 @@ interface IGetTasksParams {
   TaskStatus?: TaskStatus;
   Priority?: Priority;
   EmployeeId?: number;
+  CustomerIds?: number[];
+  LabelIds?: number[];
   PageNumber?: number;
   PageSize?: number;
 }

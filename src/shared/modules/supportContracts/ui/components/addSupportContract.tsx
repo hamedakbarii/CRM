@@ -7,8 +7,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createSupportContract } from "../../services";
 import {
+  getContractSelectList,
   getProductsSelectList,
-  getSupportContractSelectList,
 } from "@/shared/services";
 
 import toast from "@/shared/ui/toast";
@@ -77,7 +77,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    const { data } = await getSupportContractSelectList(
+    const { data } = await getContractSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -88,8 +88,8 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     if (!data) return;
 
     const newOptions = data.list.map((d) => ({
-      label: d.contractName,
-      value: d.contractId,
+      label: d.name,
+      value: d.id,
     }));
 
     setContractOptions((prev) =>

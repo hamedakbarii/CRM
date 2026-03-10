@@ -1,5 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
-import { ITabItems } from "../../types";
+import { ITabItems } from "../types";
 
 export interface ICtxValue {
   states: IStates;

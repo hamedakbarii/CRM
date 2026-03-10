@@ -30,7 +30,7 @@ const TasksPage = () => {
               xs: 12,
               sm: 2,
             }}
-            className="overflow-y-auto h-full relative !pt-1.5"
+            className="overflow-y-auto overflow-x-hidden h-full relative !pt-1.5"
           >
             <Sidebar />
           </Grid>

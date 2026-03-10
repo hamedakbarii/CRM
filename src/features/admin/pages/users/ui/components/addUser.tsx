@@ -12,10 +12,13 @@ import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
+import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 
 import { useUsersCtx } from "../context/hooks";
 
 import { AddUserSchema } from "../../schema";
+import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+import { ICONS } from "@/shared/constants/icons";
 
 interface AddUserProps {
   onClose: () => void;
@@ -35,10 +38,11 @@ export const AddUser = ({ onClose }: AddUserProps) => {
   } = useForm<IForm>({
     defaultValues: {
       name: "",
-      userName: "",
-      email: "",
+      userName: null,
+      email: null,
       password: "",
-      phoneNumber: "",
+      phoneNumber: null,
+      file: null,
     },
     resolver: zodResolver(AddUserSchema),
   });
@@ -50,13 +54,31 @@ export const AddUser = ({ onClose }: AddUserProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      let picture: string | undefined;
+      let pictureExtension: string | undefined;
+      const file = values.file;
+      if (file && typeof file !== "string") {
+        picture = file.base64;
+        pictureExtension = `.${(
+          file.path.split(".").pop() || "png"
+        ).toLocaleLowerCase()}`;
+      }
+
       const { message } = await createUser(
         {
           name: values.name,
-          userName: values.userName,
-          email: values.email,
+          userName: values.userName ?? undefined,
+          email: values.email ?? undefined,
           password: values.password,
           phoneNumber: values.phoneNumber ?? undefined,
+          picture:
+            picture && pictureExtension
+              ? {
+                  picture,
+                  pictureExtension,
+                  type: FolderFileTypes.User,
+                }
+              : undefined,
         },
         {
           signal,
@@ -85,13 +107,51 @@ export const AddUser = ({ onClose }: AddUserProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        <div className="!space-y-1 w-full sm:col-span-2 mb-2">
+          <FormField
+            control={control}
+            name="file"
+            errors={errors}
+            renderField={(field) => (
+              <FileUploadUI
+                {...field}
+                disabled={isPending}
+                className="size-36 min-h-fit rounded-full"
+                imageClassName="size-[118px]"
+                fileWrapperClassName="mx-auto w-fit"
+                inputLabel={<ICONS.Image />}
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
             name="name"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="نام" />
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="نام"
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="password"
+            errors={errors}
+            renderField={(field) => (
+              <PasswordFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="****"
+                label="رمز عبور"
+                required
+              />
             )}
           />
         </div>
@@ -117,21 +177,6 @@ export const AddUser = ({ onClose }: AddUserProps) => {
                 type="email"
                 placeholder="examole@gmail.com"
                 label="ایمیل"
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="password"
-            errors={errors}
-            renderField={(field) => (
-              <PasswordFieldUI
-                {...field}
-                disabled={isPending}
-                placeholder="****"
-                label="رمز عبور"
               />
             )}
           />

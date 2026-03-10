@@ -4,7 +4,6 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { createCustomerActivity } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
@@ -23,7 +22,7 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { TimePickerUI } from "@/shared/ui/timePickerUI";
 
-import { useCustomerActivitiesCtx } from "../context/hooks";
+import { createCustomerActivity } from "../../services";
 
 import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
@@ -33,23 +32,27 @@ import {
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
 import {
-  ActivityCallStatus,
-  ActivityCallStatusLabel,
-} from "@/shared/constants/enums/activityCallStatus";
+  ActivityStatus,
+  ActivityStatusLabel,
+} from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
 
 interface AddCustomerActivityProps {
+  employeeId?: number;
+  customerId?: number;
+  type?: ActivityType;
   onClose: () => void;
+  revalidateFn?: () => void;
 }
 
-const activityCallStatusOptions = Object.entries(ActivityCallStatus)
+const ActivityStatusOptions = Object.entries(ActivityStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
-    label: ActivityCallStatusLabel[v as ActivityCallStatus],
-    value: v as ActivityCallStatus,
+    label: ActivityStatusLabel[v as ActivityStatus],
+    value: v as ActivityStatus,
   }));
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -66,11 +69,13 @@ const activityTypeOptions = Object.entries(ActivityType)
 const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
-export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
-  const {
-    states: { customerId, employeeId },
-    handlers: { getCustomerActivitiesList },
-  } = useCustomerActivitiesCtx();
+export const AddCustomerActivity = ({
+  customerId,
+  employeeId,
+  type,
+  revalidateFn,
+  onClose,
+}: AddCustomerActivityProps) => {
   const {
     control,
     formState: { errors },
@@ -79,14 +84,13 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
   } = useForm<IForm>({
     defaultValues: {
       employee: { label: employeeId ? "test" : "", value: employeeId ?? 0 },
-      callStatus: ActivityCallStatus.Open,
+      activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Low,
-      activityType: ActivityType.Call,
+      activityType: type ?? ActivityType.Call,
       completionHour: moment(new Date()),
       reminderHour: moment(new Date()),
       completionTime: null,
       reminderDate: null,
-      scheduledAt: null,
       supportContract: undefined,
       description: "",
     },
@@ -162,16 +166,11 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.scheduledAt) return;
+      if (!values.completionTime || !values.reminderHour) return;
 
-      const scheduleDateObj = values.scheduledAt;
-      const completionDateObj = values.scheduledAt;
-      const reminderDateObj = values.scheduledAt;
+      const completionDateObj = values.completionTime;
+      const reminderDateObj = values.reminderHour;
 
-      const scheduledAt = moment(
-        `${scheduleDateObj.year}/${scheduleDateObj.month}/${scheduleDateObj.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD"
@@ -186,13 +185,12 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
         {
           title: values.title,
           employeeId: values.employee.value,
-          callStatus: values.callStatus,
+          activityStatus: values.activityStatus,
           completionHour: timeToQueryString(values.completionHour, false),
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
           reminderHour: timeToQueryString(values.reminderHour, false),
-          scheduledAt,
           type: values.activityType,
           contractSupportId: supportContract
             ? supportContract.value
@@ -209,7 +207,7 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
     (message) => {
       if (message) toast.success(message);
 
-      getCustomerActivitiesList({});
+      if (revalidateFn) revalidateFn();
       handleClose();
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
@@ -261,42 +259,43 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
             />
           </div>
         )}
+        {type === undefined && (
+          <div className="!space-y-1">
+            <FormField
+              control={control}
+              name="activityType"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={isPending}
+                  label="نوع فعالیت"
+                  selectOption={activityTypeOptions}
+                  value={
+                    activityTypeOptions.find((o) => o.value === field.value) ||
+                    null
+                  }
+                  onChange={(o) => field.onChange(o ? o.value : null)}
+                  required
+                />
+              )}
+            />
+          </div>
+        )}
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="activityType"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="نوع فعالیت"
-                selectOption={activityTypeOptions}
-                value={
-                  activityTypeOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="callStatus"
+            name="activityStatus"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
                 label="وضعیت تماس"
-                selectOption={activityCallStatusOptions}
+                selectOption={ActivityStatusOptions}
                 value={
-                  activityCallStatusOptions.find(
-                    (o) => o.value === field.value
-                  ) || null
+                  ActivityStatusOptions.find((o) => o.value === field.value) ||
+                  null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -339,24 +338,6 @@ export const AddCustomerActivity = ({ onClose }: AddCustomerActivityProps) => {
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="scheduledAt"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ انجام"
-                mode="single"
-                minimummDate={today}
-                required
               />
             )}
           />

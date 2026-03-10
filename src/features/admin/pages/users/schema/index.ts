@@ -2,13 +2,23 @@ import { z } from "zod";
 
 const AddUserSchema = z.object({
   name: z.string("نام الزامیست").min(1, "نام الزامیست"),
-  userName: z.string("نام کاربری الزامیست").min(1, "نام کاربری الزامیست"),
-  email: z.email("توضیحات الزامیست"),
+  userName: z.string().nullable().optional(),
+  email: z.email().nullable().optional(),
   password: z
     .string("رمز عبور الزامیست")
     .min(8, `حداکثر طول رمز عبور ${(8).toLocaleString("fa-IR")} کلمه است`)
     .max(20, `حداکثر طول رمز عبور ${(20).toLocaleString("fa-IR")} کلمه است`),
-  phoneNumber: z.string().nullable(),
+  phoneNumber: z.string().nullable().optional(),
+  file: z
+    .object({
+      name: z.string(),
+      type: z.string(),
+      preview: z.string(),
+      base64: z.string(),
+      path: z.string(),
+    })
+    .or(z.string())
+    .nullable(),
 });
 
 export { AddUserSchema };

@@ -8,6 +8,34 @@ import {
 const menuItems: IBasicMenu[] = [
   {
     id: 1,
+    title: "اطلاعات پایه",
+    icon: <ICONS.BaseInfo />,
+    show: true,
+    submenu: [
+      {
+        id: 1,
+        subTitle: EmployeeRoutesLabel[EmployeeRoutes.Tasks],
+        path: EmployeeRoutes.Tasks,
+        show: true,
+      },
+    ],
+  },
+  {
+    id: 2,
+    title: "کاربران",
+    icon: <ICONS.User />,
+    show: true,
+    submenu: [
+      {
+        id: 1,
+        subTitle: EmployeeRoutesLabel[EmployeeRoutes.Customers],
+        path: EmployeeRoutes.Customers,
+        show: true,
+      },
+    ],
+  },
+  {
+    id: 3,
     title: "نامه نویسی",
     icon: <ICONS.Mail />,
     show: true,

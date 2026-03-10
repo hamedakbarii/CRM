@@ -12,6 +12,7 @@ import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
+import { BadgeUI } from "@/shared/ui/badgeUI";
 
 export const Table = () => {
   const {
@@ -53,6 +54,19 @@ export const Table = () => {
       dataIndex: "position",
       title: "نقش",
       render: (v: JobPosition) => JobPositionLabels[v],
+    },
+    {
+      key: "isPrimaryForSoftware",
+      dataIndex: "isPrimaryForSoftware",
+      title: "راهبر سیستم",
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            label={v ? "بله" : "خیر"}
+            varriant={v ? "success" : "error"}
+          />
+        </div>
+      ),
     },
   ];
 

@@ -7,10 +7,12 @@ import { ICtxValue } from "./interface";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "../../services/models/getCustomerActivity";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { ActivityType } from "@/shared/constants/enums/activityType";
 
 interface CustomerActivitiesProviderProps {
   customerId?: number;
   employeeId?: number;
+  type?: ActivityType;
   children: React.ReactNode;
 }
 
@@ -19,6 +21,7 @@ const CustomerActivitiesContext = createContext<ICtxValue | null>(null);
 const CustomerActivitiesProvider = ({
   customerId,
   employeeId,
+  type,
   children,
 }: CustomerActivitiesProviderProps) => {
   const [customerActivitiesList, setCustomerActivitiesList] =
@@ -36,6 +39,9 @@ const CustomerActivitiesProvider = ({
     never,
     string | null
   > | null>(null);
+  const [activityType, setActivityType] = useState<ActivityType | null>(
+    type ?? null
+  );
   const [actions, setActions] = useState({
     add: false,
     edit: false,
@@ -50,6 +56,7 @@ const CustomerActivitiesProvider = ({
 
       if (reset) {
         setCustomer(null);
+        setActivityType(type ?? null);
         setPageNumber(1);
         setPageSize(25);
       }
@@ -57,16 +64,27 @@ const CustomerActivitiesProvider = ({
       setSelectedCustomerActivity(null);
 
       const CustomerId = customerId
-        ? Number(customerId)
+        ? customerId
         : !reset
         ? customer
           ? customer.value
           : undefined
         : undefined;
 
+      const Type =
+        type !== undefined
+          ? type
+          : !reset
+          ? activityType !== null
+            ? activityType
+            : undefined
+          : undefined;
+
       const { data } = await getCustomerActivities(
         {
-          CustomerId: CustomerId,
+          CustomerId,
+          Employee: employeeId,
+          Type,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
@@ -108,11 +126,13 @@ const CustomerActivitiesProvider = ({
       customerActivity,
       employeeId,
       customerId,
+      type,
       selectedCustomerActivity,
       pageNumber,
       pageSize,
       customer,
-      actions
+      actions,
+      activityType,
     },
     actions: {
       setSelectedCustomerActivity,
@@ -120,7 +140,8 @@ const CustomerActivitiesProvider = ({
       setPageNumber,
       setPageSize,
       setCustomer,
-      setActions
+      setActions,
+      setActivityType,
     },
     handlers: {
       getCustomerActivitiesList,

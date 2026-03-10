@@ -8,11 +8,22 @@ import { useCustomerActivitiesCtx } from "../context/hooks";
 
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import {
+  ActivityType,
+  ActivityTypeLabel,
+} from "@/shared/constants/enums/activityType";
+
+const activityTypeOptions = Object.entries(ActivityType)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: ActivityTypeLabel[v as ActivityType],
+    value: v as ActivityType,
+  }));
 
 export const Sidebar = () => {
   const {
-    states: { isLoading, customer },
-    actions: { setCustomer },
+    states: { isLoading, customer, activityType },
+    actions: { setCustomer, setActivityType },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
 
@@ -59,6 +70,15 @@ export const Sidebar = () => {
         value={customer}
         onChange={setCustomer}
         onLoadMore={loadCustomerOptions}
+      />
+      <AutocompleteUI
+        disabled={isLoading}
+        label="نوع فعالیت"
+        selectOption={activityTypeOptions}
+        value={
+          activityTypeOptions.find((o) => o.value === activityType) || null
+        }
+        onChange={(o) => setActivityType(o ? o.value : null)}
       />
     </SidebarFilter>
   );

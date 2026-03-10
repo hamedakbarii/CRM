@@ -10,7 +10,7 @@ import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, actions },
+    states: { isLoading, actions, customerId, employeeId, type },
     actions: { setActions },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
@@ -51,6 +51,10 @@ export const Actions = () => {
 
       {actions.add && (
         <AddCustomerActivity
+          employeeId={employeeId}
+          customerId={customerId}
+          type={type}
+          revalidateFn={() => getCustomerActivitiesList({})}
           onClose={() =>
             setActions((prev) => ({
               ...prev,

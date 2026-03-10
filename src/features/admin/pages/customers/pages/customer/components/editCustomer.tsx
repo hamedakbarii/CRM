@@ -9,7 +9,7 @@ import { editCustomer } from "../../../services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 
 import toast from "@/shared/ui/toast";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TabUI } from "@/shared/ui/tabUI";
 
@@ -77,7 +77,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
   const {
     states: { tabItems },
     handlers: { onCloseTab },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
   const form = useForm<IForm>({
     defaultValues: {
       name: customer?.name ?? "",

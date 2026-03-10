@@ -3,11 +3,8 @@ import { IGetTasksResponse } from "../../../services/models/getTasks";
 import { IGetTaskResponse } from "../../../services/models/getTask";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
-import { IPriorityLabel, Priority } from "@/shared/constants/enums/priority";
-import {
-  ITaskStatusLabel,
-  TaskStatus,
-} from "@/shared/constants/enums/taskStatus";
+import { Priority } from "@/shared/constants/enums/priority";
+import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 
 export interface ICtxValue {
   states: IStates;
@@ -27,8 +24,12 @@ interface IStates {
   employee: IAutoCompleteUIOptions<string, number> | null;
   user: IAutoCompleteUIOptions<string, number> | null;
   dueDate: DayValue;
-  priority: IAutoCompleteUIOptions<IPriorityLabel, Priority> | null;
-  taskStatus: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus> | null;
+  priority: Priority | null;
+  taskStatus: TaskStatus | null;
+  createDate: DayValue;
+  taskId: string;
+  customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
+  taskLabels: IAutoCompleteUIOptions<string, number>[];
 }
 interface IActions {
   setTask: Dispatch<SetStateAction<IGetTaskResponse | null>>;
@@ -48,11 +49,17 @@ interface IActions {
     SetStateAction<IAutoCompleteUIOptions<string, number> | null>
   >;
   setDueDate: Dispatch<SetStateAction<DayValue>>;
-  setPriority: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<IPriorityLabel, Priority> | null>
+  setPriority: Dispatch<SetStateAction<Priority | null>>;
+  setTaskStatus: Dispatch<SetStateAction<TaskStatus | null>>;
+  setCreateDate: Dispatch<SetStateAction<DayValue>>;
+  setTaskId: Dispatch<SetStateAction<string>>;
+  setCustomers: Dispatch<
+    SetStateAction<
+      IAutoCompleteUIOptions<string, number, never, string | null>[]
+    >
   >;
-  setTaskStatus: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus> | null>
+  setTaskLabels: Dispatch<
+    SetStateAction<IAutoCompleteUIOptions<string, number>[]>
   >;
 }
 interface IHandlers {

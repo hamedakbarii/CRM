@@ -15,6 +15,9 @@ const getTasks = async (
   const res = await http.get<IResBase<IGetTasksResponse>>("V1/Task", {
     ...config,
     params,
+    paramsSerializer: {
+      indexes: null,
+    },
   });
 
   return res.data;

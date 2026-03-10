@@ -1,14 +1,11 @@
 import { useState } from "react";
 import { List, ListItemButton, ListItemText, Popover } from "@mui/material";
 
-import { deleteTask } from "../../services";
 import { cn } from "@/shared/lib";
 
-import toast from "@/shared/ui/toast";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useTasksCtx } from "../context/hooks";
 
@@ -34,13 +31,11 @@ const taskTypesOptions = Object.entries(TaskTypes)
 export const Actions = () => {
   const {
     handlers: { onNavigate },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
   const {
     states: { isLoading, selectedTask },
-    actions: { setSelectedTask },
     handlers: { getTasksList },
   } = useTasksCtx();
-  const confirm = useConfirm();
 
   const [anchorEl, setAnchorEl] = useState<HTMLButtonElement | null>(null);
 
@@ -54,21 +49,22 @@ export const Actions = () => {
     setAnchorEl(null);
   };
 
-  const handleRemove = async () => {
-    if (!selectedTask) return;
+  // TODO: Keep it may be added in the future
+  // const handleRemove = async () => {
+  //   if (!selectedTask) return;
 
-    await confirm({
-      description: "آیا از حذف این تسک مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteTask(selectedTask.id);
-      if (!res) return;
+  //   await confirm({
+  //     description: "آیا از حذف این تسک مطمئنید؟",
+  //   }).then(async () => {
+  //     const res = await deleteTask(selectedTask.id);
+  //     if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
-      getTasksList({});
-      setSelectedTask(null);
-    });
-  };
+  //     const { message } = res;
+  //     toast.success(message);
+  //     getTasksList({});
+  //     setSelectedTask(null);
+  //   });
+  // };
 
   const actionButtons = [
     {
@@ -91,19 +87,20 @@ export const Actions = () => {
       },
       disabled: !selectedTask || isLoading,
     },
-    {
-      label: "حذف",
-      icon: (
-        <ICONS.Remove
-          className={cn(
-            "size-5",
-            selectedTask && !isLoading && "text-rose-600 "
-          )}
-        />
-      ),
-      onClick: handleRemove,
-      disabled: !selectedTask || isLoading,
-    },
+    // TODO: Keep it may be added in the future
+    // {
+    //   label: "حذف",
+    //   icon: (
+    //     <ICONS.Remove
+    //       className={cn(
+    //         "size-5",
+    //         selectedTask && !isLoading && "text-rose-600 "
+    //       )}
+    //     />
+    //   ),
+    //   onClick: handleRemove,
+    //   disabled: !selectedTask || isLoading,
+    // },
     {
       label: "بازنشانی",
       icon: (

@@ -35,7 +35,8 @@ import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
-import { useAdminLayoutCtx } from "./context/hooks";
+import Shortcuts from "./components/shortcuts";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "./types";
@@ -54,7 +55,7 @@ function AdminLayout() {
     states: { tabItems },
     actions: { setTabItems },
     handlers: { onNavigate, onCloseTab },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
 
   const sensors = useSensors(useSensor(PointerSensor));
   const { userInfo } = useAppSelector((s) => s.user);
@@ -229,7 +230,10 @@ function AdminLayout() {
             پنل کارمند / {userInfo?.name}
           </Typography>
 
-          <ProfileSection />
+          <Stack className="flex !flex-row items-center gap-2">
+            <Shortcuts />
+            <ProfileSection />
+          </Stack>
         </Toolbar>
         <Stack>
           <DndContext

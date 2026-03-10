@@ -35,8 +35,8 @@ export const Sidebar = () => {
         disabled={isLoading}
         label="نقش"
         selectOption={positionOptions}
-        value={position}
-        onChange={setPosition}
+        value={positionOptions.find((o) => o.value === position) || null}
+        onChange={(o) => setPosition(o ? o.value : null)}
       />
     </SidebarFilter>
   );

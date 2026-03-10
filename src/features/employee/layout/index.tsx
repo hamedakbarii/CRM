@@ -7,12 +7,7 @@ import {
   Toolbar,
   Typography,
 } from "@mui/material";
-import {
-  matchRoutes,
-  NavLink,
-  useLocation,
-  useNavigate,
-} from "react-router-dom";
+import { matchRoutes, NavLink, useLocation } from "react-router-dom";
 import {
   closestCenter,
   DndContext,
@@ -28,6 +23,7 @@ import {
 } from "@dnd-kit/sortable";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
 
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useClickOutside } from "@/shared/hooks/useClickOutside";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
@@ -40,9 +36,10 @@ import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
+import Shortcuts from "./components/shortcuts";
 
 import { ICONS } from "@/shared/constants/icons";
-import { ITabItems } from "./components/urlTab";
+import { ITabItems } from "./types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
 import { employeeRoutes } from "@/app/routes/privateRoutes/employee";
 import { localStoragesName } from "@/shared/constants/enums";
@@ -54,16 +51,15 @@ interface ICachedView {
 
 function EmployeeLayout() {
   const location = useLocation();
-  const navigate = useNavigate();
-  const navigationTabs =
-    (localStorageUtils.getItem(localStoragesName.navigationTabsKey) as
-      | ITabItems[]
-      | undefined) || [];
+  const {
+    states: { tabItems },
+    actions: { setTabItems },
+    handlers: { onNavigate, onCloseTab },
+  } = useTabCtx();
 
   const sensors = useSensors(useSensor(PointerSensor));
   const { userInfo } = useAppSelector((s) => s.user);
 
-  const [tabItems, setTabItems] = useState<ITabItems[]>(navigationTabs);
   const [cache, setCache] = useState<ICachedView[]>([]);
   const [activeMenu, setActiveMenu] = useState<IBasicMenu | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -81,40 +77,17 @@ function EmployeeLayout() {
   };
 
   const handleBeforeNavigate = (item: IBasicSubMenu) => {
-    if (item.path) {
-      const isExist = tabItems.some((i) => i.path === item.path);
+    if (!item.path) return;
 
-      if (isExist) return;
-
-      setTabItems((prev) => [
-        ...prev,
-        {
-          title: item.subTitle,
-          path: item.path!,
-        },
-      ]);
-    }
+    onNavigate({
+      title: item.subTitle,
+      path: item.path,
+    });
   };
 
   const handleTabClose = (tab: ITabItems) => {
-    const list = tabItems.filter((item) => item.path !== tab.path);
-
-    setTabItems(list);
-
     setCache((prev) => prev.filter((c) => c.path !== `/${tab.path}`));
-    const isActive =
-      location.pathname === tab.path ||
-      location.pathname.startsWith(`${tab.path}/`);
-
-    if (isActive) {
-      const lastTab = list.at(-1);
-
-      if (lastTab) {
-        navigate(`/${lastTab.path}`);
-      } else {
-        navigate("/");
-      }
-    }
+    onCloseTab(tab.path);
   };
 
   const handleMenuClick = (item: IBasicMenu) => {
@@ -257,7 +230,10 @@ function EmployeeLayout() {
             پنل کارمند / {userInfo?.name}
           </Typography>
 
-          <ProfileSection />
+          <Stack className="flex !flex-row items-center gap-2">
+            <Shortcuts />
+            <ProfileSection />
+          </Stack>
         </Toolbar>
         <Stack>
           <DndContext

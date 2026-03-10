@@ -2,6 +2,7 @@ import { Dispatch, SetStateAction } from "react";
 import { IGetCustomerActivitiesResponse } from "../../../services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "../../../services/models/getCustomerActivity";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { ActivityType } from "@/shared/constants/enums/activityType";
 
 export interface ICtxValue {
   states: IStates;
@@ -18,6 +19,7 @@ interface IStates {
     | null;
   employeeId?: number;
   customerId?: number;
+  type?: ActivityType;
   pageNumber: number;
   pageSize: number;
   customer: IAutoCompleteUIOptions<string, number, never, string | null> | null;
@@ -25,6 +27,7 @@ interface IStates {
     add: boolean;
     edit: boolean;
   };
+  activityType: ActivityType | null;
 }
 interface IActions {
   setSelectedCustomerActivity: Dispatch<
@@ -49,6 +52,7 @@ interface IActions {
       string | null
     > | null>
   >;
+  setActivityType: Dispatch<SetStateAction<ActivityType | null>>;
 }
 interface IHandlers {
   getCustomerActivitiesList: (values: { reset?: boolean }) => void;

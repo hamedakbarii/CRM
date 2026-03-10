@@ -25,7 +25,7 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { useAdminLayoutCtx } from "@/features/admin/layout/context/hooks";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
@@ -68,7 +68,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const {
     states: { tabItems },
     handlers: { onCloseTab },
-  } = useAdminLayoutCtx();
+  } = useTabCtx();
   const location = useLocation();
   const {
     control,

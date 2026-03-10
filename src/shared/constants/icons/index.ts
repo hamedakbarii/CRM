@@ -125,7 +125,8 @@ import {
   CircleAlert,
   BookOpenTextIcon,
   TestTube2,
-  Server
+  Server,
+  FileClockIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -255,5 +256,6 @@ export const ICONS = {
   CircleAlert,
   Teach: BookOpenTextIcon,
   Test: TestTube2,
-  Server
+  Server,
+  Activity: FileClockIcon,
 };

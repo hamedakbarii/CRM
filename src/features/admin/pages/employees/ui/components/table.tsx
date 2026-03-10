@@ -1,9 +1,18 @@
 import { useEffect } from "react";
-import { useEmployeesCtx } from "../context/hooks";
-import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
-import { IGetEmployeesResponse } from "../../services/models/employees";
+
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-import { JobPositionLabels } from "@/shared/constants/enums/jobPosition";
+
+import { PopoverCol } from "@/shared/ui/popoverCol";
+import MuiTable from "@/shared/ui/table/muiTable";
+
+import { useEmployeesCtx } from "../context/hooks";
+
+import { IGetEmployeesResponse } from "../../services/models/employees";
+import { IColumn } from "@/shared/ui/table/muiTable";
+import {
+  JobPosition,
+  JobPositionLabels,
+} from "@/shared/constants/enums/jobPosition";
 
 export const Table = () => {
   const {
@@ -38,7 +47,12 @@ export const Table = () => {
       key: "position",
       dataIndex: "position",
       title: "نقش",
-      render: (v: number) => JobPositionLabels[v],
+      render: (v: JobPosition[]) => (
+        <PopoverCol
+          title={v.map((p) => JobPositionLabels[p]).join(", ") || "-"}
+          maxLengthValue={25}
+        />
+      ),
     },
   ];
 

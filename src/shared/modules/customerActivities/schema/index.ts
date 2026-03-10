@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
-import { ActivityCallStatus } from "@/shared/constants/enums/activityCallStatus";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { ActivityPriorityLevel } from "@/shared/constants/enums/activityPriorityLevel";
 import moment, { Moment } from "moment";
 
@@ -14,7 +14,7 @@ const AddCustomerActivitySchema = z.object({
     value: z.number("مشتری را انتخاب کنید").min(1, "مشتری را انتخاب کنید"),
   }),
   activityType: z.enum(ActivityType, "نوع فعالیت را مشخص کنید"),
-  callStatus: z.enum(ActivityCallStatus, "نوع تماس را مشخص کنید"),
+  activityStatus: z.enum(ActivityStatus, "نوع تماس را مشخص کنید"),
   priorityLevel: z.enum(ActivityPriorityLevel, "اولویت فعالیت را مشخص کنید"),
   supportContract: z
     .object({
@@ -23,14 +23,6 @@ const AddCustomerActivitySchema = z.object({
     })
     .optional()
     .nullable(),
-  scheduledAt: z.custom<DayValue>(
-    (data) => {
-      return data;
-    },
-    {
-      error: "تاریخ پایان را انتخاب کنید",
-    }
-  ),
   completionTime: z.custom<DayValue>(
     (data) => {
       return data;
