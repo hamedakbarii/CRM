@@ -26,6 +26,7 @@ import localStorageUtils from "../lib/utils/localStorage";
 
 interface WorkPlaceModalProps {
   userType?: User | null;
+  onAfterSubmit?: () => void;
   onClose: () => void;
 }
 
@@ -35,7 +36,11 @@ const WorkPlaceSchema = z.object({
 
 type IForm = z.infer<typeof WorkPlaceSchema>;
 
-export const WorkPlaceModal = ({ userType, onClose }: WorkPlaceModalProps) => {
+export const WorkPlaceModal = ({
+  userType,
+  onAfterSubmit,
+  onClose,
+}: WorkPlaceModalProps) => {
   const {
     control,
     formState: { errors },
@@ -54,7 +59,9 @@ export const WorkPlaceModal = ({ userType, onClose }: WorkPlaceModalProps) => {
   const [userRolesOptions, setUserRolesOptions] = useState<
     IAutoCompleteUIOptions<IUserLabelFa, User>[]
   >(
-    userRoles ? userRoles.map((r) => ({ label: UserLabelFa[r], value: r })) : []
+    userRoles
+      ? userRoles.map((r) => ({ label: UserLabelFa[r], value: r }))
+      : [],
   );
 
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -128,8 +135,9 @@ export const WorkPlaceModal = ({ userType, onClose }: WorkPlaceModalProps) => {
       }
       dispatch(setUserType(values.userType));
 
+      if (onAfterSubmit) onAfterSubmit();
       handleRedirect();
-    }
+    },
   );
 
   if (!showModal) return null;

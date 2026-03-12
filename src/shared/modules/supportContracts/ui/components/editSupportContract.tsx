@@ -11,6 +11,7 @@ import {
   getContractSelectList,
   getProductsSelectList,
 } from "@/shared/services";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -32,6 +33,8 @@ interface EditSupportContractProps {
 
 type IForm = z.infer<typeof AddSupportContractSchema>;
 
+const toady = utils("fa").getToday();
+
 export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
   const {
     states: { customerId, selectedSupportContract },
@@ -50,14 +53,6 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
       upToDate: selectedSupportContract
         ? convertISOToDayValue(selectedSupportContract.endDate)
         : null,
-      // contract: {
-      //   label: selectedSupportContract?.contract.name ?? "",
-      //   value: selectedSupportContract?.contract.id ?? 0,
-      // },
-      // product: {
-      //   label: selectedSupportContract?.productName ?? "",
-      //   value: selectedSupportContract?.productId ?? 0,
-      // },
       description: selectedSupportContract?.description ?? "",
     },
     resolver: zodResolver(AddSupportContractSchema),
@@ -77,7 +72,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
 
   const loadContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getContractSelectList(
       {
@@ -85,7 +80,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -95,14 +90,14 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     }));
 
     setContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
   };
   const loadProductsOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getProductsSelectList(
       {
@@ -110,7 +105,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -120,7 +115,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     }));
 
     setProductsOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -135,11 +130,11 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
 
       const startDate = moment(
         `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
       const endDate = moment(
         `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
 
       const { message } = await editSupportContract(
@@ -154,7 +149,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -165,7 +160,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
       getSupportContractsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_SUPPORT_CONTRACT_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_SUPPORT_CONTRACT_FORM", error),
   );
 
   return (
@@ -174,44 +169,49 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
       title="ویرایش قرارداد پشتیبانی"
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
+      maxWidth="md"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3 min-h-80">
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="fromDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ شروع"
-                mode="single"
-                required
-              />
-            )}
-          />
+      <form onSubmit={handleSubmit(onSubmit)} className="min-h-110 space-y-3">
+        <div className="flex items-center gap-3 w-full">
+          <div className="!space-y-1 w-1/2">
+            <FormField
+              control={control}
+              name="fromDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  {...field}
+                  fullWidth
+                  disabled={isPending}
+                  label="تاریخ شروع"
+                  mode="single"
+                  minimummDate={toady}
+                  required
+                />
+              )}
+            />
+          </div>
+          <div className="!space-y-1 w-1/2">
+            <FormField
+              control={control}
+              name="upToDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  {...field}
+                  fullWidth
+                  disabled={isPending}
+                  label="تاریخ پایان"
+                  mode="single"
+                  minimummDate={toady}
+                  required
+                />
+              )}
+            />
+          </div>
         </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="upToDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ پایان"
-                mode="single"
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="flex flex-col sm:flex-row gap-1.5 w-full">
-          <div className="!space-y-1 w-full">
+        <div className="flex items-center gap-3">
+          <div className="!space-y-1 w-1/2">
             <FormField
               control={control}
               name="contract"
@@ -228,7 +228,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
               )}
             />
           </div>
-          <div className="!space-y-1 w-full">
+          <div className="!space-y-1 w-1/2">
             <FormField
               control={control}
               name="product"
@@ -247,7 +247,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
           </div>
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="!space-y-1">
           <FormField
             control={control}
             name="description"
@@ -259,7 +259,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                 fullWidth
                 label="توضیحات"
                 multiline
-                minRows={7}
+                minRows={12}
               />
             )}
           />

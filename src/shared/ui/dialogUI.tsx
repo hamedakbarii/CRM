@@ -25,7 +25,7 @@ export const DialogUI = ({
 
   if (!!title && !onClose)
     console.warn(
-      "The DialogUI is being used in the wrong order.(If you wanna pass title prop you have to pass the onClose prop either)"
+      "The DialogUI is being used in the wrong order.(If you wanna pass title prop you have to pass the onClose prop either)",
     );
 
   return (
@@ -45,7 +45,11 @@ export const DialogUI = ({
               placement="bottom"
             >
               <ButtonUI
-                onClick={() => setFullScreen((prev) => !prev)}
+                onClick={() => {
+                  if (rest.fullScreen) return;
+
+                  setFullScreen((prev) => !prev);
+                }}
                 className="!shadow-none !bg-transparent hover:!bg-gray-100 !min-w-fit !rounded-full !min-h-fit !p-1 !text-gray-400"
               >
                 {fullScreen ? (

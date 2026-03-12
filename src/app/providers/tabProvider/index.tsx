@@ -43,12 +43,19 @@ const TabProvider = ({ children }: { children: React.ReactNode }) => {
     navigate(lastItem ? lastItem.path : AdminRoutes.Home);
   };
 
+  const clearTab = (rootPath: string) => {
+    localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
+    setTabItems([]);
+    navigate(rootPath, { replace: true });
+  };
+
   const value: ICtxValue = {
     states: { tabItems },
     actions: { setTabItems },
     handlers: {
       onNavigate,
       onCloseTab,
+      clearTab,
     },
   };
 

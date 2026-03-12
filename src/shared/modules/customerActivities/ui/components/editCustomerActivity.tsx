@@ -94,7 +94,7 @@ export const EditCustomerActivity = ({
       },
       activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
       priorityLevel:
-        customerActivity?.priorityLevel ?? ActivityPriorityLevel.Low,
+        customerActivity?.priorityLevel ?? ActivityPriorityLevel.Medium,
       completionHour: customerActivity
         ? moment(customerActivity.completionHour, "HH:mm")
         : moment(new Date()),
@@ -102,10 +102,12 @@ export const EditCustomerActivity = ({
         ? moment(customerActivity.reminderHour, "HH:mm")
         : moment(new Date()),
       activityType: customerActivity?.type ?? ActivityType.Call,
-      supportContract: {
-        label: selectedCustomerActivity?.contractSupport.contractName ?? "",
-        value: customerActivity?.contractSupportId ?? 0,
-      },
+      supportContract: customerActivity?.contractSupport
+        ? {
+            label: customerActivity.contractSupport.contractName,
+            value: customerActivity.contractSupport.contractSupportId,
+          }
+        : undefined,
       completionTime: customerActivity
         ? convertISOToDayValue(customerActivity.completionTime)
         : null,
@@ -126,7 +128,7 @@ export const EditCustomerActivity = ({
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     if (employeeId) return;
 
@@ -136,7 +138,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -146,7 +148,7 @@ export const EditCustomerActivity = ({
     }));
 
     setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -154,7 +156,7 @@ export const EditCustomerActivity = ({
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getSupportContractSelectList(
       {
@@ -163,7 +165,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -173,7 +175,7 @@ export const EditCustomerActivity = ({
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -194,17 +196,17 @@ export const EditCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
       const reminderDate = moment(
         `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
       const supportContract = values.supportContract;
 
       const { message } = await editCustomerActivity(
         {
-          id: customerActivity.id,
+          id: customerActivity.customerActivityId,
           title: values.title,
           employeeId: values.employee.value,
           activityStatus: values.activityStatus,
@@ -221,7 +223,7 @@ export const EditCustomerActivity = ({
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -232,16 +234,15 @@ export const EditCustomerActivity = ({
       getCustomerActivitiesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
     <DialogUI
       open
-      title={`ویرایش فعالیت ${selectedCustomerActivity?.customerFullName}`}
+      title={`ویرایش فعالیت ${customerActivity?.title}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
-      fullScreen
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -330,7 +331,7 @@ export const EditCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
+                    (o) => o.value === field.value,
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
@@ -364,7 +365,7 @@ export const EditCustomerActivity = ({
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="تاریخ اتمام"
+                label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
               />
@@ -381,7 +382,7 @@ export const EditCustomerActivity = ({
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="تاریخ اتمام"
+                label="زمان انجام"
                 required
               />
             )}
@@ -414,7 +415,7 @@ export const EditCustomerActivity = ({
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="تاریخ اتمام"
+                label="زمان یادآوری"
                 required
               />
             )}
@@ -432,7 +433,7 @@ export const EditCustomerActivity = ({
                 fullWidth
                 label="متن"
                 multiline
-                minRows={5}
+                rows={15}
                 maxContextLength={MAX_CONTENT_LENGTH}
               />
             )}

@@ -8,6 +8,7 @@ import AdminHomePage from "@/features/admin/pages/home/ui";
 import UsersPage from "@/features/admin/pages/users/ui";
 import EmployeesPage from "@/features/admin/pages/employees/ui";
 import CustomersPage from "@/features/admin/pages/customers/ui";
+import CustomerDetailsPage from "@/features/admin/pages/customers/pages/customer";
 import NewCustomerPage from "@/features/admin/pages/customers/pages/new";
 import EditCustomerPage from "@/features/admin/pages/customers/pages/customer";
 import ContractsPage from "@/features/admin/pages/contracts/ui";
@@ -16,7 +17,7 @@ import TaskBoardsPage from "@/features/admin/pages/taskBoards/ui";
 import TaskBoardContributersPage from "@/features/admin/pages/taskBoards/pages/contributers/ui";
 import TasksPage from "@/features/admin/pages/tasks/ui";
 import NewTaskPage from "@/features/admin/pages/tasks/pages/new/ui";
-import EditTaskPage from "@/features/admin/pages/tasks/pages/task/ui";
+import EditTaskPage from "@/features/admin/pages/tasks/pages/[taskId]/ui";
 import TaskLabelsPage from "@/features/admin/pages/taskLabels/ui";
 
 import { AdminRoutes } from "./types";
@@ -35,6 +36,7 @@ const adminRoutes: RouteObject[] = [
       { path: AdminRoutes.Users, element: <UsersPage /> },
       { path: AdminRoutes.Employees, element: <EmployeesPage /> },
       { path: AdminRoutes.Customers, element: <CustomersPage /> },
+      { path: AdminRoutes.CustomerDetails, element: <CustomerDetailsPage /> },
       { path: AdminRoutes.NewCustomer, element: <NewCustomerPage /> },
       { path: AdminRoutes.EditCustomer, element: <EditCustomerPage /> },
       { path: AdminRoutes.Contracts, element: <ContractsPage /> },

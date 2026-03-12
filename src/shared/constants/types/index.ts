@@ -68,8 +68,8 @@ export type ILoadMoreParams = {
   PageSize?: number;
 };
 
-export type ISelectListParams = {
+export interface ISelectListParams {
   Q?: string;
   PageNumber?: number;
   PageSize?: number;
-};
+}

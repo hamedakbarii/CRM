@@ -98,7 +98,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
   const loadProvinceOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getProvinceSelectList(
       {
@@ -106,7 +106,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) {
       setProvinces(null);
@@ -120,14 +120,14 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
     setProvinces(data);
     setProvinceOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
   };
 
   const loadCityOptions = (
-    province: IAutoCompleteUIOptions<string, number> | null
+    province: IAutoCompleteUIOptions<string, number> | null,
   ) => {
     if (!province || !provinces) {
       setValue("city", null);
@@ -173,11 +173,12 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           name="name"
           errors={errors}
           renderField={(field) => (
+            // TODO: Update the attr name and label (it will be centerName)
             <TextFieldUI
               {...field}
               required
               disabled={disabled}
-              label="نام خلاصه مرکز"
+              label="نام مرکز"
             />
           )}
         />
@@ -208,7 +209,12 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           name="centerName"
           errors={errors}
           renderField={(field) => (
-            <TextFieldUI {...field} disabled={disabled} label="نام مرکز" />
+            // TODO: Update the attr name and label (it will be displayName)
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="نام خلاصه مرکز"
+            />
           )}
         />
       </div>
@@ -475,7 +481,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                       if (!field.value) return;
 
                       const newFiles = [...field.value].filter(
-                        (f) => f.id !== file.id
+                        (f) => f.id !== file.id,
                       );
 
                       if (newFiles.length === 0) return field.onChange(null);

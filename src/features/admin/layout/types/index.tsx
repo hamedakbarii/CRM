@@ -18,9 +18,4 @@ interface IBasicSubMenu {
   submenu?: IBasicSubMenu[];
 }
 
-interface ITabItems {
-  title: string;
-  path: string;
-}
-
-export { IBasicMenu, IBasicSubMenu, ITabItems };
+export { IBasicMenu, IBasicSubMenu };

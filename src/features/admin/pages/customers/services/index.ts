@@ -11,7 +11,7 @@ import { IGetCustomerResponse } from "./models/getCustomer";
 
 const getCustomers = async (
   params: IGetCustomersParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomersResponse>>("V1/Customer", {
     ...config,
@@ -27,7 +27,7 @@ const getCustomers = async (
 const getCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
   const res = await http.get<IResBase<IGetCustomerResponse>>(
     `V1/Customer/${id}`,
-    config
+    config,
   );
 
   return res.data;
@@ -35,7 +35,7 @@ const getCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
 
 const createCustomer = async (
   body: ICreateCustomerBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>("V1/Customer", body, config);
   return res.data;
@@ -43,25 +43,20 @@ const createCustomer = async (
 
 const editCustomer = async (
   body: IEditCustomerBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
     `V1/Customer/${body.id}`,
     body,
-    config
+    config,
   );
-  return res.data;
-};
-
-const deleteCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
-  const res = await http.delete<IResBase<null>>(`V1/Customer/${id}`, config);
   return res.data;
 };
 
 const toggleCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
   const res = await http.put<IResBase<null>>(
     `V1/Customer/${id}/Toggle`,
-    config
+    config,
   );
   return res.data;
 };
@@ -71,6 +66,5 @@ export {
   getCustomer,
   createCustomer,
   editCustomer,
-  deleteCustomer,
   toggleCustomer,
 };

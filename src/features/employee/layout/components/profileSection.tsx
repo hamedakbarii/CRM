@@ -8,11 +8,16 @@ import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
 
 import { ICONS } from "@/shared/constants/icons";
 import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { EmployeeRoutes } from "@/app/routes/privateRoutes/employee/types";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 const ProfileSection = () => {
+  const {
+    handlers: { clearTab },
+  } = useTabCtx();
   const { userInfo, userType } = useAppSelector((s) => s.user);
   const dispatch = useAppDispatch();
 
@@ -122,6 +127,7 @@ const ProfileSection = () => {
         <WorkPlaceModal
           userType={userType}
           onClose={() => setOpenWorkPlace(false)}
+          onAfterSubmit={() => clearTab(EmployeeRoutes.Home)}
         />
       )}
     </>

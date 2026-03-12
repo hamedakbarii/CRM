@@ -8,6 +8,10 @@ enum EmployeeRoutes {
    */
   Customers = "/customers",
   /**
+   * جزئیات مشتری
+   */
+  CustomerDetails = "/customers/details/:customerId",
+  /**
    * ایجاد مشتری
    */
   NewCustomer = "/customers/new",

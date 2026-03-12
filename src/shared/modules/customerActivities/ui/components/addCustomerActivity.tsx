@@ -85,7 +85,7 @@ export const AddCustomerActivity = ({
     defaultValues: {
       employee: { label: employeeId ? "test" : "", value: employeeId ?? 0 },
       activityStatus: ActivityStatus.Open,
-      priorityLevel: ActivityPriorityLevel.Low,
+      priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
       completionHour: moment(new Date()),
       reminderHour: moment(new Date()),
@@ -219,7 +219,6 @@ export const AddCustomerActivity = ({
       title="افزودن فعالیت"
       onClose={handleClose}
       contentClassName="!pb-16 !pt-4"
-      fullScreen
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -352,7 +351,7 @@ export const AddCustomerActivity = ({
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="تاریخ اتمام"
+                label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
                 required
@@ -370,7 +369,7 @@ export const AddCustomerActivity = ({
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="زمان اتمام"
+                label="زمان انجام"
                 required
               />
             )}
@@ -404,7 +403,7 @@ export const AddCustomerActivity = ({
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="زمان اتمام"
+                label="زمان یادآوری"
                 required
               />
             )}

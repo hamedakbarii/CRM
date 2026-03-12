@@ -4,6 +4,7 @@ interface IBasicMenu {
   id: number;
   title: string;
   submenu?: IBasicSubMenu[];
+  path?: string;
   icon?: any;
   show?: boolean;
 }

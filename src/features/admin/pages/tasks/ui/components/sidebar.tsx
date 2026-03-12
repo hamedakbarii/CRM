@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { Stack } from "@mui/material";
 
 import {
   getCustomersSelectList,
@@ -8,16 +7,16 @@ import {
   getTaskLabelSelectList,
   getUsersSelectList,
 } from "@/shared/services";
+import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
-import { numberCheck } from "@/shared/lib/helper/numberCheck";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+import { SidebarFilter } from "@/shared/modules/sidebarFilter";
 
 import { useTasksCtx } from "../context/hooks";
 
-import { ICONS } from "@/shared/constants/icons";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
@@ -27,7 +26,6 @@ import {
   TaskStatus,
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
-import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -71,7 +69,7 @@ export const Sidebar = () => {
       setCustomers,
       setTaskLabels,
     },
-    handlers: { getTasksList },
+    handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
@@ -92,7 +90,7 @@ export const Sidebar = () => {
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getUsersSelectList(
       {
@@ -100,7 +98,7 @@ export const Sidebar = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -110,7 +108,7 @@ export const Sidebar = () => {
     }));
 
     setUserOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -118,7 +116,7 @@ export const Sidebar = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -126,7 +124,7 @@ export const Sidebar = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -136,7 +134,7 @@ export const Sidebar = () => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -144,7 +142,7 @@ export const Sidebar = () => {
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -152,7 +150,7 @@ export const Sidebar = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -162,7 +160,7 @@ export const Sidebar = () => {
     }));
 
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -170,7 +168,7 @@ export const Sidebar = () => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskLabelSelectList(
       {
@@ -178,7 +176,7 @@ export const Sidebar = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -188,7 +186,7 @@ export const Sidebar = () => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -196,7 +194,7 @@ export const Sidebar = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -204,7 +202,7 @@ export const Sidebar = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -215,14 +213,19 @@ export const Sidebar = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
   };
 
   return (
-    <Stack className="!space-y-3">
+    <SidebarFilter
+      onSearch={() => {
+        handlePersistParams();
+        getTasksList({});
+      }}
+    >
       <TextFieldUI
         disabled={isLoading}
         label="عنوان تسک"
@@ -310,15 +313,6 @@ export const Sidebar = () => {
         onChange={setTaskLabels}
         onLoadMore={loadTaskLabelOptions}
       />
-
-      <ButtonUI
-        disabled={isLoading}
-        onClick={() => getTasksList({})}
-        className="!py-2 !sticky bottom-0 z-10"
-        endIcon={<ICONS.Search className="size-4" />}
-      >
-        جستجو
-      </ButtonUI>
-    </Stack>
+    </SidebarFilter>
   );
 };

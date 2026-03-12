@@ -17,6 +17,7 @@ import {
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import fileHelper from "@/shared/lib/helper/fileHelper";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -40,7 +41,13 @@ import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
-import { TaskTypes } from "@/shared/constants/enums/taskType";
+import {
+  TaskTypes,
+  TaskTypesLabel,
+  TaskTypesIcons,
+} from "@/shared/constants/enums/taskType";
+import { localStoragesName } from "@/shared/constants/enums";
+import { ITaskFields } from "../../../shared/types";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -55,15 +62,24 @@ const taskStatusOptions = Object.entries(TaskStatus)
     value: v as TaskStatus,
     color: TaskStatusColor[v as TaskStatus],
   }));
+const taskTypeOptions = Object.entries(TaskTypes)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: TaskTypesLabel[v as TaskTypes],
+    value: v as TaskTypes,
+    picture: TaskTypesIcons[v as TaskTypes],
+  }));
 const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const CreateTaskForm = () => {
+  const storedFields = localStorageUtils.getItem(
+    localStoragesName.taskFieldsKey,
+  ) as ITaskFields | undefined;
   const {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
-  const { search } = useLocation();
   const {
     control,
     formState: { errors },
@@ -75,9 +91,12 @@ const CreateTaskForm = () => {
       title: "",
       taskStatus: TaskStatus.Todo,
       priority: Priority.Medium,
+      taskType: TaskTypes.Bug,
       dueDate: null,
       customers: null,
       taskLabels: undefined,
+      employee: storedFields?.employee ?? undefined,
+      taskBoard: storedFields?.taskBoard ?? undefined,
       description: "",
       files: null,
     },
@@ -101,7 +120,7 @@ const CreateTaskForm = () => {
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -109,7 +128,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -119,7 +138,7 @@ const CreateTaskForm = () => {
     }));
 
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -127,7 +146,7 @@ const CreateTaskForm = () => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskLabelSelectList(
       {
@@ -135,7 +154,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -145,7 +164,7 @@ const CreateTaskForm = () => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -153,7 +172,7 @@ const CreateTaskForm = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -161,7 +180,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -171,7 +190,7 @@ const CreateTaskForm = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -179,7 +198,7 @@ const CreateTaskForm = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -187,7 +206,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -197,7 +216,7 @@ const CreateTaskForm = () => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -210,15 +229,12 @@ const CreateTaskForm = () => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      const type = search.split("=")?.[1];
-      if (!type) return;
-
       const date = values.dueDate;
 
       const dueDate = date
         ? moment(
             `${date.year}/${date.month}/${date.day}`,
-            "jYYYY/jMM/jDD"
+            "jYYYY/jMM/jDD",
           ).toISOString()
         : null;
 
@@ -230,7 +246,7 @@ const CreateTaskForm = () => {
           priority: values.priority,
           dueDate: dueDate ?? undefined,
           employeeId: values.employee.value,
-          type: Number(type) as TaskTypes,
+          type: values.taskType,
           taskLabelId: values.taskLabels.map((l) => l.value),
           customerIds: values.customers
             ? values.customers.map((c) => c.value)
@@ -244,9 +260,15 @@ const CreateTaskForm = () => {
               }))
             : undefined,
         },
-        { signal }
+        { signal },
       );
 
+      if (message) {
+        localStorageUtils.setItem(localStoragesName.taskFieldsKey, {
+          taskBoard: values.taskBoard,
+          employee: values.employee,
+        });
+      }
       return message;
     },
     (message) => {
@@ -255,7 +277,7 @@ const CreateTaskForm = () => {
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
       resetForm();
-    }
+    },
   );
 
   useEffect(() => {
@@ -269,6 +291,50 @@ const CreateTaskForm = () => {
       className="relative h-full pt-1.5 space-y-3 overflow-y-auto"
     >
       <div className="flex flex-col md:flex-row gap-4">
+        <FormField
+          control={control}
+          name="taskType"
+          errors={errors}
+          renderField={(field) => (
+            <div className="!space-y-1 w-full md:max-w-50 flex items-center gap-1.5">
+              {/* TODO: Refactor with SelectUI component */}
+              <span className="text-sm font-semibold">نوع:</span>
+              <Select
+                {...field}
+                disabled={isPending}
+                fullWidth
+                size="small"
+                required
+              >
+                {taskTypeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      {o.picture}
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
+            </div>
+          )}
+        />
+
+        <div className="!space-y-1 w-full">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                placeholder="Task1"
+                required
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1 w-full md:max-w-xs">
           <FormField
             control={control}
@@ -284,22 +350,6 @@ const CreateTaskForm = () => {
                 selectOption={employeeOptions}
                 required
                 onLoadMore={loadEmployeeOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1 w-full">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                label="عنوان"
-                placeholder="Task1"
-                required
               />
             )}
           />
@@ -479,7 +529,7 @@ const CreateTaskForm = () => {
                       if (!field.value) return;
 
                       const newFiles = [...field.value].filter(
-                        (f) => f.id !== file.id
+                        (f) => f.id !== file.id,
                       );
 
                       if (newFiles.length === 0) return field.onChange(null);

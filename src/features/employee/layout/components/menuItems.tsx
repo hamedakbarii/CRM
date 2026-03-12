@@ -8,51 +8,31 @@ import {
 const menuItems: IBasicMenu[] = [
   {
     id: 1,
-    title: "اطلاعات پایه",
-    icon: <ICONS.BaseInfo />,
+    title: EmployeeRoutesLabel[EmployeeRoutes.Tasks],
+    icon: <ICONS.Task />,
+    path: EmployeeRoutes.Tasks,
     show: true,
-    submenu: [
-      {
-        id: 1,
-        subTitle: EmployeeRoutesLabel[EmployeeRoutes.Tasks],
-        path: EmployeeRoutes.Tasks,
-        show: true,
-      },
-    ],
   },
   {
     id: 2,
-    title: "کاربران",
+    title: EmployeeRoutesLabel[EmployeeRoutes.Customers],
     icon: <ICONS.User />,
+    path: EmployeeRoutes.Customers,
     show: true,
-    submenu: [
-      {
-        id: 1,
-        subTitle: EmployeeRoutesLabel[EmployeeRoutes.Customers],
-        path: EmployeeRoutes.Customers,
-        show: true,
-      },
-    ],
   },
   {
     id: 3,
-    title: "نامه نویسی",
+    title: EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes],
     icon: <ICONS.Mail />,
+    path: EmployeeRoutes.CustomerNotes,
     show: true,
-    submenu: [
-      {
-        id: 1,
-        subTitle: EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes],
-        path: EmployeeRoutes.CustomerNotes,
-        show: true,
-      },
-      {
-        id: 2,
-        subTitle: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
-        path: EmployeeRoutes.CustomerActivities,
-        show: true,
-      },
-    ],
+  },
+  {
+    id: 4,
+    title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
+    icon: <ICONS.Activity />,
+    path: EmployeeRoutes.CustomerActivities,
+    show: true,
   },
 ];
 

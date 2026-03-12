@@ -1,11 +1,13 @@
 import { Priority } from "@/shared/constants/enums/priority";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
+import { TaskTypes } from "@/shared/constants/enums/taskType";
 
 interface IGetTaskResponse {
   id: number;
   title: string;
   description: string;
   priority: Priority;
+  type: TaskTypes;
   taskStatus: TaskStatus;
   taskBoardId: number;
   taskBoardName: string;

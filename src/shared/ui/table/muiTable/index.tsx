@@ -120,7 +120,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     const revCol = [...columns];
 
     const result = _(revCol.splice(0, index).filter((x) => x.sticky)).sumBy(
-      (x) => x.width ?? 50
+      (x) => x.width ?? 50,
     );
 
     return result;
@@ -136,18 +136,20 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     if (onDoubleClick) onDoubleClick(row);
   };
 
-  const calculateWidth = () => {
-    const colsWidth = _(columns).sumBy((x) => x.width ?? 50);
-    const tableWidth = TableRef.current?.offsetWidth ?? window.innerWidth;
-    return colsWidth >= tableWidth ? colsWidth : "100%";
-  };
+  // const calculateWidth = () => {
+  //   const colsWidth = _(columns).sumBy((x) => x.width ?? 50);
+  //   const tableWidth = TableRef.current?.offsetWidth ?? window.innerWidth;
+  //   return colsWidth >= tableWidth ? colsWidth : "100%";
+  // };
 
   const handleSearch = (value: string, dataIndex?: string | keyof T) => {
     try {
       if (!dataIndex || !value) return;
 
       setSearchedData(
-        data.filter((x) => x[dataIndex as keyof T]?.toString()?.includes(value))
+        data.filter((x) =>
+          x[dataIndex as keyof T]?.toString()?.includes(value),
+        ),
       );
     } catch (error) {
       console.error(error);
@@ -198,7 +200,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
       <TableContainer className={classValue} {...tableContainerProps}>
         <Table
           className="!relative"
-          sx={{ width: calculateWidth }}
+          // sx={{ width: calculateWidth }}
           size="small"
           stickyHeader
           {...tableProps}
@@ -311,7 +313,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                         ? cell.render(
                             row[cell.dataIndex ?? ""],
                             row,
-                            searchedData?.indexOf(row)
+                            searchedData?.indexOf(row),
                           )
                         : row[cell.dataIndex ?? ""]}
                     </TableCell>

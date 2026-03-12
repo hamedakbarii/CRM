@@ -18,4 +18,5 @@ interface IActions {
 interface IHandlers {
   onNavigate: (tab: { title: string; path: string }) => void;
   onCloseTab: (path: string) => void;
+  clearTab: (rootPath: string) => void;
 }

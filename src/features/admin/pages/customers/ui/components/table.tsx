@@ -1,13 +1,14 @@
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { toggleCustomer } from "../../services";
 
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import MuiTable from "@/shared/ui/table/muiTable";
 import toast from "@/shared/ui/toast";
 import { ToggleButton } from "@/shared/ui/toggleButton";
 
-import CustomerDetails from "./customer";
 import { useCustomersCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
@@ -18,24 +19,30 @@ import {
   SoftwareStatus,
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Table = () => {
   const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+  const location = useLocation();
+  const {
     states: {
       isLoading,
       customersList,
-      customer,
       selectedCustomer,
       pageNumber,
       pageSize,
     },
-    actions: { setPageNumber, setPageSize, setSelectedCustomer, setCustomer },
-    handlers: { getCustomersList, getCustomerById },
+    actions: { setPageNumber, setPageSize, setSelectedCustomer },
+    handlers: { getCustomersList },
   } = useCustomersCtx();
-  const [showCustomerDetail, setShowCustomerDetail] = useState(false);
 
   const handleToggle = async (id: number, signal: AbortSignal) => {
     const res = await toggleCustomer(id, { signal });
@@ -48,8 +55,8 @@ export const Table = () => {
   };
 
   useEffect(() => {
-    getCustomersList({});
-  }, [pageNumber, pageSize]);
+    if (location.pathname === AdminRoutes.Customers) getCustomersList({});
+  }, [pageNumber, pageSize, location.pathname]);
 
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
     {
@@ -76,8 +83,10 @@ export const Table = () => {
         <button
           className="hover:underline cursor-pointer"
           onClick={() => {
-            setShowCustomerDetail(true);
-            getCustomerById(r.customerId);
+            onNavigate({
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.name}`,
+              path: `${AdminRoutes.Customers}/details/${r.customerId}`,
+            });
           }}
         >
           {v}
@@ -135,14 +144,6 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
-      {showCustomerDetail && customer && (
-        <CustomerDetails
-          onClose={() => {
-            setShowCustomerDetail(false);
-            setCustomer(null);
-          }}
-        />
-      )}
     </div>
   );
 };

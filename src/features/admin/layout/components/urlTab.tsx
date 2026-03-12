@@ -7,7 +7,7 @@ import { IconButton, Stack } from "@mui/material";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { ICONS } from "@/shared/constants/icons";
-import { ITabItems } from "../types";
+import { ITabItems } from "@/app/providers/tabProvider/types";
 
 interface IProps {
   tab: ITabItems;

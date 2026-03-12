@@ -1,15 +1,13 @@
 import { FC } from "react";
-import { IconButton, Stack } from "@mui/material";
 import { NavLink, useLocation } from "react-router-dom";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
+import { IconButton, Stack } from "@mui/material";
+
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { ICONS } from "@/shared/constants/icons";
-
-export interface ITabItems {
-  title: string;
-  path: string;
-}
+import { ITabItems } from "@/app/providers/tabProvider/types";
 
 interface IProps {
   tab: ITabItems;
@@ -63,7 +61,13 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
       >
-        {tab.title}
+        {tab.title.length > 20 ? (
+          <TooltipUI title={tab.title}>
+            <span>{`${tab.title.slice(0, 20)}...`}</span>
+          </TooltipUI>
+        ) : (
+          tab.title
+        )}{" "}
       </NavLink>
 
       {tab.path !== "" && (

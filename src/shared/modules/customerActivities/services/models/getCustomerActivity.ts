@@ -3,19 +3,29 @@ import { ActivityPriorityLevel } from "@/shared/constants/enums/activityPriority
 import { ActivityType } from "@/shared/constants/enums/activityType";
 
 interface IGetCustomerActivityResponse {
-  id: number;
-  title: string;
+  customerActivityId: number;
   description: string;
   type: ActivityType;
-  scheduledAt: string;
+  employeeId: number;
+  employeeFullName: string;
+  contractSupportId: number;
+  groupName: string | null;
+  groupId: number | null;
+  contractSupport: {
+    contractSupportId: number;
+    startDate: string;
+    endDate: string;
+    isActive: boolean;
+    contractName: string;
+    contractId: number;
+  } | null;
+  title: string;
   completionTime: string;
   completionHour: string;
   reminderDate: string;
   reminderHour: string;
-  activityStatus: ActivityStatus;
   priorityLevel: ActivityPriorityLevel;
-  employeeId: number;
-  contractSupportId: number | null;
+  activityStatus: ActivityStatus;
 }
 
 export { IGetCustomerActivityResponse };

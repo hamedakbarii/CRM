@@ -6,7 +6,7 @@ import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { Priority } from "@/shared/constants/enums/priority";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 
-export interface ICtxValue {
+interface ICtxValue {
   states: IStates;
   actions: IActions;
   handlers: IHandlers;
@@ -65,4 +65,23 @@ interface IActions {
 interface IHandlers {
   getTasksList: (values: { reset?: boolean }) => void;
   getTaskById: (id: number) => void;
+  handlePersistParams: () => void;
 }
+
+interface ITaskParams {
+  name: string;
+  taskBoard: IAutoCompleteUIOptions<string, number> | null;
+  employee: IAutoCompleteUIOptions<string, number> | null;
+  user: IAutoCompleteUIOptions<string, number> | null;
+  dueDate: DayValue;
+  priority: Priority | null;
+  taskStatus: TaskStatus | null;
+  createDate: DayValue;
+  taskId: string;
+  customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
+  taskLabels: IAutoCompleteUIOptions<string, number>[];
+  pageNumber: number;
+  pageSize: number;
+}
+
+export { ICtxValue, ITaskParams };

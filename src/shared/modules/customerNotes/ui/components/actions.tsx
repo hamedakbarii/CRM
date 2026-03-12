@@ -1,47 +1,19 @@
-import { useState } from "react";
-import toast from "@/shared/ui/toast";
-
-import { deleteCustomerNote } from "../../services";
 import { cn } from "@/shared/lib";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 import { AddCustomerNote } from "./addCustomerNote";
-import { EditCustomerNote } from "./editCustomerNote";
 
 import { ICONS } from "@/shared/constants/icons";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedCustomerNote, customerNote },
-    actions: { setSelectedCustomerNote, setCustomerNote },
-    handlers: { getCustomerNotesList, getCustomerNoteById },
+    states: { isLoading, actions },
+    actions: { setActions },
+    handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
-
-  const [actions, setActions] = useState({
-    add: false,
-    edit: false,
-  });
-  const confirm = useConfirm();
-
-  const handleRemove = async () => {
-    if (!selectedCustomerNote) return;
-
-    await confirm({
-      description: "آیا از حذف این یادداشت مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteCustomerNote(selectedCustomerNote.customerNoteId);
-      if (!res) return;
-
-      const { message } = res;
-      toast.success(message);
-      getCustomerNotesList({});
-      setSelectedCustomerNote(null);
-    });
-  };
 
   const actionButtons = [
     {
@@ -51,37 +23,6 @@ export const Actions = () => {
       ),
       onClick: () => setActions((prev) => ({ ...prev, add: true })),
       disabled: isLoading,
-    },
-    {
-      label: "ویرایش",
-      icon: (
-        <ICONS.Edit
-          className={cn(
-            "size-5",
-            selectedCustomerNote && !isLoading && "text-sky-600"
-          )}
-        />
-      ),
-      onClick: () => {
-        if (!selectedCustomerNote) return;
-
-        setActions((prev) => ({ ...prev, edit: true }));
-        getCustomerNoteById(selectedCustomerNote.customerNoteId);
-      },
-      disabled: !selectedCustomerNote || isLoading,
-    },
-    {
-      label: "حذف",
-      icon: (
-        <ICONS.Remove
-          className={cn(
-            "size-5",
-            selectedCustomerNote && !isLoading && "text-rose-600 "
-          )}
-        />
-      ),
-      onClick: handleRemove,
-      disabled: !selectedCustomerNote || isLoading,
     },
     {
       label: "بازنشانی",
@@ -116,19 +57,6 @@ export const Actions = () => {
               add: false,
             }))
           }
-        />
-      )}
-
-      {actions.edit && customerNote && (
-        <EditCustomerNote
-          onClose={() => {
-            setActions((prev) => ({
-              ...prev,
-              edit: false,
-            }));
-            setSelectedCustomerNote(null);
-            setCustomerNote(null);
-          }}
         />
       )}
     </div>

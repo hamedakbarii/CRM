@@ -1,11 +1,8 @@
-import { deleteCustomer } from "../../services";
 import { cn } from "@/shared/lib";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
-import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { useCustomersCtx } from "../context/hooks";
@@ -23,27 +20,8 @@ export const Actions = () => {
   } = useTabCtx();
   const {
     states: { isLoading, selectedCustomer },
-    actions: { setSelectedCustomer },
     handlers: { getCustomersList },
   } = useCustomersCtx();
-
-  const confirm = useConfirm();
-
-  const handleRemove = async () => {
-    if (!selectedCustomer) return;
-
-    await confirm({
-      description: "آیا از حذف این مشتری مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteCustomer(selectedCustomer.userId);
-      if (!res) return;
-
-      const { message } = res;
-      toast.success(message);
-      getCustomersList({});
-      setSelectedCustomer(null);
-    });
-  };
 
   const actionButtons = [
     {
@@ -55,7 +33,7 @@ export const Actions = () => {
         // TODO: Write more advanced algorithm
         const newTabsLength =
           tabItems.filter((t) =>
-            t.path.startsWith(`${AdminRoutes.NewCustomer}?n=`)
+            t.path.startsWith(`${AdminRoutes.NewCustomer}?n=`),
           ).length + 1;
 
         const path = `${AdminRoutes.NewCustomer}?n=${newTabsLength}`;
@@ -64,7 +42,7 @@ export const Actions = () => {
           onNavigate({
             title: `${
               AdminRoutesLabel[AdminRoutes.NewCustomer]
-            } (${toPersianDigits(newTabsLength)})`,
+            } ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""}`,
             path,
           });
         }
@@ -77,7 +55,7 @@ export const Actions = () => {
         <ICONS.Edit
           className={cn(
             "size-5",
-            selectedCustomer && !isLoading && "text-sky-600"
+            selectedCustomer && !isLoading && "text-sky-600",
           )}
         />
       ),
@@ -95,19 +73,6 @@ export const Actions = () => {
           });
         }
       },
-      disabled: !selectedCustomer || isLoading,
-    },
-    {
-      label: "حذف",
-      icon: (
-        <ICONS.Remove
-          className={cn(
-            "size-5",
-            selectedCustomer && !isLoading && "text-rose-600 "
-          )}
-        />
-      ),
-      onClick: handleRemove,
       disabled: !selectedCustomer || isLoading,
     },
     {

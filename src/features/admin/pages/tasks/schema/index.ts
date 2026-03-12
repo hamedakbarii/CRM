@@ -1,5 +1,6 @@
 import { Priority } from "@/shared/constants/enums/priority";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
+import { TaskTypes } from "@/shared/constants/enums/taskType";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { z } from "zod";
 
@@ -12,6 +13,7 @@ const AddTaskSchema = z.object({
     .max(200, `عنوان حداکثر ${(200).toLocaleString("fa-IR")} کلمه‌ای می‌باشد`),
   taskStatus: z.enum(TaskStatus, "وضعیت تسک رو مشخص کنید"),
   priority: z.enum(Priority),
+  taskType: z.enum(TaskTypes, "نوع تسک الزامیست"),
   taskBoard: z.object(
     {
       label: z
@@ -21,7 +23,7 @@ const AddTaskSchema = z.object({
         .number("بورد تسک را انتخاب کنید")
         .min(1, "بورد تسک را انتخاب کنید"),
     },
-    "بورد تسک را انتخاب کنید"
+    "بورد تسک را انتخاب کنید",
   ),
   dueDate: z.custom<DayValue>().nullable(),
   description: z.string().nullable(),
@@ -30,7 +32,7 @@ const AddTaskSchema = z.object({
       z.object({
         label: z.string("بورد تسک را انتخاب کنید"),
         value: z.number("بورد تسک را انتخاب کنید"),
-      })
+      }),
     )
     .min(1, "حداقل یک برچسب انتخاب کنید"),
   customers: z
@@ -38,7 +40,7 @@ const AddTaskSchema = z.object({
       z.object({
         label: z.string("مشتری را انتخاب کنید"),
         value: z.number("مشتری را انتخاب کنید"),
-      })
+      }),
     )
     .nullable(),
   employee: z.object(
@@ -50,16 +52,16 @@ const AddTaskSchema = z.object({
         .number("مشتری را انتخاب کنید")
         .min(1, "حداقل یک مشتری انتخاب کنید"),
     },
-    "حداقل یک مشتری انتخاب کنید"
+    "حداقل یک مشتری انتخاب کنید",
   ),
   files: z
     .array(
       z.object({
         id: z.number(),
         file: z.string(),
-        fileName:z.string(),
+        fileName: z.string(),
         fileExtension: z.string(),
-      })
+      }),
     )
     .nullable(),
 });

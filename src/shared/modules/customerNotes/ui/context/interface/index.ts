@@ -22,12 +22,11 @@ interface IStates {
   employeeId?: number;
   pageNumber: number;
   pageSize: number;
-  customer: IAutoCompleteUIOptions<
-    string,
-    number,
-    never,
-    string | null
-  > | null;
+  customer: IAutoCompleteUIOptions<string, number, never, string | null> | null;
+  actions: {
+    add: boolean;
+    edit: boolean;
+  };
 }
 interface IActions {
   setSelectedCustomerNote: Dispatch<
@@ -43,6 +42,12 @@ interface IActions {
       never,
       string | null
     > | null>
+  >;
+  setActions: Dispatch<
+    SetStateAction<{
+      add: boolean;
+      edit: boolean;
+    }>
   >;
 }
 interface IHandlers {

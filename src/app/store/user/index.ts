@@ -17,7 +17,7 @@ export const userSlice = createSlice({
     },
     setUserInfo: (
       state,
-      action: PayloadAction<IGetUserDetailResponse | undefined>
+      action: PayloadAction<IGetUserDetailResponse | undefined>,
     ) => {
       state.userInfo = action.payload;
       if (!action.payload)
@@ -25,7 +25,7 @@ export const userSlice = createSlice({
 
       return localStorageUtils.setItem(
         localStoragesName.userInfo,
-        action.payload
+        action.payload,
       );
     },
     setUserType: (state, action: PayloadAction<User | undefined>) => {
@@ -36,7 +36,7 @@ export const userSlice = createSlice({
 
       return localStorageUtils.setItem(
         localStoragesName.userType,
-        action.payload
+        action.payload,
       );
     },
 
@@ -51,6 +51,8 @@ export const userSlice = createSlice({
       localStorageUtils.removeItem(localStoragesName.userType);
       localStorageUtils.removeItem(localStoragesName.userRoles);
       localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
+      localStorageUtils.removeItem(localStoragesName.taskFieldsKey);
+      localStorageUtils.removeItem(localStoragesName.taskParamsKey);
     },
     setUserRoles: (state, action: PayloadAction<User[]>) => {
       state.userRoles = action.payload;

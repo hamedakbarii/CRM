@@ -1,0 +1,34 @@
+import { cn } from "@/shared/lib";
+
+import { CustomerContactsProvider } from "./context";
+import { Actions } from "./components/actions";
+import { Table } from "./components/table";
+
+interface CustomerContactsCustomProps {
+  title: string;
+  className?: string;
+  customerId: number;
+}
+
+const CustomerContactsCustom = ({
+  title,
+  customerId,
+  className,
+}: CustomerContactsCustomProps) => {
+  return (
+    <CustomerContactsProvider customerId={customerId}>
+      <div className={cn("border border-gray-200 rounded-sm", className)}>
+        <div className="flex items-center gap-2">
+          <h1 className="p-3">{title}</h1>
+          <Actions />
+        </div>
+        <hr className="text-gray-300" />
+        <div className="p-2 h-5/6">
+          <Table />
+        </div>
+      </div>
+    </CustomerContactsProvider>
+  );
+};
+
+export default CustomerContactsCustom;

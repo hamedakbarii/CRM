@@ -91,7 +91,12 @@ function EmployeeLayout() {
   };
 
   const handleMenuClick = (item: IBasicMenu) => {
-    setActiveMenu(item);
+    if (item.path)
+      onNavigate({
+        title: item.title,
+        path: item.path,
+      });
+    // setActiveMenu(item);
   };
 
   const viewportRef = useRef<HTMLDivElement | null>(null);
@@ -330,33 +335,39 @@ function EmployeeLayout() {
       <Stack
         ref={wrapperRef}
         justifyContent={"center"}
-        className="relative align-middle h-[calc(100dvh-94px)] !w-[60px] mt-[94px] bg-[#343d46] transition-all ease-linear duration-300"
+        className="relative align-middle h-[calc(100dvh-94px)] !w-15 mt-23.5 bg-[#343d46] transition-all ease-linear duration-300"
       >
         {menuItems
           .filter((x) => x.show)
-          .map((item, index) => (
-            <TooltipUI
-              title={item.title}
-              placement="left"
-              key={`${item.id}-${index}`}
-            >
-              <IconButton
-                className={cn(
-                  "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
-                  activeMenu?.id === item.id && "!bg-primary !text-gray-50"
-                )}
-                size="small"
-                onClick={() => handleMenuClick(item)}
+          .map((item, index) => {
+            const { pathname, search } = location;
+            const isActive = item.path
+              ? `${pathname}${search}` === item.path
+              : activeMenu?.id === item.id;
+            return (
+              <TooltipUI
+                title={item.title}
+                placement="left"
+                key={`${item.id}-${index}`}
               >
-                {item.icon}
-              </IconButton>
-            </TooltipUI>
-          ))}
+                <IconButton
+                  className={cn(
+                    "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
+                    isActive && "!bg-primary !text-gray-50",
+                  )}
+                  size="small"
+                  onClick={() => handleMenuClick(item)}
+                >
+                  {item.icon}
+                </IconButton>
+              </TooltipUI>
+            );
+          })}
 
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-[100] w-[200px] h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-[200px] origin-right transition-all ease-linear duration-300",
-            activeMenu ? "scale-x-100" : "scale-x-0"
+            activeMenu ? "scale-x-100" : "scale-x-0",
           )}
           spacing={2}
         >
@@ -511,7 +522,7 @@ function EmployeeLayout() {
       >
         {cache.map(({ path, element }) => (
           <Stack
-            key={path}
+            key={`${path}-${location.pathname}`}
             style={{
               display: path === location.pathname ? "flex" : "none",
               height: "100%",

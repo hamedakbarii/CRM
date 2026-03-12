@@ -1,13 +1,21 @@
 import { useEffect } from "react";
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { deleteCustomerNote } from "../../services";
+
+import toast from "@/shared/ui/toast";
+import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { useCustomerNotesCtx } from "../context/hooks";
+import { EditCustomerNote } from "./editCustomerNote";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerNotesResponse } from "../../services/models/getCustomerNotes";
+import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
   const {
@@ -17,10 +25,35 @@ export const Table = () => {
       selectedCustomerNote,
       pageNumber,
       pageSize,
+      customerNote,
+      actions,
     },
-    actions: { setPageNumber, setPageSize, setSelectedCustomerNote },
-    handlers: { getCustomerNotesList },
+    actions: {
+      setPageNumber,
+      setPageSize,
+      setSelectedCustomerNote,
+      setActions,
+      setCustomerNote,
+    },
+    handlers: { getCustomerNotesList, getCustomerNoteById },
   } = useCustomerNotesCtx();
+  const confirm = useConfirm();
+
+  const handleRemove = async (id: number) => {
+    if (!selectedCustomerNote) return;
+
+    await confirm({
+      description: "آیا از حذف این یادداشت مطمئنید؟",
+    }).then(async () => {
+      const res = await deleteCustomerNote(id);
+      if (!res) return;
+
+      const { message } = res;
+      toast.success(message);
+      getCustomerNotesList({});
+      setSelectedCustomerNote(null);
+    });
+  };
 
   useEffect(() => {
     getCustomerNotesList({});
@@ -49,6 +82,49 @@ export const Table = () => {
       title: "متن",
       render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
     },
+    {
+      key: "customerActivityId",
+      dataIndex: "customerActivityId",
+      title: "عملیات",
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerNote(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+                getCustomerNoteById(r.customerNoteId);
+              }}
+            >
+              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
+            </ButtonUI>
+          </TooltipUI>
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerNote(r);
+                handleRemove(r.customerNoteId);
+              }}
+            >
+              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
   ];
 
   return (
@@ -69,6 +145,19 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
+
+      {actions.edit && customerNote && (
+        <EditCustomerNote
+          onClose={() => {
+            setActions((prev) => ({
+              ...prev,
+              edit: false,
+            }));
+            setSelectedCustomerNote(null);
+            setCustomerNote(null);
+          }}
+        />
+      )}
     </div>
   );
 };

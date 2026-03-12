@@ -11,6 +11,7 @@ interface IProps {
 }
 
 const BasicMenuItem: React.FC<IProps> = ({ beforeNavigate, item }) => {
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
 
   const handleClick = () => {
@@ -18,7 +19,7 @@ const BasicMenuItem: React.FC<IProps> = ({ beforeNavigate, item }) => {
     if (item.path) navigate(`/${item.path}`);
   };
 
-  const isActive = useLocation().pathname === `/${item.path}`;
+  const isActive = `${pathname}${search}` === item.path;
 
   return (
     <>
@@ -27,7 +28,7 @@ const BasicMenuItem: React.FC<IProps> = ({ beforeNavigate, item }) => {
         onClick={() => handleClick()}
         className={cn(
           "w-full cursor-pointer text-slate-100 hover:bg-gray-100 hover:text-primary py-1 text-xs transition-colors duration-300 rounded-sm",
-          isActive && "text-primary bg-gray-100"
+          isActive && "text-primary bg-gray-100",
         )}
         spacing={2}
         justifyContent={"start"}

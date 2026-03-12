@@ -3,8 +3,10 @@ import { useLocation } from "react-router-dom";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
+import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { useTasksCtx } from "../context/hooks";
 
@@ -26,6 +28,22 @@ export const Table = () => {
     handlers: { getTasksList },
   } = useTasksCtx();
 
+  const handleCopy = (
+    e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
+    task: IGetTasksResponse["list"][number],
+  ) => {
+    e.stopPropagation();
+
+    let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
+    if (task.customerName.length > 0)
+      text += ` : ${task.customerName.join("، ")}`;
+    text += ` : مهندس ${task.employeeName}`;
+
+    navigator.clipboard.writeText(text);
+
+    toast.success("اطلاعات تسک کپی شد");
+  };
+
   useEffect(() => {
     if (location.pathname === AdminRoutes.Tasks) getTasksList({});
   }, [pageNumber, pageSize, location.pathname]);
@@ -36,7 +54,14 @@ export const Table = () => {
       dataIndex: "id",
       title: "کد",
       width: 60,
-      render: (v) => toPersianDigits(v),
+      render: (v, r) => (
+        <ButtonUI
+          onClick={(e) => handleCopy(e, r)}
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-2 !m-0"
+        >
+          {toPersianDigits(v)}
+        </ButtonUI>
+      ),
     },
     {
       key: "title",

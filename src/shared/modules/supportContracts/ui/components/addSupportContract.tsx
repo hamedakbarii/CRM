@@ -10,6 +10,7 @@ import {
   getContractSelectList,
   getProductsSelectList,
 } from "@/shared/services";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -24,7 +25,6 @@ import { useSupportContractsCtx } from "../context/hooks";
 import { AddSupportContractSchema } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface AddSupportContractProps {
   onClose: () => void;
@@ -75,7 +75,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
 
   const loadContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getContractSelectList(
       {
@@ -83,7 +83,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -93,7 +93,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     }));
 
     setContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -101,7 +101,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
 
   const loadProductsOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getProductsSelectList(
       {
@@ -109,7 +109,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -119,7 +119,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     }));
 
     setProductsOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -132,11 +132,11 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
 
       const startDate = moment(
         `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
       const endDate = moment(
         `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
 
       const { message } = await createSupportContract(
@@ -150,7 +150,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -161,7 +161,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
       getSupportContractsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_SUPPORT_CONTRACT_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_SUPPORT_CONTRACT_FORM", error),
   );
 
   return (
@@ -170,83 +170,85 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
       title="افزودن قرارداد پشتیبانی"
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
+      maxWidth="md"
     >
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="min-h-80 grid grid-cols-1 sm:grid-cols-2 gap-3"
-      >
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="fromDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ شروع"
-                mode="single"
-                minimummDate={toady}
-                required
-              />
-            )}
-          />
+      <form onSubmit={handleSubmit(onSubmit)} className="min-h-110 space-y-3">
+        <div className="flex items-center gap-3 w-full">
+          <div className="!space-y-1 w-1/2">
+            <FormField
+              control={control}
+              name="fromDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  {...field}
+                  fullWidth
+                  disabled={isPending}
+                  label="تاریخ شروع"
+                  mode="single"
+                  minimummDate={toady}
+                  required
+                />
+              )}
+            />
+          </div>
+          <div className="!space-y-1 w-1/2">
+            <FormField
+              control={control}
+              name="upToDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  {...field}
+                  fullWidth
+                  disabled={isPending}
+                  label="تاریخ پایان"
+                  mode="single"
+                  minimummDate={toady}
+                  required
+                />
+              )}
+            />
+          </div>
         </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="upToDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ پایان"
-                mode="single"
-                minimummDate={toady}
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="contract"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                selectOption={contractOptions}
-                label="قرارداد"
-                onLoadMore={loadContractOptions}
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="product"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                selectOption={productsOptions}
-                label="محصول"
-                onLoadMore={loadProductsOptions}
-                required
-              />
-            )}
-          />
+        <div className="flex items-center gap-3">
+          <div className="!space-y-1 w-1/2">
+            <FormField
+              control={control}
+              name="contract"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={isPending}
+                  selectOption={contractOptions}
+                  label="قرارداد"
+                  onLoadMore={loadContractOptions}
+                  required
+                />
+              )}
+            />
+          </div>
+          <div className="!space-y-1 w-1/2">
+            <FormField
+              control={control}
+              name="product"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={isPending}
+                  selectOption={productsOptions}
+                  label="محصول"
+                  onLoadMore={loadProductsOptions}
+                  required
+                />
+              )}
+            />
+          </div>
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="!space-y-1">
           <FormField
             control={control}
             name="description"
@@ -258,7 +260,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                 fullWidth
                 label="توضیحات"
                 multiline
-                minRows={7}
+                minRows={12}
               />
             )}
           />

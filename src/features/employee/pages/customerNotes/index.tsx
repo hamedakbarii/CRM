@@ -1,5 +1,6 @@
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { Stack } from "@mui/material";
 
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 import CustomerNotes from "@/shared/modules/customerNotes/ui";
@@ -22,11 +23,12 @@ const CustomerNotesPage = () => {
         ]}
         currentRoute={EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes]}
       />
-
-      <CustomerNotes
-        employeeId={userInfo?.employeeId ?? undefined}
-        withFilter
-      />
+      <Stack className="h-[calc(100vh-140px)]">
+        <CustomerNotes
+          employeeId={userInfo?.employeeId ?? undefined}
+          withFilter
+        />
+      </Stack>
     </Container>
   );
 };

@@ -35,7 +35,7 @@ const TaskBoardContributersPage = ({
 
   if (isModalable && taskBoardId && onClose) {
     return (
-      <DialogUI open title="مدیریت اعضا" onClose={onClose}>
+      <DialogUI open title="مدیریت اعضا" onClose={onClose} maxWidth="md">
         <Container className="p-0">
           <TaskBoardContributersProvider taskBoardId={taskBoardId}>
             <Grid container spacing={3}>
@@ -57,7 +57,7 @@ const TaskBoardContributersPage = ({
 
   if (!isModalable && !isPage)
     console.warn(
-      "You're using this component in the wrong ORDER!.(if isModal is passed the taskBoardId and onClose prob should be passed)"
+      "You're using this component in the wrong ORDER!.(if isModal is passed the taskBoardId and onClose prob should be passed)",
     );
 
   return (

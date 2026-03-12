@@ -22,7 +22,7 @@ interface IList {
   customerId: number;
   customerFullName: number;
   employeeFullName: string;
-  contractSupportId: number;
+  contractSupportId: number | null;
   contractSupport: {
     contractSupportId: number;
     startDate: string;
@@ -30,7 +30,7 @@ interface IList {
     isActive: boolean;
     contractName: string;
     contractId: number;
-  };
+  } | null;
 }
 
 export { IGetCustomerActivitiesParams, IGetCustomerActivitiesResponse };

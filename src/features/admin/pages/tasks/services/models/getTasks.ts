@@ -26,13 +26,22 @@ interface IGetTasksResponse {
 interface IList {
   id: number;
   title: string;
-  description: string;
-  priority: number;
-  taskStatus: number;
-  taskBoardName: string | null;
+  priority: Priority;
+  taskStatus: TaskStatus;
+  taskBoardName: string;
   taskBoardId: number;
   createDate: string;
-  dueDate: string;
+  dueDate: string | null;
+  employeeId: number;
+  employeeName: string;
+  lables: {
+    id: number;
+    name: string;
+  }[];
+  customerName: string[];
+  creatorName: string;
+  isReviewed: boolean;
+  isTested: boolean;
 }
 
 export { IGetTasksParams, IGetTasksResponse };

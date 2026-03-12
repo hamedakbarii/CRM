@@ -1,0 +1,25 @@
+import { IPagination } from "@/shared/constants/types";
+
+interface IGetCustomerNotesParams {
+  CustomerId?: number;
+  EmployeeId?: number;
+  PageNumber?: number;
+  PageSize?: number;
+}
+
+interface IGetCustomerNotesResponse {
+  list: IList[];
+  pagination: IPagination;
+}
+
+interface IList {
+  customerNoteId: number;
+  content: string;
+  createdAt: string;
+  employeeId: number;
+  employeeFullName: string;
+  customerId: number;
+  customerFullName: string;
+}
+
+export { IGetCustomerNotesParams, IGetCustomerNotesResponse };

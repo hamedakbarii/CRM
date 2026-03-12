@@ -16,6 +16,10 @@ enum AdminRoutes {
    */
   Customers = "/customers",
   /**
+   * جزئیات مشتری
+   */
+  CustomerDetails = "/customers/details/:customerId",
+  /**
    * ایجاد مشتری
    */
   NewCustomer = "/customers/new",
@@ -62,6 +66,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.Users]: "کاربران",
   [AdminRoutes.Employees]: "کارمندان",
   [AdminRoutes.Customers]: "مشتری",
+  [AdminRoutes.CustomerDetails]: "جزئیات مشتری",
   [AdminRoutes.NewCustomer]: "ایجاد مشتری",
   [AdminRoutes.EditCustomer]: "ویرایش مشتری",
   [AdminRoutes.Contracts]: "قرارداد ها",
