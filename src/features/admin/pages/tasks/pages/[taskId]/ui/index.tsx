@@ -9,6 +9,8 @@ import Container from "@/shared/modules/container";
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
 
 import EditTaskForm from "./components/editTaskForm";
+import TaskCommnets from "./components/commnets";
+import TaskHistory from "./components/taskHistory";
 
 import {
   AdminRoutes,
@@ -36,7 +38,7 @@ const EditTaskPage = () => {
     (data) => {
       setTask(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_TASK", error),
+    (error) => console.log("ERROR_IN_GETTING_TASK", error)
   );
 
   useEffect(() => {
@@ -64,21 +66,31 @@ const EditTaskPage = () => {
         }`}
         copy
       />
-      <Stack className="h-[calc(100vh-140px)]">
-        {isLoading && (
-          <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-            <ICONS.Loader className="size-5 animate-spin" />
-            در حال دریافت اطلاعات تسک...
-          </div>
-        )}
-        {task && <EditTaskForm task={task} />}
-        {isError && (
-          <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-            <ICONS.ServerCrash className="size-5 text-rose-600" />
-            مشکلی پیش آمده بعداً تلاش کنید.
-          </div>
-        )}
-      </Stack>
+      {isLoading && (
+        <div className="flex items-center justify-center h-[calc(100vh-140px)] gap-2 border border-gray-300 rounded-sm">
+          <ICONS.Loader className="size-5 animate-spin" />
+          در حال دریافت اطلاعات تسک...
+        </div>
+      )}
+      {task && (
+        <Stack className="relative space-y-10 pb-20">
+          <EditTaskForm task={task} />
+          <Stack className="!flex-row gap-5 h-[700px] max-h-[700px]">
+            <TaskCommnets
+              headerTitle="نظرات"
+              headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
+              taskId={task.id}
+            />
+            <TaskHistory histories={task.taskHistories} />
+          </Stack>
+        </Stack>
+      )}
+      {isError && (
+        <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
+          <ICONS.ServerCrash className="size-5 text-rose-600" />
+          مشکلی پیش آمده بعداً تلاش کنید.
+        </div>
+      )}
     </Container>
   );
 };

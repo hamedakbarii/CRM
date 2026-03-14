@@ -1,19 +1,48 @@
 import { Stack } from "@mui/material";
 
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import {
   AdminRoutes,
   AdminRoutesLabel,
+  IAdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+
+interface IShortcutItems {
+  label: IAdminRoutesLabel;
+  title?: string;
+  path: AdminRoutes | string;
+}
 
 export const Shortcuts = () => {
   const {
+    states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const shortCutItems = [
+  const calculateAddTaskTab = () => {
+    const newTabsLength =
+      tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewTask}?n=`))
+        .length + 1;
+
+    const path = `${AdminRoutes.NewTask}?n=${newTabsLength}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      return {
+        title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
+          newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+        }`,
+        path,
+      };
+    }
+
+    return exist;
+  };
+
+  const shortcutItems: IShortcutItems[] = [
     {
       label: AdminRoutesLabel[AdminRoutes.Contracts],
       path: AdminRoutes.Contracts,
@@ -28,7 +57,12 @@ export const Shortcuts = () => {
     },
     {
       label: AdminRoutesLabel[AdminRoutes.Tasks],
+      title: AdminRoutesLabel[AdminRoutes.Tasks],
       path: AdminRoutes.Tasks,
+    },
+    {
+      label: AdminRoutesLabel[AdminRoutes.NewTask],
+      ...calculateAddTaskTab(),
     },
     {
       label: AdminRoutesLabel[AdminRoutes.TaskLabels],
@@ -49,10 +83,12 @@ export const Shortcuts = () => {
       <h3 className="font-semibold text-gray-600 text-center">میانبرها</h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        {shortCutItems.map((item) => (
+        {shortcutItems.map((item) => (
           <ButtonUI
-          key={item.path}
-            onClick={() => onNavigate({ title: item.label, path: item.path })}
+            key={item.path}
+            onClick={() =>
+              onNavigate({ title: item.title ?? item.label, path: item.path })
+            }
             className="!min-w-[150px] !text-gray-800 !p-2.5 !bg-transparent disabled:!bg-gray-300/50 opacity-80 hover:opacity-100 !transition-opacity !border !border-gray-300 !shadow-sm"
           >
             {item.label}

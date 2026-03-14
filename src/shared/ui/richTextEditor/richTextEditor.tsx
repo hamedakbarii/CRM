@@ -1,15 +1,20 @@
 import { useEffect, useRef, useState } from "react";
-import { CKEditor } from "ckeditor4-react";
+import {
+  CKEditor,
+  CKEditorEventHandlerProp,
+  CKEditorProps,
+} from "ckeditor4-react";
 
 import { ICONS } from "@/shared/constants/icons";
 
 import "./css/index.css";
 
-interface RichTextEditorProps {
+interface RichTextEditorProps
+  extends Omit<Partial<CKEditorProps<CKEditorEventHandlerProp>>, "onChange"> {
+  disabled?: boolean;
   value: string | null;
   onChange: (v: string | null) => void;
   onSave?: () => Promise<void> | void;
-  disabled?: boolean;
 }
 
 export default function RichTextEditor({
@@ -17,6 +22,7 @@ export default function RichTextEditor({
   value,
   onChange,
   onSave,
+  ...props
 }: RichTextEditorProps) {
   const [isLoading, setIsLoading] = useState(true);
   const editorRef = useRef<any>(null);
@@ -142,6 +148,7 @@ export default function RichTextEditor({
       )}
 
       <CKEditor
+        {...props}
         editorUrl="/ckEditor/ckeditor.js"
         disabled={disabled}
         initData={value}

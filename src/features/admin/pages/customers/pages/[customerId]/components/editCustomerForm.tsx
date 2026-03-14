@@ -80,7 +80,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
   } = useTabCtx();
   const form = useForm<IForm>({
     defaultValues: {
-      name: customer?.name ?? "",
+      centerName: customer?.centerName ?? "",
       userName: customer?.userName ?? "",
       logo: customer?.logo ?? null,
       accountType: customer?.accountType ?? AccountType.None,
@@ -118,7 +118,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
             value: t,
           }))
         : null,
-      centerName: customer?.centerName ?? null,
+      displayName: customer?.displayName ?? null,
       guideName: customer?.guideName ?? null,
       guidePhone: customer?.guidePhone ?? null,
       psbCompanyName: customer?.psbCompanyName ?? null,
@@ -180,7 +180,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         {
           id: customer.customerId,
           userId: customer.userId,
-          name: values.name,
+          centerName: values.centerName,
           userName: values.userName,
           accountType: values.accountType,
           logo:
@@ -197,7 +197,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
                 centerDetailsType: o.value,
               }))
             : undefined,
-          centerName: values.centerName ?? undefined,
+          displayName: values.displayName ?? undefined,
           centerType: values.centerType ?? undefined,
           departmentType: values.departmentType
             ? values.departmentType.map((o) => ({ departmentType: o.value }))

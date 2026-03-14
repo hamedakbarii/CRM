@@ -30,14 +30,19 @@ export const Table = () => {
 
   const handleCopy = (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number],
+    task: IGetTasksResponse["list"][number]
   ) => {
     e.stopPropagation();
 
     let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
-    if (task.customerName.length > 0)
-      text += ` : ${task.customerName.join("، ")}`;
-    text += ` : مهندس ${task.employeeName}`;
+    if (task.customerName.length > 0) {
+      text += `\n مشتری: ${task.customerName.join("، ")}`;
+    }
+    if (task.lables.length > 0) {
+      text += `\n برچسب: ${task.lables.map((l) => l.name).join("، ")}`;
+    }
+    text += `\n انجام دهنده: مهندس ${task.employeeName}`;
+    text += `\n لینک تسک: ${window.location.href}/${task.id}`;
 
     navigator.clipboard.writeText(text);
 

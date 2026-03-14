@@ -22,18 +22,40 @@ const PopoverCol = ({
 }: PopoverColProps) => {
   const isShowable = title.length < maxLengthValue;
 
-  if (isShowable)
+  if (isShowable) {
+    if (props.dangerouslySetInnerHTML)
+      return (
+        <span
+          {...props}
+          className={cn("", className)}
+          dangerouslySetInnerHTML={{
+            __html: title,
+          }}
+        />
+      );
+
     return (
       <span {...props} className={cn("", className)}>
         {title}
       </span>
     );
+  }
 
   return (
     <TooltipUI title={code ? `(${code}) ${title}` : title}>
-      <span {...props} className={cn("cursor-pointer", className)}>
-        {`${title.slice(0, maxLengthValue)}...`}
-      </span>
+      {props.dangerouslySetInnerHTML ? (
+        <span
+          {...props}
+          className={cn("cursor-pointer", className)}
+          dangerouslySetInnerHTML={{
+            __html: `${title.slice(0, maxLengthValue)}...`,
+          }}
+        />
+      ) : (
+        <span {...props} className={cn("cursor-pointer", className)}>
+          {`${title.slice(0, maxLengthValue)}...`}
+        </span>
+      )}
     </TooltipUI>
   );
 };

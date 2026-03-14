@@ -178,6 +178,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
                 control={
                   <Checkbox
                     {...field}
+                    size="small"
                     checked={field.value}
                     onChange={(_, c) => field.onChange(c)}
                   />

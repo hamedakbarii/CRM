@@ -3,7 +3,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox, FormControlLabel } from "@mui/material";
 
-import { createCustomerContact } from "../../services";
+import { editCustomerContact } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
@@ -22,7 +22,7 @@ import {
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
 
-interface AddCustomerContactProps {
+interface EditCustomerContactProps {
   onClose: () => void;
 }
 
@@ -34,9 +34,9 @@ const jobPositionOptions = Object.entries(JobPosition)
   }));
 type IForm = z.infer<typeof AddCustomerContactSchema>;
 
-export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
+export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
   const {
-    states: { customerId },
+    states: { customerId, customerContact },
     handlers: { getCustomerContactsList },
   } = useCustomerContactsCtx();
   const {
@@ -46,11 +46,11 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      fullName: "",
-      email: null,
-      phone: "",
-      position: JobPosition.None,
-      isPrimaryForSoftware: false,
+      fullName: customerContact?.fullName ?? "",
+      email: customerContact?.email ? customerContact?.email : null,
+      phone: customerContact?.phone ?? "",
+      position: customerContact?.position ?? JobPosition.None,
+      isPrimaryForSoftware: customerContact?.isPrimaryForSoftware ?? false,
     },
     resolver: zodResolver(AddCustomerContactSchema),
   });
@@ -62,8 +62,11 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      const { message } = await createCustomerContact(
+      if (!customerContact) return;
+
+      const { message } = await editCustomerContact(
         {
+          id: customerContact.id,
           customerId,
           fullName: values.fullName,
           isPrimaryForSoftware: values.isPrimaryForSoftware,
@@ -90,7 +93,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
   return (
     <DialogUI
       open
-      title="افزودن مخاطب"
+      title={`ویرایش مخاطب ${customerContact?.fullName}`}
       onClose={handleClose}
       contentClassName="!pb-14 !pt-4"
     >
@@ -150,6 +153,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -166,6 +170,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -178,6 +183,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
                 control={
                   <Checkbox
                     {...field}
+                    size="small"
                     checked={field.value}
                     onChange={(_, c) => field.onChange(c)}
                   />

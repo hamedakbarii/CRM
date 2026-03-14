@@ -7,6 +7,12 @@ import { IGetTaskResponse } from "./models/getTask";
 import { IEditTaskBody } from "./models/editTask";
 import { IAttachFileBody } from "./models/attachFile";
 import { IDeleteAttachedFileBody } from "./models/deleteAttachedFile";
+import { ICreateTaskCommentBody } from "./models/createTaskComment";
+import { IEditTaskCommentBody } from "./models/editTaskComment";
+import {
+  IGetTaskCommentsParams,
+  IGetTaskCommentsResponse,
+} from "./models/getTaskComments";
 
 const getTasks = async (
   params: IGetTasksParams,
@@ -78,6 +84,51 @@ const deleteAttachedFile = async (
   );
   return res.data;
 };
+const getTaskComments = async (
+  params: IGetTaskCommentsParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetTaskCommentsResponse>>(
+    "V1/TaskComment",
+    {
+      ...config,
+      params,
+      paramsSerializer: {
+        indexes: null,
+      },
+    }
+  );
+
+  return res.data;
+};
+
+const createTaskComment = async (
+  body: ICreateTaskCommentBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.post<IResBase<null>>("V1/TaskComment", body, config);
+  return res.data;
+};
+
+const editTaskComment = async (
+  body: IEditTaskCommentBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.put<IResBase<null>>(
+    `V1/TaskComment/${body.id}`,
+    body,
+    config
+  );
+  return res.data;
+};
+
+const deleteTaskComment = async (
+  id: number,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.delete<IResBase<null>>(`V1/TaskComment/${id}`, config);
+  return res.data;
+};
 
 export {
   getTasks,
@@ -87,4 +138,8 @@ export {
   deleteTask,
   attachFile,
   deleteAttachedFile,
+  getTaskComments,
+  createTaskComment,
+  editTaskComment,
+  deleteTaskComment,
 };

@@ -10,7 +10,7 @@ import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 
 export interface ICreateCustomerBody {
-  name: string;
+  centerName: string;
   accountType: AccountType;
   userName: string;
   picture?: {
@@ -24,7 +24,7 @@ export interface ICreateCustomerBody {
     type: FolderFileTypes;
   };
   iranCityId?: number;
-  centerName?: string;
+  displayName?: string;
   uniqId?: string;
   address?: string;
   departmentType?: {

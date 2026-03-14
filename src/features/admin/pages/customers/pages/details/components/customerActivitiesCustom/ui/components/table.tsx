@@ -7,7 +7,7 @@ import {
 import { deleteCustomerActivity } from "../../services";
 
 import MuiTable from "@/shared/ui/table/muiTable";
-import { PopoverCol } from "@/shared/ui/popoverCol";
+import { BadgeUI } from "@/shared/ui/badgeUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
@@ -60,8 +60,7 @@ export const Table = () => {
   useEffect(() => {
     getCustomerActivitiesList({});
   }, [pageNumber, pageSize]);
-  // completionTime
-  // completionHour
+
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
       key: "title",
@@ -93,13 +92,21 @@ export const Table = () => {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-      width: 120,
-      render: (v) => <PopoverCol title={v} maxLengthValue={30} />,
+      width: 60,
+      render: (v) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            label={v?.length > 0 ? "دارد" : "ندارد"}
+            varriant={v?.length > 0 ? "success" : "error"}
+          />
+        </div>
+      ),
     },
     {
       key: "customerActivityId",
       dataIndex: "customerActivityId",
       title: "عملیات",
+      width: 60,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">

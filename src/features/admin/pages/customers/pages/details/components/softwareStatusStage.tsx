@@ -36,55 +36,55 @@ interface IStageAttr {
 }
 
 const softwareStatusEnumArray = Object.entries(SoftwareStatus).filter(
-  ([, v]) => typeof v === "number",
+  ([, v]) => typeof v === "number"
 );
 // TODO: Find a solution to omit some properties of an enum
 const passedStagesAttrs: Record<number, IStageAttr> = {
   [SoftwareStatus.StartupServer]: {
     label: SoftwareStatusLabel[SoftwareStatus.StartupServer],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-yellow-200",
     icon: <ICONS.Server className="size-5  text-yellow-600" />,
     isDone: false,
   },
   [SoftwareStatus.LicenseCreated]: {
     label: SoftwareStatusLabel[SoftwareStatus.LicenseCreated],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-green-200",
     icon: <ICONS.License className="size-5 text-green-600" />,
     isDone: false,
   },
   [SoftwareStatus.ClinicCreated]: {
     label: SoftwareStatusLabel[SoftwareStatus.ClinicCreated],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-purple-200",
     icon: <ICONS.Hospital className="size-5 text-purple-600" />,
     isDone: false,
   },
   [SoftwareStatus.DeploymentAndOnboarding]: {
     label: SoftwareStatusLabel[SoftwareStatus.DeploymentAndOnboarding],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-amber-200",
     icon: <ICONS.Feature className="size-5 text-amber-600" />,
     isDone: false,
   },
   [SoftwareStatus.TrainingCompleted]: {
     label: SoftwareStatusLabel[SoftwareStatus.TrainingCompleted],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-lime-200",
     icon: <ICONS.Teach className="size-5 text-lime-600" />,
     isDone: false,
   },
   [SoftwareStatus.TestingStarted]: {
     label: SoftwareStatusLabel[SoftwareStatus.TestingStarted],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-fuchsia-200",
     icon: <ICONS.Test className="size-5 text-fuchsia-600" />,
     isDone: false,
   },
   [SoftwareStatus.InProduction]: {
     label: SoftwareStatusLabel[SoftwareStatus.InProduction],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-blue-200",
     icon: <ICONS.Users className="size-5 text-blue-600" />,
     isDone: false,
@@ -93,49 +93,49 @@ const passedStagesAttrs: Record<number, IStageAttr> = {
 const todoStagesAttrs: Record<number, IStageAttr> = {
   [SoftwareStatus.StartupServer]: {
     label: SoftwareStatusLabel[SoftwareStatus.StartupServer],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.Server className="size-5 text-gray-400" />,
     isDone: false,
   },
   [SoftwareStatus.LicenseCreated]: {
     label: SoftwareStatusLabel[SoftwareStatus.LicenseCreated],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.License className="size-5 text-gray-400" />,
     isDone: false,
   },
   [SoftwareStatus.ClinicCreated]: {
     label: SoftwareStatusLabel[SoftwareStatus.ClinicCreated],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.Hospital className="size-5 text-gray-400" />,
     isDone: false,
   },
   [SoftwareStatus.DeploymentAndOnboarding]: {
     label: SoftwareStatusLabel[SoftwareStatus.DeploymentAndOnboarding],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.Feature className="size-5 text-gray-400" />,
     isDone: false,
   },
   [SoftwareStatus.TrainingCompleted]: {
     label: SoftwareStatusLabel[SoftwareStatus.TrainingCompleted],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.Teach className="size-5 text-gray-400" />,
     isDone: false,
   },
   [SoftwareStatus.TestingStarted]: {
     label: SoftwareStatusLabel[SoftwareStatus.TestingStarted],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.Test className="size-5 text-gray-400" />,
     isDone: false,
   },
   [SoftwareStatus.InProduction]: {
     label: SoftwareStatusLabel[SoftwareStatus.InProduction],
-    description: "برای تست (توسط مدیریت تغییر کند)",
+    description: "",
     themeColor: "bg-gray-200",
     icon: <ICONS.Users className="size-5 text-gray-400" />,
     isDone: false,
@@ -156,7 +156,7 @@ export const SoftwareStatusStage = ({ customer }: SoftwareStatusStageProps) => {
       customer.softwareStatus.map((item) => [
         item.softwareStatus,
         { updatedAt: item.updateDate },
-      ]),
+      ])
     ) as Record<SoftwareStatus, { updatedAt: string }>;
 
     const result = defaultStages.map((s) => {
@@ -181,7 +181,6 @@ export const SoftwareStatusStage = ({ customer }: SoftwareStatusStageProps) => {
 
   return (
     <div className="p-4">
-      <div className="w-full relative flex items-center justify-between"></div>
       <div className="relative">
         <div className="hidden lg:block absolute w-full top-[5%] -translate-y-[5%] z-0 h-3 bg-gray-100/80 rounded-full overflow-hidden" />
         <div className="flex flex-wrap justify-between gap-3">
@@ -213,14 +212,17 @@ const StageCard = ({
       <div
         className={cn(
           "rounded-full size-10 flex justify-center items-center z-10",
-          themeColor,
+          themeColor
         )}
       >
         {icon}
       </div>
 
       <div
-        className={cn("p-3 min-h-44 rounded-sm space-y-3 max-w-xs", themeColor)}
+        className={cn(
+          "p-3 min-h-44 rounded-sm space-y-3 min-w-[210px] max-w-3xs",
+          themeColor
+        )}
       >
         <p className="text-xs font-semibold mr-2 mt-1">
           {updatedAt

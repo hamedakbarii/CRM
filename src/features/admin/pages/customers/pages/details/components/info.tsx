@@ -52,8 +52,7 @@ export const Info = ({ customer }: InfoProps) => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-5/6 gap-y-4 gap-x-8">
         <div className="flex items-center gap-x-1.5">
           <p>نام مرکز:</p>
-          {/* // TODO: Update the attr name  (it will be centerName) */}
-          <p className="font-semibold">{customer.name ?? "ثبت نشده"}</p>
+          <p className="font-semibold">{customer.centerName ?? "ثبت نشده"}</p>
         </div>
         <div className="flex items-center gap-x-1.5">
           <p>نوع مرکز:</p>
@@ -152,7 +151,9 @@ export const Info = ({ customer }: InfoProps) => {
             </div>
             <div className="flex items-center gap-x-1.5">
               <p>نام خلاصه مرکز:</p>
-              <p className="font-semibold">{customer.name ?? "ثبت نشده"}</p>
+              <p className="font-semibold">
+                {customer.displayName ?? "ثبت نشده"}
+              </p>
             </div>
 
             <div className="flex items-center gap-x-1.5">
@@ -245,7 +246,7 @@ export const Info = ({ customer }: InfoProps) => {
               <ICONS.ChevronDown
                 className={cn(
                   "size-6 text-gray-500 transition-transform",
-                  showMore && "rotate-180",
+                  showMore && "rotate-180"
                 )}
               />
             </ButtonUI>

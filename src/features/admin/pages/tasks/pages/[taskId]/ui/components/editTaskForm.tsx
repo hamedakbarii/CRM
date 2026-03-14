@@ -4,7 +4,7 @@ import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
-import { MenuItem, Select } from "@mui/material";
+import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -29,7 +29,7 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
-import { AddTaskSchema } from "../../../../schema";
+import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
   TaskStatusLabel,
@@ -120,7 +120,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             const fileNameWithExtension = f.picture.split("/").pop() ?? "";
             const fileName = fileNameWithExtension.substring(
               0,
-              fileNameWithExtension.indexOf("."),
+              fileNameWithExtension.indexOf(".")
             );
 
             return {
@@ -131,6 +131,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             };
           })
         : null,
+      isReviewed: task ? task.isReviewed : false,
+      isTested: task ? task.isTested : false,
     },
     resolver: zodResolver(AddTaskSchema),
   });
@@ -151,7 +153,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -159,7 +161,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -169,7 +171,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -177,7 +179,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getTaskLabelSelectList(
       {
@@ -185,7 +187,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -195,7 +197,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -203,7 +205,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -211,7 +213,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -221,7 +223,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -229,7 +231,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -237,7 +239,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -247,7 +249,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -260,15 +262,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!task) return null;
+      if (!task) return;
 
-      const date = values.dueDate;
-      if (!date) return null;
+      const dueDate = values.dueDate
+        ? moment(
+            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
+        : null;
 
-      const dueDate = moment(
-        `${date.year}/${date.month}/${date.day}`,
-        "jYYYY/jMM/jDD",
-      ).toISOString();
+      const files =
+        values.files
+          ?.filter((f) => !f.file.startsWith("/"))
+          .map((f) => ({
+            picture: f.file,
+            pictureExtension: f.fileExtension,
+            type: FolderFileTypes.Task,
+          })) ?? [];
 
       const { message } = await editTask(
         {
@@ -286,17 +296,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
-          files: values.files
-            ? values.files
-                .filter((f) => !f.file.startsWith("/"))
-                .map((f) => ({
-                  picture: f.file,
-                  pictureExtension: f.fileExtension,
-                  type: FolderFileTypes.Task,
-                }))
-            : undefined,
+          files: files.length > 0 ? files : undefined,
         },
-        { signal },
+        { signal }
       );
 
       return message;
@@ -307,7 +309,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       const path = location.pathname;
       onCloseTab(path);
       resetForm();
-    },
+    }
   );
 
   useEffect(() => {
@@ -319,10 +321,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   }, [location.pathname]);
 
   return (
-    <form
-      onSubmit={handleSubmit(onSubmit)}
-      className="h-full pt-1.5 space-y-3 overflow-y-auto"
-    >
+    <form onSubmit={handleSubmit(onSubmit)} className="h-full p-1.5 space-y-3">
       <div className="flex flex-col md:flex-row gap-4">
         <FormField
           control={control}
@@ -530,7 +529,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           />
         </div>
       </div>
-      <div className="space-y-2 h-2/3">
+      <div className="space-y-2 h-[500px]">
         <p className="font-semibold">توضیحات:</p>
         <div className="space-y-2 w-full h-11/12">
           <FormField
@@ -544,110 +543,154 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         </div>
       </div>
 
-      <div className="space-y-1 flex items-center gap-2">
-        <p className="font-semibold">پیوست:</p>
-        <FormField
-          control={control}
-          name="files"
-          errors={errors}
-          renderField={(field) => (
-            <div className="flex items-center gap-2">
-              {field.value?.map((file) => (
-                <div
-                  key={file.id}
-                  className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
-                >
-                  {file.file.startsWith("/") ? (
-                    <a href={BASE_URL + file.file} target="_blank">
+      <div className="flex items-center gap-3">
+        <div className="space-y-1 flex items-center gap-2">
+          <p className="font-semibold">پیوست:</p>
+          <FormField
+            control={control}
+            name="files"
+            errors={errors}
+            renderField={(field) => (
+              <div className="flex items-center gap-2">
+                {field.value?.map((file) => (
+                  <div
+                    key={file.id}
+                    className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
+                  >
+                    {file.file.startsWith("/") ? (
+                      <a href={BASE_URL + file.file} target="_blank">
+                        <PopoverCol
+                          title={file.fileName}
+                          className="w-fit"
+                          maxLengthValue={30}
+                        />
+                      </a>
+                    ) : (
                       <PopoverCol
                         title={file.fileName}
                         className="w-fit"
                         maxLengthValue={30}
                       />
-                    </a>
-                  ) : (
-                    <PopoverCol
-                      title={file.fileName}
-                      className="w-fit"
-                      maxLengthValue={30}
-                    />
-                  )}
-                  <button
-                    onClick={() => {
-                      if (!field.value) return;
+                    )}
+                    <button
+                      onClick={() => {
+                        if (!field.value) return;
 
-                      const newFiles = [...field.value].filter(
-                        (f) => f.id !== file.id,
-                      );
+                        const newFiles = [...field.value].filter(
+                          (f) => f.id !== file.id
+                        );
 
-                      if (newFiles.length === 0) return field.onChange(null);
+                        if (newFiles.length === 0) return field.onChange(null);
 
-                      field.onChange(newFiles);
+                        field.onChange(newFiles);
+                      }}
+                      className="hover:text-rose-400 cursor-pointer"
+                    >
+                      <ICONS.Close className="size-4" />
+                    </button>
+                  </div>
+                ))}
+                <div>
+                  <input
+                    type="file"
+                    name="file-input"
+                    id="file-input"
+                    className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
+                    onChange={async (e) => {
+                      const acceptedFile = e.target.files?.[0];
+                      if (!acceptedFile) return;
+
+                      const base64 = (
+                        (await fileHelper().toBase64(acceptedFile)) as string
+                      )
+                        .replace("data:image/jpeg;base64,", "")
+                        .replace("data:image/png;base64,", "")
+                        .replace("data:application/pdf;base64,", "");
+
+                      const result: ICustomFile = {
+                        name: acceptedFile.name,
+                        type: acceptedFile.type,
+                        preview: URL.createObjectURL(acceptedFile),
+                        base64,
+                        path: acceptedFile.name,
+                      };
+
+                      const lastItem = field.value
+                        ? field.value.at(-1)
+                        : undefined;
+
+                      const fileArray = field.value ? [...field.value] : [];
+                      const newFile = {
+                        id: lastItem ? lastItem.id + 1 : 1,
+                        fileName: result.name,
+                        file: result.base64,
+                        fileExtension: `.${(
+                          result.path.split(".").pop() || "png"
+                        ).toLocaleLowerCase()}`,
+                      };
+                      fileArray.push(newFile);
+                      field.onChange(fileArray);
                     }}
-                    className="hover:text-rose-400 cursor-pointer"
+                  />
+                  <label
+                    className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                    htmlFor="file-input"
                   >
-                    <ICONS.Close className="size-4" />
-                  </button>
+                    <span>انتخاب فایل</span>
+                  </label>
                 </div>
-              ))}
-              <div>
-                <input
-                  type="file"
-                  name="file-input"
-                  id="file-input"
-                  className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                  onChange={async (e) => {
-                    const acceptedFile = e.target.files?.[0];
-                    if (!acceptedFile) return;
-
-                    const base64 = (
-                      (await fileHelper().toBase64(acceptedFile)) as string
-                    )
-                      .replace("data:image/jpeg;base64,", "")
-                      .replace("data:image/png;base64,", "")
-                      .replace("data:application/pdf;base64,", "");
-
-                    const result: ICustomFile = {
-                      name: acceptedFile.name,
-                      type: acceptedFile.type,
-                      preview: URL.createObjectURL(acceptedFile),
-                      base64,
-                      path: acceptedFile.name,
-                    };
-
-                    const lastItem = field.value
-                      ? field.value.at(-1)
-                      : undefined;
-
-                    const fileArray = field.value ? [...field.value] : [];
-                    const newFile = {
-                      id: lastItem ? lastItem.id + 1 : 1,
-                      fileName: result.name,
-                      file: result.base64,
-                      fileExtension: `.${(
-                        result.path.split(".").pop() || "png"
-                      ).toLocaleLowerCase()}`,
-                    };
-                    fileArray.push(newFile);
-                    field.onChange(fileArray);
-                  }}
-                />
-                <label
-                  className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                  htmlFor="file-input"
-                >
-                  <span>انتخاب فایل</span>
-                </label>
               </div>
-            </div>
-          )}
-        />
+            )}
+          />
+        </div>
+
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="isTested"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                label="تست شده"
+                control={
+                  <Checkbox
+                    {...field}
+                    size="small"
+                    checked={field.value}
+                    onChange={(_, c) => field.onChange(c)}
+                  />
+                }
+              />
+            )}
+          />
+          <FormField
+            control={control}
+            name="isReviewed"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                label="بررسی شده"
+                control={
+                  <Checkbox
+                    {...field}
+                    checked={field.value}
+                    size="small"
+                    onChange={(_, c) => field.onChange(c)}
+                  />
+                }
+              />
+            )}
+          />
+        </div>
       </div>
 
-      <div className="sticky bottom-0 flex items-center justify-center gap-2">
+      <div className="fixed bottom-0 left-0 z-20 bg-white w-[calc(100%-60px)] flex justify-center">
         <SubmitButtons
           loading={isPending}
           disabled={isPending}
+          submitLabel="ویرایش"
           cancelLabel="برگشت"
           onCancel={() => navigate("/tasks")}
         />

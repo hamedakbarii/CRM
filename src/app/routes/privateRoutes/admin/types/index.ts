@@ -79,4 +79,6 @@ const AdminRoutesLabel = {
   [AdminRoutes.TaskLabels]: "برچسب تسک",
 } as const;
 
-export { AdminRoutes, AdminRoutesLabel };
+type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];
+
+export { AdminRoutes, AdminRoutesLabel, type IAdminRoutesLabel };

@@ -29,7 +29,7 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 
 interface CustomerDetailsProps {
-  customer: IGetCustomerResponse | null;
+  customer: IGetCustomerResponse;
 }
 
 const CustomerDetailsPage = () => {
@@ -50,7 +50,7 @@ const CustomerDetailsPage = () => {
     (data) => {
       setCustomer(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
   );
 
   useEffect(() => {
@@ -98,8 +98,6 @@ const CustomerDetailsPage = () => {
 
 const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
-
-  if (!customer) return null;
 
   return (
     <Stack className="w-full max-w-11/12 !mx-auto space-y-5">

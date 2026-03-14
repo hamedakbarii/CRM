@@ -21,7 +21,7 @@ import {
 } from "@/shared/constants/enums/centerDetailsTypes";
 
 const AddCustomerSchema = z.object({
-  name: z.string("نام الزامیست").min(1, "نام الزامیست"),
+  centerName: z.string("نام مرکز الزامیست").min(1, "نام مرکز الزامیست"),
   password: z.string().min(1, "رمز عبور را وارد کنید"),
   accountType: z.enum(AccountType, "نوع حساب رو انتخاب کنید"),
   userName: z.string("نام کاربری الزامیست").min(1, "نام کاربری الزامیست"),
@@ -47,7 +47,7 @@ const AddCustomerSchema = z.object({
       value: z.number("شهر را انتخاب کنید"),
     })
     .nullable(),
-  centerName: z.string().nullable(),
+  displayName: z.string().nullable(),
   uniqId: z.string().nullable(),
   address: z.string().nullable(),
   departmentType: z

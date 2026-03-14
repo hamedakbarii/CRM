@@ -10,7 +10,7 @@ import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
 
 interface IGetCustomerResponse {
   customerId: number;
-  name: string;
+  centerName: string;
   accountType: AccountType;
   createDate: string;
   userId: number;
@@ -21,7 +21,7 @@ interface IGetCustomerResponse {
   iranProvinceId: number | null;
   iranCityName: string | null;
   iranCityId: number | null;
-  centerName: string | null;
+  displayName: string | null;
   uniqId: string | null;
   address: string | null;
   guideName: string | null;

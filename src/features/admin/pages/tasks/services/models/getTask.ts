@@ -26,6 +26,16 @@ interface IGetTaskResponse {
   files: {
     picture: string;
   }[];
+  taskHistories: {
+    text: string[];
+    // TODO: Replace with enum
+    historyType: number;
+    employeeId: number;
+    taskId: number;
+    createDate: string;
+  }[];
+  isTested: boolean;
+  isReviewed: boolean;
 }
 
 export { IGetTaskResponse };

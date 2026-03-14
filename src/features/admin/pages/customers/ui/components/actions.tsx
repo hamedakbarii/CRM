@@ -33,16 +33,16 @@ export const Actions = () => {
         // TODO: Write more advanced algorithm
         const newTabsLength =
           tabItems.filter((t) =>
-            t.path.startsWith(`${AdminRoutes.NewCustomer}?n=`),
+            t.path.startsWith(`${AdminRoutes.NewCustomer}?n=`)
           ).length + 1;
 
         const path = `${AdminRoutes.NewCustomer}?n=${newTabsLength}`;
         const exist = tabItems.find((t) => t.path === path);
         if (!exist) {
           onNavigate({
-            title: `${
-              AdminRoutesLabel[AdminRoutes.NewCustomer]
-            } ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""}`,
+            title: `${AdminRoutesLabel[AdminRoutes.NewCustomer]} ${
+              newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+            }`,
             path,
           });
         }
@@ -55,7 +55,7 @@ export const Actions = () => {
         <ICONS.Edit
           className={cn(
             "size-5",
-            selectedCustomer && !isLoading && "text-sky-600",
+            selectedCustomer && !isLoading && "text-sky-600"
           )}
         />
       ),
@@ -67,7 +67,7 @@ export const Actions = () => {
         if (!exist) {
           onNavigate({
             title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
-              selectedCustomer.name
+              selectedCustomer.centerName
             }`,
             path,
           });

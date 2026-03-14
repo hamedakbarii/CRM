@@ -37,7 +37,7 @@ const toady = utils("fa").getToday();
 
 export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
   const {
-    states: { customerId, selectedSupportContract },
+    states: { customerId, supportContract, selectedSupportContract },
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
   const {
@@ -47,13 +47,25 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      fromDate: selectedSupportContract
-        ? convertISOToDayValue(selectedSupportContract.startDate)
+      fromDate: supportContract
+        ? convertISOToDayValue(supportContract.startDate)
         : null,
-      upToDate: selectedSupportContract
-        ? convertISOToDayValue(selectedSupportContract.endDate)
+      upToDate: supportContract
+        ? convertISOToDayValue(supportContract.endDate)
         : null,
-      description: selectedSupportContract?.description ?? "",
+      contract: selectedSupportContract?.contract
+        ? {
+            label: selectedSupportContract?.contract.name,
+            value: selectedSupportContract?.contract.id,
+          }
+        : undefined,
+      product: supportContract
+        ? {
+            label: supportContract.productName,
+            value: supportContract.productId,
+          }
+        : undefined,
+      description: supportContract?.description ?? "",
     },
     resolver: zodResolver(AddSupportContractSchema),
   });
@@ -72,7 +84,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
 
   const loadContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getContractSelectList(
       {
@@ -80,7 +92,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -90,14 +102,14 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     }));
 
     setContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
   };
   const loadProductsOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getProductsSelectList(
       {
@@ -105,7 +117,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -115,7 +127,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
     }));
 
     setProductsOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -130,11 +142,11 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
 
       const startDate = moment(
         `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-        "jYYYY/jMM/jDD",
+        "jYYYY/jMM/jDD"
       ).toISOString();
       const endDate = moment(
         `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-        "jYYYY/jMM/jDD",
+        "jYYYY/jMM/jDD"
       ).toISOString();
 
       const { message } = await editSupportContract(
@@ -149,7 +161,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
         },
         {
           signal,
-        },
+        }
       );
 
       return message;
@@ -160,7 +172,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
       getSupportContractsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_SUPPORT_CONTRACT_FORM", error),
+    (error) => console.error("ERROR_IN_EDITING_SUPPORT_CONTRACT_FORM", error)
   );
 
   return (

@@ -44,6 +44,7 @@ enum EmployeeRoutes {
 const EmployeeRoutesLabel = {
   [EmployeeRoutes.Home]: "صفحه اصلی",
   [EmployeeRoutes.Customers]: "مشتری",
+  [EmployeeRoutes.CustomerDetails]: "جزئیات مشتری",
   [EmployeeRoutes.NewCustomer]: "ایجاد مشتری",
   [EmployeeRoutes.EditCustomer]: "ویرایش مشتری",
   [EmployeeRoutes.Tasks]: "تسک‌",
@@ -53,4 +54,6 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.CustomerActivities]: "فعالیت مشتری",
 } as const;
 
-export { EmployeeRoutes, EmployeeRoutesLabel };
+type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];
+
+export { EmployeeRoutes, EmployeeRoutesLabel, type IEmployeeRoutesLabel };

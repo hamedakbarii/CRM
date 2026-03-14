@@ -1,19 +1,14 @@
 interface IGetSupportContractResponse {
   id: number;
+  description: string | null;
   startDate: string;
   endDate: string;
   isActive: boolean;
-  contract: {
-    id: number;
-
-    name: string;
-    description: string;
-  };
   customerId: number;
-  customerFullName: string;
   productId: number;
   productName: string;
-  description: string | null;
+  customerName: string;
+  status: boolean;
 }
 
 export { IGetSupportContractResponse };

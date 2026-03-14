@@ -65,7 +65,7 @@ export const CreateCustomerForm = () => {
   } = useTabCtx();
   const form = useForm<IForm>({
     defaultValues: {
-      name: "",
+      centerName: "",
       userName: "",
       password: "",
       logo: null,
@@ -83,7 +83,7 @@ export const CreateCustomerForm = () => {
       phones: null,
       address: null,
       centerDetailsType: null,
-      centerName: null,
+      displayName: null,
       guideName: null,
       guidePhone: null,
       psbCompanyName: null,
@@ -131,7 +131,7 @@ export const CreateCustomerForm = () => {
 
       const { message } = await createCustomer(
         {
-          name: values.name,
+          centerName: values.centerName,
           userName: values.userName,
           accountType: values.accountType,
           logo:
@@ -148,7 +148,7 @@ export const CreateCustomerForm = () => {
                 centerDetailsType: o.value,
               }))
             : undefined,
-          centerName: values.centerName ?? undefined,
+          displayName: values.displayName ?? undefined,
           centerType: values.centerType ?? undefined,
           departmentType: values.departmentType
             ? values.departmentType.map((o) => ({ departmentType: o.value }))

@@ -17,7 +17,6 @@ import {
 } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
 
-//TODO: Declare the routes
 const EditCustomerPage = () => {
   const { customerId } = useParams<{ customerId: string }>();
 
@@ -37,7 +36,7 @@ const EditCustomerPage = () => {
     (data) => {
       setCustomer(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
   );
 
   useEffect(() => {
@@ -61,7 +60,7 @@ const EditCustomerPage = () => {
         ]}
         isLoading={isLoading}
         currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
-          customer?.name
+          customer?.centerName
         }`}
       />
       <Stack className="h-[calc(100vh-140px)]">

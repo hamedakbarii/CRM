@@ -23,7 +23,7 @@ const AddTaskSchema = z.object({
         .number("بورد تسک را انتخاب کنید")
         .min(1, "بورد تسک را انتخاب کنید"),
     },
-    "بورد تسک را انتخاب کنید",
+    "بورد تسک را انتخاب کنید"
   ),
   dueDate: z.custom<DayValue>().nullable(),
   description: z.string().nullable(),
@@ -32,7 +32,7 @@ const AddTaskSchema = z.object({
       z.object({
         label: z.string("بورد تسک را انتخاب کنید"),
         value: z.number("بورد تسک را انتخاب کنید"),
-      }),
+      })
     )
     .min(1, "حداقل یک برچسب انتخاب کنید"),
   customers: z
@@ -40,7 +40,7 @@ const AddTaskSchema = z.object({
       z.object({
         label: z.string("مشتری را انتخاب کنید"),
         value: z.number("مشتری را انتخاب کنید"),
-      }),
+      })
     )
     .nullable(),
   employee: z.object(
@@ -52,7 +52,7 @@ const AddTaskSchema = z.object({
         .number("مشتری را انتخاب کنید")
         .min(1, "حداقل یک مشتری انتخاب کنید"),
     },
-    "حداقل یک مشتری انتخاب کنید",
+    "حداقل یک مشتری انتخاب کنید"
   ),
   files: z
     .array(
@@ -61,9 +61,15 @@ const AddTaskSchema = z.object({
         file: z.string(),
         fileName: z.string(),
         fileExtension: z.string(),
-      }),
+      })
     )
     .nullable(),
+  isTested: z.boolean(),
+  isReviewed: z.boolean(),
 });
 
-export { AddTaskSchema, MAX_CONTENT_LENGTH };
+const WriteTaskCommentSchema = z.object({
+  content: z.string("متن الزامیست").min(1, "متن الزامیست"),
+});
+
+export { AddTaskSchema, WriteTaskCommentSchema, MAX_CONTENT_LENGTH };

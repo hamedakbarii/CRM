@@ -29,7 +29,7 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
-import { AddTaskSchema } from "../../../../schema";
+import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
   TaskStatusLabel,

@@ -67,7 +67,11 @@ export const Table = () => {
         <div className="flex justify-center">
           {v ? (
             <div className="relative size-10 rounded-full overflow-hidden">
-              <img src={BASE_URL + v} alt={r.name} className="object-fill" />
+              <img
+                src={BASE_URL + v}
+                alt={r.centerName}
+                className="object-fill"
+              />
             </div>
           ) : (
             <ICONS.NoImage className="text-gray-500" />
@@ -76,15 +80,17 @@ export const Table = () => {
       ),
     },
     {
-      key: "name",
-      dataIndex: "name",
+      key: "centerName",
+      dataIndex: "centerName",
       title: "نام",
       render: (v, r) => (
         <button
           className="hover:underline cursor-pointer"
           onClick={() => {
             onNavigate({
-              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.name}`,
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
+                r.centerName
+              }`,
               path: `${AdminRoutes.Customers}/details/${r.customerId}`,
             });
           }}
@@ -109,6 +115,12 @@ export const Table = () => {
       key: "softwareStatus",
       dataIndex: "softwareStatus",
       title: "وضعیت نرم افزار",
+      render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
+    },
+    {
+      key: "lastSoftwareStatus",
+      dataIndex: "lastSoftwareStatus",
+      title: "آخرین تغییر وضعیت",
       render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
     },
     {
