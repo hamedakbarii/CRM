@@ -61,20 +61,12 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           : undefined,
       content: customerNote?.content ?? "",
       files: customerNote
-        ? customerNote.file?.map((f, index) => {
-            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
-            const fileName = fileNameWithExtension.substring(
-              0,
-              fileNameWithExtension.indexOf(".")
-            );
-
-            return {
-              id: index,
-              file: f.picture,
-              fileName,
-              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
-            };
-          })
+        ? customerNote.files?.map((f, index) => ({
+            id: index,
+            file: f.filePath,
+            fileName: f.fileName,
+            fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
+          }))
         : null,
     },
     resolver: zodResolver(AddCustomerNoteSchema),
@@ -275,7 +267,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                       const result: ICustomFile = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
-                        preview: URL.createObjectURL(acceptedFile),
                         base64,
                         path: acceptedFile.name,
                       };

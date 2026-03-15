@@ -43,6 +43,10 @@ import { ITabItems } from "./types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
 import { employeeRoutes } from "@/app/routes/privateRoutes/employee";
 import { localStoragesName } from "@/shared/constants/enums";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 
 interface ICachedView {
   path: string;
@@ -143,14 +147,10 @@ function EmployeeLayout() {
     });
 
     if (!tabItems.length) {
-      const path = pathname.slice(1);
-
       setTabItems([
         {
-          path,
-          title:
-            menuItems.flatMap((x) => x.submenu).find((x) => x?.path === path)
-              ?.subTitle ?? "داشبورد",
+          path: EmployeeRoutes.Home,
+          title: EmployeeRoutesLabel[EmployeeRoutes.Home],
         },
       ]);
     }
@@ -353,7 +353,7 @@ function EmployeeLayout() {
                 <IconButton
                   className={cn(
                     "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
-                    isActive && "!bg-primary !text-gray-50",
+                    isActive && "!bg-primary !text-gray-50"
                   )}
                   size="small"
                   onClick={() => handleMenuClick(item)}
@@ -367,7 +367,7 @@ function EmployeeLayout() {
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-[100] w-[200px] h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-[200px] origin-right transition-all ease-linear duration-300",
-            activeMenu ? "scale-x-100" : "scale-x-0",
+            activeMenu ? "scale-x-100" : "scale-x-0"
           )}
           spacing={2}
         >

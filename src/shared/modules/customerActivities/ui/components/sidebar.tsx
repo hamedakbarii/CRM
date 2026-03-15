@@ -12,6 +12,10 @@ import {
   ActivityType,
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
+import {
+  ActivityStatus,
+  ActivityStatusLabel,
+} from "@/shared/constants/enums/activityStatus";
 
 const activityTypeOptions = Object.entries(ActivityType)
   .filter(([, v]) => typeof v === "number")
@@ -20,10 +24,17 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
+const activityStatusOptions = Object.entries(ActivityStatus)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: ActivityStatusLabel[v as ActivityStatus],
+    value: v as ActivityStatus,
+  }));
+
 export const Sidebar = () => {
   const {
-    states: { isLoading, customer, activityType },
-    actions: { setCustomer, setActivityType },
+    states: { isLoading, customer, activityType, activityStatus },
+    actions: { setCustomer, setActivityType, setActivityStatus },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
 
@@ -79,6 +90,15 @@ export const Sidebar = () => {
           activityTypeOptions.find((o) => o.value === activityType) || null
         }
         onChange={(o) => setActivityType(o ? o.value : null)}
+      />
+      <AutocompleteUI
+        disabled={isLoading}
+        label="نوع فعالیت"
+        selectOption={activityStatusOptions}
+        value={
+          activityStatusOptions.find((o) => o.value === activityStatus) || null
+        }
+        onChange={(o) => setActivityStatus(o ? o.value : null)}
       />
     </SidebarFilter>
   );

@@ -57,7 +57,7 @@ export type IPagination = {
 export interface ICustomFile {
   name: string;
   type: string;
-  preview: string;
+  // preview: string;
   base64: string;
   readonly path: string;
 }

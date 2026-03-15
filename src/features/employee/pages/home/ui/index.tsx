@@ -1,8 +1,8 @@
 import { Stack } from "@mui/material";
 
 import { Shortcuts } from "./components/shortcuts";
-import { TodayFollowUps } from "./components/todayFollowUps";
-import { SubmittedTickets } from "./components/submittedTickets";
+import { NewestTasks } from "./components/newestTasks";
+import { NewestCustomers } from "./components/newestCustomers";
 import { Calendar } from "./components/calendar";
 
 const EmployeeHomePage = () => {
@@ -12,7 +12,7 @@ const EmployeeHomePage = () => {
       className="w-full flex flex-col xl:!flex-row gap-4 h-[calc(100vh-95px)] overflow-y-auto p-3"
     >
       <Stack className="space-y-5 xl:w-1/2">
-        <Stack className="min-h-[300px] border border-gray-300 rounded-sm flex justify-center items-center">
+        <Stack className="min-h-[250px] border border-gray-300 rounded-sm flex justify-center items-center">
           Chart Section
         </Stack>
 
@@ -20,9 +20,9 @@ const EmployeeHomePage = () => {
           <Shortcuts />
         </Stack>
 
-        <Stack className="size-full border border-gray-300 rounded-sm flex flex-col md:!flex-row">
-          <TodayFollowUps />
-          <SubmittedTickets />
+        <Stack className="size-full h-11/12 flex flex-col md:!flex-row gap-2">
+          <NewestTasks />
+          <NewestCustomers />
         </Stack>
       </Stack>
       <Stack className="space-y-5 xl:w-1/2 border border-gray-300 rounded-sm ">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from "react";
+import { useCallback, useEffect, useEffectEvent, useState } from "react";
 import { FileWithPath, useDropzone } from "react-dropzone";
 
 import fileHelper from "@/shared/lib/helper/fileHelper";
@@ -33,6 +33,8 @@ export const FileUploadUI = ({
   showFileName = true,
   inputLabel = 'میتونی عکس را مورد نظر را اینجا بندازی یا روی "انتخاب فایل" کلیک کنی',
 }: FileUploadUIProps) => {
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null); // State to hold the preview URL
+
   const isValueFile = typeof value !== "string";
 
   const onDrop = useCallback(
@@ -48,40 +50,58 @@ export const FileUploadUI = ({
         const result: ICustomFile = {
           name: acceptedFile.name,
           type: acceptedFile.type,
-          preview: URL.createObjectURL(acceptedFile),
           base64,
           path: acceptedFile.name,
         };
 
-        return onChange(result);
+        onChange(result);
       }
     },
     [onChange]
   );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
-    // ❌ File validation removed
-    // accept removed
-    // maxSize removed
-    // validator removed
     onDrop,
     disabled,
   });
 
-  useEffect(() => {
-    if (!value) return;
+  const updatePreviewUrl = useEffectEvent((url: string | null) => {
+    setPreviewUrl(url);
+  });
 
-    return () => {
-      if (isValueFile) return URL.revokeObjectURL(value.preview || "");
-    };
+  useEffect(() => {
+    if (isValueFile && value?.base64) {
+      const byteCharacters = atob(value.base64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      const blob = new Blob([byteArray], { type: value.type });
+      const url = URL.createObjectURL(blob);
+      updatePreviewUrl(url);
+
+      return () => {
+        if (url) {
+          URL.revokeObjectURL(url);
+        }
+      };
+    } else {
+      updatePreviewUrl(null);
+    }
   }, [value, isValueFile]);
 
   const removeFile = () => {
+    if (previewUrl) {
+      URL.revokeObjectURL(previewUrl);
+      setPreviewUrl(null);
+    }
     onChange(null);
   };
 
   const isPdf = isValueFile && value?.type === "application/pdf";
-  const url = !isValueFile ? BASE_URL + value : null;
+  const imageUrl =
+    !isValueFile && typeof value === "string" ? BASE_URL + value : null;
 
   return (
     <div className="flex justify-center items-center w-full min-h-fit h-full">
@@ -95,8 +115,8 @@ export const FileUploadUI = ({
         >
           {isPdf ? (
             <iframe
-              src={value.preview}
-              title={value.name}
+              src={previewUrl || imageUrl || undefined}
+              title={isValueFile ? value.name : "PDF Document"}
               className={cn("size-full rounded-md", imageClassName)}
             />
           ) : (
@@ -110,15 +130,18 @@ export const FileUploadUI = ({
                 <div className="size-full absolute inset-0 bg-gray-200/80 z-10" />
               )}
 
-              {isValueFile ? (
+              {previewUrl ? (
                 <img
-                  src={value.preview}
-                  alt={value.name}
-                  onLoad={() => URL.revokeObjectURL(value.preview)}
+                  src={previewUrl}
+                  alt={isValueFile ? value.name : "Preview Image"}
                   className="size-full object-fill"
                 />
-              ) : url ? (
-                <img src={url} alt="image" className="size-full object-fill" />
+              ) : imageUrl ? (
+                <img
+                  src={imageUrl}
+                  alt="image"
+                  className="size-full object-fill"
+                />
               ) : null}
             </div>
           )}

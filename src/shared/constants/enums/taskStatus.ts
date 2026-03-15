@@ -34,7 +34,7 @@ const TaskStatusColor = {
   [TaskStatus.InProgress]: "#51a2ff",
   [TaskStatus.Incomplete]: "#ffb900",
   [TaskStatus.Completed]: "#7bf1a8 ",
-  [TaskStatus.Deleted]: "#ffa1ad",
+  [TaskStatus.Deleted]: "#ff637e",
 } as const;
 
 type ITaskStatusLabel = (typeof TaskStatusLabel)[TaskStatus];

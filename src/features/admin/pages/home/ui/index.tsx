@@ -1,7 +1,7 @@
 import { Stack } from "@mui/material";
 
 import { Shortcuts } from "./components/shortcuts";
-import { TodayFollowUps } from "./components/todayFollowUps";
+import { NewestTasks } from "./components/newestTasks";
 import { SubmittedTickets } from "./components/submittedTickets";
 import { Calendar } from "./components/calendar";
 
@@ -21,7 +21,7 @@ const AdminHomePage = () => {
         </Stack>
 
         <Stack className="size-full border border-gray-300 rounded-sm flex flex-col md:!flex-row">
-          <TodayFollowUps />
+          <NewestTasks />
           <SubmittedTickets />
         </Stack>
       </Stack>

@@ -26,6 +26,7 @@ export default function RichTextEditor({
 }: RichTextEditorProps) {
   const [isLoading, setIsLoading] = useState(true);
   const editorRef = useRef<any>(null);
+  const isClearingRef = useRef(false);
 
   useEffect(() => {
     if (window.CKEDITOR) {
@@ -64,6 +65,17 @@ export default function RichTextEditor({
       };
     }
   }, []);
+
+  useEffect(() => {
+    if (!editorRef.current) return;
+
+    if (value === "" || value === null) {
+      isClearingRef.current = true;
+      editorRef.current.setData(null);
+
+      setTimeout(() => (isClearingRef.current = false), 50);
+    }
+  }, [value]);
 
   const editorConfiguration = {
     language: "fa",
@@ -169,6 +181,8 @@ export default function RichTextEditor({
           setIsLoading(false);
         }}
         onChange={(evt: any) => {
+          if (isClearingRef.current) return;
+
           onChange(evt.editor.getData());
         }}
       />

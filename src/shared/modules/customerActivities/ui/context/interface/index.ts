@@ -3,6 +3,7 @@ import { IGetCustomerActivitiesResponse } from "../../../services/models/getCust
 import { IGetCustomerActivityResponse } from "../../../services/models/getCustomerActivity";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 export interface ICtxValue {
   states: IStates;
@@ -28,6 +29,7 @@ interface IStates {
     edit: boolean;
   };
   activityType: ActivityType | null;
+  activityStatus: ActivityStatus | null;
 }
 interface IActions {
   setSelectedCustomerActivity: Dispatch<
@@ -53,6 +55,7 @@ interface IActions {
     > | null>
   >;
   setActivityType: Dispatch<SetStateAction<ActivityType | null>>;
+  setActivityStatus: Dispatch<SetStateAction<ActivityStatus | null>>;
 }
 interface IHandlers {
   getCustomerActivitiesList: (values: { reset?: boolean }) => void;

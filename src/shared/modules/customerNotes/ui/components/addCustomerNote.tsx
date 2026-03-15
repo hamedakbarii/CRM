@@ -260,7 +260,6 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                       const result: ICustomFile = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
-                        preview: URL.createObjectURL(acceptedFile),
                         base64,
                         path: acceptedFile.name,
                       };

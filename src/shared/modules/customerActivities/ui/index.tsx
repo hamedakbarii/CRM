@@ -30,7 +30,7 @@ const CustomerActivities = ({
           <Grid
             size={{
               xs: 12,
-              sm: 2,
+              sm: 2.5,
             }}
             className="overflow-y-auto h-full relative !pt-1.5"
           >
@@ -39,7 +39,7 @@ const CustomerActivities = ({
           <Grid
             size={{
               xs: 12,
-              sm: 10,
+              sm: 9.5,
             }}
             className="!space-y-2 h-11/12 !pt-0.5"
           >

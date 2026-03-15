@@ -83,7 +83,7 @@ export const AddCustomerActivity = ({
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      employee: { label: employeeId ? "test" : "", value: employeeId ?? 0 },
+      employee: employeeId ? { label: "test", value: employeeId } : undefined,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
@@ -175,10 +175,12 @@ export const AddCustomerActivity = ({
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD"
       ).toISOString();
-      const reminderDate = moment(
-        `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
+      const reminderDate = reminderDateObj
+        ? moment(
+            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
+        : undefined;
       const supportContract = values.supportContract;
 
       const { message } = await createCustomerActivity(
@@ -190,12 +192,14 @@ export const AddCustomerActivity = ({
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
-          reminderHour: timeToQueryString(values.reminderHour, false),
+          reminderHour: values.reminderHour
+            ? timeToQueryString(values.reminderHour, false)
+            : undefined,
           type: values.activityType,
           contractSupportId: supportContract
             ? supportContract.value
             : undefined,
-          description: values.description,
+          description: values.description ?? undefined,
         },
         {
           signal,
@@ -388,7 +392,6 @@ export const AddCustomerActivity = ({
                 label="تاریخ یادآوری"
                 mode="single"
                 minimummDate={today}
-                required
               />
             )}
           />
@@ -404,7 +407,6 @@ export const AddCustomerActivity = ({
                 fullWidth
                 disabled={isPending}
                 label="زمان یادآوری"
-                required
               />
             )}
           />
@@ -422,7 +424,6 @@ export const AddCustomerActivity = ({
                 label="متن"
                 multiline
                 minRows={5}
-                required
                 maxContextLength={MAX_CONTENT_LENGTH}
               />
             )}

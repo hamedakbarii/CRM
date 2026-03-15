@@ -49,7 +49,7 @@ http.interceptors.response.use(
       }
 
       if (error.code !== "ERR_CANCELED")
-        toast.error(
+        return toast.error(
           `${status}-${statusText} : خطا در ارسال درخواست به سرور , ${request?.responseURL}`
         );
     } catch (er) {

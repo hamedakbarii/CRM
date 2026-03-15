@@ -73,7 +73,9 @@ export const Shortcuts = () => {
         {shortCutItems.map((item) => (
           <ButtonUI
             key={item.path}
-            onClick={() => onNavigate({ title: item.label, path: item.path })}
+            onClick={() =>
+              onNavigate({ title: item.title ?? item.label, path: item.path })
+            }
             className="!min-w-[150px] !text-gray-800 !p-2.5 !bg-transparent disabled:!bg-gray-300/50 opacity-80 hover:opacity-100 !transition-opacity !border !border-gray-300 !shadow-sm"
           >
             {item.label}

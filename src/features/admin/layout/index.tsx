@@ -43,6 +43,10 @@ import { ITabItems } from "@/app/providers/tabProvider/types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
 import { adminRoutes } from "@/app/routes/privateRoutes/admin";
 import { localStoragesName } from "@/shared/constants/enums";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
 
 interface ICachedView {
   path: string;
@@ -58,7 +62,7 @@ function AdminLayout() {
   } = useTabCtx();
 
   const sensors = useSensors(useSensor(PointerSensor));
-  const { userInfo } = useAppSelector((s) => s.user);
+  const { userInfo, userType } = useAppSelector((s) => s.user);
 
   const [cache, setCache] = useState<ICachedView[]>([]);
   const [activeMenu, setActiveMenu] = useState<IBasicMenu | null>(null);
@@ -138,14 +142,10 @@ function AdminLayout() {
     });
 
     if (!tabItems.length) {
-      const path = pathname.slice(1);
-
       setTabItems([
         {
-          path,
-          title:
-            menuItems.flatMap((x) => x.submenu).find((x) => x?.path === path)
-              ?.subTitle ?? "داشبورد",
+          path: AdminRoutes.Home,
+          title: AdminRoutesLabel[AdminRoutes.Home],
         },
       ]);
     }
@@ -327,7 +327,7 @@ function AdminLayout() {
               <IconButton
                 className={cn(
                   "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
-                  activeMenu?.id === item.id && "!bg-primary !text-gray-50",
+                  activeMenu?.id === item.id && "!bg-primary !text-gray-50"
                 )}
                 size="small"
                 onClick={() => handleMenuClick(item)}
@@ -340,7 +340,7 @@ function AdminLayout() {
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-100 w-50 h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-50 origin-right transition-all ease-linear duration-300",
-            activeMenu ? "scale-x-100" : "scale-x-0",
+            activeMenu ? "scale-x-100" : "scale-x-0"
           )}
           spacing={2}
         >
@@ -386,7 +386,7 @@ function AdminLayout() {
       >
         {cache.map(({ path, element }) => (
           <Stack
-            key={`${path}-${location.pathname}`}
+            key={`${userType}-${path}-${location.pathname}`}
             style={{
               display: path === location.pathname ? "flex" : "none",
               height: "100%",

@@ -46,7 +46,7 @@ const CustomerNotesProvider = ({
           value: customerInfo.id,
           picture: customerInfo.picture,
         }
-      : null,
+      : null
   );
   const [actions, setActions] = useState({
     add: false,
@@ -71,8 +71,8 @@ const CustomerNotesProvider = ({
       const CustomerId = customerInfo
         ? customerInfo.id
         : customer
-          ? customer.value
-          : undefined;
+        ? customer.value
+        : undefined;
 
       const { data } = await getCustomerNotes(
         {
@@ -81,7 +81,7 @@ const CustomerNotesProvider = ({
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
-        { signal },
+        { signal }
       );
       if (!data) return null;
 
@@ -90,7 +90,7 @@ const CustomerNotesProvider = ({
     (data) => {
       setCustomerNotesList(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTES_LIST", error),
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTES_LIST", error)
   );
 
   const { isPending: isGetCustomerNoteLoading, onSubmit: getCustomerNoteById } =
@@ -104,7 +104,7 @@ const CustomerNotesProvider = ({
       (data) => {
         setCustomerNote(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTE", error),
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMER_NOTE", error)
     );
 
   const isLoading = isGetCustomerNotesListLoading || isGetCustomerNoteLoading;

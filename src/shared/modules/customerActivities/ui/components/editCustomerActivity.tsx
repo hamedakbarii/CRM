@@ -128,7 +128,7 @@ export const EditCustomerActivity = ({
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     if (employeeId) return;
 
@@ -138,7 +138,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -148,7 +148,7 @@ export const EditCustomerActivity = ({
     }));
 
     setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -156,7 +156,7 @@ export const EditCustomerActivity = ({
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getSupportContractSelectList(
       {
@@ -165,7 +165,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -175,7 +175,7 @@ export const EditCustomerActivity = ({
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -196,12 +196,14 @@ export const EditCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD",
+        "jYYYY/jMM/jDD"
       ).toISOString();
-      const reminderDate = moment(
-        `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-        "jYYYY/jMM/jDD",
-      ).toISOString();
+      const reminderDate = reminderDateObj
+        ? moment(
+            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
+        : undefined;
       const supportContract = values.supportContract;
 
       const { message } = await editCustomerActivity(
@@ -219,11 +221,11 @@ export const EditCustomerActivity = ({
           contractSupportId: supportContract
             ? supportContract.value
             : undefined,
-          description: values.description,
+          description: values.description ?? undefined,
         },
         {
           signal,
-        },
+        }
       );
 
       return message;
@@ -234,7 +236,7 @@ export const EditCustomerActivity = ({
       getCustomerActivitiesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
   return (
@@ -331,7 +333,7 @@ export const EditCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value,
+                    (o) => o.value === field.value
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}

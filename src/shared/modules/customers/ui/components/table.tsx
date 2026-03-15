@@ -1,0 +1,168 @@
+import { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { toggleCustomer } from "../../services";
+
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import MuiTable from "@/shared/ui/table/muiTable";
+import toast from "@/shared/ui/toast";
+import { ToggleButton } from "@/shared/ui/toggleButton";
+
+import { useCustomersCtx } from "../context/hooks";
+
+import { IColumn } from "@/shared/ui/table/muiTable";
+import { IGetCustomersResponse } from "../../services/models/getCustomers";
+import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
+import { ICONS } from "@/shared/constants/icons";
+import {
+  SoftwareStatus,
+  SoftwareStatusLabel,
+} from "@/shared/constants/enums/softwareStatus";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
+
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
+export const Table = () => {
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+  const location = useLocation();
+  const {
+    states: {
+      isLoading,
+      customersList,
+      selectedCustomer,
+      pageNumber,
+      pageSize,
+    },
+    actions: { setPageNumber, setPageSize, setSelectedCustomer },
+    handlers: { getCustomersList },
+  } = useCustomersCtx();
+
+  const handleToggle = async (id: number, signal: AbortSignal) => {
+    const res = await toggleCustomer(id, { signal });
+    if (!res) return;
+
+    const { message } = res;
+
+    toast.success(message);
+    getCustomersList({});
+  };
+
+  useEffect(() => {
+    if (location.pathname === AdminRoutes.Customers) getCustomersList({});
+  }, [pageNumber, pageSize, location.pathname]);
+
+  const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
+    {
+      key: "picture",
+      dataIndex: "picture",
+      title: "تصویر",
+      width: 60,
+      render: (v: string, r) => (
+        <div className="flex justify-center">
+          {v ? (
+            <div className="relative size-10 rounded-full overflow-hidden">
+              <img
+                src={BASE_URL + v}
+                alt={r.centerName}
+                className="object-fill"
+              />
+            </div>
+          ) : (
+            <ICONS.NoImage className="text-gray-500" />
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "centerName",
+      dataIndex: "centerName",
+      title: "نام",
+      width: 180,
+      render: (v, r) => (
+        <button
+          className="hover:underline cursor-pointer"
+          onClick={() => {
+            onNavigate({
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
+                r.centerName
+              }`,
+              path: `${AdminRoutes.Customers}/details/${r.customerId}`,
+            });
+          }}
+        >
+          {v}
+        </button>
+      ),
+    },
+    {
+      key: "accountType",
+      dataIndex: "accountType",
+      title: "نوع حساب",
+      width: 80,
+      render: (v: number) => AccountTypeLabel[v],
+    },
+    {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 150,
+      render: (v) => ToShamsiDate(v),
+    },
+    {
+      key: "softwareStatus",
+      dataIndex: "softwareStatus",
+      title: "وضعیت نرم افزار",
+      width: 180,
+      render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
+    },
+    {
+      key: "lastSoftwareStatus",
+      dataIndex: "lastSoftwareStatus",
+      title: "آخرین تغییر وضعیت",
+      width: 180,
+      render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
+    },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "وضعیت",
+      width: 80,
+      render: (v: boolean, r) => (
+        <div className="flex justify-center">
+          <ToggleButton
+            currentStatus={v}
+            onToggle={(_, signal) => handleToggle(r.customerId, signal)}
+          />
+        </div>
+      ),
+    },
+  ];
+
+  return (
+    <div className="h-full">
+      <MuiTable
+        loading={isLoading}
+        rowKey="customerId"
+        columns={columns}
+        selectedRow={selectedCustomer}
+        data={customersList?.list ?? []}
+        pageNumber={customersList?.pagination.pageNumber}
+        totalPages={customersList?.pagination.totalPages}
+        totalCount={customersList?.pagination.totalCount}
+        pageSize={customersList?.pagination.pageSize}
+        onClick={setSelectedCustomer}
+        onPaginationLoad={(pn, ps) => {
+          setPageNumber(pn + 1);
+          setPageSize(ps);
+        }}
+      />
+    </div>
+  );
+};

@@ -4,12 +4,12 @@ import { ActivityType } from "@/shared/constants/enums/activityType";
 
 export interface ICreateCustomerActivityBody {
   title: string;
-  description: string;
+  description?: string;
   type: ActivityType;
   completionTime: string;
   completionHour: string;
-  reminderDate: string;
-  reminderHour: string;
+  reminderDate?: string;
+  reminderHour?: string;
   activityStatus: ActivityStatus;
   priorityLevel: ActivityPriorityLevel;
   employeeId: number;

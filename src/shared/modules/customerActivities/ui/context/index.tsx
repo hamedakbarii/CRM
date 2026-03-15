@@ -8,11 +8,13 @@ import { IGetCustomerActivitiesResponse } from "../../services/models/getCustome
 import { IGetCustomerActivityResponse } from "../../services/models/getCustomerActivity";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 interface CustomerActivitiesProviderProps {
   customerId?: number;
   employeeId?: number;
   type?: ActivityType;
+  status?: ActivityStatus;
   children: React.ReactNode;
 }
 
@@ -22,6 +24,7 @@ const CustomerActivitiesProvider = ({
   customerId,
   employeeId,
   type,
+  status,
   children,
 }: CustomerActivitiesProviderProps) => {
   const [customerActivitiesList, setCustomerActivitiesList] =
@@ -41,6 +44,9 @@ const CustomerActivitiesProvider = ({
   > | null>(null);
   const [activityType, setActivityType] = useState<ActivityType | null>(
     type ?? null
+  );
+  const [activityStatus, setActivityStatus] = useState<ActivityStatus | null>(
+    status ?? null
   );
   const [actions, setActions] = useState({
     add: false,
@@ -70,7 +76,6 @@ const CustomerActivitiesProvider = ({
           ? customer.value
           : undefined
         : undefined;
-
       const Type =
         type !== undefined
           ? type
@@ -79,12 +84,21 @@ const CustomerActivitiesProvider = ({
             ? activityType
             : undefined
           : undefined;
+      const Status =
+        status !== undefined
+          ? status
+          : !reset
+          ? activityStatus !== null
+            ? activityStatus
+            : undefined
+          : undefined;
 
       const { data } = await getCustomerActivities(
         {
           CustomerId,
           Employee: employeeId,
           Type,
+          Status,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
@@ -133,6 +147,7 @@ const CustomerActivitiesProvider = ({
       customer,
       actions,
       activityType,
+      activityStatus,
     },
     actions: {
       setSelectedCustomerActivity,
@@ -142,6 +157,7 @@ const CustomerActivitiesProvider = ({
       setCustomer,
       setActions,
       setActivityType,
+      setActivityStatus,
     },
     handlers: {
       getCustomerActivitiesList,

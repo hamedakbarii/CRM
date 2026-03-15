@@ -1,3 +1,4 @@
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { IPagination } from "@/shared/constants/types";
 
@@ -5,6 +6,7 @@ interface IGetCustomerActivitiesParams {
   CustomerId?: number;
   Employee?: number;
   Type?: ActivityType;
+  Status?: ActivityStatus;
   PageNumber?: number;
   PageSize?: number;
 }
