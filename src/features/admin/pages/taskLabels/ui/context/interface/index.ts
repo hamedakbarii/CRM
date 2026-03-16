@@ -1,6 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 import { IGetTaskLabelsResponse } from "../../../services/models/getTaskLabels";
 import { IGetTaskLabelResponse } from "../../../services/models/getTaskLabel";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 export interface ICtxValue {
   states: IStates;
@@ -16,6 +17,7 @@ interface IStates {
   pageNumber: number;
   pageSize: number;
   name: string;
+  taskBoard: IAutoCompleteUIOptions<string, number> | null;
 }
 interface IActions {
   setTaskLabel: Dispatch<SetStateAction<IGetTaskLabelResponse | null>>;
@@ -25,6 +27,9 @@ interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
   setName: Dispatch<SetStateAction<string>>;
+  setTaskBoard: Dispatch<
+    SetStateAction<IAutoCompleteUIOptions<string, number> | null>
+  >;
 }
 interface IHandlers {
   getTaskLabelsList: (values: { reset?: boolean }) => void;

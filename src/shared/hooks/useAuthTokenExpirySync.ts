@@ -5,6 +5,7 @@ import { logout } from "@/app/store/user";
 
 import localStorageUtils from "../lib/utils/localStorage";
 import { localStoragesName } from "../constants/enums";
+import { ILoginResponse } from "@/features/auth/services/models/login";
 
 function parseExpireDate(expire: string | undefined | null): number | null {
   if (!expire) return null;
@@ -40,17 +41,16 @@ export function useAuthTokenExpirySync({
         timerRef.current = null;
       }
 
-      const rawToken = localStorageUtils.getItem(localStoragesName.token);
-      if (rawToken === undefined) {
-        if (clearIfTokenIsMissing) {
-          clearUserInfo();
-        }
+      const rawToken = localStorageUtils.getItem(localStoragesName.token) as
+        | ILoginResponse["jwtToken"]
+        | undefined;
+      if (rawToken === undefined || rawToken === null) {
+        setTimeout(schedule, 2000);
         return;
       }
 
       try {
-        const parsed = JSON.parse(rawToken);
-        const expireAt = parseExpireDate(parsed?.token?.expireDate);
+        const expireAt = parseExpireDate(rawToken.expireDate);
         if (!expireAt) return; // no valid expiry → nothing to schedule
 
         const delay = Math.max(0, expireAt - skewMs - Date.now());

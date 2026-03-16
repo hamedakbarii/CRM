@@ -25,7 +25,7 @@ const EmployeeHomePage = () => {
           <NewestCustomers />
         </Stack>
       </Stack>
-      <Stack className="space-y-5 xl:w-1/2 border border-gray-300 rounded-sm ">
+      <Stack className="space-y-5 xl:w-1/2">
         <Calendar />
       </Stack>
     </Stack>

@@ -84,6 +84,9 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [taskLabels, setTaskLabels] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >(storedParams?.taskLabels ?? []);
+  const [showMyTask, setShowMyTask] = useState(
+    storedParams?.showMyTask ?? false
+  );
 
   const { isPending: isGetTasksListLoading, onSubmit: getTasksList } =
     useAbortableCall(
@@ -115,6 +118,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           setTaskLabels([]);
           setPageNumber(1);
           setPageSize(25);
+          setShowMyTask(false);
           localStorageUtils.removeItem(localStoragesName.taskParamsKey);
         }
 
@@ -273,6 +277,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       employees,
       customers,
       taskLabels,
+      showMyTask,
     };
 
     localStorageUtils.setItem(localStoragesName.taskParamsKey, params);
@@ -303,6 +308,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       employees,
       customers,
       taskLabels,
+      showMyTask,
     },
     actions: {
       setTask,
@@ -324,6 +330,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       setEmployees,
       setCustomers,
       setTaskLabels,
+      setShowMyTask,
     },
     handlers: {
       getTasksList,

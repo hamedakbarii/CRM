@@ -78,6 +78,7 @@ export const EditCustomerActivity = ({
       customerId,
       employeeId,
       customerActivity,
+      status,
       type,
       selectedCustomerActivity,
     },
@@ -243,7 +244,9 @@ export const EditCustomerActivity = ({
   return (
     <DialogUI
       open
-      title={`ویرایش فعالیت ${selectedCustomerActivity?.customerFullName}`}
+      title={`ویرایش فعالیت ${status ? ActivityStatusLabel[status] : ""} ${
+        selectedCustomerActivity?.title
+      }`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
       maxWidth="md"
@@ -258,7 +261,12 @@ export const EditCustomerActivity = ({
             name="title"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="عنوان" />
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                required
+              />
             )}
           />
         </div>
@@ -275,86 +283,30 @@ export const EditCustomerActivity = ({
                   label="کارمند"
                   selectOption={employeeOptions}
                   onLoadMore={loadEmployeeOptions}
+                  required
                 />
               )}
             />
           </div>
         )}
-        {type === undefined && (
-          <div className="!space-y-1">
-            <FormField
-              control={control}
-              name="activityType"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  label="نوع فعالیت"
-                  selectOption={activityTypeOptions}
-                  value={
-                    activityTypeOptions.find((o) => o.value === field.value) ||
-                    null
-                  }
-                  onChange={(o) => field.onChange(o ? o.value : null)}
-                />
-              )}
-            />
-          </div>
-        )}
+
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="activityStatus"
+            name="activityType"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="وضعیت تماس"
-                selectOption={ActivityStatusOptions}
+                label="نوع فعالیت"
+                selectOption={activityTypeOptions}
                 value={
-                  ActivityStatusOptions.find((o) => o.value === field.value) ||
+                  activityTypeOptions.find((o) => o.value === field.value) ||
                   null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="priorityLevel"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="سطح اولویت"
-                selectOption={activityPriorityLevelOptions}
-                value={
-                  activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
-                  ) || null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="supportContract"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="قرارداد پشتیبانی"
-                selectOption={supportContractOptions}
-                onLoadMore={loadSupportContractOptions}
+                required
               />
             )}
           />
@@ -372,6 +324,7 @@ export const EditCustomerActivity = ({
                 label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
+                required
               />
             )}
           />
@@ -424,6 +377,70 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+        {type === undefined && (
+          <div className="!space-y-1">
+            <FormField
+              control={control}
+              name="activityStatus"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={isPending}
+                  label="وضعیت تماس"
+                  selectOption={ActivityStatusOptions}
+                  value={
+                    ActivityStatusOptions.find(
+                      (o) => o.value === field.value
+                    ) || null
+                  }
+                  onChange={(o) => field.onChange(o ? o.value : null)}
+                  required
+                />
+              )}
+            />
+          </div>
+        )}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="priorityLevel"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="سطح اولویت"
+                selectOption={activityPriorityLevelOptions}
+                value={
+                  activityPriorityLevelOptions.find(
+                    (o) => o.value === field.value
+                  ) || null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="supportContract"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                value={field.value ?? null}
+                label="قرارداد پشتیبانی"
+                selectOption={supportContractOptions}
+                onLoadMore={loadSupportContractOptions}
+              />
+            )}
+          />
+        </div>
+
         <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
@@ -442,6 +459,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

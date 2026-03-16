@@ -2,6 +2,7 @@ import { IPagination } from "@/shared/constants/types";
 
 interface IGetTaskLabelsParams {
   Q?: string;
+  TaskBoardId?: number;
   PageNumber?: number;
   PageSize?: number;
 }

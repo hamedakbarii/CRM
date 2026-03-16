@@ -7,7 +7,7 @@ import {
 
 import { ICONS } from "@/shared/constants/icons";
 
-import "./css/index.css";
+import "./styles/index.css";
 
 interface RichTextEditorProps
   extends Omit<Partial<CKEditorProps<CKEditorEventHandlerProp>>, "onChange"> {

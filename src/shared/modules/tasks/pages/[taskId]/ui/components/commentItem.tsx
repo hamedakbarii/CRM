@@ -26,8 +26,8 @@ interface CommentItemProps {
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
 
-// const BASE_URL =
-//   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
@@ -39,7 +39,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
 
   const { isPending: isDeleting, onSubmit: onDelete } = useAbortableCall(
     async (id: number, { signal }) => {
-      if (userInfo?.employeeId !== item.employeeId) return;
+      if (userInfo?.employeeId !== item.employee.id) return;
 
       const { message } = await deleteTaskComment(id, { signal });
 
@@ -55,7 +55,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
 
   const { isPending: isEditing, onSubmit: onEdit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (userInfo?.employeeId !== item.employeeId) return;
+      if (userInfo?.employeeId !== item.employee.id) return;
 
       const { message } = await editTaskComment(
         {
@@ -101,33 +101,29 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
           //  CommentInfo
           <div className="group bg-gray-100 py-2 px-4 space-y-5 rounded-sm w-full">
             <div className="flex flex-col sm:flex-row justify-between items-center">
-              <div className="flex flex-col sm:flex-row gap-3">
-                {/* TODO: Uncomment when user picture is added in response */}
-                {/* <div className="relative size-10">
-                <img
-                  src={
-                    item.comment.picture
-                      ? BASE_URL + item.comment.picture
-                      : "/images/noProfile.png"
-                  }
-                  alt={item.comment.name}
-                />
-              </div> */}
-
-                {/* TODO: Uncomment when userInfo is added in response */}
-                {/* <div className="!space-y-1">
-                <p>{item.comment.name}</p>
-                <small>{item.comment.email}</small>
-              </div> */}
+              <div className="flex flex-col sm:flex-row items-center gap-3 text-sm">
+                <div className="flex items-center gap-1.5">
+                  <div className="relative size-10 rounded-full overflow-hidden">
+                    <img
+                      src={
+                        item.employee.picture
+                          ? BASE_URL + item.employee.picture
+                          : "/images/noProfile.png"
+                      }
+                      alt={item.employee.fullname}
+                    />
+                  </div>
+                  <p>{item.employee.fullname}</p>
+                </div>
                 {/* TODO: Uncomment when createAt added in response */}
-                <p className="text-sm text-gray-600">
+                <p className="text-gray-600">
                   {ToShamsiDate(new Date(), "date-time")}
                   {/* {ToShamsiDate(item.createAt, "date-time")} */}
                 </p>
               </div>
 
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out !space-x-1">
-                {userInfo?.employeeId === item.employeeId && (
+                {userInfo?.employeeId === item.employee.id && (
                   <TooltipUI title="ویرایش">
                     <ButtonUI
                       disabled={isEditing}
@@ -142,7 +138,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                 )}
                 {userInfo &&
                   userInfo.userRoles.includes(User.Admin) &&
-                  userInfo.employeeId === item.employeeId && (
+                  userInfo.employeeId === item.employee.id && (
                     <TooltipUI title="حذف">
                       <ButtonUI
                         disabled={isDeleting}

@@ -19,6 +19,7 @@ import {
   CenterDetailsTypes,
   ICenterDetailsTypesLabel,
 } from "@/shared/constants/enums/centerDetailsTypes";
+import { PaymentMethods } from "@/shared/constants/enums/paymentMethods";
 
 const AddCustomerSchema = z.object({
   centerName: z.string("نام مرکز الزامیست").min(1, "نام مرکز الزامیست"),
@@ -116,6 +117,27 @@ const AddCustomerSchema = z.object({
       })
     )
     .min(1, "وضعیت نرم افزار را تعیین کنید"),
+  website: z.string().nullable().optional(),
+  smsNumberNotification: z.string().nullable().optional(),
+  dorsandeskUserName: z.string().nullable().optional(),
+  dorsandeskPassword: z.string().nullable().optional(),
+  anydeskUserName: z.string().nullable().optional(),
+  anydeskPassword: z.string().nullable().optional(),
+  ipServer: z.string().nullable().optional(),
+  serverAdministratorUserName: z.string().nullable().optional(),
+  serverAdministratorPassword: z.string().nullable().optional(),
+  payments: z
+    .array(
+      z.object({
+        psbName: z.string().nullable().optional(),
+        description: z.string().nullable().optional(),
+        posDeviceIPAddress: z.string().nullable().optional(),
+        terminalNumber: z.string().nullable().optional(),
+        paymentMethod: z.enum(PaymentMethods, "درگاه پرداخت را انتخاب کنید"),
+      })
+    )
+    .nullable()
+    .optional(),
 });
 
 export { AddCustomerSchema };

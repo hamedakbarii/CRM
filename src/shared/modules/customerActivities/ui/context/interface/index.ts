@@ -4,6 +4,7 @@ import { IGetCustomerActivityResponse } from "../../../services/models/getCustom
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 export interface ICtxValue {
   states: IStates;
@@ -30,6 +31,7 @@ interface IStates {
   };
   activityType: ActivityType | null;
   activityStatus: ActivityStatus | null;
+  activityCompletionTime: DayValue;
 }
 interface IActions {
   setSelectedCustomerActivity: Dispatch<
@@ -56,6 +58,7 @@ interface IActions {
   >;
   setActivityType: Dispatch<SetStateAction<ActivityType | null>>;
   setActivityStatus: Dispatch<SetStateAction<ActivityStatus | null>>;
+  setActivityCompletionTime: Dispatch<SetStateAction<DayValue>>;
 }
 interface IHandlers {
   getCustomerActivitiesList: (values: { reset?: boolean }) => void;

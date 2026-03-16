@@ -125,7 +125,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       purchaseDate: customer?.purchaseDate
         ? convertISOToDayValue(customer.purchaseDate)
         : null,
-      smsPassword: null,
+      smsPassword: customer ? customer.smsPassword : null,
       smsPrivateLineNumber: customer?.smsPrivateLineNumber ?? null,
       smsUserName: customer?.smsUserName ?? null,
       terminalNumber: customer?.terminalNumber ?? null,
@@ -143,6 +143,20 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           }))
         : null,
       password: null,
+      smsNumberNotification: customer ? customer.smsNumberNotification : null,
+      dorsandeskUserName: customer ? customer.dorsandeskUserName : null,
+      dorsandeskPassword: customer ? customer.dorsandeskPassword : null,
+      anydeskUserName: customer ? customer.anydeskUserName : null,
+      anydeskPassword: customer ? customer.anydeskPassword : null,
+      ipServer: customer ? customer.ipServer : null,
+      serverAdministratorUserName: customer
+        ? customer.serverAdministratorUserName
+        : null,
+      serverAdministratorPassword: customer
+        ? customer.serverAdministratorPassword
+        : null,
+      website: customer ? customer.website : null,
+      payments: customer?.payments ?? null,
     },
     resolver: zodResolver(EditCustomerFormSchema),
   });
@@ -230,14 +244,37 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           nationalId: values.nationalId ?? undefined,
           registrationNumber: values.registrationNumber ?? undefined,
           files: values.files
-            ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.User,
-                pictureType: FolderFileTypes.User,
-              }))
+            ? values.files.length > 0
+              ? values.files.map((f) => ({
+                  picture: f.file,
+                  pictureExtension: f.fileExtension,
+                  type: FolderFileTypes.User,
+                  pictureType: FolderFileTypes.User,
+                }))
+              : undefined
             : undefined,
           password: values.password ?? undefined,
+          smsNumberNotification: values.smsNumberNotification ?? undefined,
+          dorsandeskUserName: values.dorsandeskUserName ?? undefined,
+          dorsandeskPassword: values.dorsandeskPassword ?? undefined,
+          anydeskUserName: values.anydeskUserName ?? undefined,
+          anydeskPassword: values.anydeskPassword ?? undefined,
+          ipServer: values.ipServer ?? undefined,
+          serverAdministratorUserName:
+            values.serverAdministratorUserName ?? undefined,
+          serverAdministratorPassword:
+            values.serverAdministratorPassword ?? undefined,
+          payments: values.payments
+            ? values.payments.length > 0
+              ? values.payments.map((p) => ({
+                  psbName: p.psbName ?? undefined,
+                  description: p.description ?? undefined,
+                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                  terminalNumber: p.terminalNumber ?? undefined,
+                  paymentMethod: p.paymentMethod,
+                }))
+              : undefined
+            : undefined,
         },
         {
           signal,

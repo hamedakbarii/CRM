@@ -19,6 +19,7 @@ interface IList {
   employeeId: number;
   employeeFullName: string;
   customerId: number;
+  haveFiles: boolean;
   customerFullName: string;
 }
 

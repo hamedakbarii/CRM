@@ -101,7 +101,7 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
 
   return (
-    <Stack className="w-full max-w-11/12 !mx-auto space-y-5">
+    <Stack className="space-y-5">
       <Card title="اطلاعات مشتری">
         <Info customer={customer} />
       </Card>

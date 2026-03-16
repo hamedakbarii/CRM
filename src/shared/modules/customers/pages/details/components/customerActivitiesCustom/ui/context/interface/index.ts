@@ -3,6 +3,7 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivity";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 export interface ICtxValue {
   states: IStates;
@@ -20,6 +21,7 @@ interface IStates {
   employeeId?: number;
   customerId?: number;
   type?: ActivityType;
+  status?: ActivityStatus;
   pageNumber: number;
   pageSize: number;
   customer: IAutoCompleteUIOptions<string, number, never, string | null> | null;

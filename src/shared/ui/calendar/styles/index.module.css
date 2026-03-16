@@ -1,0 +1,3 @@
+.wrapper :global(.Calendar__monthArrowWrapper) {
+  display: none !important;
+}

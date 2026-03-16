@@ -1,0 +1,110 @@
+import { useEffect, useState } from "react";
+
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { getCustomers } from "@/shared/modules/customers/services";
+
+import { Card } from "@/shared/ui/card";
+import MuiTable from "@/shared/ui/table/muiTable";
+
+import { IColumn } from "@/shared/ui/table/muiTable";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
+import { IGetCustomersResponse } from "@/shared/modules/customers/services/models/getCustomers";
+import { ICONS } from "@/shared/constants/icons";
+
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
+export const NewestCustomers = () => {
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+
+  const [customersList, setCustomersList] =
+    useState<IGetCustomersResponse | null>(null);
+
+  const { isPending: isLoading, onSubmit: getCustomersList } =
+    useAbortableCall<IGetCustomersResponse | null>(
+      async ({ signal }) => {
+        const { data } = await getCustomers(
+          {
+            PageNumber: 1,
+            PageSize: 5,
+          },
+          { signal }
+        );
+        if (!data) return null;
+
+        return data;
+      },
+      (data) => {
+        setCustomersList(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error)
+    );
+
+  useEffect(() => {
+    getCustomersList();
+  }, []);
+
+  const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
+    {
+      key: "picture",
+      dataIndex: "picture",
+      title: "تصویر",
+      width: 60,
+      render: (v: string, r) => (
+        <div className="flex justify-center">
+          {v ? (
+            <div className="relative size-10 rounded-full overflow-hidden">
+              <img
+                src={BASE_URL + v}
+                alt={r.centerName}
+                className="object-fill"
+              />
+            </div>
+          ) : (
+            <ICONS.NoImage className="text-gray-500" />
+          )}
+        </div>
+      ),
+    },
+    {
+      key: "centerName",
+      dataIndex: "centerName",
+      title: "نام",
+      width: 180,
+      render: (v, r) => (
+        <button
+          className="hover:underline cursor-pointer"
+          onClick={() => {
+            onNavigate({
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
+                r.centerName
+              }`,
+              path: `${AdminRoutes.Customers}/details/${r.customerId}`,
+            });
+          }}
+        >
+          {v}
+        </button>
+      ),
+    },
+  ];
+
+  return (
+    <Card title="جدیدترین مشتری‌ها" className="w-1/2">
+      <div className="h-11/12">
+        <MuiTable
+          loading={isLoading}
+          rowKey="customerId"
+          columns={columns}
+          data={customersList?.list ?? []}
+        />
+      </div>
+    </Card>
+  );
+};

@@ -33,7 +33,8 @@ import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 interface EditCustomerNoteProps {
   onClose: () => void;
 }
-
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
@@ -228,11 +229,21 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
               <div className="flex flex-wrap items-center gap-2">
                 {field.value?.map((file) => (
                   <div className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2">
-                    <PopoverCol
-                      title={file.fileName}
-                      className="w-fit"
-                      maxLengthValue={30}
-                    />
+                    {file.file.startsWith("/") ? (
+                      <a href={BASE_URL + file.file} target="_blank">
+                        <PopoverCol
+                          title={file.fileName}
+                          className="w-fit"
+                          maxLengthValue={30}
+                        />
+                      </a>
+                    ) : (
+                      <PopoverCol
+                        title={file.fileName}
+                        className="w-fit"
+                        maxLengthValue={30}
+                      />
+                    )}
                     <button
                       type="button"
                       onClick={() => {

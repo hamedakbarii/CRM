@@ -1,3 +1,4 @@
+import { ActivityPriorityLevel } from "@/shared/constants/enums/activityPriorityLevel";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { IPagination } from "@/shared/constants/types";
@@ -7,6 +8,7 @@ interface IGetCustomerActivitiesParams {
   Employee?: number;
   Type?: ActivityType;
   Status?: ActivityStatus;
+  CompletionTime?: string;
   PageNumber?: number;
   PageSize?: number;
 }
@@ -14,6 +16,7 @@ interface IGetCustomerActivitiesParams {
 interface IGetCustomerActivitiesResponse {
   list: IList[];
   pagination: IPagination;
+  extraData: IExtraData;
 }
 
 interface IList {
@@ -22,7 +25,6 @@ interface IList {
   type: ActivityType;
   employeeId: number;
   customerId: number;
-  customerFullName: number;
   employeeFullName: string;
   contractSupportId: number | null;
   contractSupport: {
@@ -33,6 +35,18 @@ interface IList {
     contractName: string;
     contractId: number;
   } | null;
+  title: string;
+  completionTime: string;
+  completionHour: string;
+  reminderDate: string;
+  reminderHour: string;
+  priorityLevel: ActivityPriorityLevel;
+  activityStatus: ActivityStatus;
+}
+
+interface IExtraData {
+  openCount: number;
+  closeCount: number;
 }
 
 export { IGetCustomerActivitiesParams, IGetCustomerActivitiesResponse };

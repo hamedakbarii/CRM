@@ -15,7 +15,11 @@ interface IGetTaskCommentsResponse {
 interface IList {
   id: number;
   taskId: number;
-  employeeId: number;
+  employee: {
+    id: number;
+    fullname: string;
+    picture: string | null;
+  };
   content: string;
 }
 

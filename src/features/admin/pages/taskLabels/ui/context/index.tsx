@@ -6,6 +6,7 @@ import { getTaskLabel, getTaskLabels } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetTaskLabelsResponse } from "../../services/models/getTaskLabels";
 import { IGetTaskLabelResponse } from "../../services/models/getTaskLabel";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 const TaskLabelsContext = createContext<ICtxValue | null>(null);
 
@@ -21,6 +22,10 @@ const TaskLabelsProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
+  const [taskBoard, setTaskBoard] = useState<IAutoCompleteUIOptions<
+    string,
+    number
+  > | null>(null);
 
   const { isPending: isGetTaskLabelsListLoading, onSubmit: getTaskLabelsList } =
     useAbortableCall(
@@ -29,6 +34,7 @@ const TaskLabelsProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (reset) {
           setName("");
+          setTaskBoard(null);
           setPageNumber(1);
           setPageSize(25);
         }
@@ -38,6 +44,11 @@ const TaskLabelsProvider = ({ children }: { children: React.ReactNode }) => {
         const { data } = await getTaskLabels(
           {
             Q: !reset ? (name ? name : undefined) : undefined,
+            TaskBoardId: !reset
+              ? taskBoard
+                ? taskBoard.value
+                : undefined
+              : undefined,
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 25,
           },
@@ -78,6 +89,7 @@ const TaskLabelsProvider = ({ children }: { children: React.ReactNode }) => {
       pageNumber,
       pageSize,
       name,
+      taskBoard,
     },
     actions: {
       setTaskLabel,
@@ -85,6 +97,7 @@ const TaskLabelsProvider = ({ children }: { children: React.ReactNode }) => {
       setPageNumber,
       setPageSize,
       setName,
+      setTaskBoard,
     },
     handlers: {
       getTaskLabelsList,

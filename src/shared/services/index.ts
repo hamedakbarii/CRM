@@ -19,7 +19,11 @@ import {
 import { IGetProvinceSelectListResponse } from "./models/getProvinceSelectList";
 import { IGetTaskLabelSelectListResponse } from "./models/getTaskLabelSelectList";
 import { IGetContractSelectListResponse } from "./models/getContractSelectList";
-import { IGetIranCitySelectListResponse } from "./models/getIranCitySelectList";
+import {
+  IGetIranCitySelectListParams,
+  IGetIranCitySelectListResponse,
+} from "./models/getIranCitySelectList";
+import { IGetCustomerActivitiesDateParams } from "./models/getCustomerActivitiesDate";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
@@ -141,12 +145,22 @@ const getContractSelectList = async (
 };
 
 const getIranCitySelectList = async (
-  params: ISelectListParams,
+  params: IGetIranCitySelectListParams,
   config?: AxiosRequestConfig<any>
 ) => {
-  // TODO: Modify the URL to selectList
   const res = await http.get<IResBase<IGetIranCitySelectListResponse>>(
-    "V1/IranCity",
+    "V1/IranCity/SelectList",
+    { ...config, params }
+  );
+  return res.data;
+};
+
+const getCustomerActivitiesDate = async (
+  params: IGetCustomerActivitiesDateParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<string[]>>(
+    "V1/CustomerActivity/CompletionTime",
     { ...config, params }
   );
   return res.data;
@@ -164,4 +178,5 @@ export {
   getTaskLabelSelectList,
   getContractSelectList,
   getIranCitySelectList,
+  getCustomerActivitiesDate,
 };

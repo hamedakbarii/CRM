@@ -13,6 +13,24 @@ const AddTaskBoardSchema = z.object({
         "fa-IR"
       )} کلمه است`
     ),
+  products: z
+    .array(
+      z.object({
+        label: z.string(),
+        value: z.number(),
+      })
+    )
+    .nullable()
+    .optional(),
+  taskLabels: z
+    .array(
+      z.object({
+        label: z.string(),
+        value: z.number(),
+      })
+    )
+    .nullable()
+    .optional(),
 });
 
 export { AddTaskBoardSchema, MAX_CONTENT_LENGTH };

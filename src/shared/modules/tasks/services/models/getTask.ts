@@ -1,4 +1,5 @@
 import { Priority } from "@/shared/constants/enums/priority";
+import { TaskHistoryTypes } from "@/shared/constants/enums/taskHistoryTypes";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import { TaskTypes } from "@/shared/constants/enums/taskType";
 
@@ -28,9 +29,12 @@ interface IGetTaskResponse {
   }[];
   taskHistories: {
     text: string[];
-    // TODO: Replace with enum
-    historyType: number;
-    employeeId: number;
+    historyType: TaskHistoryTypes;
+    employee: {
+      id: number;
+      fullname: string;
+      picture: string | null;
+    };
     taskId: number;
     createDate: string;
   }[];

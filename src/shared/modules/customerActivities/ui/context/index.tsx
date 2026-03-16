@@ -1,4 +1,5 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useEffectEvent, useState } from "react";
+import moment from "jalali-moment";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomerActivity, getCustomerActivities } from "../../services";
@@ -9,12 +10,14 @@ import { IGetCustomerActivityResponse } from "../../services/models/getCustomerA
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface CustomerActivitiesProviderProps {
   customerId?: number;
   employeeId?: number;
   type?: ActivityType;
   status?: ActivityStatus;
+  completionTime?: DayValue;
   children: React.ReactNode;
 }
 
@@ -25,6 +28,7 @@ const CustomerActivitiesProvider = ({
   employeeId,
   type,
   status,
+  completionTime,
   children,
 }: CustomerActivitiesProviderProps) => {
   const [customerActivitiesList, setCustomerActivitiesList] =
@@ -48,10 +52,18 @@ const CustomerActivitiesProvider = ({
   const [activityStatus, setActivityStatus] = useState<ActivityStatus | null>(
     status ?? null
   );
+  const [activityCompletionTime, setActivityCompletionTime] =
+    useState<DayValue>(completionTime ?? null);
   const [actions, setActions] = useState({
     add: false,
     edit: false,
   });
+
+  const updateActivityCompletionTime = useEffectEvent(
+    (date: DayValue | null) => {
+      setActivityCompletionTime(date);
+    }
+  );
 
   const {
     isPending: isGetCustomerActivitiesListLoading,
@@ -92,6 +104,12 @@ const CustomerActivitiesProvider = ({
             ? activityStatus
             : undefined
           : undefined;
+      const CompletionTime = activityCompletionTime
+        ? moment(
+            `${activityCompletionTime.year}/${activityCompletionTime.month}/${activityCompletionTime.day}`,
+            "jYYYY/jMM/jDD"
+          ).format("YYYY-MM-DD")
+        : undefined;
 
       const { data } = await getCustomerActivities(
         {
@@ -99,6 +117,7 @@ const CustomerActivitiesProvider = ({
           Employee: employeeId,
           Type,
           Status,
+          CompletionTime,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
@@ -130,6 +149,13 @@ const CustomerActivitiesProvider = ({
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITY", error)
   );
 
+  useEffect(() => {
+    getCustomerActivitiesList({});
+  }, [activityCompletionTime]);
+  useEffect(() => {
+    updateActivityCompletionTime(completionTime ?? null);
+  }, [completionTime]);
+
   const isLoading =
     isGetCustomerActivitiesListLoading || isGetCustomerActivityLoading;
 
@@ -148,6 +174,7 @@ const CustomerActivitiesProvider = ({
       actions,
       activityType,
       activityStatus,
+      activityCompletionTime,
     },
     actions: {
       setSelectedCustomerActivity,
@@ -158,6 +185,7 @@ const CustomerActivitiesProvider = ({
       setActions,
       setActivityType,
       setActivityStatus,
+      setActivityCompletionTime,
     },
     handlers: {
       getCustomerActivitiesList,

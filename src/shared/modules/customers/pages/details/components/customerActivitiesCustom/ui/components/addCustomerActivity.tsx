@@ -48,6 +48,7 @@ interface AddCustomerActivityProps {
   employeeId?: number;
   customerId?: number;
   type?: ActivityType;
+  status?: ActivityStatus;
   onClose: () => void;
   revalidateFn?: () => void;
 }
@@ -77,6 +78,7 @@ export const AddCustomerActivity = ({
   customerId,
   employeeId,
   type,
+  status,
   revalidateFn,
   onClose,
 }: AddCustomerActivityProps) => {
@@ -97,7 +99,7 @@ export const AddCustomerActivity = ({
             value: userInfo.employeeId,
           }
         : undefined,
-      activityStatus: ActivityStatus.Close,
+      activityStatus: status ?? ActivityStatus.Close,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
       completionHour: moment(new Date()),
@@ -232,7 +234,7 @@ export const AddCustomerActivity = ({
   return (
     <DialogUI
       open
-      title="افزودن فعالیت"
+      title={`افزودن فعالیت ${status ? ActivityStatusLabel[status] : ""}`}
       onClose={handleClose}
       contentClassName="!pb-16 !pt-4"
       maxWidth="md"
@@ -275,29 +277,28 @@ export const AddCustomerActivity = ({
             />
           </div>
         )}
-        {type === undefined && (
-          <div className="!space-y-1">
-            <FormField
-              control={control}
-              name="activityType"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  label="نوع فعالیت"
-                  selectOption={activityTypeOptions}
-                  value={
-                    activityTypeOptions.find((o) => o.value === field.value) ||
-                    null
-                  }
-                  onChange={(o) => field.onChange(o ? o.value : null)}
-                  required
-                />
-              )}
-            />
-          </div>
-        )}
+
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="activityType"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="نوع فعالیت"
+                selectOption={activityTypeOptions}
+                value={
+                  activityTypeOptions.find((o) => o.value === field.value) ||
+                  null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
+                required
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -364,27 +365,30 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="activityStatus"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="وضعیت تماس"
-                selectOption={ActivityStatusOptions}
-                value={
-                  ActivityStatusOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-                required
-              />
-            )}
-          />
-        </div>
+        {type === undefined && (
+          <div className="!space-y-1">
+            <FormField
+              control={control}
+              name="activityStatus"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={isPending}
+                  label="وضعیت تماس"
+                  selectOption={ActivityStatusOptions}
+                  value={
+                    ActivityStatusOptions.find(
+                      (o) => o.value === field.value
+                    ) || null
+                  }
+                  onChange={(o) => field.onChange(o ? o.value : null)}
+                  required
+                />
+              )}
+            />
+          </div>
+        )}
         <div className="!space-y-1">
           <FormField
             control={control}

@@ -354,6 +354,11 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               disabled={disabled}
               label="تلفن راهبر"
               onChange={(v) => numberCheck(v, field.onChange)}
+              slotProps={{
+                htmlInput: {
+                  maxLength: 11,
+                },
+              }}
               placeholder="...0912"
             />
           )}
@@ -406,6 +411,22 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               label="شناسه ثبت"
               onChange={(v) => numberCheck(v, field.onChange)}
               placeholder="...1235"
+            />
+          )}
+        />
+      </div>
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="website"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="وبسایت"
+              onChange={(v) => numberCheck(v, field.onChange)}
+              placeholder="https://www. ..."
             />
           )}
         />

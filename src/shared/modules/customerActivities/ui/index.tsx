@@ -4,12 +4,15 @@ import { CustomerActivitiesProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
+
 import { ActivityType } from "@/shared/constants/enums/activityType";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface CustomerActivitiesProps {
   customerId?: number;
   employeeId?: number;
   type?: ActivityType;
+  completionTime?: DayValue;
   withFilter?: boolean;
 }
 
@@ -17,6 +20,7 @@ const CustomerActivities = ({
   customerId,
   employeeId,
   type,
+  completionTime,
   withFilter,
 }: CustomerActivitiesProps) => {
   if (withFilter)
@@ -25,6 +29,7 @@ const CustomerActivities = ({
         customerId={customerId}
         employeeId={employeeId}
         type={type}
+        completionTime={completionTime}
       >
         <Grid container spacing={3} className="h-full">
           <Grid
@@ -55,6 +60,7 @@ const CustomerActivities = ({
       customerId={customerId}
       employeeId={employeeId}
       type={type}
+      completionTime={completionTime}
     >
       <Grid container spacing={3} className="h-full">
         <Grid

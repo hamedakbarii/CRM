@@ -124,6 +124,7 @@ const CustomerActivitiesProvider = ({
       employeeId,
       customerId,
       type,
+      status,
       selectedCustomerActivity,
       pageNumber,
       pageSize,

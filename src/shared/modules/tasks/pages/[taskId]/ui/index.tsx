@@ -74,8 +74,10 @@ const EditTaskPage = () => {
       )}
       {task && (
         <Stack className="relative space-y-10 pb-20">
-          <EditTaskForm task={task} />
-          <Stack className="!flex-row gap-5 h-[700px] max-h-[700px]">
+          <Stack className="pb-20">
+            <EditTaskForm task={task} />
+          </Stack>
+          <Stack className="!flex-col lg:!flex-row gap-25 lg:gap-5 lg:h-[720px]">
             <TaskCommnets
               headerTitle="نظرات"
               headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."

@@ -34,6 +34,8 @@ import {
   OrderTypes,
   OrderTypesLabel,
 } from "@/shared/constants/enums/orderTypes";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { Checkbox, FormControlLabel } from "@mui/material";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -79,6 +81,7 @@ export const Sidebar = () => {
       employees,
       customers,
       taskLabels,
+      showMyTask,
     },
     actions: {
       setCreateDate,
@@ -96,9 +99,11 @@ export const Sidebar = () => {
       setEmployees,
       setCustomers,
       setTaskLabels,
+      setShowMyTask,
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -115,6 +120,8 @@ export const Sidebar = () => {
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
+
+  console.log({ showMyTask });
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
@@ -277,6 +284,14 @@ export const Sidebar = () => {
       <DatePickerUI
         fullWidth
         disabled={isLoading}
+        mode="range"
+        label="بازه تاریخ ایجاد"
+        value={createDateRange}
+        onChange={(v) => setCreateDateRange(v as DayRange)}
+      />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
         mode="single"
         label="تاریخ بروزرسانی"
         value={updateDate}
@@ -289,14 +304,6 @@ export const Sidebar = () => {
         label="بازه تاریخ سررسید"
         value={dueDateRange}
         onChange={(v) => setDueDateRange(v as DayRange)}
-      />
-      <DatePickerUI
-        fullWidth
-        disabled={isLoading}
-        mode="range"
-        label="بازه تاریخ ایجاد"
-        value={createDateRange}
-        onChange={(v) => setCreateDateRange(v as DayRange)}
       />
 
       <AutocompleteUI
@@ -373,6 +380,40 @@ export const Sidebar = () => {
         onChange={setTaskLabels}
         onLoadMore={loadTaskLabelOptions}
       />
+
+      {userInfo && userInfo.employeeId !== null && (
+        <FormControlLabel
+          disabled={isLoading}
+          label="تسک‌های من"
+          control={
+            <Checkbox
+              size="small"
+              checked={showMyTask}
+              onChange={(_, c) => {
+                const employeeId = userInfo.employeeId;
+                if (!employeeId) return;
+
+                if (c) {
+                  setEmployees((prev) => [
+                    ...prev,
+                    {
+                      label: userInfo.name,
+                      value: employeeId,
+                    },
+                  ]);
+                } else {
+                  const newList = employees.filter(
+                    (o) => o.value !== employeeId
+                  );
+                  setEmployees(newList);
+                }
+
+                setShowMyTask(c);
+              }}
+            />
+          }
+        />
+      )}
     </SidebarFilter>
   );
 };

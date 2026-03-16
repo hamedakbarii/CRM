@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianTimes,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { deleteCustomerActivity } from "../../services";
 
 import MuiTable from "@/shared/ui/table/muiTable";
@@ -68,17 +71,45 @@ export const Table = () => {
       key: "employeeFullName",
       dataIndex: "employeeFullName",
       title: "نام کارمند",
+      width: 350,
     },
     {
       key: "type",
       dataIndex: "type",
       title: "نوع فعالیت",
+      width: 120,
       render: (v: ActivityType) => ActivityTypeLabel[v],
+    },
+    {
+      key: "title",
+      dataIndex: "title",
+      title: "عنوان",
+      width: 120,
+      render: (v, r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            setSelectedCustomerActivity(r);
+            setActions((prev) => ({
+              ...prev,
+              edit: true,
+            }));
+            getCustomerActivityById(r.customerActivityId);
+          }}
+          className="hover:underline cursor-pointer"
+        >
+          <PopoverCol title={v} maxLengthValue={50} />
+        </button>
+      ),
     },
     {
       key: "contractSupport",
       dataIndex: "contractSupport",
       title: "قرارداد",
+      width: 250,
       render: (v) =>
         v ? (
           <div className="flex items-center justify-center gap-1.5">
@@ -89,7 +120,7 @@ export const Table = () => {
                   <div className="flex items-center gap-1.5">
                     <span className="font-semibold">بازه قرارداد:</span>
                     <span>{`${ToShamsiDate(v.startDate)} - ${ToShamsiDate(
-                      v.endDate,
+                      v.endDate
                     )}`}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
@@ -110,11 +141,34 @@ export const Table = () => {
         ),
     },
     {
+      key: "completionTime",
+      dataIndex: "completionTime",
+      title: "تاریخ انجام",
+      width: 200,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+    },
+    {
+      key: "completionHour",
+      dataIndex: "completionHour",
+      title: "زمان انجام",
+      width: 200,
+      render: (v) => (v ? toPersianTimes(v) : "-"),
+    },
+    {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-      render: (v) => <PopoverCol title={v} maxLengthValue={35} />,
+      width: 120,
+      render: (v) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            label={v?.length > 0 ? "دارد" : "ندارد"}
+            varriant={v?.length > 0 ? "success" : "error"}
+          />
+        </div>
+      ),
     },
+
     {
       key: "customerActivityId",
       dataIndex: "customerActivityId",

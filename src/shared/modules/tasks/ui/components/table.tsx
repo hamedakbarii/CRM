@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
@@ -8,6 +8,7 @@ import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { useTasksCtx } from "../context/hooks";
 
@@ -23,6 +24,10 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+import {
+  TaskTypesIcons,
+  TaskTypesLabel,
+} from "@/shared/constants/enums/taskType";
 
 export const Table = () => {
   const {
@@ -30,6 +35,7 @@ export const Table = () => {
     handlers: { onNavigate },
   } = useTabCtx();
   const location = useLocation();
+  const navigate = useNavigate();
   const {
     states: { isLoading, tasksList, selectedTask, pageNumber, pageSize },
     actions: { setPageNumber, setPageSize, setSelectedTask },
@@ -70,7 +76,7 @@ export const Table = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-2 !m-0"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -80,11 +86,11 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 120,
+      width: 130,
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -93,10 +99,15 @@ export const Table = () => {
                 title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${v}`,
                 path,
               });
+            } else {
+              navigate(path);
             }
           }}
         >
-          {v}
+          <TooltipUI title={TaskTypesLabel[r.type]}>
+            <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
+          </TooltipUI>
+          <PopoverCol title={v} maxLengthValue={20} className="w-full" />
         </button>
       ),
     },
@@ -148,7 +159,7 @@ export const Table = () => {
       key: "employeeName",
       dataIndex: "employeeName",
       title: "انجام دهنده",
-      width: 120,
+      width: 170,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
@@ -156,15 +167,23 @@ export const Table = () => {
       dataIndex: "customerName",
       title: "مشتری",
       width: 120,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v: string[]) => (
+        <PopoverCol
+          title={v.length > 0 ? v.join("، ") : "-"}
+          maxLengthValue={25}
+        />
+      ),
     },
     {
-      key: "labels",
-      dataIndex: "labels",
+      key: "lables",
+      dataIndex: "lables",
       title: "برچسب",
-      width: 120,
-      render: (v) => (
-        <PopoverCol title={v ? v.join(", ") : "-"} maxLengthValue={25} />
+      width: 150,
+      render: (v: { id: number; name: string }[]) => (
+        <PopoverCol
+          title={v ? v.map((v) => v.name).join(", ") : "-"}
+          maxLengthValue={25}
+        />
       ),
     },
   ];

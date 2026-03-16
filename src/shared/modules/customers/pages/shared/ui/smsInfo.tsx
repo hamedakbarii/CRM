@@ -42,6 +42,22 @@ export const SmsInfo = ({ disabled }: SmsInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
+          name="smsNumberNotification"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="شماره پیامک اطلاع رسانی"
+              onChange={(v) => numberCheck(v, field.onChange)}
+            />
+          )}
+        />
+      </div>
+
+      <div className="!space-y-1">
+        <FormField
+          control={control}
           name="smsUserName"
           errors={errors}
           renderField={(field) => (

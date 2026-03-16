@@ -16,6 +16,7 @@ import { IGetCustomerNotesResponse } from "@/shared/modules/customerNotes/servic
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
+import { BadgeUI } from "@/shared/ui/badgeUI";
 
 export const Table = () => {
   const {
@@ -92,6 +93,20 @@ export const Table = () => {
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
+      ),
+    },
+    {
+      key: "haveFiles",
+      dataIndex: "haveFiles",
+      title: "پیوست",
+      width: 70,
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            label={v ? "دارد" : "ندارد"}
+            varriant={v ? "success" : "inherit"}
+          />
+        </div>
       ),
     },
     {

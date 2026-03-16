@@ -1,7 +1,7 @@
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-// import { useAuthTokenExpirySync } from "@/shared/hooks/useAuthTokenExpirySync";
+import { useAuthTokenExpirySync } from "@/shared/hooks/useAuthTokenExpirySync";
 
 import useRoutesDefinition from "@/app/routes";
 
@@ -13,8 +13,7 @@ const RouteProvider = () => {
 
   const router = createBrowserRouter(routesDefinition[currentRoutes]);
 
-  // TODO: Fix the functionality
-  // useAuthTokenExpirySync({});
+  useAuthTokenExpirySync({});
 
   return <RouterProvider router={router} />;
 };

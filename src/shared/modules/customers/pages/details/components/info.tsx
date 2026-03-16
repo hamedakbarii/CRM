@@ -235,6 +235,13 @@ export const Info = ({ customer }: InfoProps) => {
                 {customer.smsPassword ?? "ثبت نشده"}
               </p>
             </div>
+            <div className="flex items-center gap-x-1.5">
+              <p>قرارداد پشتیبانی:</p>
+              <BadgeUI
+                label={customer.isContractSupport ? "دارد" : "ندارد"}
+                varriant={customer.isContractSupport ? "success" : "error"}
+              />
+            </div>
           </>
         )}
         <div className="flex justify-center items-center gap-x-1.5 col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">

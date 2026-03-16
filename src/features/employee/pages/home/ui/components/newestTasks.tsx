@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
@@ -10,6 +11,7 @@ import toast from "@/shared/ui/toast";
 import { Card } from "@/shared/ui/card";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import MuiTable from "@/shared/ui/table/muiTable";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { IColumn } from "@/shared/ui/table/muiTable";
@@ -19,21 +21,19 @@ import {
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
 import {
-  TaskStatus,
-  TaskStatusColor,
-  TaskStatusLabel,
-} from "@/shared/constants/enums/taskStatus";
-import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
+  TaskTypesIcons,
+  TaskTypesLabel,
+} from "@/shared/constants/enums/taskType";
 
 export const NewestTasks = () => {
+  const navigate = useNavigate();
+
   const {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
 
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
 
   const { isPending: isLoading, onSubmit: getTasksList } =
     useAbortableCall<IGetTasksResponse | null>(
@@ -41,8 +41,8 @@ export const NewestTasks = () => {
         const { data } = await getTasks(
           {
             OrderBy: OrderBy.Newest,
-            PageNumber: pageNumber,
-            PageSize: pageSize,
+            PageNumber: 1,
+            PageSize: 5,
           },
           { signal }
         );
@@ -100,11 +100,11 @@ export const NewestTasks = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 120,
+      width: 130,
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -113,98 +113,28 @@ export const NewestTasks = () => {
                 title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${v}`,
                 path,
               });
+            } else {
+              navigate(path);
             }
           }}
         >
-          {v}
+          <TooltipUI title={TaskTypesLabel[r.type]}>
+            <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
+          </TooltipUI>
+          <PopoverCol title={v} maxLengthValue={20} className="w-full" />
         </button>
-      ),
-    },
-    {
-      key: "taskStatus",
-      dataIndex: "taskStatus",
-      title: "وضعیت",
-      width: 120,
-      render: (v: TaskStatus) => {
-        const backgroundColor = TaskStatusColor[v];
-        if (!backgroundColor)
-          return (
-            <div className="flex items-center justify-center">
-              <p className="size-fit py-1.5 px-4 rounded-sm bg-gray-400">
-                نامشخص
-              </p>
-            </div>
-          );
-
-        return (
-          <div className="flex items-center justify-center">
-            <p
-              className="size-fit py-1.5 px-4 rounded-sm"
-              style={{
-                backgroundColor,
-              }}
-            >
-              {TaskStatusLabel[v]}
-            </p>
-          </div>
-        );
-      },
-    },
-    {
-      key: "priority",
-      dataIndex: "priority",
-      title: "اولویت",
-      render: (v: Priority) => PriorityLabel[v],
-      width: 120,
-    },
-    {
-      key: "creatorName",
-      dataIndex: "creatorName",
-      title: "ایحاد کننده",
-      width: 120,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
-    },
-    {
-      key: "employeeName",
-      dataIndex: "employeeName",
-      title: "انجام دهنده",
-      width: 120,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
-    },
-    {
-      key: "customerName",
-      dataIndex: "customerName",
-      title: "مشتری",
-      width: 120,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
-    },
-    {
-      key: "labels",
-      dataIndex: "labels",
-      title: "برچسب",
-      width: 120,
-      render: (v) => (
-        <PopoverCol title={v ? v.join(", ") : "-"} maxLengthValue={25} />
       ),
     },
   ];
 
   return (
     <Card title="آخرین تسک‌ها" className="w-1/2">
-      <div className="h-11/12">
+      <div className="h-full">
         <MuiTable
           loading={isLoading}
           rowKey="id"
           columns={columns}
           data={tasksList?.list ?? []}
-          pageNumber={tasksList?.pagination.pageNumber}
-          totalPages={tasksList?.pagination.totalPages}
-          totalCount={tasksList?.pagination.totalCount}
-          pageSize={tasksList?.pagination.pageSize}
-          onPaginationLoad={(pn, ps) => {
-            setPageNumber(pn + 1);
-            setPageSize(ps);
-          }}
         />
       </div>
     </Card>

@@ -29,7 +29,6 @@ export const WriteTaskComment = ({
     handleSubmit,
     reset,
     clearErrors,
-    watch,
   } = useForm<IForm>({
     defaultValues: {
       content: content ?? "",
@@ -49,8 +48,6 @@ export const WriteTaskComment = ({
 
     handleReset();
   };
-
-  console.log({ content: watch("content"), errors });
 
   return (
     <form onSubmit={handleSubmit(onSubmition)} className="w-full my-2">

@@ -1,8 +1,10 @@
 import { cn } from "@/shared/lib";
 
+import { useCustomerActivitiesCtx } from "./context/hooks";
 import { CustomerActivitiesProvider } from "./context";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
+
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
@@ -31,9 +33,12 @@ const CustomerActivitiesCustom = ({
       status={status}
     >
       <div className={cn("border border-gray-200 rounded-sm", className)}>
-        <div className="flex items-center gap-2">
-          <h1 className="p-3">{title}</h1>
-          <Actions />
+        <div className="flex justify-between items-center pl-4">
+          <div className="flex items-center gap-2">
+            <h1 className="p-3">{title}</h1>
+            <Actions />
+          </div>
+          <ActivityDetail status={status} />
         </div>
         <hr className="text-gray-300" />
         <div className="p-2 h-5/6">
@@ -41,6 +46,27 @@ const CustomerActivitiesCustom = ({
         </div>
       </div>
     </CustomerActivitiesProvider>
+  );
+};
+
+const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
+  const {
+    states: { customerActivitiesList },
+  } = useCustomerActivitiesCtx();
+
+  if (!customerActivitiesList || status === undefined) return;
+
+  if (status === ActivityStatus.Close)
+    return (
+      <p className="font-semibold">
+        تعداد فعالیت انجام نشده: {customerActivitiesList.extraData.closeCount}
+      </p>
+    );
+
+  return (
+    <p className="font-semibold">
+      تعداد فعالیت انجام شده: {customerActivitiesList.extraData.openCount}
+    </p>
   );
 };
 

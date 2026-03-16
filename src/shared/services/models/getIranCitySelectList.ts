@@ -1,6 +1,10 @@
-import { IPagination } from "@/shared/constants/types";
+import { IPagination, ISelectListParams } from "@/shared/constants/types";
 
-export interface IGetIranCitySelectListResponse {
+interface IGetIranCitySelectListParams extends ISelectListParams {
+  ProvinceId?: number;
+}
+
+interface IGetIranCitySelectListResponse {
   list: IList[];
   pagination: IPagination;
 }
@@ -11,3 +15,5 @@ interface IList {
   provinceId: number;
   provinceName: string;
 }
+
+export { IGetIranCitySelectListParams, IGetIranCitySelectListResponse };

@@ -2,6 +2,7 @@ import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
 import { Priority } from "@/shared/constants/enums/priority";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
+import { TaskTypes } from "@/shared/constants/enums/taskType";
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetTasksParams {
@@ -50,6 +51,7 @@ interface IList {
   creatorName: string;
   isReviewed: boolean;
   isTested: boolean;
+  type: TaskTypes;
 }
 
 export { IGetTasksParams, IGetTasksResponse };

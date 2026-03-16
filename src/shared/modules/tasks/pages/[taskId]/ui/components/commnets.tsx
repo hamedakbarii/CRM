@@ -105,7 +105,7 @@ const TaskCommnets = ({
   }, [inView, comments]);
 
   return (
-    <div ref={ref} className="space-y-6 max-h-full w-1/2">
+    <div ref={ref} className="space-y-6 max-h-full w-full lg:w-2/3">
       <div className="relative space-y-1">
         {headerTitle && (
           <p className="text-slate-700 font-semibold pr-2">{headerTitle}</p>
@@ -167,7 +167,7 @@ const TaskCommnets = ({
           <PaginationUI
             className="sticky"
             searchParams={false}
-            onChange={(pn, ps) => getComments({ pn, ps })}
+            onChange={(pn, ps) => getComments({ pn: pn + 1, ps })}
             pagination={comments?.pagination}
           />
         </div>

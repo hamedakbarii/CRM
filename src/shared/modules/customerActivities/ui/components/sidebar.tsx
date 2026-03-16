@@ -16,6 +16,8 @@ import {
   ActivityStatus,
   ActivityStatusLabel,
 } from "@/shared/constants/enums/activityStatus";
+import { DatePickerUI } from "@/shared/ui/datePicker";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 const activityTypeOptions = Object.entries(ActivityType)
   .filter(([, v]) => typeof v === "number")
@@ -33,8 +35,19 @@ const activityStatusOptions = Object.entries(ActivityStatus)
 
 export const Sidebar = () => {
   const {
-    states: { isLoading, customer, activityType, activityStatus },
-    actions: { setCustomer, setActivityType, setActivityStatus },
+    states: {
+      isLoading,
+      customer,
+      activityType,
+      activityStatus,
+      activityCompletionTime,
+    },
+    actions: {
+      setCustomer,
+      setActivityType,
+      setActivityStatus,
+      setActivityCompletionTime,
+    },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
 
@@ -99,6 +112,14 @@ export const Sidebar = () => {
           activityStatusOptions.find((o) => o.value === activityStatus) || null
         }
         onChange={(o) => setActivityStatus(o ? o.value : null)}
+      />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        label="تاریخ انجام"
+        mode="single"
+        value={activityCompletionTime}
+        onChange={(v) => setActivityCompletionTime(v as DayValue)}
       />
     </SidebarFilter>
   );

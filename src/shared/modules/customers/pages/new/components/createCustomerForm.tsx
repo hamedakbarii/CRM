@@ -98,6 +98,16 @@ export const CreateCustomerForm = () => {
       nationalId: null,
       registrationNumber: null,
       files: null,
+      smsNumberNotification: null,
+      dorsandeskUserName: null,
+      dorsandeskPassword: null,
+      anydeskUserName: null,
+      anydeskPassword: null,
+      ipServer: null,
+      serverAdministratorUserName: null,
+      serverAdministratorPassword: null,
+      website: null,
+      payments: null,
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -185,6 +195,28 @@ export const CreateCustomerForm = () => {
               }))
             : undefined,
           password: values.password,
+          smsNumberNotification: values.smsNumberNotification ?? undefined,
+          dorsandeskUserName: values.dorsandeskUserName ?? undefined,
+          dorsandeskPassword: values.dorsandeskPassword ?? undefined,
+          anydeskUserName: values.anydeskUserName ?? undefined,
+          anydeskPassword: values.anydeskPassword ?? undefined,
+          ipServer: values.ipServer ?? undefined,
+          serverAdministratorUserName:
+            values.serverAdministratorUserName ?? undefined,
+          serverAdministratorPassword:
+            values.serverAdministratorPassword ?? undefined,
+          website: values.website ?? undefined,
+          payments: values.payments
+            ? values.payments.length > 0
+              ? values.payments.map((p) => ({
+                  psbName: p.psbName ?? undefined,
+                  description: p.description ?? undefined,
+                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                  terminalNumber: p.terminalNumber ?? undefined,
+                  paymentMethod: p.paymentMethod,
+                }))
+              : undefined
+            : undefined,
         },
         {
           signal,

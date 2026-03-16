@@ -1,9 +1,11 @@
+import { useMemo } from "react";
 import { Stack } from "@mui/material";
 
-import { IGetTaskResponse } from "../../../../services/models/getTask";
-import { useMemo } from "react";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+
+import { PopoverCol } from "@/shared/ui/popoverCol";
+
+import { IGetTaskResponse } from "../../../../services/models/getTask";
 
 type IHistory = IGetTaskResponse["taskHistories"][number];
 interface INormalizedHistory extends Omit<IHistory, "text"> {
@@ -13,6 +15,9 @@ interface INormalizedHistory extends Omit<IHistory, "text"> {
 interface TaskHistoryProps {
   histories: IHistory[];
 }
+
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 const TaskHistory = ({ histories }: TaskHistoryProps) => {
   const normalizedHistory = useMemo(() => {
@@ -29,7 +34,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
   }, [histories]);
 
   return (
-    <Stack className="space-y-4 w-1/2 max-h-full">
+    <Stack className="space-y-4 w-full lg:w-1/3 max-h-[720px] lg:max-h-full">
       <div className="relative space-y-1">
         <p className="text-slate-700 font-semibold pr-2">تاریخچه تغییرات</p>
         <p className="text-sm text-gray-400 pr-2">
@@ -43,24 +48,24 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
               <div className="flex flex-col md:flex-row gap-3">
                 <div className="group bg-gray-100 p-4 space-y-2 rounded-sm w-full">
                   <div className="flex flex-col sm:flex-row justify-between items-center">
-                    <div className="flex flex-col sm:flex-row gap-3">
-                      {/* TODO: Uncomment when user picture is added in response */}
-                      {/* <div className="relative size-10">
-                   <img
-                     src={
-                       item.comment.picture
-                         ? BASE_URL + item.comment.picture
-                         : "/images/noProfile.png"
-                     }
-                     alt={item.comment.name}
-                   />
-                 </div> */}
+                    <div className="flex items-center gap-1.5 text-sm">
+                      <p>انجام شده توسط:</p>
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                        <div className="relative size-8 rounded-full overflow-hidden">
+                          <img
+                            src={
+                              h.employee.picture
+                                ? BASE_URL + h.employee.picture
+                                : "/images/noProfile.png"
+                            }
+                            alt={h.employee.fullname}
+                          />
+                        </div>
 
-                      {/* TODO: Uncomment when userInfo is added in response */}
-                      {/* <div className="!space-y-1">
-                   <p>{item.comment.name}</p>
-                   <small>{item.comment.email}</small>
-                 </div> */}
+                        <div className="!space-y-1">
+                          <p>{h.employee.fullname}</p>
+                        </div>
+                      </div>
                     </div>
                     <p className="text-sm text-gray-600">
                       {ToShamsiDate(h.createDate, "date-time")}
@@ -70,7 +75,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
                   <div className="!space-y-1">
                     <PopoverCol
                       title={h.text}
-                      maxLengthValue={100}
+                      maxLengthValue={50}
                       dangerouslySetInnerHTML={{
                         __html: h.text,
                       }}

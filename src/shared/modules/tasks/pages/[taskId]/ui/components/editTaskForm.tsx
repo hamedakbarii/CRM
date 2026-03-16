@@ -387,7 +387,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           />
         </div>
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
         <div className="!space-y-1 w-full xl:max-w-2xs">
           <FormField
             control={control}
@@ -492,7 +492,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1 w-full xl:max-w-2xs">
+        <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
           <FormField
             control={control}
             name="customers"
@@ -511,7 +511,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1 w-full xl:max-w-2xs">
+      </div>
+      <div className="space-y-2 h-[400px]">
+        <p className="font-semibold">توضیحات:</p>
+        <div className="space-y-2 w-full h-11/12">
+          <FormField
+            control={control}
+            name="description"
+            errors={errors}
+            renderField={(field) => (
+              <RichTextEditor {...field} disabled={isPending} />
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="flex flex-col md:flex-row md:items-center gap-3">
+        <div className="!space-y-1 max-w-2xs">
           <FormField
             control={control}
             name="dueDate"
@@ -528,22 +544,46 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             )}
           />
         </div>
-      </div>
-      <div className="space-y-2 h-[500px]">
-        <p className="font-semibold">توضیحات:</p>
-        <div className="space-y-2 w-full h-11/12">
+        <div className="!space-y-1 flex items-center">
           <FormField
             control={control}
-            name="description"
+            name="isTested"
             errors={errors}
             renderField={(field) => (
-              <RichTextEditor {...field} disabled={isPending} />
+              <FormControlLabel
+                disabled={isPending}
+                label="تست شده"
+                control={
+                  <Checkbox
+                    {...field}
+                    size="small"
+                    checked={field.value}
+                    onChange={(_, c) => field.onChange(c)}
+                  />
+                }
+              />
+            )}
+          />
+          <FormField
+            control={control}
+            name="isReviewed"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                label="نیاز به بررسی"
+                control={
+                  <Checkbox
+                    {...field}
+                    checked={field.value}
+                    size="small"
+                    onChange={(_, c) => field.onChange(c)}
+                  />
+                }
+              />
             )}
           />
         </div>
-      </div>
-
-      <div className="flex items-center gap-3">
         <div className="space-y-1 flex items-center gap-2">
           <p className="font-semibold">پیوست:</p>
           <FormField
@@ -642,50 +682,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             )}
           />
         </div>
-
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="isTested"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="تست شده"
-                control={
-                  <Checkbox
-                    {...field}
-                    size="small"
-                    checked={field.value}
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-          <FormField
-            control={control}
-            name="isReviewed"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="نیاز به بررسی"
-                control={
-                  <Checkbox
-                    {...field}
-                    checked={field.value}
-                    size="small"
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-        </div>
       </div>
 
-      <div className="fixed bottom-0 left-0 z-20 bg-white w-[calc(100%-60px)] flex justify-center">
+      <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 bg-white w-[calc(100%-80px)] flex justify-center">
         <SubmitButtons
           loading={isPending}
           disabled={isPending}

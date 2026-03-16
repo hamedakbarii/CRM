@@ -42,6 +42,7 @@ interface IStates {
   employees: IAutoCompleteUIOptions<string, number>[];
   customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
   taskLabels: IAutoCompleteUIOptions<string, number>[];
+  showMyTask: boolean;
 }
 interface IActions {
   setTask: Dispatch<SetStateAction<IGetTaskResponse | null>>;
@@ -79,6 +80,7 @@ interface IActions {
   setTaskLabels: Dispatch<
     SetStateAction<IAutoCompleteUIOptions<string, number>[]>
   >;
+  setShowMyTask: Dispatch<SetStateAction<boolean>>;
 }
 interface IHandlers {
   getTasksList: (values: { reset?: boolean }) => void;
@@ -102,6 +104,7 @@ interface ITaskParams {
   employees: IAutoCompleteUIOptions<string, number>[];
   customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
   taskLabels: IAutoCompleteUIOptions<string, number>[];
+  showMyTask: boolean;
   pageNumber: number;
   pageSize: number;
 }
