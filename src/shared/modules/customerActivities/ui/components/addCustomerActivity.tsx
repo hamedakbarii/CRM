@@ -166,7 +166,7 @@ export const AddCustomerActivity = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.completionTime || !values.reminderHour) return;
+      if (!values.completionTime) return;
 
       const completionDateObj = values.completionTime;
       const reminderDateObj = values.reminderHour;

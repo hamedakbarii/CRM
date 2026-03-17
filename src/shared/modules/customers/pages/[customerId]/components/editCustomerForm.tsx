@@ -11,7 +11,7 @@ import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import toast from "@/shared/ui/toast";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { TabUI } from "@/shared/ui/tabUI";
+import { TabUI } from "@/shared/ui/tab";
 
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
@@ -20,7 +20,7 @@ import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
 
 import { AddCustomerSchema } from "../../shared/schema";
-import { ITabChildren } from "@/shared/ui/tabUI";
+import { ITabChildren } from "@/shared/ui/tab";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";

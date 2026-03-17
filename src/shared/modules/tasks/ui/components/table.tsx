@@ -29,6 +29,27 @@ import {
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
 
+const copyText = async (text: string) => {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const textArea = document.createElement("textarea");
+      textArea.value = text;
+      textArea.style.position = "fixed";
+      textArea.style.left = "-9999px";
+      document.body.appendChild(textArea);
+      textArea.focus();
+      textArea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textArea);
+    }
+    toast.success("اطلاعات تسک کپی شد");
+  } catch {
+    toast.error("کپی اطلاعات با خطا مواجه شد");
+  }
+};
+
 export const Table = () => {
   const {
     states: { tabItems },
@@ -58,9 +79,11 @@ export const Table = () => {
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\n لینک تسک: ${window.location.href}/${task.id}`;
 
-    navigator.clipboard.writeText(text);
+    // TODO: When Production is on https UnComment below and remove the copy text
+    // navigator.clipboard.writeText(text);
 
-    toast.success("اطلاعات تسک کپی شد");
+    // toast.success("اطلاعات تسک کپی شد");
+    copyText(text);
   };
 
   useEffect(() => {

@@ -100,15 +100,23 @@ export const Info = ({ customer }: InfoProps) => {
         </div>
         <div className="flex items-center gap-x-1.5">
           <p>نام راهبر:</p>
-          <p className="font-semibold">{customer.guideName ?? "ثبت نشده"}</p>
+          <PopoverCol
+            title={customer.guideName ?? "ثبت نشده"}
+            className="font-semibold"
+            maxLengthValue={30}
+          />
         </div>
         <div className="flex items-center gap-x-1.5">
           <p>تلفن راهبر:</p>
-          <p className="font-semibold">
-            {customer.guidePhone
-              ? toPersianDigits(customer.guidePhone)
-              : "ثبت نشده"}
-          </p>
+          <PopoverCol
+            title={
+              customer.guidePhone
+                ? toPersianDigits(customer.guidePhone)
+                : "ثبت نشده"
+            }
+            className="font-semibold"
+            maxLengthValue={30}
+          />
         </div>
         <div className="flex items-center gap-x-1.5">
           <p>تاریخ خرید نرم افزار:</p>

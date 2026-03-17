@@ -22,8 +22,8 @@ interface IGetCustomerActivityResponse {
   title: string;
   completionTime: string;
   completionHour: string;
-  reminderDate: string;
-  reminderHour: string;
+  reminderDate: string | null;
+  reminderHour: string | null;
   priorityLevel: ActivityPriorityLevel;
   activityStatus: ActivityStatus;
 }

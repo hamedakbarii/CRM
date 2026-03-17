@@ -117,8 +117,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                 </div>
                 {/* TODO: Uncomment when createAt added in response */}
                 <p className="text-gray-600">
-                  {ToShamsiDate(new Date(), "date-time")}
-                  {/* {ToShamsiDate(item.createAt, "date-time")} */}
+                  {ToShamsiDate(item.createDate, "date-time")}
                 </p>
               </div>
 

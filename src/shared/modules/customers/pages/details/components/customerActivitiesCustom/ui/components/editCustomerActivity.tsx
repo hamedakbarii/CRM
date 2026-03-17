@@ -105,10 +105,10 @@ export const EditCustomerActivity = ({
       completionTime: customerActivity
         ? convertISOToDayValue(customerActivity.completionTime)
         : null,
-      reminderHour: customerActivity
+      reminderHour: customerActivity?.reminderHour
         ? moment(customerActivity.reminderHour, "HH:mm")
         : null,
-      reminderDate: customerActivity
+      reminderDate: customerActivity?.reminderDate
         ? convertISOToDayValue(customerActivity.reminderDate)
         : null,
       activityType: customerActivity?.type ?? ActivityType.Call,

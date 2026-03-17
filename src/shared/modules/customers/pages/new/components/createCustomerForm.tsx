@@ -9,7 +9,7 @@ import { createCustomer } from "../../../services";
 
 import toast from "@/shared/ui/toast";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { TabUI } from "@/shared/ui/tabUI";
+import { TabUI } from "@/shared/ui/tab";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { BaseInfo } from "../../shared/ui/baseInfo";
@@ -19,7 +19,7 @@ import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
 
 import { AddCustomerSchema } from "../../shared/schema";
-import { ITabChildren } from "@/shared/ui/tabUI";
+import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 

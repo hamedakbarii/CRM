@@ -48,7 +48,7 @@ type ILoadMoreParams = {
 };
 
 const BASE_URL =
-  import.meta.env.VITE_PUBLIC_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export interface ICustomAutoCompleteProps<TApi, TOption>
   extends BaseTextFieldProps,
@@ -288,7 +288,7 @@ export const AutocompleteUI = <
               )}
             >
               {option.picture && (
-                <div className="relative size-10 rounded-full">
+                <div className="relative size-10 rounded-full overflow-hidden">
                   <img
                     src={BASE_URL + option.picture}
                     alt={option.label}

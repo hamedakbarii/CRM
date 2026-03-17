@@ -1,6 +1,8 @@
 import { ReactNode } from "react";
 import { Tabs, Tab, TabsProps, TabProps } from "@mui/material";
 
+import "./styles/index.css";
+
 export interface ITabChildren<L extends string | ReactNode, V>
   extends TabProps {
   label: L;
@@ -30,7 +32,18 @@ export const TabUI = <L extends ReactNode, V>({
           backgroundColor: "#3b82f6",
           color: "#fff",
         },
+        ".material-ui-rtl-nxkknc.Mui-selected": {
+          borderRadius: "10px",
+          backgroundColor: "#3b82f6",
+          color: "#fff",
+        },
         ".material-ui-rtl-j16lzr-MuiButtonBase-root-MuiTab-root": {
+          borderRadius: "10px",
+          background: "#b7cff6",
+          color: "#fff",
+          margin: "0 2px",
+        },
+        ".material-ui-rtl-nxkknc": {
           borderRadius: "10px",
           background: "#b7cff6",
           color: "#fff",

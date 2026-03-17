@@ -71,8 +71,8 @@ export const Table = () => {
       title: "نام مشتری",
     },
     {
-      key: "createdAt",
-      dataIndex: "createdAt",
+      key: "createDate",
+      dataIndex: "createDate",
       title: "تاریخ ایجاد",
       render: (v) => ToShamsiDate(v),
     },

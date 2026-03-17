@@ -30,13 +30,14 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { cn } from "@/shared/lib";
 
 import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
 import Shortcuts from "./components/shortcuts";
-import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { Searchbar } from "./components/searchbar";
 
 import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "@/app/providers/tabProvider/types";
@@ -214,6 +215,8 @@ function AdminLayout() {
           >
             پنل کارمند / {userInfo?.name}
           </Typography>
+
+          <Searchbar />
 
           <Stack className="flex !flex-row items-center gap-2">
             <Shortcuts />

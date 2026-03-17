@@ -1,9 +1,11 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useEffectEvent, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomer, getCustomers } from "../../services";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 
-import { ICtxValue } from "./interface";
+import { ICtxValue, ICustomerParams } from "./interface";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
 import { IGetCustomerResponse } from "../../services/models/getCustomer";
 import { AccountType } from "@/shared/constants/enums/accountType";
@@ -21,10 +23,19 @@ import {
   IDepartmentTypesLabel,
 } from "@/shared/constants/enums/departmentTypes";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
+import { localStoragesName } from "@/shared/constants/enums";
+import { setSearchTerm } from "@/app/store/data";
+import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
 
 const CustomersContext = createContext<ICtxValue | null>(null);
 
 const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
+  const storedParams = localStorageUtils.getItem(
+    localStoragesName.customerParamsKey
+  ) as ICustomerParams | undefined;
+  const { searchTerm } = useAppSelector((s) => s.data);
+  const dispatch = useAppDispatch();
+
   const [customersList, setCustomersList] =
     useState<IGetCustomersResponse | null>(null);
   const [customer, setCustomer] = useState<IGetCustomerResponse | null>(null);
@@ -34,35 +45,45 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   // TODO: Refactor use the useReducer hook for better DX
-  const [name, setName] = useState("");
-  const [accountType, setAccountType] = useState<AccountType | null>(null);
-  const [centerType, setCenterType] = useState<CenterTypes | null>(null);
+  const [name, setName] = useState(storedParams?.name ?? "");
+  const [accountType, setAccountType] = useState<AccountType | null>(
+    storedParams?.accountType ?? null
+  );
+  const [centerType, setCenterType] = useState<CenterTypes | null>(
+    storedParams?.centerType ?? null
+  );
   const [iranCity, setIranCity] = useState<IAutoCompleteUIOptions<
     string,
     number
-  > | null>(null);
-  const [guideName, setGuideName] = useState("");
+  > | null>(storedParams?.iranCity ?? null);
+  const [guideName, setGuideName] = useState(storedParams?.guideName ?? "");
   const [softwareStatus, setSoftwareStatus] = useState<SoftwareStatus | null>(
-    null
+    storedParams?.softwareStatus ?? null
   );
-  const [serviceType, setServiceType] = useState<ServiceTypes | null>(null);
-  const [serverType, setServerType] = useState<ServerTypes | null>(null);
-  const [uniqueId, setUniqueId] = useState("");
-  const [status, setStatus] = useState<Status | null>(null);
+  const [serviceType, setServiceType] = useState<ServiceTypes | null>(
+    storedParams?.serviceType ?? null
+  );
+  const [serverType, setServerType] = useState<ServerTypes | null>(
+    storedParams?.serverType ?? null
+  );
+  const [uniqueId, setUniqueId] = useState(storedParams?.uniqueId ?? "");
+  const [status, setStatus] = useState<Status | null>(
+    storedParams?.status ?? null
+  );
   const [managementFollowUp, setManagementFollowUp] = useState<Status | null>(
-    null
+    storedParams?.managementFollowUp ?? null
   );
   const [centerDetailsTypes, setCenterDetailsTypes] = useState<
     IAutoCompleteUIOptions<ICenterDetailsTypesLabel, CenterDetailsTypes>[]
-  >([]);
+  >(storedParams?.centerDetailsTypes ?? []);
   const [departmentTypes, setDepartmentTypes] = useState<
     IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]
-  >([]);
+  >(storedParams?.departmentTypes ?? []);
 
   const { isPending: isGetCustomersListLoading, onSubmit: getCustomersList } =
     useAbortableCall(
-      async (values: { reset?: boolean }, { signal }) => {
-        const { reset } = values;
+      async (values: { q?: string | null; reset?: boolean }, { signal }) => {
+        const { q, reset } = values;
 
         if (reset) {
           setName("");
@@ -80,13 +101,27 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
           setDepartmentTypes([]);
           setPageNumber(1);
           setPageSize(25);
+          dispatch(setSearchTerm(""));
+          localStorageUtils.removeItem(localStoragesName.customerParamsKey);
         }
 
         setSelectedCustomer(null);
 
+        let queryValue: string | undefined = undefined;
+
+        if (!reset) {
+          if (q === null) {
+            queryValue = undefined;
+          } else if (q) {
+            queryValue = q;
+          } else if (name) {
+            queryValue = name;
+          }
+        }
+
         const { data } = await getCustomers(
           {
-            Q: !reset ? (name ? name : undefined) : undefined,
+            Q: queryValue,
             AccountType: !reset
               ? accountType !== null
                 ? accountType
@@ -172,6 +207,35 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
     );
 
+  const handlePersistParams = () => {
+    const params = {
+      name,
+      accountType,
+      centerType,
+      iranCity,
+      guideName,
+      softwareStatus,
+      serviceType,
+      serverType,
+      uniqueId,
+      status,
+      managementFollowUp,
+      centerDetailsTypes,
+      departmentTypes,
+    };
+
+    localStorageUtils.setItem(localStoragesName.customerParamsKey, params);
+  };
+
+  const updateName = useEffectEvent((name: string) => {
+    setName(name);
+  });
+
+  useEffect(() => {
+    updateName(searchTerm);
+    getCustomersList({ q: searchTerm ? searchTerm : null });
+  }, [searchTerm]);
+
   const isLoading = isGetCustomersListLoading || isGetCustomerByIdLoading;
 
   const values: ICtxValue = {
@@ -218,6 +282,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     handlers: {
       getCustomersList,
       getCustomerById,
+      handlePersistParams,
     },
   };
 

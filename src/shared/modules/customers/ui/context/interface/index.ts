@@ -17,7 +17,7 @@ import {
   IDepartmentTypesLabel,
 } from "@/shared/constants/enums/departmentTypes";
 
-export interface ICtxValue {
+interface ICtxValue {
   states: IStates;
   actions: IActions;
   handlers: IHandlers;
@@ -85,4 +85,29 @@ interface IActions {
 interface IHandlers {
   getCustomersList: (values: { reset?: boolean }) => void;
   getCustomerById: (id: number) => void;
+  handlePersistParams: () => void;
 }
+
+interface ICustomerParams {
+  name: string;
+  accountType: AccountType | null;
+  centerType: CenterTypes | null;
+  iranCity: IAutoCompleteUIOptions<string, number> | null;
+  guideName: string;
+  softwareStatus: SoftwareStatus | null;
+  serviceType: ServiceTypes | null;
+  serverType: ServerTypes | null;
+  uniqueId: string;
+  status: Status | null;
+  managementFollowUp: Status | null;
+  centerDetailsTypes: IAutoCompleteUIOptions<
+    ICenterDetailsTypesLabel,
+    CenterDetailsTypes
+  >[];
+  departmentTypes: IAutoCompleteUIOptions<
+    IDepartmentTypesLabel,
+    DepartmentTypes
+  >[];
+}
+
+export { ICtxValue, ICustomerParams };

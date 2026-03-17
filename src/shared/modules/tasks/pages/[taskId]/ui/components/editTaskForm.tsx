@@ -527,7 +527,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       </div>
 
       <div className="flex flex-col md:flex-row md:items-center gap-3">
-        <div className="!space-y-1 max-w-2xs">
+        <div className="!space-y-1 w-full max-w-xs">
           <FormField
             control={control}
             name="dueDate"

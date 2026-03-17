@@ -53,6 +53,7 @@ export const userSlice = createSlice({
       localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
       localStorageUtils.removeItem(localStoragesName.taskFieldsKey);
       localStorageUtils.removeItem(localStoragesName.taskParamsKey);
+      localStorageUtils.removeItem(localStoragesName.customerParamsKey);
     },
     setUserRoles: (state, action: PayloadAction<User[]>) => {
       state.userRoles = action.payload;

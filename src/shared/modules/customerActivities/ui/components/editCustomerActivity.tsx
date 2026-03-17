@@ -98,9 +98,9 @@ export const EditCustomerActivity = ({
       completionHour: customerActivity
         ? moment(customerActivity.completionHour, "HH:mm")
         : moment(new Date()),
-      reminderHour: customerActivity
+      reminderHour: customerActivity?.reminderHour
         ? moment(customerActivity.reminderHour, "HH:mm")
-        : moment(new Date()),
+        : null,
       activityType: customerActivity?.type ?? ActivityType.Call,
       supportContract: customerActivity?.contractSupport
         ? {
@@ -111,7 +111,7 @@ export const EditCustomerActivity = ({
       completionTime: customerActivity
         ? convertISOToDayValue(customerActivity.completionTime)
         : null,
-      reminderDate: customerActivity
+      reminderDate: customerActivity?.reminderDate
         ? convertISOToDayValue(customerActivity.reminderDate)
         : null,
       description: customerActivity?.description ?? "",

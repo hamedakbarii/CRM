@@ -59,6 +59,7 @@ const TaskCommnets = ({
       const { data } = await getTaskComments(
         {
           Q: !reset ? (name ? name : undefined) : undefined,
+          TaskId: taskId,
           PageNumber: pn ?? 1,
           PageSize: ps ?? 10,
         },
@@ -156,13 +157,19 @@ const TaskCommnets = ({
       )}
       {comments && !isPending && (
         <div className="relative space-y-4 max-h-[340px] overflow-y-auto">
-          {comments?.list.map((c, index) => (
-            <CommentItem
-              item={c}
-              key={index}
-              revalidateFn={() => getComments({})}
-            />
-          ))}
+          {comments.list?.length > 0 ? (
+            comments.list.map((c, index) => (
+              <CommentItem
+                item={c}
+                key={index}
+                revalidateFn={() => getComments({})}
+              />
+            ))
+          ) : (
+            <div className="flex items-center justify-center min-h-[200px] gap-2 border border-gray-300 rounded-sm">
+              نظری یافت نشد
+            </div>
+          )}
 
           <PaginationUI
             className="sticky"

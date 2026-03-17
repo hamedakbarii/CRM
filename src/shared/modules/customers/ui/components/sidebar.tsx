@@ -129,7 +129,7 @@ export const Sidebar = () => {
       setCenterDetailsTypes,
       setDepartmentTypes,
     },
-    handlers: { getCustomersList },
+    handlers: { getCustomersList, handlePersistParams },
   } = useCustomersCtx();
 
   const [iranCityOptions, setIranCityOptions] = useState<
@@ -163,7 +163,13 @@ export const Sidebar = () => {
   };
 
   return (
-    <SidebarFilter disabled={isLoading} onSearch={() => getCustomersList({})}>
+    <SidebarFilter
+      disabled={isLoading}
+      onSearch={() => {
+        handlePersistParams();
+        getCustomersList({});
+      }}
+    >
       <TextFieldUI
         disabled={isLoading}
         label="نام مشتری"

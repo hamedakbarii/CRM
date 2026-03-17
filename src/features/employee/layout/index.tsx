@@ -47,6 +47,7 @@ import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
+import { Searchbar } from "./components/searchbar";
 
 interface ICachedView {
   path: string;
@@ -234,6 +235,8 @@ function EmployeeLayout() {
           >
             پنل کارمند / {userInfo?.name}
           </Typography>
+
+          <Searchbar />
 
           <Stack className="flex !flex-row items-center gap-2">
             <Shortcuts />
