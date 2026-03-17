@@ -5,7 +5,7 @@ import { AxiosRequestConfig } from "axios";
 import { IGetUserDetailResponse } from "./models/accountServices";
 import { IGetCustomersSelectListResponse } from "./models/customersSelectList";
 import { IGetUsersSelectListResponse } from "./models/usersSelectList";
-import { ISelectListParams } from "../constants/types";
+import { ISelectListParams, ISelectListResponse } from "../constants/types";
 import { IGetProductsSelectListResponse } from "./models/productsSelectList";
 import {
   IGetSupportContractSelectListParams,
@@ -166,6 +166,17 @@ const getCustomerActivitiesDate = async (
   return res.data;
 };
 
+const getGroupSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<ISelectListResponse>>(
+    "V1/CustomerActivity/CompletionTime",
+    { ...config, params }
+  );
+  return res.data;
+};
+
 export {
   getUserDetail,
   getCustomersSelectList,
@@ -179,4 +190,5 @@ export {
   getContractSelectList,
   getIranCitySelectList,
   getCustomerActivitiesDate,
+  getGroupSelectList,
 };

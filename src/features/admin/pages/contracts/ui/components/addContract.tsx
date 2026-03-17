@@ -81,7 +81,12 @@ export const AddContract = ({ onClose }: AddContractProps) => {
             name="name"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="عنوان" />
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                required
+              />
             )}
           />
         </div>
@@ -98,6 +103,7 @@ export const AddContract = ({ onClose }: AddContractProps) => {
                 label="توضیحات"
                 multiline
                 minRows={5}
+                required
                 maxContextLength={MAX_CONTENT_LENGTH}
               />
             )}

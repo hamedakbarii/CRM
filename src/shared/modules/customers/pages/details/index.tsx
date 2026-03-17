@@ -8,6 +8,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 
 import Container from "@/shared/modules/container";
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
+import { cn } from "@/shared/lib";
 
 import CustomerActivitiesCustom from "./components/customerActivitiesCustom/ui";
 import CustomerContactsCustom from "./components/customerContactsCustom/ui";
@@ -105,6 +106,16 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
       <Card title="اطلاعات مشتری">
         <Info customer={customer} />
       </Card>
+      <p
+        className={cn(
+          "p-2 border border-gray-300 rounded-sm text-center text-lg font-semibold",
+          customer.isContractSupport ? "bg-green-600" : "bg-rose-600"
+        )}
+      >
+        {`استحقاق دریافت پشتیبانی: ${
+          customer.isContractSupport ? "دارد" : "ندارد"
+        }`}
+      </p>
       <Card title="وضعیت بهره برداری">
         <SoftwareStatusStage customer={customer} />
       </Card>

@@ -8,6 +8,7 @@ import { editCustomerActivity } from "@/shared/modules/customerActivities/servic
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
+  getGroupSelectList,
   getSupportContractSelectList,
 } from "@/shared/services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
@@ -117,6 +118,13 @@ export const EditCustomerActivity = ({
         value: customerActivity?.contractSupportId ?? 0,
       },
       description: customerActivity?.description ?? "",
+      group:
+        customerActivity?.groupId && customerActivity?.groupName
+          ? {
+              label: customerActivity.groupName,
+              value: customerActivity.groupId,
+            }
+          : null,
     },
     resolver: zodResolver(AddCustomerActivitySchema),
   });
@@ -125,6 +133,9 @@ export const EditCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
   const [employeeOptions, setٍEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [groupOptions, setٍGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -183,6 +194,32 @@ export const EditCustomerActivity = ({
     return data;
   };
 
+  const loadGroupOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getGroupSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.name,
+      value: d.id,
+    }));
+
+    setٍGroupOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
   const handleClose = () => {
     reset();
     onClose();
@@ -190,8 +227,7 @@ export const EditCustomerActivity = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.completionTime || !values.reminderHour || !customerActivity)
-        return;
+      if (!values.completionTime || !customerActivity) return;
 
       const completionDateObj = values.completionTime;
       const reminderDateObj = values.reminderHour;
@@ -218,12 +254,15 @@ export const EditCustomerActivity = ({
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
-          reminderHour: timeToQueryString(values.reminderHour, false),
+          reminderHour: values.reminderHour
+            ? timeToQueryString(values.reminderHour, false)
+            : undefined,
           type: values.activityType,
           contractSupportId: supportContract
             ? supportContract.value
             : undefined,
           description: values.description ?? undefined,
+          groupId: values.group ? values.group.value : undefined,
         },
         {
           signal,
@@ -436,6 +475,22 @@ export const EditCustomerActivity = ({
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="group"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="گروه"
+                selectOption={groupOptions}
+                onLoadMore={loadGroupOptions}
               />
             )}
           />

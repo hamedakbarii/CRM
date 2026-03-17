@@ -5,6 +5,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { getTasks } from "@/shared/modules/tasks/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import toast from "@/shared/ui/toast";
@@ -55,7 +56,7 @@ export const NewestTasks = () => {
       (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
     );
 
-  const handleCopy = (
+  const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     task: IGetTasksResponse["list"][number]
   ) => {
@@ -71,9 +72,9 @@ export const NewestTasks = () => {
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\n لینک تسک: ${window.location.href}/${task.id}`;
 
-    navigator.clipboard.writeText(text);
-
-    toast.success("اطلاعات تسک کپی شد");
+    const { isSuccess } = await copyToClipboard(text);
+    if (isSuccess) toast.success("اطلاعات تسک کپی شد");
+    else toast.error("کپی اطلاعات با خطا مواجه شد");
   };
 
   useEffect(() => {

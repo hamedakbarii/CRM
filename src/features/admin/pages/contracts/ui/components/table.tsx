@@ -36,8 +36,8 @@ export const Table = () => {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-      render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
       width: 250,
+      render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
     },
   ];
 

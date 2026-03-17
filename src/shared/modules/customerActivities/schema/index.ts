@@ -21,8 +21,8 @@ const AddCustomerActivitySchema = z.object({
   priorityLevel: z.enum(ActivityPriorityLevel, "اولویت فعالیت را مشخص کنید"),
   supportContract: z
     .object({
-      label: z.string(),
-      value: z.number(),
+      label: z.string("قرارداد پشتیبانی را انتخاب کنید"),
+      value: z.number("قرارداد پشتیبانی را انتخاب کنید"),
     })
     .optional()
     .nullable(),
@@ -42,6 +42,13 @@ const AddCustomerActivitySchema = z.object({
   reminderDate: z.custom<DayValue>().nullable().optional(),
   reminderHour: z.custom<Moment>().nullable().optional(),
   description: z.string().nullable().optional(),
+  group: z
+    .object({
+      label: z.string("گروه را انتخاب کنید"),
+      value: z.number("گروه را انتخاب کنید"),
+    })
+    .optional()
+    .nullable(),
 });
 
 export { AddCustomerActivitySchema, MAX_CONTENT_LENGTH };

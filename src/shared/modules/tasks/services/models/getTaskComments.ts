@@ -2,7 +2,7 @@ import { IPagination } from "@/shared/constants/types";
 
 interface IGetTaskCommentsParams {
   Q?: string;
-  TaskId?: number;
+  TaskId: number;
   PageNumber?: number;
   PageSize?: number;
 }

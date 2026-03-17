@@ -7,10 +7,12 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
+  getGroupSelectList,
   getSupportContractSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -42,7 +44,6 @@ import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 interface AddCustomerActivityProps {
   employeeId?: number;
@@ -91,6 +92,7 @@ export const AddCustomerActivity = ({
     setValue,
   } = useForm<IForm>({
     defaultValues: {
+      title: "",
       employee: employeeId
         ? { label: "test", value: employeeId }
         : userInfo?.employeeId
@@ -107,7 +109,8 @@ export const AddCustomerActivity = ({
       reminderDate: null,
       reminderHour: null,
       supportContract: undefined,
-      description: "",
+      description: null,
+      group: null,
     },
     resolver: zodResolver(AddCustomerActivitySchema),
   });
@@ -116,6 +119,9 @@ export const AddCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
   const [employeeOptions, setٍEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [groupOptions, setٍGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -169,6 +175,32 @@ export const AddCustomerActivity = ({
 
     setValue("supportContract", newOptions[0]);
     setSupportContractOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const loadGroupOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getGroupSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.name,
+      value: d.id,
+    }));
+
+    setٍGroupOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
@@ -426,6 +458,22 @@ export const AddCustomerActivity = ({
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="group"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="گروه"
+                selectOption={groupOptions}
+                onLoadMore={loadGroupOptions}
               />
             )}
           />

@@ -59,6 +59,10 @@ enum AdminRoutes {
    * برچسب تسک
    */
   TaskLabels = "/task-labels",
+  /**
+   * گروه
+   */
+  Groups = "/groups",
 }
 
 const AdminRoutesLabel = {
@@ -77,6 +81,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.NewTask]: "ایحاد تسک‌",
   [AdminRoutes.EditTask]: "ویرایش تسک‌",
   [AdminRoutes.TaskLabels]: "برچسب تسک",
+  [AdminRoutes.Groups]: "گروه",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];

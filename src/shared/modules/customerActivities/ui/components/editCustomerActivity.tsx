@@ -8,6 +8,7 @@ import { editCustomerActivity } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
+  getGroupSelectList,
   getSupportContractSelectList,
 } from "@/shared/services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
@@ -115,6 +116,13 @@ export const EditCustomerActivity = ({
         ? convertISOToDayValue(customerActivity.reminderDate)
         : null,
       description: customerActivity?.description ?? "",
+      group:
+        customerActivity?.groupId && customerActivity?.groupName
+          ? {
+              label: customerActivity.groupName,
+              value: customerActivity.groupId,
+            }
+          : null,
     },
     resolver: zodResolver(AddCustomerActivitySchema),
   });
@@ -123,6 +131,10 @@ export const EditCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
   const [employeeOptions, setٍEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const [groupOptions, setٍGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -181,6 +193,32 @@ export const EditCustomerActivity = ({
     return data;
   };
 
+  const loadGroupOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getGroupSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.name,
+      value: d.id,
+    }));
+
+    setٍGroupOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
   const handleClose = () => {
     reset();
     onClose();
@@ -222,6 +260,7 @@ export const EditCustomerActivity = ({
             ? supportContract.value
             : undefined,
           description: values.description ?? undefined,
+          groupId: values.group ? values.group.value : undefined,
         },
         {
           signal,
@@ -432,6 +471,22 @@ export const EditCustomerActivity = ({
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="group"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="گروه"
+                selectOption={groupOptions}
+                onLoadMore={loadGroupOptions}
               />
             )}
           />

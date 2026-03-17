@@ -73,3 +73,11 @@ export interface ISelectListParams {
   PageNumber?: number;
   PageSize?: number;
 }
+
+export interface ISelectListResponse {
+  list: {
+    id: number;
+    name: string;
+  }[];
+  pagination: IPagination;
+}

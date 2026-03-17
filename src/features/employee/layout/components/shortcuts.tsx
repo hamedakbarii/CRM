@@ -1,12 +1,5 @@
 import { MouseEvent, useState } from "react";
-import {
-  List,
-  ListItemButton,
-  ListItemText,
-  Menu,
-  MenuItem,
-  Popover,
-} from "@mui/material";
+import { Menu, MenuItem } from "@mui/material";
 import Box from "@mui/material/Box";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
@@ -18,22 +11,9 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { ICONS } from "@/shared/constants/icons";
 import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
-import {
-  TaskTypes,
-  TaskTypesLabel,
-  TaskTypesIcons,
-} from "@/shared/constants/enums/taskType";
-
-const taskTypesOptions = Object.entries(TaskTypes)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: TaskTypesLabel[v as TaskTypes],
-    value: v as TaskTypes,
-    icon: TaskTypesIcons[v as TaskTypes],
-  }));
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 
 const Shortcuts = () => {
   const {
@@ -42,43 +22,50 @@ const Shortcuts = () => {
   } = useTabCtx();
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
-  const [addTasklAnchorEl, setAddTaskAnchorEl] = useState<HTMLLIElement | null>(
-    null
-  );
   const [actions, setActions] = useState({
     addCustomerActivity: false,
   });
   const open = Boolean(anchorEl);
-  const openAddTask = Boolean(addTasklAnchorEl);
 
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
   const handleClose = () => {
-    setAddTaskAnchorEl(null);
     setAnchorEl(null);
   };
 
-  const handleAddTask = (event: React.MouseEvent<HTMLLIElement>) => {
-    setAddTaskAnchorEl(event.currentTarget);
-  };
+  const handleAddTask = () => {
+    const newTabsLength =
+      tabItems.filter((t) => t.path.startsWith(`${EmployeeRoutes.NewTask}?n=`))
+        .length + 1;
 
-  const handleCloseAddTask = () => {
-    setAddTaskAnchorEl(null);
+    const path = `${EmployeeRoutes.NewTask}?n=${newTabsLength}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${EmployeeRoutesLabel[EmployeeRoutes.NewTask]} ${
+          newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+        }`,
+        path,
+      });
+    }
+
+    handleClose();
   };
 
   const handleNavigateToNewCustomer = () => {
     const newTabsLength =
-      tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewCustomer}?n=`))
-        .length + 1;
+      tabItems.filter((t) =>
+        t.path.startsWith(`${EmployeeRoutes.NewCustomer}?n=`)
+      ).length + 1;
 
-    const path = `${AdminRoutes.NewCustomer}?n=${newTabsLength}`;
+    const path = `${EmployeeRoutes.NewCustomer}?n=${newTabsLength}`;
     const exist = tabItems.find((t) => t.path === path);
     if (!exist) {
       onNavigate({
-        title: `${AdminRoutesLabel[AdminRoutes.NewCustomer]} (${toPersianDigits(
-          newTabsLength
-        )})`,
+        title: `${
+          EmployeeRoutesLabel[EmployeeRoutes.NewCustomer]
+        } (${toPersianDigits(newTabsLength)})`,
         path,
       });
     }
@@ -137,43 +124,6 @@ const Shortcuts = () => {
           <ICONS.Activity className="size-5" />
           <p className="text-sm">ایجاد فعالیت</p>
         </MenuItem>
-        <Popover
-          open={openAddTask}
-          anchorEl={addTasklAnchorEl}
-          onClose={handleCloseAddTask}
-          anchorOrigin={{
-            vertical: "bottom",
-            horizontal: "left",
-          }}
-        >
-          <List className="">
-            {taskTypesOptions.map((o) => (
-              <ListItemButton
-                key={o.value}
-                onClick={() => {
-                  const path = `${AdminRoutes.NewTask}?types=${o.value}`;
-                  handleCloseAddTask();
-                  onNavigate({
-                    title: `${AdminRoutesLabel[AdminRoutes.NewTask]} (${
-                      TaskTypesLabel[o.value]
-                    })`,
-                    path,
-                  });
-                  handleClose();
-                }}
-              >
-                <ListItemText
-                  primary={
-                    <div className="flex gap-3">
-                      <span>{o.icon}</span>
-                      <span>{o.label}</span>
-                    </div>
-                  }
-                />
-              </ListItemButton>
-            ))}
-          </List>
-        </Popover>
       </Menu>
 
       {actions.addCustomerActivity && (

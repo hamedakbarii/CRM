@@ -688,7 +688,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         <SubmitButtons
           loading={isPending}
           disabled={isPending}
-          submitLabel="ویرایش"
           cancelLabel="برگشت"
           onCancel={() => navigate("/tasks")}
         />

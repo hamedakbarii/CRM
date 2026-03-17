@@ -75,7 +75,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
                   <div className="!space-y-1">
                     <PopoverCol
                       title={h.text}
-                      maxLengthValue={50}
+                      maxLengthValue={70}
                       dangerouslySetInnerHTML={{
                         __html: h.text,
                       }}

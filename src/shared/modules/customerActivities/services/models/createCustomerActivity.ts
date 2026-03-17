@@ -13,5 +13,6 @@ export interface ICreateCustomerActivityBody {
   activityStatus: ActivityStatus;
   priorityLevel: ActivityPriorityLevel;
   employeeId: number;
+  groupId?: number;
   contractSupportId?: number;
 }

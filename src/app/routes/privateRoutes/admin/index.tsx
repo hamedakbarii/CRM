@@ -19,6 +19,7 @@ import TasksPage from "@/shared/modules/tasks/ui";
 import NewTaskPage from "@/shared/modules/tasks/pages/new/ui";
 import EditTaskPage from "@/shared/modules/tasks/pages/[taskId]/ui";
 import TaskLabelsPage from "@/features/admin/pages/taskLabels/ui";
+import GroupsPage from "@/features/admin/pages/groups/ui";
 
 import { AdminRoutes } from "./types";
 
@@ -61,6 +62,10 @@ const adminRoutes: RouteObject[] = [
       {
         path: AdminRoutes.TaskLabels,
         element: <TaskLabelsPage />,
+      },
+      {
+        path: AdminRoutes.Groups,
+        element: <GroupsPage />,
       },
     ],
   },

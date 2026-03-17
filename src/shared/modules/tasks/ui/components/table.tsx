@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
@@ -29,27 +30,6 @@ import {
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
 
-const copyText = async (text: string) => {
-  try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-    } else {
-      const textArea = document.createElement("textarea");
-      textArea.value = text;
-      textArea.style.position = "fixed";
-      textArea.style.left = "-9999px";
-      document.body.appendChild(textArea);
-      textArea.focus();
-      textArea.select();
-      document.execCommand("copy");
-      document.body.removeChild(textArea);
-    }
-    toast.success("اطلاعات تسک کپی شد");
-  } catch {
-    toast.error("کپی اطلاعات با خطا مواجه شد");
-  }
-};
-
 export const Table = () => {
   const {
     states: { tabItems },
@@ -63,7 +43,7 @@ export const Table = () => {
     handlers: { getTasksList },
   } = useTasksCtx();
 
-  const handleCopy = (
+  const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
     task: IGetTasksResponse["list"][number]
   ) => {
@@ -79,11 +59,9 @@ export const Table = () => {
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\n لینک تسک: ${window.location.href}/${task.id}`;
 
-    // TODO: When Production is on https UnComment below and remove the copy text
-    // navigator.clipboard.writeText(text);
-
-    // toast.success("اطلاعات تسک کپی شد");
-    copyText(text);
+    const { isSuccess } = await copyToClipboard(text);
+    if (isSuccess) toast.success("اطلاعات تسک کپی شد");
+    else toast.error("کپی اطلاعات با خطا مواجه شد");
   };
 
   useEffect(() => {
@@ -109,7 +87,7 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 130,
+      width: 180,
       render: (v, r) => (
         <button
           type="button"
@@ -130,7 +108,7 @@ export const Table = () => {
           <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
           </TooltipUI>
-          <PopoverCol title={v} maxLengthValue={20} className="w-full" />
+          <PopoverCol title={v} maxLengthValue={30} className="w-full" />
         </button>
       ),
     },

@@ -5,6 +5,7 @@ import { ButtonUI } from "./buttonUI";
 interface SubmitButtonsProps {
   loading?: boolean;
   disabled?: boolean;
+  submitButtonType?: "reset" | "button" | "submit" | undefined;
   submitLabel?: string;
   submitColor?:
     | "primary"
@@ -37,6 +38,7 @@ interface SubmitButtonsProps {
 export const SubmitButtons = ({
   loading,
   disabled,
+  submitButtonType = "submit",
   submitColor = "primary",
   submitLabel = "ثبت",
   submitEndIcon,
@@ -59,7 +61,7 @@ export const SubmitButtons = ({
       <ButtonUI
         loading={loading}
         disabled={disabled}
-        type="submit"
+        type={submitButtonType}
         color={submitColor}
         endIcon={submitEndIcon}
         startIcon={submitStartIcon}

@@ -78,6 +78,3 @@ export interface ICreateCustomerBody {
     paymentMethod: PaymentMethods;
   }[];
 }
-
-// NEW
-// website

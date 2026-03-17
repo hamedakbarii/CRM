@@ -121,8 +121,6 @@ export const Sidebar = () => {
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-  console.log({ showMyTask });
-
   const loadUserOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
