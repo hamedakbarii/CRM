@@ -13,7 +13,6 @@ import { CenterTypes } from "@/shared/constants/enums/centerTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
-import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import {
   CenterDetailsTypes,
@@ -66,9 +65,6 @@ const AddCustomerSchema = z.object({
   deploymentType: z
     .enum(DeploymentTypes, "وضعیت استقرار را تعیین کنید")
     .nullable(),
-  purchaseStatus: z
-    .enum(PurchaseStatus, "وضعیت پردخت را تعیین کنید")
-    .nullable(),
   phones: z.array(z.string()).nullable(),
   centerDetailsType: z
     .array(
@@ -116,13 +112,6 @@ const AddCustomerSchema = z.object({
     .min(1, "وضعیت نرم افزار را تعیین کنید"),
   website: z.string().nullable().optional(),
   smsNumberNotification: z.string().nullable().optional(),
-  dorsandeskUserName: z.string().nullable().optional(),
-  dorsandeskPassword: z.string().nullable().optional(),
-  anydeskUserName: z.string().nullable().optional(),
-  anydeskPassword: z.string().nullable().optional(),
-  ipServer: z.string().nullable().optional(),
-  serverAdministratorUserName: z.string().nullable().optional(),
-  serverAdministratorPassword: z.string().nullable().optional(),
   payments: z
     .array(
       z.object({

@@ -1,28 +1,72 @@
 import { useEffect, useState } from "react";
-import { Stack } from "@mui/material";
 import moment from "jalali-moment";
+import FullCalendar from "@fullcalendar/react";
+import dayGridPlugin from "@fullcalendar/daygrid";
+import interactionPlugin from "@fullcalendar/interaction";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomerActivitiesDate } from "@/shared/services";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+// import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
-import { CalendarUI } from "@/shared/ui/calendar";
-import CustomerActivities from "@/shared/modules/customerActivities/ui";
 import { Card } from "@/shared/ui/card";
+import { CustomerActivityModal } from "./customerActivityModal";
 
-import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { ICONS } from "@/shared/constants/icons";
+import "./styles/calendar.css";
 
-const today = utils("fa").getToday();
-const startYear = today.year;
-const endYear = today.year + 2;
+// const today = utils("fa").getToday();
+
+// function renderEventContent({
+//   event,
+//   state,
+//   setState,
+//   ShowModalEditAndDelete,
+//   EventGroups,
+//   AccountData,
+// }) {
+//   return (
+//     <TooltipUI
+//       title={`${event.title}${
+//         AccountData?.user.Id !== event.extendedProps.SubmitterId
+//           ? ` ( ${event.extendedProps.Submitter} ) `
+//           : null
+//       }`}
+//     >
+//       {/* width: 100%; height: 4px; border-radius: 3px; $
+//       {(props) =>
+//         props.HaveSubmitter
+//           ? `background-image: linear-gradient(to right , ${props.BG},#ffffff 12px,${props.BG} 12px,${props.BG})`
+//           : `background-color: ${props.BG}`
+//       }
+//       ; background-size: 8px 100%; */}
+
+//       <Line
+//         HaveSubmitter={AccountData?.user.Id !== event.extendedProps.SubmitterId}
+//         BG={event.backgroundColor}
+//         onClick={() => {
+//           setState({
+//             ...state,
+//             EADId: event.id,
+//             EADTitle: event.title,
+//             EADStart: BackFormToFrontForm(event.start),
+//             EADEnd: BackFormToFrontForm(event.end),
+//             EADEventGroupId: EventGroups.find(
+//               (item) => item.backgroundColor === event.backgroundColor
+//             )?.Id,
+//             EADDescription: event.extendedProps.description,
+//           });
+//           ShowModalEditAndDelete();
+//         }}
+//       >
+//         <span>-</span>
+//       </Line>
+//     </TooltipUI>
+//   );
+// }
 
 export const Calendar = () => {
-  const { userInfo } = useAppSelector((s) => s.user);
-
   const [highlightedDays, setHighlightedDays] = useState<string[]>([]);
-  const [selectedDay, setSelectedDay] = useState<DayValue>(null);
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
@@ -46,18 +90,6 @@ export const Calendar = () => {
         formattedDates.push(formatted);
       });
 
-      if (formattedDates.length > 0) {
-        const [year, month, day] = formattedDates[0]
-          .split("-")
-          .map((n) => Number(n));
-        const selectedDay = {
-          year,
-          month,
-          day,
-        };
-        setSelectedDay(selectedDay);
-      }
-
       setHighlightedDays(formattedDates);
     },
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
@@ -66,6 +98,8 @@ export const Calendar = () => {
   useEffect(() => {
     getActivitiesDate();
   }, []);
+
+  console.log(highlightedDays);
 
   return (
     <Card title="فعالیت ‌های من" className="size-full">
@@ -76,24 +110,52 @@ export const Calendar = () => {
         </div>
       ) : (
         <>
-          <Stack className="justify-center items-center">
-            <CalendarUI
-              minimumDate={today}
-              selectorStartingYear={startYear}
-              selectorEndingYear={endYear}
-              value={selectedDay}
-              onChange={(v) => setSelectedDay(v)}
-              highLightedDays={highlightedDays}
-            />
-          </Stack>
-          <hr className="my-2 text-gray-200 w-full" />
+          <FullCalendar
+            headerToolbar={{
+              left: "today",
+              center: "prev next title",
+              right: "",
+            }}
+            buttonText={{
+              today: "امروز",
+              month: "ماه",
+              week: "هفته",
+              day: "روز",
+              list: "لیست",
+              next: "بعد",
+              prev: "قبل",
+              prevYear: "سال قبل",
+              nextYear: "سال بعد",
+            }}
+            dateClick={(arg) => {
+              setSelectedDay(arg.dateStr);
+            }}
+            height={"100%"}
+            plugins={[dayGridPlugin, interactionPlugin]}
+            locale={"fa"}
+            // events={state.Events}
+            // eventContent={(props) =>
+            //   renderEventContent({
+            //     ...props,
+            //     ShowModalEditAndDelete,
+            //     state,
+            //     setState,
+            //     EventGroups,
+            //     AccountData,
+            //   })
+            // }
+            firstDay={6}
+            direction="rtl"
+          />
 
-          <Stack className="size-full max-h-56">
-            <CustomerActivities
-              completionTime={selectedDay}
-              employeeId={userInfo?.employeeId ?? undefined}
+          {selectedDay && (
+            <CustomerActivityModal
+              date={selectedDay}
+              onClose={() => {
+                setSelectedDay(null);
+              }}
             />
-          </Stack>
+          )}
         </>
       )}
     </Card>

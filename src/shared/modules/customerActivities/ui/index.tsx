@@ -6,13 +6,12 @@ import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
 import { ActivityType } from "@/shared/constants/enums/activityType";
-import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface CustomerActivitiesProps {
   customerId?: number;
   employeeId?: number;
   type?: ActivityType;
-  completionTime?: DayValue;
+  completionTime?: string;
   withFilter?: boolean;
 }
 

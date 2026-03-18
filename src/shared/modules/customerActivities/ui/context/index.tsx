@@ -10,6 +10,7 @@ import { IGetCustomerActivityResponse } from "../../services/models/getCustomerA
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface CustomerActivitiesProviderProps {
@@ -17,7 +18,7 @@ interface CustomerActivitiesProviderProps {
   employeeId?: number;
   type?: ActivityType;
   status?: ActivityStatus;
-  completionTime?: DayValue;
+  completionTime?: string;
   children: React.ReactNode;
 }
 
@@ -53,7 +54,9 @@ const CustomerActivitiesProvider = ({
     status ?? null
   );
   const [activityCompletionTime, setActivityCompletionTime] =
-    useState<DayValue>(completionTime ?? null);
+    useState<DayValue>(
+      completionTime ? convertISOToDayValue(completionTime) : null
+    );
   const [actions, setActions] = useState({
     add: false,
     edit: false,
@@ -153,7 +156,9 @@ const CustomerActivitiesProvider = ({
     getCustomerActivitiesList({});
   }, [activityCompletionTime]);
   useEffect(() => {
-    updateActivityCompletionTime(completionTime ?? null);
+    updateActivityCompletionTime(
+      completionTime ? convertISOToDayValue(completionTime) : null
+    );
   }, [completionTime]);
 
   const isLoading =

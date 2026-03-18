@@ -5,7 +5,6 @@ import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
 import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { PaymentMethods } from "@/shared/constants/enums/paymentMethods";
-import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
@@ -35,7 +34,6 @@ export interface ICreateCustomerBody {
   serviceType?: ServiceTypes;
   serverType?: ServerTypes;
   deploymentType?: DeploymentTypes;
-  purchaseStatus?: PurchaseStatus;
   phones?: string[];
   centerDetailsType?: {
     centerDetailsType: CenterDetailsTypes;
@@ -59,13 +57,6 @@ export interface ICreateCustomerBody {
     pictureType: number;
   }[];
   smsNumberNotification?: string;
-  dorsandeskUserName?: string;
-  dorsandeskPassword?: string;
-  anydeskUserName?: string;
-  anydeskPassword?: string;
-  ipServer?: string;
-  serverAdministratorUserName?: string;
-  serverAdministratorPassword?: string;
   guideName?: string;
   guidePhone?: string;
   softwareStatus: { softwareStatus: SoftwareStatus }[];

@@ -4,7 +4,6 @@ import { CenterTypes } from "@/shared/constants/enums/centerTypes";
 import { DepartmentTypes } from "@/shared/constants/enums/departmentTypes";
 import { DeploymentTypes } from "@/shared/constants/enums/deploymentTypes";
 import { PaymentMethods } from "@/shared/constants/enums/paymentMethods";
-import { PurchaseStatus } from "@/shared/constants/enums/purchaseStatus";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypes } from "@/shared/constants/enums/serviceTypes";
 import { SoftwareStatus } from "@/shared/constants/enums/softwareStatus";
@@ -32,7 +31,6 @@ interface IGetCustomerResponse {
   serviceType: ServiceTypes | null;
   serverType: ServerTypes | null;
   deploymentType: DeploymentTypes | null;
-  purchaseStatus: PurchaseStatus | null;
   phones: string[] | null;
   centerDetailsType: CenterDetailsTypes[] | null;
   purchaseDate: string | null;
@@ -60,13 +58,6 @@ interface IGetCustomerResponse {
   }[];
   isContractSupport: boolean;
   smsNumberNotification: string | null;
-  dorsandeskUserName: string | null;
-  dorsandeskPassword: string | null;
-  anydeskUserName: string | null;
-  anydeskPassword: string | null;
-  ipServer: string | null;
-  serverAdministratorUserName: string | null;
-  serverAdministratorPassword: string | null;
   website: string | null;
   payments: {
     psbName: string | null;

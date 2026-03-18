@@ -93,7 +93,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           }))
         : null,
       deploymentType: customer?.deploymentType ?? null,
-      purchaseStatus: customer?.purchaseStatus ?? null,
       serverType: customer?.serverType ?? null,
       serviceType: customer?.serviceType ?? null,
       sofwareStatus: customer?.softwareStatus
@@ -142,17 +141,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         : null,
       password: null,
       smsNumberNotification: customer ? customer.smsNumberNotification : null,
-      dorsandeskUserName: customer ? customer.dorsandeskUserName : null,
-      dorsandeskPassword: customer ? customer.dorsandeskPassword : null,
-      anydeskUserName: customer ? customer.anydeskUserName : null,
-      anydeskPassword: customer ? customer.anydeskPassword : null,
-      ipServer: customer ? customer.ipServer : null,
-      serverAdministratorUserName: customer
-        ? customer.serverAdministratorUserName
-        : null,
-      serverAdministratorPassword: customer
-        ? customer.serverAdministratorPassword
-        : null,
       website: customer ? customer.website : null,
       payments: customer?.payments ?? null,
     },
@@ -220,7 +208,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           posDeviceIPAddress: values.posDeviceIPAddress ?? undefined,
           psbCompanyName: values.psbCompanyName ?? undefined,
           purchaseDate,
-          purchaseStatus: values.purchaseStatus ?? undefined,
           serverType: values.serverType ?? undefined,
           serviceType: values.serviceType ?? undefined,
           smsPassword: values.smsPassword ?? undefined,
@@ -251,15 +238,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
             : undefined,
           password: values.password ?? undefined,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
-          dorsandeskUserName: values.dorsandeskUserName ?? undefined,
-          dorsandeskPassword: values.dorsandeskPassword ?? undefined,
-          anydeskUserName: values.anydeskUserName ?? undefined,
-          anydeskPassword: values.anydeskPassword ?? undefined,
-          ipServer: values.ipServer ?? undefined,
-          serverAdministratorUserName:
-            values.serverAdministratorUserName ?? undefined,
-          serverAdministratorPassword:
-            values.serverAdministratorPassword ?? undefined,
           payments: values.payments
             ? values.payments.length > 0
               ? values.payments.map((p) => ({
