@@ -83,7 +83,7 @@ const CustomerDetailsPage = () => {
           customer?.centerName
         }`}
       />
-      <Stack className="h-[calc(100vh-140px)]">
+      <Stack className="h-[calc(100vh-150px)]">
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.Loader className="size-5 animate-spin" />

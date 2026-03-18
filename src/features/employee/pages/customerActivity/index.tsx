@@ -24,7 +24,7 @@ const CustomerActivitiesPage = () => {
         currentRoute={EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities]}
       />
 
-      <Stack className="h-[calc(100vh-140px)]">
+      <Stack className="h-[calc(100vh-150px)]">
         <CustomerActivities
           employeeId={userInfo?.employeeId ?? undefined}
           withFilter

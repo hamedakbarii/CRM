@@ -38,7 +38,7 @@ const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
           container
           spacing={3}
           className={cn(
-            "h-[calc(100vh-140px)]",
+            "h-[calc(100vh-150px)]",
             isModal && "h-[calc(100vh-70px)]"
           )}
         >

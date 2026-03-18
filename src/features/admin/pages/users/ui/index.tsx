@@ -24,7 +24,7 @@ const UsersPage = () => {
       />
 
       <UsersProvider>
-        <Grid container spacing={3} className="h-[calc(100vh-140px)]">
+        <Grid container spacing={3} className="h-[calc(100vh-150px)]">
           <Grid
             size={{
               xs: 12,

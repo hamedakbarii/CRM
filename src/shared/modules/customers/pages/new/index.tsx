@@ -26,7 +26,7 @@ const NewCustomerPage = () => {
         ]}
         currentRoute={AdminRoutesLabel[AdminRoutes.NewCustomer]}
       />
-      <Stack className="h-[calc(100vh-140px)] overflow-y-auto relative">
+      <Stack className="h-[calc(100vh-150px)] overflow-y-auto relative">
         <CreateCustomerForm />
       </Stack>
     </Container>

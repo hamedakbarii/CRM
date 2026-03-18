@@ -26,7 +26,7 @@ const NewTaskPage = () => {
         ]}
         currentRoute={AdminRoutesLabel[AdminRoutes.NewTask]}
       />
-      <Stack className="h-[calc(100vh-140px)]">
+      <Stack className="h-[calc(100vh-150px)]">
         <CreateTaskForm />
       </Stack>
     </Container>

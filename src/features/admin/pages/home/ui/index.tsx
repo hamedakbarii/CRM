@@ -1,9 +1,10 @@
+import { lazy, Suspense } from "react";
 import { Stack } from "@mui/material";
 
 import { Shortcuts } from "./components/shortcuts";
 import { NewestTasks } from "./components/newestTasks";
 import { NewestCustomers } from "./components/newestCustomers";
-import { Calendar } from "./components/calendar";
+const Calendar = lazy(() => import("./components/calendar"));
 
 const AdminHomePage = () => {
   return (
@@ -26,7 +27,9 @@ const AdminHomePage = () => {
         </Stack>
       </Stack>
       <Stack className="space-y-5 xl:w-1/2 border border-gray-300 rounded-sm ">
-        <Calendar />
+        <Suspense fallback={<div>Loading...</div>}>
+          <Calendar />
+        </Suspense>
       </Stack>
     </Stack>
   );

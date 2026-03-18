@@ -2,7 +2,7 @@ import { Grid } from "@mui/material";
 import { LoginSection } from "./components/login";
 import { AnnouncementSection } from "./components/announcement";
 
-export const LoginPage = () => {
+const LoginPage = () => {
   return (
     <Grid className="size-full flex flex-row">
       <Grid className="!w-full md:max-w-lg xl:max-w-2xl h-full">
@@ -14,3 +14,5 @@ export const LoginPage = () => {
     </Grid>
   );
 };
+
+export default LoginPage;

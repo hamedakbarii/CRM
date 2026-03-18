@@ -1,59 +1,129 @@
+import { lazy, Suspense } from "react";
 import { Navigate, RouteObject } from "react-router-dom";
 
 import Error from "@/shared/ui/error";
 
 import { TabProvider } from "@/app/providers/tabProvider";
-import EmployeeLayout from "@/features/employee/layout";
-import EmployeeHomePage from "@/features/employee/pages/home/ui";
-import CustomersPage from "@/shared/modules/customers/ui";
-import CustomerDetailsPage from "@/shared/modules/customers/pages/details";
-import NewCustomerPage from "@/shared/modules/customers/pages/new";
-import EditCustomerPage from "@/shared/modules/customers/pages/[customerId]";
-import TasksPage from "@/shared/modules/tasks/ui";
-import NewTaskPage from "@/shared/modules/tasks/pages/new/ui";
-import EditTaskPage from "@/shared/modules/tasks/pages/[taskId]/ui";
-import CustomerNotesPage from "@/features/employee/pages/customerNotes";
-import CustomerActivitiesPage from "@/features/employee/pages/customerActivity";
-
+const EmployeeLayout = lazy(() => import("@/features/employee/layout"));
+const EmployeeHomePage = lazy(
+  () => import("@/features/employee/pages/home/ui")
+);
+const CustomersPage = lazy(() => import("@/shared/modules/customers/ui"));
+const CustomerDetailsPage = lazy(
+  () => import("@/shared/modules/customers/pages/details")
+);
+const NewCustomerPage = lazy(
+  () => import("@/shared/modules/customers/pages/new")
+);
+const EditCustomerPage = lazy(
+  () => import("@/shared/modules/customers/pages/[customerId]")
+);
+const TasksPage = lazy(() => import("@/shared/modules/tasks/ui"));
+const NewTaskPage = lazy(() => import("@/shared/modules/tasks/pages/new/ui"));
+const EditTaskPage = lazy(
+  () => import("@/shared/modules/tasks/pages/[taskId]/ui")
+);
+const CustomerNotesPage = lazy(
+  () => import("@/features/employee/pages/customerNotes")
+);
+const CustomerActivitiesPage = lazy(
+  () => import("@/features/employee/pages/customerActivity")
+);
 import { EmployeeRoutes } from "./types";
+
+const loadingFallback = <div>Loading...</div>; // Define your fallback UI
 
 const employeeRoutes: RouteObject[] = [
   {
     path: EmployeeRoutes.Home,
     element: (
       <TabProvider>
-        <EmployeeLayout />
+        <Suspense fallback={loadingFallback}>
+          <EmployeeLayout />
+        </Suspense>
       </TabProvider>
     ),
     errorElement: <Error />,
     children: [
-      { path: EmployeeRoutes.Home, element: <EmployeeHomePage /> },
-      { path: EmployeeRoutes.Customers, element: <CustomersPage /> },
+      {
+        path: EmployeeRoutes.Home,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EmployeeHomePage />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.Customers,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomersPage />
+          </Suspense>
+        ),
+      },
       {
         path: EmployeeRoutes.CustomerDetails,
-        element: <CustomerDetailsPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomerDetailsPage />
+          </Suspense>
+        ),
       },
-      { path: EmployeeRoutes.NewCustomer, element: <NewCustomerPage /> },
-      { path: EmployeeRoutes.EditCustomer, element: <EditCustomerPage /> },
+      {
+        path: EmployeeRoutes.NewCustomer,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <NewCustomerPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.EditCustomer,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EditCustomerPage />
+          </Suspense>
+        ),
+      },
       {
         path: EmployeeRoutes.Tasks,
-        element: <TasksPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <TasksPage />
+          </Suspense>
+        ),
       },
       {
         path: EmployeeRoutes.NewTask,
-        element: <NewTaskPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <NewTaskPage />
+          </Suspense>
+        ),
       },
       {
         path: EmployeeRoutes.EditTask,
-        element: <EditTaskPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EditTaskPage />
+          </Suspense>
+        ),
       },
       {
         path: EmployeeRoutes.CustomerNotes,
-        element: <CustomerNotesPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomerNotesPage />
+          </Suspense>
+        ),
       },
       {
         path: EmployeeRoutes.CustomerActivities,
-        element: <CustomerActivitiesPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomerActivitiesPage />
+          </Suspense>
+        ),
       },
     ],
   },

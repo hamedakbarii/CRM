@@ -64,7 +64,7 @@ import "./styles/calendar.css";
 //   );
 // }
 
-export const Calendar = () => {
+const Calendar = () => {
   const [highlightedDays, setHighlightedDays] = useState<string[]>([]);
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
 
@@ -161,3 +161,5 @@ export const Calendar = () => {
     </Card>
   );
 };
+
+export default Calendar;

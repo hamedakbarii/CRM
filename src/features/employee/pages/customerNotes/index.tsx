@@ -23,7 +23,7 @@ const CustomerNotesPage = () => {
         ]}
         currentRoute={EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes]}
       />
-      <Stack className="h-[calc(100vh-140px)]">
+      <Stack className="h-[calc(100vh-150px)]">
         <CustomerNotes
           employeeId={userInfo?.employeeId ?? undefined}
           withFilter

@@ -1,71 +1,185 @@
+import { lazy, Suspense } from "react";
 import { Navigate, RouteObject } from "react-router-dom";
 
 import Error from "@/shared/ui/error";
 
 import { TabProvider } from "@/app/providers/tabProvider";
-import AdminLayout from "@/features/admin/layout";
-import AdminHomePage from "@/features/admin/pages/home/ui";
-import UsersPage from "@/features/admin/pages/users/ui";
-import EmployeesPage from "@/features/admin/pages/employees/ui";
-import CustomersPage from "@/shared/modules/customers/ui";
-import CustomerDetailsPage from "@/shared/modules/customers/pages/details";
-import NewCustomerPage from "@/shared/modules/customers/pages/new";
-import EditCustomerPage from "@/shared/modules/customers/pages/[customerId]";
-import ContractsPage from "@/features/admin/pages/contracts/ui";
-import ProductsPage from "@/features/admin/pages/products/ui";
-import TaskBoardsPage from "@/features/admin/pages/taskBoards/ui";
-import TaskBoardContributersPage from "@/features/admin/pages/taskBoards/pages/contributers/ui";
-import TasksPage from "@/shared/modules/tasks/ui";
-import NewTaskPage from "@/shared/modules/tasks/pages/new/ui";
-import EditTaskPage from "@/shared/modules/tasks/pages/[taskId]/ui";
-import TaskLabelsPage from "@/features/admin/pages/taskLabels/ui";
-import GroupsPage from "@/features/admin/pages/groups/ui";
+
+const AdminLayout = lazy(() => import("@/features/admin/layout"));
+const AdminHomePage = lazy(() => import("@/features/admin/pages/home/ui"));
+const UsersPage = lazy(() => import("@/features/admin/pages/users/ui"));
+const EmployeesPage = lazy(() => import("@/features/admin/pages/employees/ui"));
+const CustomersPage = lazy(() => import("@/shared/modules/customers/ui"));
+const CustomerDetailsPage = lazy(
+  () => import("@/shared/modules/customers/pages/details")
+);
+const NewCustomerPage = lazy(
+  () => import("@/shared/modules/customers/pages/new")
+);
+const EditCustomerPage = lazy(
+  () => import("@/shared/modules/customers/pages/[customerId]")
+);
+const ContractsPage = lazy(() => import("@/features/admin/pages/contracts/ui"));
+const ProductsPage = lazy(() => import("@/features/admin/pages/products/ui"));
+const TaskBoardsPage = lazy(
+  () => import("@/features/admin/pages/taskBoards/ui")
+);
+const TaskBoardContributersPage = lazy(
+  () => import("@/features/admin/pages/taskBoards/pages/contributers/ui")
+);
+const TasksPage = lazy(() => import("@/shared/modules/tasks/ui"));
+const NewTaskPage = lazy(() => import("@/shared/modules/tasks/pages/new/ui"));
+const EditTaskPage = lazy(
+  () => import("@/shared/modules/tasks/pages/[taskId]/ui")
+);
+const TaskLabelsPage = lazy(
+  () => import("@/features/admin/pages/taskLabels/ui")
+);
+const GroupsPage = lazy(() => import("@/features/admin/pages/groups/ui"));
 
 import { AdminRoutes } from "./types";
+
+const loadingFallback = <div>Loading...</div>;
 
 const adminRoutes: RouteObject[] = [
   {
     path: AdminRoutes.Home,
     element: (
       <TabProvider>
-        <AdminLayout />
+        <Suspense fallback={loadingFallback}>
+          <AdminLayout />
+        </Suspense>
       </TabProvider>
     ),
     errorElement: <Error />,
     children: [
-      { path: AdminRoutes.Home, element: <AdminHomePage /> },
-      { path: AdminRoutes.Users, element: <UsersPage /> },
-      { path: AdminRoutes.Employees, element: <EmployeesPage /> },
-      { path: AdminRoutes.Customers, element: <CustomersPage /> },
-      { path: AdminRoutes.CustomerDetails, element: <CustomerDetailsPage /> },
-      { path: AdminRoutes.NewCustomer, element: <NewCustomerPage /> },
-      { path: AdminRoutes.EditCustomer, element: <EditCustomerPage /> },
-      { path: AdminRoutes.Contracts, element: <ContractsPage /> },
-      { path: AdminRoutes.Products, element: <ProductsPage /> },
-      { path: AdminRoutes.TaskBoards, element: <TaskBoardsPage /> },
+      {
+        path: AdminRoutes.Home,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <AdminHomePage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Users,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <UsersPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Employees,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EmployeesPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Customers,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomersPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.CustomerDetails,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomerDetailsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.NewCustomer,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <NewCustomerPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.EditCustomer,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EditCustomerPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Contracts,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ContractsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Products,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ProductsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.TaskBoards,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <TaskBoardsPage />
+          </Suspense>
+        ),
+      },
       {
         path: AdminRoutes.TaskBoardContributers,
-        element: <TaskBoardContributersPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <TaskBoardContributersPage />
+          </Suspense>
+        ),
       },
       {
         path: AdminRoutes.Tasks,
-        element: <TasksPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <TasksPage />
+          </Suspense>
+        ),
       },
       {
         path: AdminRoutes.NewTask,
-        element: <NewTaskPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <NewTaskPage />
+          </Suspense>
+        ),
       },
       {
         path: AdminRoutes.EditTask,
-        element: <EditTaskPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EditTaskPage />
+          </Suspense>
+        ),
       },
       {
         path: AdminRoutes.TaskLabels,
-        element: <TaskLabelsPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <TaskLabelsPage />
+          </Suspense>
+        ),
       },
       {
         path: AdminRoutes.Groups,
-        element: <GroupsPage />,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <GroupsPage />
+          </Suspense>
+        ),
       },
     ],
   },
