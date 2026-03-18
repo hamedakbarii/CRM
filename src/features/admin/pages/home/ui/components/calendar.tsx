@@ -88,7 +88,7 @@ export const Calendar = () => {
           </Stack>
           <hr className="my-2 text-gray-200 w-full" />
 
-          <Stack className="size-full">
+          <Stack className="size-full max-h-56">
             <CustomerActivities
               completionTime={selectedDay}
               employeeId={userInfo?.employeeId ?? undefined}

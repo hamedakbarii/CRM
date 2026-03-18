@@ -33,8 +33,8 @@ interface IGetCustomersResponse {
 
 interface IList {
   customerId: number;
+  displayName: string;
   centerName: string;
-  displayName: string | null;
   accountType: AccountType;
   createDate: string;
   status: boolean;
@@ -49,7 +49,8 @@ interface IList {
   managementFollowUp: boolean;
   purchaseStatus: PurchaseStatus;
   lastSoftwareStatus: SoftwareStatus;
-  guide: string | null;
+  guideName: string | null;
+  guidePhone: string | null;
 }
 
 export { IGetCustomersParams, IGetCustomersResponse };

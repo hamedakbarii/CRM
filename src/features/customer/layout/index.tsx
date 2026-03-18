@@ -241,7 +241,7 @@ function CustomerLayout() {
             <img
               src={"/images/logo-no-bg.png"}
               alt="logo"
-              width={117}
+              width={180}
               className="ml-4"
             />
           </NavLink>

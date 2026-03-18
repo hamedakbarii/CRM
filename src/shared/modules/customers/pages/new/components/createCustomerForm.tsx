@@ -15,7 +15,7 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
 import { ATMInfo } from "../../shared/ui/atmInfo";
-import { SmsInfo } from "../../shared/ui/smsInfo";
+// import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
 
 import { AddCustomerSchema } from "../../shared/schema";
@@ -84,8 +84,6 @@ export const CreateCustomerForm = () => {
       phones: null,
       address: null,
       centerDetailsType: null,
-      guideName: null,
-      guidePhone: null,
       psbCompanyName: null,
       purchaseDate: null,
       smsPassword: null,
@@ -164,8 +162,6 @@ export const CreateCustomerForm = () => {
             ? values.departmentType.map((o) => ({ departmentType: o.value }))
             : undefined,
           deploymentType: values.deploymentType ?? undefined,
-          guideName: values.guideName ?? undefined,
-          guidePhone: values.guidePhone ?? undefined,
           iranCityId: values.city?.value,
           phones: values.phones ?? undefined,
           posDeviceIPAddress: values.posDeviceIPAddress ?? undefined,
@@ -243,8 +239,8 @@ export const CreateCustomerForm = () => {
         return <ProductInfo disabled={isPending} />;
       case TabKind.ATMInfo:
         return <ATMInfo disabled={isPending} />;
-      case TabKind.SmsInfo:
-        return <SmsInfo disabled={isPending} />;
+      // case TabKind.SmsInfo:
+      //   return <SmsInfo disabled={isPending} />;
       case TabKind.UserInfo:
         return <UserInfo disabled={isPending} />;
     }
@@ -269,12 +265,12 @@ export const CreateCustomerForm = () => {
       value: TabKind.ATMInfo,
       disabled: isPending,
     },
-    {
-      key: TabKind.SmsInfo,
-      label: TabKindLabel[TabKind.SmsInfo],
-      value: TabKind.SmsInfo,
-      disabled: isPending,
-    },
+    // {
+    //   key: TabKind.SmsInfo,
+    //   label: TabKindLabel[TabKind.SmsInfo],
+    //   value: TabKind.SmsInfo,
+    //   disabled: isPending,
+    // },
     {
       key: TabKind.UserInfo,
       label: TabKindLabel[TabKind.UserInfo],
@@ -295,7 +291,7 @@ export const CreateCustomerForm = () => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10">
         <TabUI
           tabs={tabs}
           value={tab}
@@ -309,7 +305,7 @@ export const CreateCustomerForm = () => {
 
         {renderContent()}
 
-        <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+        <div className="fixed bottom-0 right-1/2 translate-x-1/2 z-10 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}
             disabled={isPending}

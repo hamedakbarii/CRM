@@ -1,5 +1,5 @@
 import moment from "jalali-moment";
-import { useForm } from "react-hook-form";
+import { useController, useForm } from "react-hook-form";
 import { z } from "zod";
 import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +10,6 @@ import {
   getContractSelectList,
   getProductsSelectList,
 } from "@/shared/services";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -31,8 +30,6 @@ interface AddSupportContractProps {
 }
 
 type IForm = z.infer<typeof AddSupportContractSchema>;
-
-const toady = utils("fa").getToday();
 
 export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
   const {
@@ -59,6 +56,12 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
       description: "",
     },
     resolver: zodResolver(AddSupportContractSchema),
+  });
+  const {
+    field: { value: fromDate },
+  } = useController({
+    control,
+    name: "fromDate",
   });
 
   const [contractOptions, setContractOptions] = useState<
@@ -186,7 +189,6 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                   disabled={isPending}
                   label="تاریخ شروع"
                   mode="single"
-                  minimummDate={toady}
                   required
                 />
               )}
@@ -204,7 +206,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
                   disabled={isPending}
                   label="تاریخ پایان"
                   mode="single"
-                  minimummDate={toady}
+                  minimummDate={fromDate ?? undefined}
                   required
                 />
               )}

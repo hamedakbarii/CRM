@@ -63,7 +63,7 @@ function EmployeeLayout() {
   } = useTabCtx();
 
   const sensors = useSensors(useSensor(PointerSensor));
-  const { userInfo } = useAppSelector((s) => s.user);
+  const { userInfo, userType } = useAppSelector((s) => s.user);
 
   const [cache, setCache] = useState<ICachedView[]>([]);
   const [activeMenu, setActiveMenu] = useState<IBasicMenu | null>(null);
@@ -200,27 +200,12 @@ function EmployeeLayout() {
           boxShadow: "none",
         }}
       >
-        <Toolbar className="flex flex-1 justify-between items-center">
-          {/* <IconButton
-            edge="start"
-            color="inherit"
-            aria-label="open drawer"
-            onClick={() => setShow(!show)}
-            sx={{
-              marginLeft: "0px",
-            }}
-          >
-            {show ? (
-              <ICONS.Close className="rotate-180 scale-125 bg-white" />
-            ) : (
-              <ICONS.Menu className="self-center" />
-            )}
-          </IconButton> */}
+        <Toolbar className="flex flex-1 justify-between items-center py-4">
           <NavLink to={"/"} className="!mr-9">
             <img
               src={"/images/logo-no-bg.png"}
               alt="logo"
-              width={117}
+              width={180}
               className="ml-4"
             />
           </NavLink>
@@ -285,7 +270,6 @@ function EmployeeLayout() {
                                 : "!text-slate-50"
                             }`}
                             draggable={false}
-                            // onClick={() => sessionStorageUtils.removeItem(ACCOUNTING_DOCUMENT_ORIGINAL_LIST_KEY)}
                             onDragStart={(e) => e.preventDefault()}
                           >
                             داشبورد
@@ -338,46 +322,36 @@ function EmployeeLayout() {
       <Stack
         ref={wrapperRef}
         justifyContent={"center"}
-        className="relative align-middle h-[calc(100dvh-94px)] !w-15 mt-23.5 bg-[#343d46] transition-all ease-linear duration-300"
+        className="relative align-middle h-[calc(100dvh-94px)] !w-[60px] mt-[94px] bg-[#343d46] transition-all ease-linear duration-300"
       >
         {menuItems
           .filter((x) => x.show)
-          .map((item, index) => {
-            const { pathname, search } = location;
-            const isActive = item.path
-              ? `${pathname}${search}` === item.path
-              : activeMenu?.id === item.id;
-            return (
-              <TooltipUI
-                title={item.title}
-                placement="left"
-                key={`${item.id}-${index}`}
+          .map((item, index) => (
+            <TooltipUI
+              title={item.title}
+              placement="left"
+              key={`${item.id}-${index}`}
+            >
+              <IconButton
+                className={cn(
+                  "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
+                  activeMenu?.id === item.id && "!bg-primary !text-gray-50"
+                )}
+                size="small"
+                onClick={() => handleMenuClick(item)}
               >
-                <IconButton
-                  className={cn(
-                    "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
-                    isActive && "!bg-primary !text-gray-50"
-                  )}
-                  size="small"
-                  onClick={() => handleMenuClick(item)}
-                >
-                  {item.icon}
-                </IconButton>
-              </TooltipUI>
-            );
-          })}
+                {item.icon}
+              </IconButton>
+            </TooltipUI>
+          ))}
 
         <Stack
           className={cn(
-            "absolute top-0 left-0 bottom-0 z-[100] w-[200px] h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-[200px] origin-right transition-all ease-linear duration-300",
+            "absolute top-0 left-0 bottom-0 z-100 w-50 h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-50 origin-right transition-all ease-linear duration-300",
             activeMenu ? "scale-x-100" : "scale-x-0"
           )}
           spacing={2}
         >
-          {/* <Stack className="items-center">
-              <img src="/logo.png" alt="logo" width={140} className="!my-2" />
-            </Stack> */}
-
           <Stack className="pb-2 border-b-2 border-slate-800">
             <span className="p-1 text-slate-100 text-[0.9rem]">
               {activeMenu?.title}
@@ -404,119 +378,14 @@ function EmployeeLayout() {
           </button>
         </Stack>
       </Stack>
-      {/* 
-        {matches && (
-          <Drawer variant="permanent" open={matches} className=" fixed top-0 bottom-0 right-0 z-[100]">
-            <Toolbar
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                px: [1],
-              }}
-            >
-              {!isMinimize && (
-                <div style={{ display: 'flex', flexGrow: 2, justifyContent: 'center' }}>
-                  <NavLink to={'/'}>
-                    <img src="/logo.png" alt="logo" width={75} className="!my-5" />
-                  </NavLink>
-                </div>
-              )}
-              <IconButton onClick={() => setIsMinimize(prev => !prev)}>
-                {isMinimize ? <MenuIcon sx={{ color: 'white' }} /> : <MenuOpenIcon className="rotate-180" sx={{ color: 'white' }} />}
-              </IconButton>
-            </Toolbar>
-            <Divider />
-
-            <List sx={{ height: '100%', overflowY: 'auto', marginTop: '20px' }}>
-              {menuItems
-                .filter(x => x.show)
-                .map(item =>
-                  isMinimize ? (
-                    <MinimizeMenuItem
-                      key={item.id}
-                      title={item.title}
-                      icon={item.icon}
-                      onClick={() => {
-                        setIsMinimize(false)
-                        setSelectedItem(item.id)
-                      }}
-                    />
-                  ) : (
-                    <BasicMenuItem
-                      key={item.id}
-                      icon={item.icon}
-                      title={item.title}
-                      menuItems={item.submenu!}
-                      beforeNavigate={() => {
-                        setOpen(!open)
-                        setSelectedItem(item.id)
-                        // setIsMinimize(true)
-                      }}
-                      selected={selectedItem === item.id}
-                    />
-                  ),
-                )}
-            </List>
-
-            {!isMinimize && (
-              <span onClick={handleVersionClick} className="p-1 mr-auto ml-auto  text-[0.9rem]">
-                {`نسخه ${process.env.REACT_APP_VERSION}`}
-              </span>
-            )}
-          </Drawer>
-        )}
-        {show && (
-          <Drawer variant="permanent" open={show}>
-            <Toolbar
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'flex-end',
-                px: [1],
-              }}
-            >
-              <div style={{ display: 'flex', flexGrow: 2, justifyContent: 'center' }}>
-                <NavLink to={'/'}>
-                  <img src="/logo.png" alt="logo" width={75} className="!my-5 hidden" />
-                </NavLink>
-              </div>
-              <IconButton onClick={() => setShow(false)}>
-                <MenuOpenIcon className="rotate-180 scale-125 hidden" sx={{ color: 'white' }} />
-              </IconButton>
-            </Toolbar>
-            <Divider />
-
-            <List sx={{ height: '100vh', overflowY: 'auto', marginTop: '20px' }}>
-              {menuItems.map(item => (
-                <BasicMenuItem
-                  icon={item.icon}
-                  title={item.title}
-                  menuItems={item.submenu!}
-                  beforeNavigate={() => {
-                    setOpen(!open)
-                    setShow(false)
-                  }}
-                />
-              ))}
-            </List>
-
-            <span onClick={handleVersionClick} className="p-1 mr-auto ml-auto  text-[0.9rem]">
-              {`نسخه ${process.env.REACT_APP_VERSION}`}
-            </span>
-            <span onClick={handleVersionClick} className="p-1 mr-auto ml-auto  text-[0.9rem]">
-              {`نسخه API: ${appSetting?.apiVersion}`}
-            </span>
-          </Drawer>
-        )} */}
       <Box
         component="main"
         sx={{
           backgroundColor: (theme) =>
             theme.palette.mode === "light" ? "#fff" : theme.palette.grey[900],
           flexGrow: 1,
-          marginTop: "94px",
-          height: "calc(100dvh - 94px)",
+          marginTop: "102px",
+          height: "calc(100dvh - 102px)",
           overflow: "auto",
           position: "relative",
           width: "calc(100% - 60px)",
@@ -525,7 +394,7 @@ function EmployeeLayout() {
       >
         {cache.map(({ path, element }) => (
           <Stack
-            key={`${path}-${location.pathname}`}
+            key={`${userType}-${path}-${location.pathname}`}
             style={{
               display: path === location.pathname ? "flex" : "none",
               height: "100%",

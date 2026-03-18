@@ -1,56 +1,93 @@
-import { useEffect, useEffectEvent, useState } from "react";
+import { useState } from "react";
 
-import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { getCustomersSelectList } from "@/shared/services";
+import { cn } from "@/shared/lib";
+
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-import { setSearchTerm } from "@/app/store/data";
-
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { ICONS } from "@/shared/constants/icons";
 import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
+import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
+
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Searchbar = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
-  const { searchTerm } = useAppSelector((s) => s.data);
-  const dispatch = useAppDispatch();
 
   const [name, setName] = useState("");
+  const [customers, setCustomers] =
+    useState<IGetCustomersSelectListResponse | null>(null);
+  const [showList, setShowList] = useState(false);
 
-  const onSubmit = (e: React.SubmitEvent<HTMLFormElement>) => {
-    e.preventDefault();
-
-    dispatch(setSearchTerm(name));
+  const handleNavigate = (
+    customer: IGetCustomersSelectListResponse["list"][number]
+  ) => {
     onNavigate({
-      title: AdminRoutesLabel[AdminRoutes.Customers],
-      path: AdminRoutes.Customers,
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
+        customer.name
+      }`,
+      path: `${EmployeeRoutes.Customers}/details/${customer.id}`,
     });
   };
 
-  const updateName = useEffectEvent((name) => {
-    setName(name);
-  });
+  const { isPending, onSubmit } = useAbortableCall(
+    async (e: React.SubmitEvent<HTMLFormElement>, { signal }) => {
+      e.preventDefault();
 
-  useEffect(() => {
-    if (!searchTerm) updateName(searchTerm);
-  }, [searchTerm]);
+      if (!name) return;
+
+      const { data } = await getCustomersSelectList(
+        {
+          Q: name,
+          PageNumber: 1,
+          PageSize: 5,
+        },
+        { signal }
+      );
+
+      return data;
+    },
+    (data) => {
+      setCustomers(data);
+      setShowList(true);
+    }
+  );
 
   return (
     <form
       onSubmit={onSubmit}
-      className="hidden sm:flex items-center gap-1.5 bg-gray-100 rounded-sm p-2 w-full max-w-xl"
+      className="relative hidden sm:flex items-center gap-1.5 rounded-sm w-full max-w-xl"
     >
       <TextFieldUI
         fullWidth
-        label="نام مشتری"
+        placeholder="نام مشتری"
         value={name}
-        onChange={setName}
+        onChange={(v) => {
+          if (!v) {
+            setCustomers(null);
+          }
+
+          setName(v);
+        }}
+        onFocus={() => {
+          setShowList(true);
+        }}
+        onBlur={() => {
+          setTimeout(() => setShowList(false), 150);
+        }}
+        InputProps={{
+          className: "bg-gray-50",
+        }}
       />
 
       <ButtonUI
@@ -61,6 +98,53 @@ export const Searchbar = () => {
       >
         جستجو
       </ButtonUI>
+
+      {showList ? (
+        isPending ? (
+          <div className="w-full min-h-44 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2">
+            <ICONS.Loader className="size-5.5 animate-spin" />
+            درحال دریافت لیست مشتری...
+          </div>
+        ) : (
+          customers !== null && (
+            <div
+              className={cn(
+                "w-full max-w-lg min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2",
+                customers.list.length > 0 && "items-start"
+              )}
+            >
+              {customers.list.length > 0 ? (
+                <div className="space-y-5 size-full">
+                  {customers.list.map((c) => (
+                    <button
+                      type="button"
+                      key={c.id}
+                      className="group flex items-center gap-2.5 cursor-pointer"
+                      onClick={() => handleNavigate(c)}
+                    >
+                      <div className="size-10 rounded-full overflow-hidden">
+                        <img
+                          src={BASE_URL + c.picture}
+                          alt={c.name}
+                          className="object-fill"
+                        />
+                      </div>
+                      <PopoverCol
+                        title={c.name}
+                        className="group-hover:underline"
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center">
+                  مشتری با مشخصات وارد شده یافت نشد.
+                </p>
+              )}
+            </div>
+          )
+        )
+      ) : null}
     </form>
   );
 };

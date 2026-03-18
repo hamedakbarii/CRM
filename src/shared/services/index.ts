@@ -17,7 +17,10 @@ import {
   IGetEmployeeSelectListResponse,
 } from "./models/getEmployeeSelectList";
 import { IGetProvinceSelectListResponse } from "./models/getProvinceSelectList";
-import { IGetTaskLabelSelectListResponse } from "./models/getTaskLabelSelectList";
+import {
+  IGetTaskLabelSelectListParams,
+  IGetTaskLabelSelectListResponse,
+} from "./models/getTaskLabelSelectList";
 import { IGetContractSelectListResponse } from "./models/getContractSelectList";
 import {
   IGetIranCitySelectListParams,
@@ -123,7 +126,7 @@ const getProvinceSelectList = async (
 };
 
 const getTaskLabelSelectList = async (
-  params: ISelectListParams,
+  params: IGetTaskLabelSelectListParams,
   config?: AxiosRequestConfig<any>
 ) => {
   const res = await http.get<IResBase<IGetTaskLabelSelectListResponse>>(
@@ -171,7 +174,7 @@ const getGroupSelectList = async (
   config?: AxiosRequestConfig<any>
 ) => {
   const res = await http.get<IResBase<ISelectListResponse>>(
-    "V1/CustomerActivity/CompletionTime",
+    "V1/Group/SelectList",
     { ...config, params }
   );
   return res.data;

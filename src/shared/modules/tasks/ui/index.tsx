@@ -13,7 +13,6 @@ import {
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
 
-// TODO: Move the tasks folder to shared/modules
 const TasksPage = () => {
   return (
     <Container>

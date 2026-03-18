@@ -1,8 +1,7 @@
-import { createContext, useEffect, useEffectEvent, useState } from "react";
+import { createContext, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomer, getCustomers } from "../../services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 import { ICtxValue, ICustomerParams } from "./interface";
@@ -24,8 +23,6 @@ import {
 } from "@/shared/constants/enums/departmentTypes";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { localStoragesName } from "@/shared/constants/enums";
-import { setSearchTerm } from "@/app/store/data";
-import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
 
 const CustomersContext = createContext<ICtxValue | null>(null);
 
@@ -33,8 +30,6 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   const storedParams = localStorageUtils.getItem(
     localStoragesName.customerParamsKey
   ) as ICustomerParams | undefined;
-  const { searchTerm } = useAppSelector((s) => s.data);
-  const dispatch = useAppDispatch();
 
   const [customersList, setCustomersList] =
     useState<IGetCustomersResponse | null>(null);
@@ -101,7 +96,6 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
           setDepartmentTypes([]);
           setPageNumber(1);
           setPageSize(25);
-          dispatch(setSearchTerm(""));
           localStorageUtils.removeItem(localStoragesName.customerParamsKey);
         }
 
@@ -226,15 +220,6 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
 
     localStorageUtils.setItem(localStoragesName.customerParamsKey, params);
   };
-
-  const updateName = useEffectEvent((name: string) => {
-    setName(name);
-  });
-
-  useEffect(() => {
-    updateName(searchTerm);
-    getCustomersList({ q: searchTerm ? searchTerm : null });
-  }, [searchTerm]);
 
   const isLoading = isGetCustomersListLoading || isGetCustomerByIdLoading;
 

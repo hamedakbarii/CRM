@@ -166,7 +166,7 @@ const TaskCommnets = ({
               />
             ))
           ) : (
-            <div className="flex items-center justify-center min-h-[200px] gap-2 border border-gray-300 rounded-sm">
+            <div className="flex items-center justify-center min-h-[260px] gap-2 border border-gray-300 rounded-sm">
               نظری یافت نشد
             </div>
           )}

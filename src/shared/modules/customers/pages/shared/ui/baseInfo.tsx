@@ -14,6 +14,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
 
 import {
   AccountType,
@@ -158,6 +159,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               <FileUploadUI
                 {...field}
                 disabled={disabled}
+                value={field.value ?? null}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
                 fileWrapperClassName="mx-auto w-fit"
@@ -185,6 +187,21 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
+          name="displayName"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="نام خلاصه مرکز"
+              required
+            />
+          )}
+        />
+      </div>
+      <div className="!space-y-1">
+        <FormField
+          control={control}
           name="accountType"
           errors={errors}
           renderField={(field) => (
@@ -198,21 +215,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                 accountTypeOptions.find((o) => o.value === field.value) || null
               }
               onChange={(o) => field.onChange(o ? o.value : AccountType.None)}
-            />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="displayName"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI
-              {...field}
-              disabled={disabled}
-              label="نام خلاصه مرکز"
-              required
             />
           )}
         />
@@ -336,37 +338,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
-          name="guideName"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI {...field} disabled={disabled} label="نام راهبر" />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="guidePhone"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI
-              {...field}
-              disabled={disabled}
-              label="تلفن راهبر"
-              onChange={(v) => numberCheck(v, field.onChange)}
-              slotProps={{
-                htmlInput: {
-                  maxLength: 11,
-                },
-              }}
-              placeholder="...0912"
-            />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
           name="sofwareStatus"
           errors={errors}
           renderField={(field) => (
@@ -427,6 +398,66 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               label="وبسایت"
               onChange={(v) => numberCheck(v, field.onChange)}
               placeholder="https://www. ..."
+            />
+          )}
+        />
+      </div>
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="smsPrivateLineNumber"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="شماره پیامک اختصاصی"
+              onChange={(v) => numberCheck(v, field.onChange)}
+            />
+          )}
+        />
+      </div>
+
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="smsNumberNotification"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="شماره پیامک اطلاع رسانی"
+              onChange={(v) => numberCheck(v, field.onChange)}
+            />
+          )}
+        />
+      </div>
+
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="smsUserName"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="نام کاربری پیامک"
+            />
+          )}
+        />
+      </div>
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="smsPassword"
+          errors={errors}
+          renderField={(field) => (
+            <PasswordFieldUI
+              {...field}
+              disabled={disabled}
+              label="رمز عبور پیامک"
             />
           )}
         />

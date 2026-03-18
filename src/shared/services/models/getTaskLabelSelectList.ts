@@ -1,6 +1,10 @@
-import { IPagination } from "@/shared/constants/types";
+import { IPagination, ISelectListParams } from "@/shared/constants/types";
 
-export interface IGetTaskLabelSelectListResponse {
+interface IGetTaskLabelSelectListParams extends ISelectListParams {
+  TaskBoardId?: number;
+}
+
+interface IGetTaskLabelSelectListResponse {
   list: IList[];
   pagination: IPagination;
 }
@@ -11,3 +15,5 @@ interface IList {
   color: string;
   createDate: string;
 }
+
+export { IGetTaskLabelSelectListParams, IGetTaskLabelSelectListResponse };

@@ -89,6 +89,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     handleSubmit,
     reset,
     clearErrors,
+    getValues,
   } = useForm<IForm>({
     defaultValues: {
       title: task?.title ?? "",
@@ -178,12 +179,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   };
 
   const loadTaskLabelOptions = async (
-    params: ILoadMoreParams,
+    params: ILoadMoreParams & { taskBoardId?: number },
     signal?: AbortSignal
   ) => {
+    const taskBoardId = getValues("taskBoard.value");
     const { data } = await getTaskLabelSelectList(
       {
         Q: params.searchedValue,
+        TaskBoardId: params.taskBoardId ?? taskBoardId ?? undefined,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
@@ -467,6 +470,16 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                 label="بورد تسک"
                 placeholder="Front-End"
                 selectOption={taskBoardOptions}
+                onChange={(o) => {
+                  if (o) {
+                    loadTaskLabelOptions({
+                      PageNumber: 1,
+                      PageSize: 10,
+                      taskBoardId: o.value,
+                    });
+                  }
+                  field.onChange(o);
+                }}
                 onLoadMore={loadTaskBoardOptions}
               />
             )}

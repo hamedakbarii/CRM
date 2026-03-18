@@ -35,7 +35,7 @@ export const Info = ({ customer }: InfoProps) => {
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
 
   return (
-    <div className="flex justify-evenly gap-5 p-2.5">
+    <div className="relative flex justify-evenly gap-5 p-2.5 pb-16">
       <div className="flex justify-center">
         {customer.logo ? (
           <div className="relative size-32 rounded-full overflow-hidden">
@@ -252,21 +252,21 @@ export const Info = ({ customer }: InfoProps) => {
             </div>
           </>
         )}
-        <div className="flex justify-center items-center gap-x-1.5 col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
-          <TooltipUI title={showMore ? "نمایش کمتر" : "نمایش بیشتر"}>
-            <ButtonUI
-              className="!min-w-fit !p-1 !bg-transparent disabled:!bg-gray-300/50 opacity-80 hover:opacity-100 !border !border-gray-300 !shadow-sm !rounded-full"
-              onClick={() => setShowMore((prev) => !prev)}
-            >
-              <ICONS.ChevronDown
-                className={cn(
-                  "size-6 text-gray-500 transition-transform",
-                  showMore && "rotate-180"
-                )}
-              />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
+      </div>
+      <div className="absolute bottom-0 right-1/2 translate-x-1/2 flex justify-center items-center gap-x-1.5 col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
+        <TooltipUI title={showMore ? "نمایش کمتر" : "نمایش بیشتر"}>
+          <ButtonUI
+            className="!min-w-fit !p-1 !bg-transparent disabled:!bg-gray-300/50 opacity-80 hover:opacity-100 !border !border-gray-300 !shadow-sm !rounded-full"
+            onClick={() => setShowMore((prev) => !prev)}
+          >
+            <ICONS.ChevronDown
+              className={cn(
+                "size-6 text-gray-500 transition-transform",
+                showMore && "rotate-180"
+              )}
+            />
+          </ButtonUI>
+        </TooltipUI>
       </div>
     </div>
   );

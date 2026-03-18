@@ -109,7 +109,7 @@ export const Table = () => {
       key: "contractSupport",
       dataIndex: "contractSupport",
       title: "قرارداد",
-      width: 250,
+      width: 200,
       render: (v) =>
         v ? (
           <div className="flex items-center justify-center gap-1.5">

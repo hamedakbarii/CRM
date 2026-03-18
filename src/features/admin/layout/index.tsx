@@ -195,12 +195,12 @@ function AdminLayout() {
           boxShadow: "none",
         }}
       >
-        <Toolbar className="flex flex-1 justify-between items-center">
+        <Toolbar className="flex flex-1 justify-between items-center py-4">
           <NavLink to={"/"} className="!mr-9">
             <img
               src={"/images/logo-no-bg.png"}
               alt="logo"
-              width={117}
+              width={180}
               className="ml-4"
             />
           </NavLink>
@@ -379,8 +379,8 @@ function AdminLayout() {
           backgroundColor: (theme) =>
             theme.palette.mode === "light" ? "#fff" : theme.palette.grey[900],
           flexGrow: 1,
-          marginTop: "94px",
-          height: "calc(100dvh - 94px)",
+          marginTop: "102px",
+          height: "calc(100dvh - 102px)",
           overflow: "auto",
           position: "relative",
           width: "calc(100% - 60px)",

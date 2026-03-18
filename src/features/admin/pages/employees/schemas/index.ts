@@ -18,7 +18,6 @@ const AddEmployeeSchema = z.object({
     .object({
       name: z.string(),
       type: z.string(),
-      preview: z.string(),
       base64: z.string(),
       path: z.string(),
     })

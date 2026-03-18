@@ -33,7 +33,7 @@ export const FileUploadUI = ({
   showFileName = true,
   inputLabel = 'میتونی عکس را مورد نظر را اینجا بندازی یا روی "انتخاب فایل" کلیک کنی',
 }: FileUploadUIProps) => {
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null); // State to hold the preview URL
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
 
   const isValueFile = typeof value !== "string";
 

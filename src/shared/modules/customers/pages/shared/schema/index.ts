@@ -33,7 +33,6 @@ const AddCustomerSchema = z.object({
     .object({
       name: z.string(),
       type: z.string(),
-      preview: z.string(),
       base64: z.string(),
       path: z.string(),
     })
@@ -107,8 +106,6 @@ const AddCustomerSchema = z.object({
       })
     )
     .nullable(),
-  guideName: z.string().nullable().optional(),
-  guidePhone: z.string().nullable().optional(),
   sofwareStatus: z
     .array(
       z.object({

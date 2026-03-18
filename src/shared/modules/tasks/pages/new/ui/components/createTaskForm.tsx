@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createTask } from "../../../../services";
@@ -76,6 +76,9 @@ const CreateTaskForm = () => {
   const storedFields = localStorageUtils.getItem(
     localStoragesName.taskFieldsKey
   ) as ITaskFields | undefined;
+  const navigate = useNavigate();
+  const location = useLocation();
+  const [searchParams] = useSearchParams();
   const {
     states: { tabItems },
     handlers: { onCloseTab },
@@ -86,6 +89,8 @@ const CreateTaskForm = () => {
     handleSubmit,
     reset,
     clearErrors,
+    getValues,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -104,8 +109,6 @@ const CreateTaskForm = () => {
     },
     resolver: zodResolver(AddTaskSchema),
   });
-  const navigate = useNavigate();
-  const location = useLocation();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -147,12 +150,14 @@ const CreateTaskForm = () => {
   };
 
   const loadTaskLabelOptions = async (
-    params: ILoadMoreParams,
+    params: ILoadMoreParams & { taskBoardId?: number },
     signal?: AbortSignal
   ) => {
+    const taskBoardId = getValues("taskBoard.value");
     const { data } = await getTaskLabelSelectList(
       {
         Q: params.searchedValue,
+        TaskBoardId: params.taskBoardId ?? taskBoardId ?? undefined,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
@@ -229,6 +234,15 @@ const CreateTaskForm = () => {
     clearErrors();
   };
 
+  const syncCustomers = () => {
+    const customerId = searchParams.get("customerId");
+    const customerName = searchParams.get("customerName");
+    if (!customerId || !customerName) return;
+
+    const newObj = { label: customerName, value: Number(customerId) };
+    setValue("customers", [newObj]);
+  };
+
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       const date = values.dueDate;
@@ -286,6 +300,10 @@ const CreateTaskForm = () => {
     const exist = Boolean(tabItems.find((t) => t.path === AdminRoutes.NewTask));
     if (!exist) resetForm();
   }, [location.pathname]);
+
+  useEffect(() => {
+    syncCustomers();
+  }, [searchParams]);
 
   return (
     <form
@@ -436,6 +454,16 @@ const CreateTaskForm = () => {
                 label="بورد تسک"
                 placeholder="Front-End"
                 selectOption={taskBoardOptions}
+                onChange={(o) => {
+                  if (o) {
+                    loadTaskLabelOptions({
+                      PageNumber: 1,
+                      PageSize: 10,
+                      taskBoardId: o.value,
+                    });
+                    field.onChange(o);
+                  }
+                }}
                 onLoadMore={loadTaskBoardOptions}
               />
             )}

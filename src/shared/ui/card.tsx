@@ -16,10 +16,17 @@ interface CardProps {
   title: string;
   accordion?: boolean;
   className?: string;
+  actions?: React.ReactNode;
   children: React.ReactNode;
 }
 
-export const Card = ({ title, accordion, className, children }: CardProps) => {
+export const Card = ({
+  title,
+  accordion,
+  className,
+  actions,
+  children,
+}: CardProps) => {
   const [expanded, setExpanded] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
 
@@ -79,9 +86,13 @@ export const Card = ({ title, accordion, className, children }: CardProps) => {
 
   return (
     <div className={cn("border border-gray-200 rounded-sm", className)}>
-      <h1 className="p-3">{title}</h1>
+      <div className="flex justify-between items-center gap-2 pl-4">
+        <h1 className="p-3">{title}</h1>
+
+        {actions}
+      </div>
       <hr className="text-gray-300" />
-      <div className="p-2">{children}</div>
+      <div className="p-2 h-5/6">{children}</div>
     </div>
   );
 };

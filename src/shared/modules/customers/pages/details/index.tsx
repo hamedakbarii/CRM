@@ -29,6 +29,10 @@ import {
   ActivityStatus,
   ActivityStatusLabel,
 } from "@/shared/constants/enums/activityStatus";
+import TasksCustom from "./components/tasksCustom/ui";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 interface CustomerDetailsProps {
   customer: IGetCustomerResponse;
@@ -100,10 +104,36 @@ const CustomerDetailsPage = () => {
 
 const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+
+  const handleEdit = () => {
+    const path = `${AdminRoutes.Customers}/${customer.customerId}`;
+    onNavigate({
+      title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
+        customer.centerName
+      }`,
+      path,
+    });
+  };
 
   return (
-    <Stack className="space-y-5">
-      <Card title="اطلاعات مشتری">
+    <Stack className="space-y-5 pb-10">
+      <Card
+        title="اطلاعات مشتری"
+        actions={
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              type="button"
+              className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+              onClick={handleEdit}
+            >
+              <ICONS.Edit className="size-5 text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+        }
+      >
         <Info customer={customer} />
       </Card>
       <p
@@ -153,15 +183,23 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
           } مشتری`}
           customerId={Number(customer.customerId)}
           status={ActivityStatus.Close}
-          className="w-full lg:w-1/2"
+          className="w-full lg:w-1/2 h-[450px]"
         />
         <CustomerActivitiesCustom
           title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Open]} مشتری`}
           customerId={Number(customer.customerId)}
           status={ActivityStatus.Open}
-          className="w-full lg:w-1/2"
+          className="w-full lg:w-1/2 h-[450px]"
         />
       </Stack>
+
+      <TasksCustom
+        title="تسک‌ها"
+        customer={{
+          id: customer.customerId,
+          name: customer.centerName,
+        }}
+      />
     </Stack>
   );
 };

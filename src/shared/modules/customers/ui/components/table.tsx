@@ -1,19 +1,22 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianDigits,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { toggleCustomer } from "../../services";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import MuiTable from "@/shared/ui/table/muiTable";
 import toast from "@/shared/ui/toast";
 import { ToggleButton } from "@/shared/ui/toggleButton";
+import { BadgeUI } from "@/shared/ui/badgeUI";
 
 import { useCustomersCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
-import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
 import { ICONS } from "@/shared/constants/icons";
 import {
   SoftwareStatus,
@@ -23,6 +26,14 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+import {
+  CenterTypes,
+  CenterTypesLabel,
+} from "@/shared/constants/enums/centerTypes";
+import {
+  ServerTypes,
+  ServerTypesLabel,
+} from "@/shared/constants/enums/serverTypes";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
@@ -83,7 +94,7 @@ export const Table = () => {
     {
       key: "centerName",
       dataIndex: "centerName",
-      title: "نام",
+      title: "نام مرکز",
       width: 180,
       render: (v, r) => (
         <button
@@ -102,32 +113,81 @@ export const Table = () => {
       ),
     },
     {
-      key: "accountType",
-      dataIndex: "accountType",
-      title: "نوع حساب",
+      key: "centerType",
+      dataIndex: "centerType",
+      title: "نوع مرکز",
       width: 80,
-      render: (v: number) => AccountTypeLabel[v],
+      render: (v: CenterTypes) => (v ? CenterTypesLabel[v] : "-"),
     },
     {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      width: 150,
-      render: (v) => ToShamsiDate(v),
+      key: "serverType",
+      dataIndex: "serverType",
+      title: "نوع سرور",
+      width: 80,
+      render: (v: ServerTypes) => (v ? ServerTypesLabel[v] : "-"),
     },
     {
-      key: "softwareStatus",
-      dataIndex: "softwareStatus",
-      title: "وضعیت نرم افزار",
-      width: 180,
-      render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
+      key: "iranCityName",
+      dataIndex: "iranCityName",
+      title: "شهر",
+      width: 80,
+      render: (v) => (v ? v : "-"),
+    },
+    {
+      key: "guideName",
+      dataIndex: "guideName",
+      title: "نام راهبر",
+      width: 80,
+      render: (v) => (v ? v : "-"),
+    },
+    {
+      key: "guidePhone",
+      dataIndex: "guidePhone",
+      title: "تلفن راهبر",
+      width: 80,
+      render: (v) => (v ? toPersianDigits(v) : "-"),
+    },
+    {
+      key: "purchaseDate",
+      dataIndex: "purchaseDate",
+      title: "تلفن راهبر",
+      width: 80,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
     },
     {
       key: "lastSoftwareStatus",
       dataIndex: "lastSoftwareStatus",
       title: "آخرین تغییر وضعیت",
       width: 180,
-      render: (v: SoftwareStatus) => SoftwareStatusLabel[v],
+      render: (v: SoftwareStatus) => (v ? SoftwareStatusLabel[v] : "-"),
+    },
+    {
+      key: "managementFollowUp",
+      dataIndex: "managementFollowUp",
+      title: "نیاز به پیگیری مدیریت",
+      width: 170,
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            varriant={v ? "error" : "success"}
+            label={v ? "دارد" : "ندارد"}
+          />
+        </div>
+      ),
+    },
+    {
+      key: "isContractSupport",
+      dataIndex: "isContractSupport",
+      title: "پشتیبانی",
+      width: 120,
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            varriant={v ? "success" : "error"}
+            label={v ? "دارد" : "ندارد"}
+          />
+        </div>
+      ),
     },
     {
       key: "status",
