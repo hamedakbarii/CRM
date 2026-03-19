@@ -1,6 +1,6 @@
 enum EmployeeRoutes {
   /**
-   * صفحه اصلی
+   * میزکار
    */
   Home = "/",
   /**
@@ -42,7 +42,7 @@ enum EmployeeRoutes {
 }
 
 const EmployeeRoutesLabel = {
-  [EmployeeRoutes.Home]: "صفحه اصلی",
+  [EmployeeRoutes.Home]: "میزکار",
   [EmployeeRoutes.Customers]: "مشتری",
   [EmployeeRoutes.CustomerDetails]: "جزئیات مشتری",
   [EmployeeRoutes.NewCustomer]: "ایجاد مشتری",

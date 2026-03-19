@@ -426,7 +426,7 @@ export const EditCustomerActivity = ({
                 <AutocompleteUI
                   {...field}
                   disabled={isPending}
-                  label="وضعیت تماس"
+                  label="وضعیت فعالیت"
                   selectOption={ActivityStatusOptions}
                   value={
                     ActivityStatusOptions.find(

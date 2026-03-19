@@ -1,6 +1,6 @@
 enum AdminRoutes {
   /**
-   * داشبورد
+   * میزکار
    */
   Home = "/",
   /**
@@ -63,10 +63,14 @@ enum AdminRoutes {
    * گروه
    */
   Groups = "/groups",
+  /**
+   * فعالیت مشتری
+   */
+  CustomerActivities = "/customer-activities",
 }
 
 const AdminRoutesLabel = {
-  [AdminRoutes.Home]: "صفحه اصلی",
+  [AdminRoutes.Home]: "میزکار",
   [AdminRoutes.Users]: "کاربران",
   [AdminRoutes.Employees]: "کارمندان",
   [AdminRoutes.Customers]: "مشتری",
@@ -82,6 +86,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.EditTask]: "ویرایش تسک‌",
   [AdminRoutes.TaskLabels]: "برچسب تسک",
   [AdminRoutes.Groups]: "گروه",
+  [AdminRoutes.CustomerActivities]: "فعالیت مشتری",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];

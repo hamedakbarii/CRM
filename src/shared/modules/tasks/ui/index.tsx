@@ -1,4 +1,4 @@
-import { Grid } from "@mui/material";
+import { Grid, Stack } from "@mui/material";
 
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
@@ -7,6 +7,8 @@ import { TasksProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
+import { Filter } from "./components/filter";
+import { StatusHelper } from "./components/statusHelper";
 
 import {
   AdminRoutes,
@@ -41,8 +43,14 @@ const TasksPage = () => {
             }}
             className="!space-y-2 h-11/12 !pt-0.5"
           >
-            <Actions />
-            <Table />
+            <Stack className="!flex-row justify-between pl-2">
+              <Actions />
+              <Filter />
+            </Stack>
+            <Stack className="!space-y-4 h-full">
+              <Table />
+              <StatusHelper />
+            </Stack>
           </Grid>
         </Grid>
       </TasksProvider>

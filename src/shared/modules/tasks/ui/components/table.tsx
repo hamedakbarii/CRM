@@ -1,8 +1,14 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
+import {
+  getCustomersSelectList,
+  getEmployeeSelectList,
+  getUsersSelectList,
+} from "@/shared/services";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
@@ -10,6 +16,7 @@ import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 import { useTasksCtx } from "../context/hooks";
 
@@ -29,8 +36,28 @@ import {
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
+import { ILoadMoreParams } from "@/shared/constants/types";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { ITaskParams } from "../context/interface";
+import { localStoragesName } from "@/shared/constants/enums";
+
+const taskStatusOptions = Object.entries(TaskStatus)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: TaskStatusLabel[v as TaskStatus],
+    value: v as TaskStatus,
+  }));
+const priorityOptions = Object.entries(Priority)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: PriorityLabel[v as Priority],
+    value: v as Priority,
+  }));
 
 export const Table = () => {
+  const storedParams = localStorageUtils.getItem(
+    localStoragesName.taskParamsKey,
+  ) as ITaskParams | undefined;
   const {
     states: { tabItems },
     handlers: { onNavigate },
@@ -38,14 +65,123 @@ export const Table = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const {
-    states: { isLoading, tasksList, selectedTask, pageNumber, pageSize },
-    actions: { setPageNumber, setPageSize, setSelectedTask },
-    handlers: { getTasksList },
+    states: {
+      isLoading,
+      tasksList,
+      selectedTask,
+      pageNumber,
+      pageSize,
+      taskStatus,
+      priorities,
+      users,
+      employees,
+      customers,
+    },
+    actions: {
+      setPageNumber,
+      setPageSize,
+      setSelectedTask,
+      setTaskStatus,
+      setPriorities,
+      setUsers,
+      setEmployees,
+      setCustomers,
+    },
+    handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
+
+  const [userOptions, setUserOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
+  >([]);
+
+  const loadUserOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getUsersSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setUserOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  const loadEmployeeOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getEmployeeSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.employeeName,
+      value: u.employeeId,
+    }));
+
+    setEmployeeOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  const loadCustomerOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getCustomersSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((c) => ({
+      label: c.name,
+      value: c.id,
+      picture: c.picture?.startsWith("/") ? c.picture : null,
+    }));
+
+    setCustomerOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
 
@@ -64,8 +200,21 @@ export const Table = () => {
     else toast.error("کپی اطلاعات با خطا مواجه شد");
   };
 
+  const handleSearch = () => {
+    handlePersistParams();
+    getTasksList({});
+  };
+
   useEffect(() => {
-    if (location.pathname === AdminRoutes.Tasks) getTasksList({});
+    if (location.pathname === AdminRoutes.Tasks)
+      getTasksList({
+        employeeIds: storedParams?.employeeIdFilter
+          ? [storedParams?.employeeIdFilter]
+          : undefined,
+        taskStatus: storedParams?.taskStatusFilter
+          ? [storedParams?.taskStatusFilter]
+          : undefined,
+      });
   }, [pageNumber, pageSize, location.pathname]);
 
   const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
@@ -87,7 +236,7 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 180,
+      width: 400,
       render: (v, r) => (
         <button
           type="button"
@@ -108,7 +257,7 @@ export const Table = () => {
           <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
           </TooltipUI>
-          <PopoverCol title={v} maxLengthValue={30} className="w-full" />
+          <PopoverCol title={v} maxLengthValue={70} className="w-full" />
         </button>
       ),
     },
@@ -117,27 +266,36 @@ export const Table = () => {
       dataIndex: "taskStatus",
       title: "وضعیت",
       width: 120,
+      disabled: isLoading,
+      queryDisplayText: taskStatus.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="وضعیت"
+          selectOption={taskStatusOptions}
+          value={taskStatus}
+          onChange={setTaskStatus}
+        />
+      ),
+      onSearch: handleSearch,
       render: (v: TaskStatus) => {
         const backgroundColor = TaskStatusColor[v];
         if (!backgroundColor)
           return (
             <div className="flex items-center justify-center">
-              <p className="size-fit py-1.5 px-4 rounded-sm bg-gray-400">
-                نامشخص
-              </p>
+              <p className="size-3.5 rounded-full bg-gray-400" />
             </div>
           );
 
         return (
           <div className="flex items-center justify-center">
             <p
-              className="size-fit py-1.5 px-4 rounded-sm"
+              className="size-3.5 rounded-full"
               style={{
                 backgroundColor,
               }}
-            >
-              {TaskStatusLabel[v]}
-            </p>
+            />
           </div>
         );
       },
@@ -146,14 +304,42 @@ export const Table = () => {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
-      render: (v: Priority) => PriorityLabel[v],
+      disabled: isLoading,
+      queryDisplayText: priorities.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="اولویت"
+          selectOption={priorityOptions}
+          value={priorities}
+          onChange={setPriorities}
+          limitTags={1}
+        />
+      ),
       width: 120,
+      onSearch: handleSearch,
+      render: (v: Priority) => PriorityLabel[v],
     },
     {
       key: "creatorName",
       dataIndex: "creatorName",
       title: "ایحاد کننده",
-      width: 120,
+      disabled: isLoading,
+      width: 170,
+      queryDisplayText: users.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="کاربر ایجاد کننده"
+          selectOption={userOptions}
+          value={users}
+          onChange={setUsers}
+          onLoadMore={loadUserOptions}
+        />
+      ),
+      onSearch: handleSearch,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
@@ -161,6 +347,20 @@ export const Table = () => {
       dataIndex: "employeeName",
       title: "انجام دهنده",
       width: 170,
+      disabled: isLoading,
+      queryDisplayText: employees.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="کارمند"
+          selectOption={employeeOptions}
+          value={employees}
+          onChange={setEmployees}
+          onLoadMore={loadEmployeeOptions}
+        />
+      ),
+      onSearch: handleSearch,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
@@ -168,6 +368,20 @@ export const Table = () => {
       dataIndex: "customerName",
       title: "مشتری",
       width: 120,
+      disabled: isLoading,
+      queryDisplayText: customers.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="مشتری"
+          selectOption={customerOptions}
+          value={customers}
+          onChange={setCustomers}
+          onLoadMore={loadCustomerOptions}
+        />
+      ),
+      onSearch: handleSearch,
       render: (v: string[]) => (
         <PopoverCol
           title={v.length > 0 ? v.join("، ") : "-"}

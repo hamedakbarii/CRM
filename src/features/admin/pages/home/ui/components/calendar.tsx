@@ -6,67 +6,27 @@ import interactionPlugin from "@fullcalendar/interaction";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomerActivitiesDate } from "@/shared/services";
-// import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { Card } from "@/shared/ui/card";
-import { CustomerActivityModal } from "./customerActivityModal";
 
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 import { ICONS } from "@/shared/constants/icons";
 import "./styles/calendar.css";
 
-// const today = utils("fa").getToday();
-
-// function renderEventContent({
-//   event,
-//   state,
-//   setState,
-//   ShowModalEditAndDelete,
-//   EventGroups,
-//   AccountData,
-// }) {
-//   return (
-//     <TooltipUI
-//       title={`${event.title}${
-//         AccountData?.user.Id !== event.extendedProps.SubmitterId
-//           ? ` ( ${event.extendedProps.Submitter} ) `
-//           : null
-//       }`}
-//     >
-//       {/* width: 100%; height: 4px; border-radius: 3px; $
-//       {(props) =>
-//         props.HaveSubmitter
-//           ? `background-image: linear-gradient(to right , ${props.BG},#ffffff 12px,${props.BG} 12px,${props.BG})`
-//           : `background-color: ${props.BG}`
-//       }
-//       ; background-size: 8px 100%; */}
-
-//       <Line
-//         HaveSubmitter={AccountData?.user.Id !== event.extendedProps.SubmitterId}
-//         BG={event.backgroundColor}
-//         onClick={() => {
-//           setState({
-//             ...state,
-//             EADId: event.id,
-//             EADTitle: event.title,
-//             EADStart: BackFormToFrontForm(event.start),
-//             EADEnd: BackFormToFrontForm(event.end),
-//             EADEventGroupId: EventGroups.find(
-//               (item) => item.backgroundColor === event.backgroundColor
-//             )?.Id,
-//             EADDescription: event.extendedProps.description,
-//           });
-//           ShowModalEditAndDelete();
-//         }}
-//       >
-//         <span>-</span>
-//       </Line>
-//     </TooltipUI>
-//   );
-// }
+interface IHighlightedDay {
+  date: Date;
+  count: number;
+}
 
 const Calendar = () => {
-  const [highlightedDays, setHighlightedDays] = useState<string[]>([]);
-  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+  const [highlightedDays, setHighlightedDays] = useState<IHighlightedDay[]>([]);
 
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
@@ -74,7 +34,7 @@ const Calendar = () => {
         {},
         {
           signal,
-        }
+        },
       );
       if (!data) {
         setHighlightedDays([]);
@@ -84,22 +44,34 @@ const Calendar = () => {
     },
     (data) => {
       if (!data || data.length === 0) return setHighlightedDays([]);
-      const formattedDates: string[] = [];
-      data.forEach((date) => {
-        const formatted = moment(date).locale("fa").format("YYYY-MM-DD");
-        formattedDates.push(formatted);
-      });
 
-      setHighlightedDays(formattedDates);
+      const groupedByDate = data.reduce((acc, date) => {
+        const normalizedDate = moment(date).format("YYYY-MM-DD");
+        acc[normalizedDate] = (acc[normalizedDate] || 0) + 1;
+        return acc;
+      }, {}) as Record<string, number>;
+
+      const result = Object.entries(groupedByDate).map(([date, count]) => ({
+        date: new Date(date),
+        count,
+      }));
+
+      setHighlightedDays(result);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
   );
+
+  const handleClick = (date: string) => {
+    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${date}`;
+    onNavigate({
+      title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
+      path,
+    });
+  };
 
   useEffect(() => {
     getActivitiesDate();
   }, []);
-
-  console.log(highlightedDays);
 
   return (
     <Card title="فعالیت ‌های من" className="size-full">
@@ -127,12 +99,33 @@ const Calendar = () => {
               prevYear: "سال قبل",
               nextYear: "سال بعد",
             }}
-            dateClick={(arg) => {
-              setSelectedDay(arg.dateStr);
+            eventClick={(e) => {
+              const selectedDate = e.event._instance?.range.start;
+              if (!selectedDate) return;
+
+              const normalizedDate = moment(selectedDate).format("YYYY-MM-DD");
+              handleClick(normalizedDate);
+            }}
+            dateClick={(e) => {
+              handleClick(e.dateStr);
             }}
             height={"100%"}
             plugins={[dayGridPlugin, interactionPlugin]}
             locale={"fa"}
+            events={{
+              display: "12",
+              className:
+                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none",
+              events: highlightedDays.map((d) => ({
+                date: d.date,
+                className: "!bg-primary",
+                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString("fa-IR")}}`,
+                title: `(${d.count.toLocaleString("fa-IR")})`,
+                allDay: true,
+
+                // display: d.count.toString(),
+              })),
+            }}
             // events={state.Events}
             // eventContent={(props) =>
             //   renderEventContent({
@@ -147,15 +140,6 @@ const Calendar = () => {
             firstDay={6}
             direction="rtl"
           />
-
-          {selectedDay && (
-            <CustomerActivityModal
-              date={selectedDay}
-              onClose={() => {
-                setSelectedDay(null);
-              }}
-            />
-          )}
         </>
       )}
     </Card>

@@ -27,155 +27,159 @@ import {
   IGetIranCitySelectListResponse,
 } from "./models/getIranCitySelectList";
 import { IGetCustomerActivitiesDateParams } from "./models/getCustomerActivitiesDate";
+import { IGetCustomersParams } from "../modules/customers/services/models/getCustomers";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
     "Account/GetDetails",
-    config
+    config,
   );
   return res.data;
 };
 
 const getCustomersSelectList = async (
-  params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  params: IGetCustomersParams,
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomersSelectListResponse>>(
     "V1/Customer/SelectList",
     {
       ...config,
       params,
-    }
+      paramsSerializer: {
+        indexes: null,
+      },
+    },
   );
   return res.data;
 };
 
 const getUsersSelectList = async (
   params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetUsersSelectListResponse>>(
     "V1/Users/SelectList",
     {
       ...config,
       params,
-    }
+    },
   );
   return res.data;
 };
 
 const getProductsSelectList = async (
   params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetProductsSelectListResponse>>(
     "V1/Product/SelectList",
     {
       ...config,
       params,
-    }
+    },
   );
   return res.data;
 };
 
 const getSupportContractSelectList = async (
   params: IGetSupportContractSelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetSupportContractSelectListResponse>>(
     "V1/ContractSupport/SelectList",
     {
       ...config,
       params,
-    }
+    },
   );
   return res.data;
 };
 
 const getTaskBoardSelectList = async (
   params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetTaskBoardSelectListResponse>>(
     "V1/TaskBoard/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getEmployeeSelectList = async (
   params: IGetEmployeeSelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetEmployeeSelectListResponse>>(
     "V1/Employees/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getProvinceSelectList = async (
   params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetProvinceSelectListResponse>>(
     "V1/IranProvince/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getTaskLabelSelectList = async (
   params: IGetTaskLabelSelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetTaskLabelSelectListResponse>>(
     "V1/TaskLabel/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getContractSelectList = async (
   params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetContractSelectListResponse>>(
     "V1/Contract/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getIranCitySelectList = async (
   params: IGetIranCitySelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetIranCitySelectListResponse>>(
     "V1/IranCity/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getCustomerActivitiesDate = async (
   params: IGetCustomerActivitiesDateParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<string[]>>(
     "V1/CustomerActivity/CompletionTime",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };
 
 const getGroupSelectList = async (
   params: ISelectListParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<ISelectListResponse>>(
     "V1/Group/SelectList",
-    { ...config, params }
+    { ...config, params },
   );
   return res.data;
 };

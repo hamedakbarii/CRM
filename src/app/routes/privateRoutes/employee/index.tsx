@@ -4,6 +4,7 @@ import { Navigate, RouteObject } from "react-router-dom";
 import Error from "@/shared/ui/error";
 
 import { TabProvider } from "@/app/providers/tabProvider";
+
 const EmployeeLayout = lazy(() => import("@/features/employee/layout"));
 const EmployeeHomePage = lazy(
   () => import("@/features/employee/pages/home/ui")
@@ -29,6 +30,7 @@ const CustomerNotesPage = lazy(
 const CustomerActivitiesPage = lazy(
   () => import("@/features/employee/pages/customerActivity")
 );
+
 import { EmployeeRoutes } from "./types";
 
 const loadingFallback = <div>Loading...</div>; // Define your fallback UI

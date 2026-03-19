@@ -78,7 +78,7 @@ export const Table = () => {
       render: (v: string, r) => (
         <div className="flex justify-center">
           {v ? (
-            <div className="relative size-10 rounded-full overflow-hidden">
+            <div className="relative size-5.5 rounded-full overflow-hidden">
               <img
                 src={BASE_URL + v}
                 alt={r.centerName}
@@ -138,7 +138,7 @@ export const Table = () => {
       dataIndex: "guideName",
       title: "نام راهبر",
       width: 80,
-      render: (v) => (v ? v : "-"),
+      render: (v) => <p className="py-1.5">{v ? v : "-"} </p>,
     },
     {
       key: "guidePhone",
@@ -171,6 +171,7 @@ export const Table = () => {
           <BadgeUI
             varriant={v ? "error" : "success"}
             label={v ? "دارد" : "ندارد"}
+            className="px-1 py-1 text-xs"
           />
         </div>
       ),
@@ -185,6 +186,7 @@ export const Table = () => {
           <BadgeUI
             varriant={v ? "success" : "error"}
             label={v ? "دارد" : "ندارد"}
+            className="px-1 py-1 text-xs"
           />
         </div>
       ),

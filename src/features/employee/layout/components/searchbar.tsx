@@ -30,7 +30,7 @@ export const Searchbar = () => {
   const [showList, setShowList] = useState(false);
 
   const handleNavigate = (
-    customer: IGetCustomersSelectListResponse["list"][number]
+    customer: IGetCustomersSelectListResponse["list"][number],
   ) => {
     onNavigate({
       title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
@@ -52,15 +52,20 @@ export const Searchbar = () => {
           PageNumber: 1,
           PageSize: 5,
         },
-        { signal }
+        { signal },
       );
 
       return data;
     },
     (data) => {
+      if (data && data.list.length === 1) {
+        const customer = data.list[0];
+        return handleNavigate(customer);
+      }
+
       setCustomers(data);
       setShowList(true);
-    }
+    },
   );
 
   return (
@@ -110,7 +115,7 @@ export const Searchbar = () => {
             <div
               className={cn(
                 "w-full max-w-lg min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2",
-                customers.list.length > 0 && "items-start"
+                customers.list.length > 0 && "items-start",
               )}
             >
               {customers.list.length > 0 ? (

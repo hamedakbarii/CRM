@@ -94,7 +94,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -105,7 +105,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       getUsersList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_USER_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_USER_FORM", error),
   );
 
   return (
@@ -172,7 +172,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             name="userName"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
+              <TextFieldUI {...field} disabled label="نام کاربری" />
             )}
           />
         </div>

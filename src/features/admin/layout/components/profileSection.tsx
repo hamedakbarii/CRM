@@ -21,7 +21,7 @@ const ProfileSection = () => {
   const { userInfo, userType } = useAppSelector((s) => s.user);
   const dispatch = useAppDispatch();
 
-  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [anchorEl, setAnchorEl] = useState<HTMLElement | null>(null);
   const [openWorkPlace, setOpenWorkPlace] = useState(false);
   const open = Boolean(anchorEl);
 

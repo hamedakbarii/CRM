@@ -1,101 +1,102 @@
 .custom-FullCalendar .fc-header-toolbar {
-    background-color: #343d46 !important;
-    margin-bottom: 0 !important;
-    padding: .5rem !important;
+  background-color: #343d46 !important;
+  margin-bottom: 0 !important;
+  padding: 0.5rem !important;
 }
 
 .custom-FullCalendar .fc-toolbar-chunk {
-    display: flex !important;
-    align-items: center !important;
+  display: flex !important;
+  align-items: center !important;
 }
 
 .custom-FullCalendar .fc-next-button,
 .custom-FullCalendar .fc-prev-button {
-    width: 23px !important;
-    height: 23px !important;
-    border-radius: 50% !important;
-    display: flex !important;
-    justify-content: center !important;
-    align-items: center !important;
-    margin: 0 !important;
-    border: 1px solid rgba(256, 256, 256, .1) !important;
-    background: rgba(256, 256, 256, .1) !important;
-    color: rgba(256, 256, 256, 0.8) !important;
-    font-size: 10px !important;
+  width: 23px !important;
+  height: 23px !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  margin: 0 !important;
+  border: 1px solid rgba(256, 256, 256, 0.1) !important;
+  background: rgba(256, 256, 256, 0.1) !important;
+  color: rgba(256, 256, 256, 0.8) !important;
+  font-size: 10px !important;
 }
 
 .custom-FullCalendar .fc-toolbar-title {
-    font-size: 16px !important;
-    margin: 0 1rem !important;
-    color: rgba(256, 256, 256, 0.8) !important;
+  font-size: 16px !important;
+  margin: 0 1rem !important;
+  color: rgba(256, 256, 256, 0.8) !important;
 }
 
 .custom-FullCalendar .fc-button-primary,
 .custom-FullCalendar .fc-button-primary:disabled {
-    border: 1px solid rgba(256, 256, 256, .1) !important;
-    background: rgba(256, 256, 256, .1) !important;
-    color: rgba(256, 256, 256, 0.8) !important;
-    font-size: 11px !important;
+  border: 1px solid rgba(256, 256, 256, 0.1) !important;
+  background: rgba(256, 256, 256, 0.1) !important;
+  color: rgba(256, 256, 256, 0.8) !important;
+  font-size: 11px !important;
 }
 
 .custom-FullCalendar .fc-button-primary:disabled {
-    opacity: .2 !important;
+  opacity: 0.2 !important;
 }
 
 .custom-FullCalendar thead {
-    background-color: #f6f9fb !important;
+  background-color: #f6f9fb !important;
 }
 
 .custom-FullCalendar .fc-col-header-cell-cushion {
-    font-size: 12px !important;
-    color: #343d46 !important;
+  font-size: 12px !important;
+  color: #343d46 !important;
 }
 
 /* .custom-FullCalendar .fc-theme-standard td, */
 .custom-FullCalendar .fc-theme-standard th {
-    border: 0 !important;
-    border-bottom: 1px solid #e1ebf0 !important;
-    cursor: default !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e1ebf0 !important;
+  cursor: default !important;
 }
 
 .custom-FullCalendar .fc-theme-standard th * {
-    cursor: default !important;
+  cursor: default !important;
 }
 
 .custom-FullCalendar .fc-theme-standard td,
 .custom-FullCalendar .fc-theme-standard th {
-    border-color: #e1ebf0 !important;
+  border-color: #e1ebf0 !important;
 }
 
 .custom-FullCalendar .fc-daygrid-day-number {
-    font-size: 13px !important;
-    border-radius: 3px !important;
-    background: #318cab1a !important;
-    width: 19px !important;
-    height: 19px !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    margin: .2rem !important;
+  font-size: 13px !important;
+  border-radius: 3px !important;
+  background: #318cab1a !important;
+  width: 19px !important;
+  height: 19px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0.2rem !important;
 }
 
 .custom-FullCalendar .fc-day-today .fc-daygrid-day-number {
-    background: #f1e6ae !important;
-    color: #867108 !important;
+  background: #f1e6ae !important;
+  color: #867108 !important;
 }
 
 .custom-FullCalendar .fc-daygrid-day-top {
-    flex-direction: row !important;
+  flex-direction: row !important;
 }
 
 .custom-FullCalendar .fc-daygrid-event,
 .custom-FullCalendar .fc-event-main,
-.custom-FullCalendar .fc-event-main>div {
-    color: transparent !important;
-    height: 4px;
-    border: 0;
+.custom-FullCalendar .fc-event-main > div {
+  color: transparent !important;
+  height: 4px;
+  border: 0;
 }
 
 .fc-toolbar-chunk {
-    display: flex;
+  display: flex;
 }
+

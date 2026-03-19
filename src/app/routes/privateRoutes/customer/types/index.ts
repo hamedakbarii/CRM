@@ -1,6 +1,6 @@
 enum CustomerRoutes {
   /**
-   * داشبورد
+   * میزکار
    */
   Home = "/",
   /**
@@ -10,7 +10,7 @@ enum CustomerRoutes {
 }
 
 const CustomerRoutesLabel = {
-  [CustomerRoutes.Home]: "صفحه اصلی",
+  [CustomerRoutes.Home]: "میزکار",
   [CustomerRoutes.Tickets]: "تیکت",
 } as const;
 

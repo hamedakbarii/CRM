@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useController } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Stack } from "@mui/material";
+import { Checkbox, FormControlLabel, Stack } from "@mui/material";
 
 import { getCustomersSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -16,6 +16,8 @@ import { FormField } from "@/shared/ui/formField";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
+
+import { useCustomersCtx } from "../context/hooks";
 
 import { SendSmsSchema } from "../../schema";
 import { ILoadMoreParams } from "@/shared/constants/types";
@@ -33,6 +35,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     control,
     handleSubmit,
     reset,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       customers: [],
@@ -40,6 +43,30 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     },
     resolver: zodResolver(SendSmsSchema),
   });
+  const {
+    field: { value: sendAll },
+  } = useController({
+    control,
+    name: "sendAll",
+  });
+  const {
+    states: {
+      name,
+      accountType,
+      centerType,
+      iranCity,
+      guideName,
+      softwareStatus,
+      serviceType,
+      serverType,
+      uniqueId,
+      status,
+      managementFollowUp,
+      centerDetailsTypes,
+      departmentTypes,
+      pageSize,
+    },
+  } = useCustomersCtx();
 
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
@@ -47,15 +74,38 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
-        Q: params.searchedValue,
+        Q: params.searchedValue
+          ? params.searchedValue
+          : name
+            ? name
+            : undefined,
+        AccountType: accountType !== null ? accountType : undefined,
+        CenterType: centerType !== null ? centerType : undefined,
+        IranCityId: iranCity ? iranCity.value : undefined,
+        GuideName: guideName ? guideName : undefined,
+        SoftwareStatus: softwareStatus !== null ? softwareStatus : undefined,
+        ServiceType: serviceType !== null ? serviceType : undefined,
+        ServerType: serverType !== null ? serverType : undefined,
+        CenterUniqId: uniqueId ? uniqueId : undefined,
+        Status: status !== null ? Boolean(status) : undefined,
+        ManagementFollowUp:
+          managementFollowUp !== null ? Boolean(managementFollowUp) : undefined,
+        CenterDetailsType:
+          centerDetailsTypes.length > 0
+            ? centerDetailsTypes.map((o) => o.value)
+            : undefined,
+        DepartmentType:
+          departmentTypes.length > 0
+            ? departmentTypes.map((o) => o.value)
+            : undefined,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -65,8 +115,9 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       picture: d.picture?.startsWith("/") ? d.picture : null,
     }));
 
+    setValue("customers", newOptions);
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -81,10 +132,14 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     async (values: IForm, { signal }) => {
       const { message } = await sendSmsToCustomers(
         {
-          customerIds: values.customers.map((c) => c.value),
+          customerIds:
+            !values.sendAll && values.customers
+              ? values.customers.map((c) => c.value)
+              : undefined,
+          sendAll: values.sendAll ? values.sendAll : undefined,
           message: values.message,
         },
-        { signal }
+        { signal },
       );
       return message;
     },
@@ -92,7 +147,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       if (message) toast.success(message);
 
       handleClose();
-    }
+    },
   );
 
   return (
@@ -112,9 +167,11 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
               <AutocompleteMultipleUI
                 {...field}
                 label="مشتری"
-                disabled={isPending}
+                disabled={isPending || sendAll}
                 selectOption={customerOptions}
                 onLoadMore={loadCustomerOptions}
+                pageSize={pageSize}
+                limitTags={4}
               />
             )}
           />
@@ -134,13 +191,35 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                   <TooltipUI title="تعداد صفحه / تعداد کارکتر">
                     <p className="absolute -bottom-2 left-0 border border-gray-200 bg-white rounded-sm shadow-sm text-sm py-[2px] px-1">
                       {`${toPersianDigits(totalPages)} / ${toPersianDigits(
-                        totalCharacters
+                        totalCharacters,
                       )}`}
                     </p>
                   </TooltipUI>
                 </Stack>
               );
             }}
+          />
+        </div>
+
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="sendAll"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                label="ارسال برای همه"
+                control={
+                  <Checkbox
+                    {...field}
+                    size="small"
+                    checked={field.value}
+                    onChange={(_, c) => field.onChange(c)}
+                  />
+                }
+              />
+            )}
           />
         </div>
 

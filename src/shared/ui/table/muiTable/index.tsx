@@ -17,8 +17,9 @@ import {
   BoxProps,
   TableFooter,
   Skeleton,
+  useTheme,
 } from "@mui/material";
-import { JSX, ReactNode, useEffect, useRef, useState } from "react";
+import React, { JSX, ReactNode, useEffect, useRef, useState } from "react";
 import _ from "lodash";
 import { ColumnItem } from "./columnItem";
 import { ButtonUI } from "../../buttonUI";
@@ -29,7 +30,7 @@ export interface IColumn<T> {
   title: ReactNode;
   key: string;
   dataIndex?: string | keyof T;
-  render?: (value: any, record: T, i: number) => ReactNode;
+  disabled?: boolean;
   width?: number;
   align?: "left" | "center" | "right" | "justify" | "inherit";
   headprops?: TableCellProps;
@@ -37,6 +38,10 @@ export interface IColumn<T> {
   sticky?: boolean;
   sortable?: boolean;
   searchable?: boolean;
+  queryDisplayText?: number | string;
+  searchComponent?: React.ReactNode;
+  onSearch?: () => Promise<void> | void;
+  render?: (value: any, record: T, i: number) => ReactNode;
   handleOrder?: (a: T, b: T) => number;
 }
 
@@ -102,6 +107,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     onDoubleClick,
     onAddClick,
   } = props;
+  const theme = useTheme();
 
   const [searchedData, setSearchedData] = useState<any[]>([]);
   const [order, setOrder] = useState<Order>({
@@ -121,7 +127,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     const revCol = [...columns];
 
     const result = _(revCol.splice(0, index).filter((x) => x.sticky)).sumBy(
-      (x) => x.width ?? 50
+      (x) => x.width ?? 50,
     );
 
     return result;
@@ -152,18 +158,6 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     window.addEventListener("resize", updateTableWidth);
     return () => window.removeEventListener("resize", updateTableWidth); // Cleanup
   }, [columns, data]); // Add columns and data as dependencies if they can change
-
-  const handleSearch = (value: string, dataIndex?: string | keyof T) => {
-    try {
-      if (!dataIndex || !value) return;
-
-      setSearchedData(
-        data.filter((x) => x[dataIndex as keyof T]?.toString()?.includes(value))
-      );
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   const handleOrder = (orderBy: string | undefined) => {
     if (!orderBy) return;
@@ -223,7 +217,10 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                     key={index}
                     align={"center"}
                     variant="head"
-                    className="!px-1 !bg-primary"
+                    className="!px-1"
+                    style={{
+                      backgroundColor: theme.palette.primary.light,
+                    }}
                   >
                     <Skeleton
                       variant="rectangular"
@@ -245,16 +242,15 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                       left: x.sticky ? calcRightValue(x.key) : undefined,
                       top: 0,
                       zIndex: x.sticky ? 10 : 2,
-                      backgroundColor: "inherit",
+                      backgroundColor: theme.palette.primary.light,
                     }}
                     variant="head"
-                    className={"!px-1 !bg-primary !text-white group"}
+                    className={"!px-1 group"}
                     {...x.headprops}
                   >
                     <ColumnItem
                       column={x}
                       order={order}
-                      handleSearch={handleSearch}
                       handleOrder={handleOrder}
                     />
                   </TableCell>
@@ -303,7 +299,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                 >
                   {columns.map((cell) => (
                     <TableCell
-                      className={"!p-2.5 !border-0"}
+                      className={"!p-1 !border-0"}
                       key={cell.key}
                       variant="body"
                       width={cell.width}
@@ -322,7 +318,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                         ? cell.render(
                             row[cell.dataIndex ?? ""],
                             row,
-                            searchedData?.indexOf(row)
+                            searchedData?.indexOf(row),
                           )
                         : row[cell.dataIndex ?? ""]}
                     </TableCell>

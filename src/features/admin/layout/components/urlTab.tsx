@@ -15,9 +15,10 @@ interface IProps {
 }
 
 const UrlTab: FC<IProps> = ({ tab, onClose }) => {
-  const { pathname, search } = useLocation();
+  const location = useLocation();
 
-  const isActive = `${pathname}${search}` === tab.path;
+  const isActive =
+    decodeURIComponent(`${location.pathname}${location.search}`) === tab.path;
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: tab.path });
@@ -38,8 +39,8 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
       spacing={1}
       className={`!shadow-none relative min-w-[186px] h-[30px] px-2 rounded-t-[3px] transition-colors duration-200 group ${
         isActive
-          ? "border border-b-0 border-slate-600 bg-[#fefefe] text-slate-600"
-          : "bg-primary/70 hover:bg-primary text-slate-50"
+          ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+          : "bg-primary/70 hover:bg-primary text-primary"
       } `}
       ref={setNodeRef}
       style={style}
@@ -50,13 +51,13 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
         {...listeners}
         fontSize="small"
         className={`cursor-move ${
-          isActive ? "!text-slate-600" : "!text-slate-50"
+          isActive ? "!text-primary" : "!text-slate-50"
         }`}
       />
       <NavLink
         to={tab.path}
         className={`!text-[0.7rem] w-full whitespace-nowrap cursor-pointer ${
-          isActive ? "!text-slate-600" : "!text-slate-50"
+          isActive ? "!text-primary" : "!text-slate-50"
         }`}
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
@@ -67,7 +68,7 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
           </TooltipUI>
         ) : (
           tab.title
-        )}
+        )}{" "}
       </NavLink>
 
       {tab.path !== "" && (

@@ -57,7 +57,7 @@ export const Sidebar = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -65,7 +65,7 @@ export const Sidebar = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -76,7 +76,7 @@ export const Sidebar = () => {
     }));
 
     setCustomOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -106,7 +106,7 @@ export const Sidebar = () => {
       />
       <AutocompleteUI
         disabled={isLoading}
-        label="نوع فعالیت"
+        label="وضعیت فعالیت"
         selectOption={activityStatusOptions}
         value={
           activityStatusOptions.find((o) => o.value === activityStatus) || null

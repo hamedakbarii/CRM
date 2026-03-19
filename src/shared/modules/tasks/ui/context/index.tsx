@@ -26,7 +26,7 @@ const TasksContext = createContext<ICtxValue | null>(null);
 
 const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey
+    localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
   const [task, setTask] = useState<IGetTaskResponse | null>(null);
@@ -36,11 +36,8 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   // TODO: use the useReducer hook
   const [pageNumber, setPageNumber] = useState(storedParams?.pageNumber ?? 1);
   const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 25);
-  const [createDate, setCreateDate] = useState<DayValue>(
-    storedParams?.createDate ?? null
-  );
   const [updateDate, setUpdateDate] = useState<DayValue>(
-    storedParams?.updateDate ?? null
+    storedParams?.updateDate ?? null,
   );
   const [name, setName] = useState(storedParams?.name ?? "");
   const [taskBoard, setTaskBoard] = useState<IAutoCompleteUIOptions<
@@ -52,16 +49,16 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     storedParams?.dueDateRange ?? {
       from: null,
       to: null,
-    }
+    },
   );
   const [createDateRange, setCreateDateRange] = useState<DayRange>(
     storedParams?.createDateRange ?? {
       from: null,
       to: null,
-    }
+    },
   );
   const [users, setUsers] = useState<IAutoCompleteUIOptions<string, number>[]>(
-    storedParams?.users ?? []
+    storedParams?.users ?? [],
   );
   const [taskStatus, setTaskStatus] = useState<
     IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]
@@ -70,10 +67,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     IAutoCompleteUIOptions<IPriorityLabel, Priority>[]
   >(storedParams?.priorities ?? []);
   const [orderBy, setOrderBy] = useState<OrderBy | null>(
-    storedParams?.orderBy ?? null
+    storedParams?.orderBy ?? null,
   );
   const [orderType, setOrderType] = useState<OrderTypes | null>(
-    storedParams?.orderType ?? null
+    storedParams?.orderType ?? null,
   );
   const [employees, setEmployees] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -85,12 +82,19 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     IAutoCompleteUIOptions<string, number>[]
   >(storedParams?.taskLabels ?? []);
   const [showMyTask, setShowMyTask] = useState(
-    storedParams?.showMyTask ?? false
+    storedParams?.showMyTask ?? false,
   );
 
   const { isPending: isGetTasksListLoading, onSubmit: getTasksList } =
     useAbortableCall(
-      async (values: { reset?: boolean }, { signal }) => {
+      async (
+        values: {
+          employeeIds?: number[];
+          taskStatus?: TaskStatus[];
+          reset?: boolean;
+        },
+        { signal },
+      ) => {
         const { reset } = values;
 
         if (reset) {
@@ -112,7 +116,6 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           setPriorities([]);
           setOrderBy(null);
           setOrderType(null);
-          setCreateDate(null);
           setTaskId("");
           setCustomers([]);
           setTaskLabels([]);
@@ -125,19 +128,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const { from: fromDueDate, to: upToDueDate } = dueDateRange;
         const { from: fromCreateDate, to: upToCreateDate } = createDateRange;
 
-        const CreateDate = !reset
-          ? createDate
-            ? moment(
-                `${createDate.year}/${createDate.month}/${createDate.day}`,
-                "jYYYY/jMM/jDD"
-              ).format("YYYY-M-D")
-            : undefined
-          : undefined;
         const UpdateDate = !reset
           ? updateDate
             ? moment(
                 `${updateDate.year}/${updateDate.month}/${updateDate.day}`,
-                "jYYYY/jMM/jDD"
+                "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
             : undefined
           : undefined;
@@ -145,7 +140,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           ? fromDueDate
             ? moment(
                 `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
-                "jYYYY/jMM/jDD"
+                "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
             : undefined
           : undefined;
@@ -153,7 +148,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           ? upToDueDate
             ? moment(
                 `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
-                "jYYYY/jMM/jDD"
+                "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
             : undefined
           : undefined;
@@ -161,7 +156,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           ? fromCreateDate
             ? moment(
                 `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-                "jYYYY/jMM/jDD"
+                "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
             : undefined
           : undefined;
@@ -169,7 +164,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           ? upToCreateDate
             ? moment(
                 `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-                "jYYYY/jMM/jDD"
+                "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
             : undefined
           : undefined;
@@ -178,7 +173,6 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
 
         const { data } = await getTasks(
           {
-            CreateDate,
             UpdateDate,
             Q: !reset ? (name ? name : undefined) : undefined,
             TaskBoardId: !reset
@@ -197,9 +191,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             TaskStatus: !reset
-              ? taskStatus.length > 0
-                ? taskStatus.map((s) => s.value)
-                : undefined
+              ? (values.taskStatus ??
+                (taskStatus.length > 0
+                  ? taskStatus.map((s) => s.value)
+                  : undefined))
               : undefined,
             Priority: !reset
               ? priorities.length > 0
@@ -217,9 +212,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             EmployeeIds: !reset
-              ? employees.length > 0
-                ? employees.map((e) => e.value)
-                : undefined
+              ? (values.employeeIds ??
+                (employees.length > 0
+                  ? employees.map((e) => e.value)
+                  : undefined))
               : undefined,
             CustomerIds: !reset
               ? customers.length > 0
@@ -234,7 +230,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 25,
           },
-          { signal }
+          { signal },
         );
         if (!data) return null;
 
@@ -243,7 +239,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTasksList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error),
     );
 
   const { isPending: isGetTaskByIdLoading, onSubmit: getTaskById } =
@@ -257,12 +253,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTask(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error),
     );
 
   const handlePersistParams = () => {
     const params = {
-      createDate,
       updateDate,
       name,
       taskBoard,
@@ -293,7 +288,6 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       selectedTask,
       pageNumber,
       pageSize,
-      createDate,
       updateDate,
       name,
       taskBoard,
@@ -315,7 +309,6 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       setSelectedTask,
       setPageNumber,
       setPageSize,
-      setCreateDate,
       setUpdateDate,
       setName,
       setTaskBoard,

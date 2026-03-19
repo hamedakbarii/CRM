@@ -1,4 +1,5 @@
 export interface ISendSmsToCustomersBody {
-  customerIds: number[];
+  customerIds?: number[];
+  sendAll?: boolean;
   message: string;
 }

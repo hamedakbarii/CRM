@@ -23,6 +23,7 @@ export const ToggleButton = ({
         e.stopPropagation();
         handleToggle();
       }}
+      className="!text-xs !py-0.5 !min-w-fit"
     >
       {currentStatus ? "فعال" : "غیرفعال"}
     </ButtonUI>

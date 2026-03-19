@@ -1,3 +1,6 @@
+import { useSearchParams } from "react-router-dom";
+import { Stack } from "@mui/material";
+
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
@@ -8,10 +11,13 @@ import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
-import { Stack } from "@mui/material";
 
 const CustomerActivitiesPage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
+  const [searchParams] = useSearchParams();
+
+  const completionTime = searchParams.get("completionTime");
+
   return (
     <Container>
       <Breadcrumb
@@ -27,6 +33,9 @@ const CustomerActivitiesPage = () => {
       <Stack className="h-[calc(100vh-150px)]">
         <CustomerActivities
           employeeId={userInfo?.employeeId ?? undefined}
+          completionTime={
+            completionTime ? new Date(completionTime).toISOString() : undefined
+          }
           withFilter
         />
       </Stack>

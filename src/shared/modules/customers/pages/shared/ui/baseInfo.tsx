@@ -99,7 +99,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
   const loadProvinceOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getProvinceSelectList(
       {
@@ -107,7 +107,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) {
       setProvinces(null);
@@ -121,14 +121,14 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
     setProvinces(data);
     setProvinceOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
   };
 
   const loadCityOptions = (
-    province: IAutoCompleteUIOptions<string, number> | null
+    province: IAutoCompleteUIOptions<string, number> | null,
   ) => {
     if (!province || !provinces) {
       setValue("city", null);
@@ -396,7 +396,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               {...field}
               disabled={disabled}
               label="وبسایت"
-              onChange={(v) => numberCheck(v, field.onChange)}
               placeholder="https://www. ..."
             />
           )}
@@ -536,7 +535,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                       if (!field.value) return;
 
                       const newFiles = [...field.value].filter(
-                        (f) => f.id !== file.id
+                        (f) => f.id !== file.id,
                       );
 
                       if (newFiles.length === 0) return field.onChange(null);

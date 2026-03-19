@@ -1,9 +1,10 @@
+import { lazy } from "react";
 import { Stack } from "@mui/material";
 
 import { Shortcuts } from "./components/shortcuts";
 import { NewestTasks } from "./components/newestTasks";
 import { NewestCustomers } from "./components/newestCustomers";
-import { Calendar } from "./components/calendar";
+const Calendar = lazy(() => import("./components/calendar"));
 
 const EmployeeHomePage = () => {
   return (

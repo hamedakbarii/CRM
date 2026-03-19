@@ -6,10 +6,11 @@ const SendSmsSchema = z.object({
       z.object({
         label: z.string("مشتری را انتخاب کنید"),
         value: z.number("مشتری را انتخاب کنید"),
-      })
+      }),
     )
-    .min(1, "مشتری الزامیست"),
+    .optional(),
   message: z.string("پیام الزامسیت").min(1, "پیام الزامسیت"),
+  sendAll: z.boolean().optional(),
 });
 
 export { SendSmsSchema };

@@ -11,7 +11,6 @@ import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import { useUsersCtx } from "../context/hooks";
 import { AddUser } from "./addUser";
 import { EditUser } from "./editUser";
-import { RoleManagement } from "./roleManagement";
 
 import { ICONS } from "@/shared/constants/icons";
 
@@ -25,7 +24,6 @@ export const Actions = () => {
   const [actions, setActions] = useState({
     add: false,
     edit: false,
-    roleManagement: false,
   });
   const confirm = useConfirm();
 
@@ -75,27 +73,12 @@ export const Actions = () => {
         <ICONS.Remove
           className={cn(
             "size-5",
-            selectedUser && !isLoading && "text-rose-600 "
+            selectedUser && !isLoading && "text-rose-600 ",
           )}
         />
       ),
       onClick: handleRemove,
       disabled: !selectedUser || isLoading,
-    },
-    {
-      label: "مدیریت نقش",
-      icon: (
-        <ICONS.RoleManagement
-          className={cn("size-5", !isLoading && "text-sky-600")}
-        />
-      ),
-      onClick: () => {
-        setActions((prev) => ({
-          ...prev,
-          roleManagement: true,
-        }));
-      },
-      disabled: isLoading,
     },
     {
       label: "بازنشانی",
@@ -142,17 +125,6 @@ export const Actions = () => {
             }));
             setSelectedUser(null);
             setUser(null);
-          }}
-        />
-      )}
-
-      {actions.roleManagement && (
-        <RoleManagement
-          onClose={() => {
-            setActions((prev) => ({
-              ...prev,
-              roleManagement: false,
-            }));
           }}
         />
       )}

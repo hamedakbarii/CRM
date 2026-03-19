@@ -11,31 +11,34 @@ const UsersPage = lazy(() => import("@/features/admin/pages/users/ui"));
 const EmployeesPage = lazy(() => import("@/features/admin/pages/employees/ui"));
 const CustomersPage = lazy(() => import("@/shared/modules/customers/ui"));
 const CustomerDetailsPage = lazy(
-  () => import("@/shared/modules/customers/pages/details")
+  () => import("@/shared/modules/customers/pages/details"),
 );
 const NewCustomerPage = lazy(
-  () => import("@/shared/modules/customers/pages/new")
+  () => import("@/shared/modules/customers/pages/new"),
 );
 const EditCustomerPage = lazy(
-  () => import("@/shared/modules/customers/pages/[customerId]")
+  () => import("@/shared/modules/customers/pages/[customerId]"),
 );
 const ContractsPage = lazy(() => import("@/features/admin/pages/contracts/ui"));
 const ProductsPage = lazy(() => import("@/features/admin/pages/products/ui"));
 const TaskBoardsPage = lazy(
-  () => import("@/features/admin/pages/taskBoards/ui")
+  () => import("@/features/admin/pages/taskBoards/ui"),
 );
 const TaskBoardContributersPage = lazy(
-  () => import("@/features/admin/pages/taskBoards/pages/contributers/ui")
+  () => import("@/features/admin/pages/taskBoards/pages/contributers/ui"),
 );
 const TasksPage = lazy(() => import("@/shared/modules/tasks/ui"));
 const NewTaskPage = lazy(() => import("@/shared/modules/tasks/pages/new/ui"));
 const EditTaskPage = lazy(
-  () => import("@/shared/modules/tasks/pages/[taskId]/ui")
+  () => import("@/shared/modules/tasks/pages/[taskId]/ui"),
 );
 const TaskLabelsPage = lazy(
-  () => import("@/features/admin/pages/taskLabels/ui")
+  () => import("@/features/admin/pages/taskLabels/ui"),
 );
 const GroupsPage = lazy(() => import("@/features/admin/pages/groups/ui"));
+const CustomerActivitiesPage = lazy(
+  () => import("@/features/employee/pages/customerActivity"),
+);
 
 import { AdminRoutes } from "./types";
 
@@ -178,6 +181,14 @@ const adminRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <GroupsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.CustomerActivities,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <CustomerActivitiesPage />
           </Suspense>
         ),
       },

@@ -27,7 +27,6 @@ interface IStates {
   selectedTask: IGetTasksResponse["list"][number] | null;
   pageNumber: number;
   pageSize: number;
-  createDate: DayValue;
   updateDate: DayValue;
   name: string;
   taskBoard: IAutoCompleteUIOptions<string, number> | null;
@@ -51,7 +50,6 @@ interface IActions {
   >;
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
-  setCreateDate: Dispatch<SetStateAction<DayValue>>;
   setUpdateDate: Dispatch<SetStateAction<DayValue>>;
   setName: Dispatch<SetStateAction<string>>;
   setTaskBoard: Dispatch<
@@ -83,10 +81,25 @@ interface IActions {
   setShowMyTask: Dispatch<SetStateAction<boolean>>;
 }
 interface IHandlers {
-  getTasksList: (values: { reset?: boolean }) => void;
+  getTasksList: (values: {
+    employeeIds?: number[];
+    taskStatus?: TaskStatus[];
+    reset?: boolean;
+  }) => void;
   getTaskById: (id: number) => void;
   handlePersistParams: () => void;
 }
+
+enum TaskFilterType {
+  All,
+  Mine,
+  Done,
+}
+const TaskFilterTypeLabel = {
+  [TaskFilterType.All]: "همه",
+  [TaskFilterType.Mine]: "من",
+  [TaskFilterType.Done]: "انجام شده",
+};
 
 interface ITaskParams {
   createDate: DayValue;
@@ -107,6 +120,9 @@ interface ITaskParams {
   showMyTask: boolean;
   pageNumber: number;
   pageSize: number;
+  employeeIdFilter?: number;
+  taskStatusFilter?: TaskStatus;
+  taskFilter?: TaskFilterType;
 }
 
-export { ICtxValue, ITaskParams };
+export { ICtxValue, ITaskParams, TaskFilterType, TaskFilterTypeLabel };
