@@ -18,7 +18,10 @@ interface IStates {
   selectedCustomerActivity:
     | IGetCustomerActivitiesResponse["list"][number]
     | null;
-  employeeId?: number;
+  employee?: {
+    id: number;
+    name: string;
+  };
   customerId?: number;
   type?: ActivityType;
   status?: ActivityStatus;

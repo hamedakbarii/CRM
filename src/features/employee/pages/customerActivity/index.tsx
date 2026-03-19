@@ -32,7 +32,14 @@ const CustomerActivitiesPage = () => {
 
       <Stack className="h-[calc(100vh-150px)]">
         <CustomerActivities
-          employeeId={userInfo?.employeeId ?? undefined}
+          employee={
+            userInfo?.employeeId
+              ? {
+                  id: userInfo.employeeId,
+                  name: userInfo.name,
+                }
+              : undefined
+          }
           completionTime={
             completionTime ? new Date(completionTime).toISOString() : undefined
           }

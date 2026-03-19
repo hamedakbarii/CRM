@@ -72,13 +72,7 @@ export const EditCustomerActivity = ({
   onClose,
 }: EditCustomerActivityProps) => {
   const {
-    states: {
-      customerId,
-      employeeId,
-      type,
-      customerActivity,
-      selectedCustomerActivity,
-    },
+    states: { customerId, type, customerActivity, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
   const {
@@ -91,7 +85,7 @@ export const EditCustomerActivity = ({
       title: customerActivity ? customerActivity.title : "",
       employee: {
         label: selectedCustomerActivity?.employeeFullName ?? "",
-        value: employeeId ?? customerActivity?.employeeId ?? 0,
+        value: customerActivity?.employeeId ?? 0,
       },
       activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
       priorityLevel:
@@ -140,17 +134,15 @@ export const EditCustomerActivity = ({
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
-    if (employeeId) return;
-
     const { data } = await getEmployeeSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -160,7 +152,7 @@ export const EditCustomerActivity = ({
     }));
 
     setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -168,7 +160,7 @@ export const EditCustomerActivity = ({
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getSupportContractSelectList(
       {
@@ -177,7 +169,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -187,7 +179,7 @@ export const EditCustomerActivity = ({
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -195,7 +187,7 @@ export const EditCustomerActivity = ({
 
   const loadGroupOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getGroupSelectList(
       {
@@ -203,7 +195,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -213,7 +205,7 @@ export const EditCustomerActivity = ({
     }));
 
     setٍGroupOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -234,12 +226,12 @@ export const EditCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       ).toISOString();
       const reminderDate = reminderDateObj
         ? moment(
             `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-            "jYYYY/jMM/jDD"
+            "jYYYY/jMM/jDD",
           ).toISOString()
         : undefined;
       const supportContract = values.supportContract;
@@ -264,7 +256,7 @@ export const EditCustomerActivity = ({
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -275,7 +267,7 @@ export const EditCustomerActivity = ({
       getCustomerActivitiesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
@@ -305,25 +297,22 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-        {!employeeId && (
-          <div className="!space-y-1">
-            <FormField
-              control={control}
-              name="employee"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  label="کارمند"
-                  selectOption={employeeOptions}
-                  onLoadMore={loadEmployeeOptions}
-                  required
-                />
-              )}
-            />
-          </div>
-        )}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="employee"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="کارمند"
+                selectOption={employeeOptions}
+                onLoadMore={loadEmployeeOptions}
+              />
+            )}
+          />
+        </div>
 
         <div className="!space-y-1">
           <FormField
@@ -426,7 +415,7 @@ export const EditCustomerActivity = ({
                   selectOption={ActivityStatusOptions}
                   value={
                     ActivityStatusOptions.find(
-                      (o) => o.value === field.value
+                      (o) => o.value === field.value,
                     ) || null
                   }
                   onChange={(o) => field.onChange(o ? o.value : null)}
@@ -449,7 +438,7 @@ export const EditCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
+                    (o) => o.value === field.value,
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}

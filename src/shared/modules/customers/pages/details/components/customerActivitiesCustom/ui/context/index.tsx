@@ -16,7 +16,10 @@ import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 interface CustomerActivitiesProviderProps {
   customerId?: number;
-  employeeId?: number;
+  employee?: {
+    id:number
+    name:string
+  };
   type?: ActivityType;
   status?: ActivityStatus;
   children: React.ReactNode;
@@ -26,7 +29,7 @@ const CustomerActivitiesContext = createContext<ICtxValue | null>(null);
 
 const CustomerActivitiesProvider = ({
   customerId,
-  employeeId,
+  employee,
   type,
   status,
   children,
@@ -79,7 +82,7 @@ const CustomerActivitiesProvider = ({
       const { data } = await getCustomerActivities(
         {
           CustomerId,
-          Employee: employeeId,
+          Employee: employee?.id,
           Type,
           Status,
           PageNumber: !reset ? pageNumber : 1,
@@ -121,7 +124,7 @@ const CustomerActivitiesProvider = ({
       isLoading,
       customerActivitiesList,
       customerActivity,
-      employeeId,
+      employee,
       customerId,
       type,
       status,

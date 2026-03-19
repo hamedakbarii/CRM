@@ -15,7 +15,10 @@ import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface CustomerActivitiesProviderProps {
   customerId?: number;
-  employeeId?: number;
+  employee?: {
+    id: number;
+    name: string;
+  };
   type?: ActivityType;
   status?: ActivityStatus;
   completionTime?: string;
@@ -26,7 +29,7 @@ const CustomerActivitiesContext = createContext<ICtxValue | null>(null);
 
 const CustomerActivitiesProvider = ({
   customerId,
-  employeeId,
+  employee,
   type,
   status,
   completionTime,
@@ -117,7 +120,7 @@ const CustomerActivitiesProvider = ({
       const { data } = await getCustomerActivities(
         {
           CustomerId,
-          Employee: employeeId,
+          Employee: employee?.id,
           Type,
           Status,
           CompletionTime,
@@ -169,7 +172,7 @@ const CustomerActivitiesProvider = ({
       isLoading,
       customerActivitiesList,
       customerActivity,
-      employeeId,
+      employee,
       customerId,
       type,
       selectedCustomerActivity,

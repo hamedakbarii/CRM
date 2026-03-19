@@ -9,7 +9,10 @@ import { ActivityType } from "@/shared/constants/enums/activityType";
 
 interface CustomerActivitiesProps {
   customerId?: number;
-  employeeId?: number;
+  employee?: {
+    id:number
+    name:string
+  };
   type?: ActivityType;
   completionTime?: string;
   withFilter?: boolean;
@@ -17,7 +20,7 @@ interface CustomerActivitiesProps {
 
 const CustomerActivities = ({
   customerId,
-  employeeId,
+  employee,
   type,
   completionTime,
   withFilter,
@@ -26,7 +29,7 @@ const CustomerActivities = ({
     return (
       <CustomerActivitiesProvider
         customerId={customerId}
-        employeeId={employeeId}
+        employee={employee}
         type={type}
         completionTime={completionTime}
       >
@@ -57,7 +60,7 @@ const CustomerActivities = ({
   return (
     <CustomerActivitiesProvider
       customerId={customerId}
-      employeeId={employeeId}
+      employee={employee}
       type={type}
       completionTime={completionTime}
     >

@@ -10,7 +10,10 @@ import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 interface CustomerActivitiesCustomProps {
   customerId?: number;
-  employeeId?: number;
+  employee?: {
+    id: number;
+    name: string;
+  };
   type?: ActivityType;
   status?: ActivityStatus;
   title: string;
@@ -19,7 +22,7 @@ interface CustomerActivitiesCustomProps {
 
 const CustomerActivitiesCustom = ({
   customerId,
-  employeeId,
+  employee,
   type,
   status,
   title,
@@ -28,7 +31,7 @@ const CustomerActivitiesCustom = ({
   return (
     <CustomerActivitiesProvider
       customerId={customerId}
-      employeeId={employeeId}
+      employee={employee}
       type={type}
       status={status}
     >
