@@ -290,7 +290,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           taskBoardId: values.taskBoard.value,
           taskStatus: values.taskStatus,
           priority: values.priority,
-          type: task.type,
+          type: values.taskType,
           dueDate: dueDate ?? undefined,
           employeeId: values.employee.value,
           taskLabelId: values.taskLabels.map((l) => l.value),
