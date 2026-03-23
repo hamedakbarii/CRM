@@ -30,7 +30,7 @@ export const SidebarFilter = ({
         fullWidth
         type="submit"
         disabled={disabled}
-        className="!py-2 !sticky bottom-0 z-10"
+        className="!py-2 !sticky bottom-0 z-10 !bg-gray-700"
         endIcon={<ICONS.Search className="size-4" />}
       >
         جستجو

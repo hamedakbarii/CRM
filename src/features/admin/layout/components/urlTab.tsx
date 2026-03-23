@@ -50,15 +50,11 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
         {...attributes}
         {...listeners}
         fontSize="small"
-        className={`cursor-move ${
-          isActive ? "!text-primary" : "!text-slate-50"
-        }`}
+        className={`cursor-move text-black`}
       />
       <NavLink
         to={tab.path}
-        className={`!text-[0.7rem] w-full whitespace-nowrap cursor-pointer ${
-          isActive ? "!text-primary" : "!text-slate-50"
-        }`}
+        className={`!text-[0.7rem] w-full whitespace-nowrap cursor-pointer text-black`}
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
       >

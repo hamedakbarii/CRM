@@ -140,7 +140,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         disabled={isPending}
         loading={isPending}
         onClick={handleSubmit(onSubmit)}
-        className="w-full !text-sm !py-2"
+        className="w-full !text-sm !py-2 !bg-gray-700"
       >
         ورود
       </ButtonUI>
