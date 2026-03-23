@@ -12,8 +12,11 @@ import {
   CustomerRoutes,
   CustomerRoutesLabel,
 } from "@/app/routes/privateRoutes/customer/types";
+import { useState } from "react";
+import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 
 const TicketsPage = () => {
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   return (
     <Container>
       <Breadcrumb
@@ -31,20 +34,28 @@ const TicketsPage = () => {
           <Grid
             size={{
               xs: 12,
-              sm: 2.5,
+              sm: isSidebarOpen ? 2.5 : 0.3,
             }}
             className="overflow-y-auto h-full relative !pt-1.5"
           >
-            <Sidebar />
+            {isSidebarOpen && <Sidebar />}
           </Grid>
           <Grid
             size={{
               xs: 12,
-              sm: 9.5,
+              sm: isSidebarOpen ? 9.5 : 11.7,
             }}
             className="!space-y-2 h-11/12 !pt-0.5"
           >
-            <Actions />
+            <div className="flex gap-1 items-center">
+              {" "}
+              <SidebarToggleButton
+                onClick={() => {
+                  setIsSidebarOpen(!isSidebarOpen);
+                }}
+              />
+              <Actions />
+            </div>
             <Table />
           </Grid>
         </Grid>

@@ -1,0 +1,18 @@
+// src/app/routes/privateRoutes/admin/tasks/components/SidebarToggleButton.tsx
+import { Menu as MenuIcon } from "lucide-react";
+
+interface SidebarToggleButtonProps {
+  onClick: () => void;
+}
+
+export const SidebarToggleButton = ({ onClick }: SidebarToggleButtonProps) => {
+  return (
+    <button
+      onClick={onClick}
+      className="p-2 rounded-md hover:bg-gray-100 focus:outline-none mb-2 self-start transition-colors translate-y-1"
+      aria-label="Toggle Menu"
+    >
+      <MenuIcon className="w-6 h-6 text-gray-700" />
+    </button>
+  );
+};
