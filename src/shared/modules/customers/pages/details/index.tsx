@@ -138,7 +138,7 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
       </Card>
       <p
         className={cn(
-          "p-2 border border-gray-300 rounded-sm text-center text-lg font-semibold",
+          "p-2 border border-gray-300 rounded-sm text-center text-lg font-semibold text-white",
           customer.isContractSupport ? "bg-green-600" : "bg-rose-600"
         )}
       >
