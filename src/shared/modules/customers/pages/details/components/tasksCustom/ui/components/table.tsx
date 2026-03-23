@@ -123,22 +123,17 @@ export const Table = () => {
         if (!backgroundColor)
           return (
             <div className="flex items-center justify-center">
-              <p className="size-fit py-1.5 px-4 rounded-sm bg-gray-400">
-                نامشخص
-              </p>
+              <p className="size-3.5 rounded-full bg-gray-400" />
             </div>
           );
-
         return (
           <div className="flex items-center justify-center">
             <p
-              className="size-fit py-1.5 px-4 rounded-sm"
+              className="size-3.5 rounded-full"
               style={{
                 backgroundColor,
               }}
-            >
-              {TaskStatusLabel[v]}
-            </p>
+            />
           </div>
         );
       },
