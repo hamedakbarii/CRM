@@ -1,11 +1,9 @@
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { useState, useEffect } from "react"; // useEffect اضافه شد
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-
 import { editTaskBoard } from "../../services";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -13,13 +11,11 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
-
 import { useTaskBoardsCtx } from "../context/hooks";
 import {
   getProductsSelectList,
   getTaskLabelSelectList,
 } from "@/shared/services";
-
 import { AddTaskBoardSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
@@ -35,11 +31,13 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
     states: { taskBoard },
     handlers: { getTaskBoardsList },
   } = useTaskBoardsCtx();
+
   const {
     control,
     formState: { errors },
     handleSubmit,
     reset,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       name: taskBoard?.name ?? "",
@@ -76,19 +74,17 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.name,
       value: d.id,
     }));
-
     setProductOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
+  // لود کردن لیست برچسب‌ها
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
@@ -102,18 +98,42 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.name,
       value: d.id,
     }));
-
     setTaskLabelOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
+
+  // اضافه شده: لود اولیه گزینه‌ها برای نمایش آیتم‌های انتخاب شده فعلی
+  useEffect(() => {
+    const loadInitialData = async () => {
+      if (!taskBoard) return;
+
+      // اگر محصولی انتخاب شده است، لیست محصولات را لود کن
+      if (taskBoard.products && taskBoard.products.length > 0) {
+        await loadProductOptions({
+          PageNumber: 1,
+          PageSize: 20, // تعداد کافی برای پوشش آیتم‌های فعلی
+          searchedValue: "",
+        });
+      }
+
+      // اگر برچسبی انتخاب شده است، لیست برچسب‌ها را لود کن
+      if (taskBoard.taskLabels && taskBoard.taskLabels.length > 0) {
+        await loadTaskLabelOptions({
+          PageNumber: 1,
+          PageSize: 20,
+          searchedValue: "",
+        });
+      }
+    };
+
+    loadInitialData();
+  }, [taskBoard]); // وابستگی به taskBoard
 
   const handleClose = () => {
     reset();
@@ -124,22 +144,26 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
     async (values: IForm, { signal }) => {
       if (!taskBoard) return null;
 
+      // اصلاح شده: استخراج IDها برای ارسال به سرور
+      const productIds = values.products?.map((p) => p.value);
+      const taskLabelIds = values.taskLabels?.map((t) => t.value);
+
       const { message } = await editTaskBoard(
         {
           id: taskBoard.id,
           name: values.name,
           description: values.description,
+          productIds: productIds,
+          taskLabelIds: taskLabelIds,
         },
         {
           signal,
         }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       getTaskBoardsList({});
       handleClose();
     },
@@ -170,7 +194,6 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
             )}
           />
         </div>
-
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -189,7 +212,6 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
             )}
           />
         </div>
-
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -208,7 +230,6 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
             )}
           />
         </div>
-
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -228,7 +249,6 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
             )}
           />
         </div>
-
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2">
           <SubmitButtons
             loading={isPending}

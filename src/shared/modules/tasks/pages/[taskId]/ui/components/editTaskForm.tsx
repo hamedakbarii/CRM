@@ -90,6 +90,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     reset,
     clearErrors,
     getValues,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       title: task?.title ?? "",
@@ -479,6 +480,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                     });
                   }
                   field.onChange(o);
+                  setValue("taskLabels", []);
                 }}
                 onLoadMore={loadTaskBoardOptions}
               />
