@@ -16,7 +16,7 @@ const AddCustomerActivitySchema = z.object({
     "کارمند را انتخاب کنید"
   ),
   activityType: z.enum(ActivityType, "نوع فعالیت را مشخص کنید"),
-  activityStatus: z.enum(ActivityStatus, "نوع تماس را مشخص کنید"),
+  activityStatus: z.enum(ActivityStatus, "وضعیت فعالیت را مشخص کنید"),
   priorityLevel: z.enum(ActivityPriorityLevel, "اولویت فعالیت را مشخص کنید"),
   supportContract: z
     .object({
@@ -34,19 +34,17 @@ const AddCustomerActivitySchema = z.object({
     }
   ),
 
-
   completionHour: z
     .string({ message: "ساعت اتمام را مشخص کنید" })
     .refine((val) => /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(val), {
       message: "فرمت ساعت نامعتبر است (مثال: 14:30)",
     }),
-  
+
   reminderDate: z.custom<DayValue>().nullable().optional(),
-  
 
-  reminderHour: z.string().optional(), 
+  reminderHour: z.string().optional(),
+
   // -------------------------------
-
   description: z.string().nullable().optional(),
   group: z
     .object({
