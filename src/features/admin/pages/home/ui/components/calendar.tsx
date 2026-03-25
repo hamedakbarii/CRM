@@ -16,13 +16,14 @@ import {
 } from "@/app/routes/privateRoutes/employee/types";
 import { ICONS } from "@/shared/constants/icons";
 import "./styles/calendar.css";
-
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 interface IHighlightedDay {
   date: Date;
   count: number;
 }
 
 const Calendar = () => {
+  const{userInfo}=useAppSelector(s=>s.user)
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -31,7 +32,7 @@ const Calendar = () => {
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
       const { data } = await getCustomerActivitiesDate(
-        {},
+        {EmployeeId : userInfo?.employeeId || undefined},
         {
           signal,
         },

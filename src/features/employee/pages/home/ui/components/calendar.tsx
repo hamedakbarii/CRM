@@ -9,7 +9,7 @@ import { getCustomerActivitiesDate } from "@/shared/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { Card } from "@/shared/ui/card";
-
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
@@ -23,6 +23,7 @@ interface IHighlightedDay {
 }
 
 const Calendar = () => {
+   const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -31,7 +32,7 @@ const Calendar = () => {
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
       const { data } = await getCustomerActivitiesDate(
-        {},
+        {EmployeeId : userInfo?.employeeId || undefined },
         {
           signal,
         },
