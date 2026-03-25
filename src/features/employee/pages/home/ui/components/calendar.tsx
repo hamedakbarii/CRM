@@ -84,7 +84,7 @@ const Calendar = () => {
       {isPending ? (
         <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
           <ICONS.Loader className="size-5 animate-spin" />
-          در حال دریافت اطلاعات فعالیت...
+          در حال دریافت اطلاعات ...
         </div>
       ) : (
         <>
