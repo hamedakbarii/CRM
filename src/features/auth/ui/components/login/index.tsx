@@ -19,9 +19,9 @@ export const LoginSection = () => {
       <img
         src="/images/logo-white-bg.jpg"
         alt="logo"
-        width={200}
-        height={200}
-        className="object-fill"
+        width={150}
+        height={150}
+        className="object-fill -translate-y-7"
       />
       <LoginForm onSuccess={() => setOpenWorkPlace(true)} />
       <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[0.9rem]">
