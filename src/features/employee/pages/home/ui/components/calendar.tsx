@@ -62,13 +62,18 @@ const Calendar = () => {
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
   );
 
-  const handleClick = (date: string) => {
-    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${date}`;
-    onNavigate({
-      title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
-      path,
-    });
-  };
+   const handleClick = (date: string) => {  
+      const mDate = moment(date);
+      const isoDate = mDate.format("YYYY-MM-DD"); 
+      const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
+      const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${isoDate}`;
+      console.log("ISO Date for URL:", isoDate);
+      console.log("Persian Date for UI:", persianDisplayDate);
+      onNavigate({
+        title: `فعالیت های ${persianDisplayDate}`,
+        path,
+      });
+    };
 
   useEffect(() => {
     getActivitiesDate();
