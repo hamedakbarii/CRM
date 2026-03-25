@@ -72,7 +72,7 @@ const Calendar = () => {
    
     const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
 
-    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${isoDate}`;
+     const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${userInfo?.employeeId}`;
     
     console.log("ISO Date for URL:", isoDate);
     console.log("Persian Date for UI:", persianDisplayDate);
@@ -87,7 +87,7 @@ const Calendar = () => {
   }, []);
 
   return (
-    <Card title="فعالیت ‌های من" className="size-full">
+    <Card title="فعالیت ‌های من" className="size-full ">
       {isPending ? (
         <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
           <ICONS.Loader className="size-5 animate-spin" />
@@ -98,8 +98,8 @@ const Calendar = () => {
           <FullCalendar
             headerToolbar={{
               left: "today",
-              center: "prev next title",
-              right: "",
+              center: "title",
+              right: "prev next",
             }}
             buttonText={{
               today: "امروز",
@@ -128,7 +128,7 @@ const Calendar = () => {
             events={{
               display: "12",
               className:
-                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none",
+                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none !cursor-pointer",
               events: highlightedDays.map((d) => ({
                 date: d.date,
                 className: "!bg-primary",

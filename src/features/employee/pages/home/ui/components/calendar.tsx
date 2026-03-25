@@ -66,7 +66,7 @@ const Calendar = () => {
       const mDate = moment(date);
       const isoDate = mDate.format("YYYY-MM-DD"); 
       const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
-      const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${isoDate}`;
+      const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${userInfo?.employeeId}`;
       console.log("ISO Date for URL:", isoDate);
       console.log("Persian Date for UI:", persianDisplayDate);
       onNavigate({
@@ -91,8 +91,8 @@ const Calendar = () => {
           <FullCalendar
             headerToolbar={{
               left: "today",
-              center: "prev next title",
-              right: "",
+              center: "title",
+              right: "prev next",
             }}
             buttonText={{
               today: "امروز",
@@ -121,7 +121,7 @@ const Calendar = () => {
             events={{
               display: "12",
               className:
-                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none",
+                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none cursor-pointer",
               events: highlightedDays.map((d) => ({
                 date: d.date,
                 className: "!bg-primary",
