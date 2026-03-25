@@ -3,7 +3,6 @@ import { useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { editCustomerActivity } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
@@ -13,8 +12,6 @@ import {
 } from "@/shared/services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -23,10 +20,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { TimePickerUI } from "@/shared/ui/timePickerUI";
-
 import { useCustomerActivitiesCtx } from "../context/hooks";
-
 import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
@@ -42,6 +36,9 @@ import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
+import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
+
+import { MenuItem, Select } from "@mui/material";
 
 interface EditCustomerActivityProps {
   onClose: () => void;
@@ -53,28 +50,33 @@ const ActivityStatusOptions = Object.entries(ActivityStatus)
     label: ActivityStatusLabel[v as ActivityStatus],
     value: v as ActivityStatus,
   }));
+
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: ActivityPriorityLevelLabel[v as ActivityPriorityLevel],
     value: v as ActivityPriorityLevel,
   }));
+
 const activityTypeOptions = Object.entries(ActivityType)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: ActivityTypeLabel[v as ActivityType],
     value: v as ActivityType,
   }));
+
 const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
 export const EditCustomerActivity = ({
   onClose,
 }: EditCustomerActivityProps) => {
+  const timeOptions = timeOptions()
   const {
     states: { customerId, type, customerActivity, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
+
   const {
     control,
     formState: { errors },
@@ -90,12 +92,14 @@ export const EditCustomerActivity = ({
       activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
       priorityLevel:
         customerActivity?.priorityLevel ?? ActivityPriorityLevel.Medium,
+      // تغییر: مقدار پیش‌فرض ساعت به صورت رشته (string) تنظیم شد
       completionHour: customerActivity
-        ? moment(customerActivity.completionHour, "HH:mm")
-        : moment(new Date()),
+        ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
+        : moment(new Date()).format("HH:mm"),
+      // تغییر: مقدار پیش‌فرض ساعت یادآوری به صورت رشته (string) تنظیم شد
       reminderHour: customerActivity?.reminderHour
-        ? moment(customerActivity.reminderHour, "HH:mm")
-        : null,
+        ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
+        : "",
       activityType: customerActivity?.type ?? ActivityType.Call,
       supportContract: customerActivity?.contractSupport
         ? {
@@ -127,7 +131,6 @@ export const EditCustomerActivity = ({
   const [employeeOptions, setٍEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-
   const [groupOptions, setٍGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -145,16 +148,13 @@ export const EditCustomerActivity = ({
       { signal },
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.employeeName,
       value: d.employeeId,
     }));
-
     setٍEmployeeOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
-
     return data;
   };
 
@@ -172,16 +172,13 @@ export const EditCustomerActivity = ({
       { signal },
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.contractName,
       value: d.contractSupportId,
     }));
-
     setSupportContractOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
-
     return data;
   };
 
@@ -198,16 +195,13 @@ export const EditCustomerActivity = ({
       { signal },
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.name,
       value: d.id,
     }));
-
     setٍGroupOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
-
     return data;
   };
 
@@ -218,22 +212,24 @@ export const EditCustomerActivity = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.completionTime || !values.reminderHour || !customerActivity)
-        return;
+      console.log("values" , values)
+      if (!values.completionTime || !customerActivity) return;
 
       const completionDateObj = values.completionTime;
-      const reminderDateObj = values.reminderHour;
-
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD",
       ).toISOString();
+
+      // اصلاح: استفاده از reminderDate برای محاسبه تاریخ یادآوری به جای ساعت
+      const reminderDateObj = values.reminderDate;
       const reminderDate = reminderDateObj
         ? moment(
             `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
             "jYYYY/jMM/jDD",
           ).toISOString()
         : undefined;
+
       const supportContract = values.supportContract;
 
       const { message } = await editCustomerActivity(
@@ -242,11 +238,13 @@ export const EditCustomerActivity = ({
           title: values.title,
           employeeId: values.employee.value,
           activityStatus: values.activityStatus,
-          completionHour: timeToQueryString(values.completionHour, false),
+         
+          completionHour: values.completionHour,
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
-          reminderHour: timeToQueryString(values.reminderHour, false),
+          // تغییر: ارسال مستقیم مقدار رشته‌ای ساعت یادآوری
+          reminderHour: values.reminderHour,
           type: values.activityType,
           contractSupportId: supportContract
             ? supportContract.value
@@ -258,16 +256,14 @@ export const EditCustomerActivity = ({
           signal,
         },
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       getCustomerActivitiesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
+    (error) => console.error("ERROR_IN_EDITING_CUSTOMER_FORM", error),
   );
 
   return (
@@ -313,7 +309,6 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -354,18 +349,27 @@ export const EditCustomerActivity = ({
           />
         </div>
         <div className="!space-y-1">
-          <FormField
+           <FormField
             control={control}
             name="completionHour"
             errors={errors}
             renderField={(field) => (
-              <TimePickerUI
+              <Select
                 {...field}
-                fullWidth
                 disabled={isPending}
-                label="زمان انجام"
+                fullWidth
+                size="small"
                 required
-              />
+              >
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      {o.picture}
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
             )}
           />
         </div>
@@ -392,12 +396,22 @@ export const EditCustomerActivity = ({
             name="reminderHour"
             errors={errors}
             renderField={(field) => (
-              <TimePickerUI
+             <Select
                 {...field}
-                fullWidth
                 disabled={isPending}
-                label="زمان یادآوری"
-              />
+                fullWidth
+                size="small"
+                required
+              >
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      {o.picture}
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
             )}
           />
         </div>
@@ -480,7 +494,6 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-
         <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
@@ -499,7 +512,6 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}
