@@ -3,7 +3,6 @@ import { ActivityType } from "@/shared/constants/enums/activityType";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { ActivityPriorityLevel } from "@/shared/constants/enums/activityPriorityLevel";
-import moment, { Moment } from "moment";
 
 const MAX_CONTENT_LENGTH = 1_000;
 
@@ -34,13 +33,20 @@ const AddCustomerActivitySchema = z.object({
       error: "تاریخ اتمام را انتخاب کنید",
     }
   ),
+
+
   completionHour: z
-    .custom<Moment>()
-    .refine((m) => moment.isMoment(m) && m.isValid(), {
-      message: "ساعت اتمام را مشخص کنید",
+    .string({ message: "ساعت اتمام را مشخص کنید" })
+    .refine((val) => /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(val), {
+      message: "فرمت ساعت نامعتبر است (مثال: 14:30)",
     }),
+  
   reminderDate: z.custom<DayValue>().nullable().optional(),
-  reminderHour: z.custom<Moment>().nullable().optional(),
+  
+
+  reminderHour: z.string().optional(), 
+  // -------------------------------
+
   description: z.string().nullable().optional(),
   group: z
     .object({

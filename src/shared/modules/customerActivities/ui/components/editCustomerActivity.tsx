@@ -71,7 +71,7 @@ type IForm = z.infer<typeof AddCustomerActivitySchema>;
 export const EditCustomerActivity = ({
   onClose,
 }: EditCustomerActivityProps) => {
-  const timeOptions = timeOptions()
+  const timeOptions = getHalfHourlyTimeOptions()
   const {
     states: { customerId, type, customerActivity, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
@@ -92,11 +92,11 @@ export const EditCustomerActivity = ({
       activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
       priorityLevel:
         customerActivity?.priorityLevel ?? ActivityPriorityLevel.Medium,
-      // تغییر: مقدار پیش‌فرض ساعت به صورت رشته (string) تنظیم شد
+      
       completionHour: customerActivity
         ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
         : moment(new Date()).format("HH:mm"),
-      // تغییر: مقدار پیش‌فرض ساعت یادآوری به صورت رشته (string) تنظیم شد
+     
       reminderHour: customerActivity?.reminderHour
         ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
         : "",
@@ -239,12 +239,12 @@ export const EditCustomerActivity = ({
           employeeId: values.employee.value,
           activityStatus: values.activityStatus,
          
-          completionHour: values.completionHour,
+          completionHour: String(values.completionHour),
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
           // تغییر: ارسال مستقیم مقدار رشته‌ای ساعت یادآوری
-          reminderHour: values.reminderHour,
+          reminderHour: String(values.reminderHour),
           type: values.activityType,
           contractSupportId: supportContract
             ? supportContract.value
@@ -354,7 +354,8 @@ export const EditCustomerActivity = ({
             name="completionHour"
             errors={errors}
             renderField={(field) => (
-              <Select
+            
+                 <Select
                 {...field}
                 disabled={isPending}
                 fullWidth
@@ -364,12 +365,14 @@ export const EditCustomerActivity = ({
                 {timeOptions.map((o) => (
                   <MenuItem key={o.label} value={o.value}>
                     <div className="flex items-center gap-2">
-                      {o.picture}
+                     
                       <p>{o.label}</p>
                     </div>
                   </MenuItem>
                 ))}
               </Select>
+             
+             
             )}
           />
         </div>
@@ -402,11 +405,12 @@ export const EditCustomerActivity = ({
                 fullWidth
                 size="small"
                 required
+                label="ساعت اتمام"
               >
                 {timeOptions.map((o) => (
                   <MenuItem key={o.label} value={o.value}>
                     <div className="flex items-center gap-2">
-                      {o.picture}
+                
                       <p>{o.label}</p>
                     </div>
                   </MenuItem>
