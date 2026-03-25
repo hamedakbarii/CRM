@@ -9,7 +9,7 @@ import { getCustomerActivitiesDate } from "@/shared/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { Card } from "@/shared/ui/card";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+
 import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
@@ -23,7 +23,6 @@ interface IHighlightedDay {
 }
 
 const Calendar = () => {
-   const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -32,7 +31,7 @@ const Calendar = () => {
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
       const { data } = await getCustomerActivitiesDate(
-        {EmployeeId : userInfo?.employeeId || undefined },
+        {},
         {
           signal,
         },
@@ -62,18 +61,13 @@ const Calendar = () => {
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
   );
 
-   const handleClick = (date: string) => {  
-      const mDate = moment(date);
-      const isoDate = mDate.format("YYYY-MM-DD"); 
-      const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
-      const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${isoDate}`;
-      console.log("ISO Date for URL:", isoDate);
-      console.log("Persian Date for UI:", persianDisplayDate);
-      onNavigate({
-        title: `فعالیت های ${persianDisplayDate}`,
-        path,
-      });
-    };
+  const handleClick = (date: string) => {
+    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${date}`;
+    onNavigate({
+      title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
+      path,
+    });
+  };
 
   useEffect(() => {
     getActivitiesDate();
