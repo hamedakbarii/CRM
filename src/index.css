@@ -48,3 +48,7 @@ body {
   font-family: "Vazirmatn", sans-serif;
   overflow: hidden;
 }
+
+.fc .fc-toolbar-title{
+  font-size: 20px !important;
+}
