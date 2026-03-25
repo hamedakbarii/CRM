@@ -115,7 +115,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       picture: d.picture?.startsWith("/") ? d.picture : null,
     }));
 
-    setValue("customers", newOptions);
+    // setValue("customers", newOptions);
     setCustomerOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
