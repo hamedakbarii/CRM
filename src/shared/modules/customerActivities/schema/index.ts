@@ -25,26 +25,33 @@ const AddCustomerActivitySchema = z.object({
     })
     .optional()
     .nullable(),
+
+
   completionTime: z.custom<DayValue>(
     (data) => {
-      return data;
+      return data !== null && typeof data === 'object' && 'year' in data && 'month' in data && 'day' in data;
     },
     {
       error: "تاریخ اتمام را انتخاب کنید",
     }
   ),
 
+
   completionHour: z
     .string({ message: "ساعت اتمام را مشخص کنید" })
-    .refine((val) => /^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/.test(val), {
+    .regex(/^([0-1]?[0-9]|2[0-3]):[0-5][0-9]$/, {
       message: "فرمت ساعت نامعتبر است (مثال: 14:30)",
     }),
 
-  reminderDate: z.custom<DayValue>().nullable().optional(),
 
-  reminderHour: z.string().optional(),
+  reminderDate: z
+    .custom<DayValue>((val) => val === null || typeof val === 'object')
+    .nullable()
+    .optional(),
 
-  // -------------------------------
+
+  reminderHour: z.string().optional().nullable(),
+
   description: z.string().nullable().optional(),
   group: z
     .object({

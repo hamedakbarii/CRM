@@ -10,10 +10,7 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { Card } from "@/shared/ui/card";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import {
-  EmployeeRoutes,
-  EmployeeRoutesLabel,
-} from "@/app/routes/privateRoutes/employee/types";
+import { EmployeeRoutes } from "@/app/routes/privateRoutes/employee/types";
 import { ICONS } from "@/shared/constants/icons";
 import "./styles/calendar.css";
 
@@ -23,7 +20,7 @@ interface IHighlightedDay {
 }
 
 const Calendar = () => {
-   const { userInfo } = useAppSelector((s) => s.user);
+  const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -32,10 +29,10 @@ const Calendar = () => {
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
       const { data } = await getCustomerActivitiesDate(
-        {EmployeeId : userInfo?.employeeId || undefined },
+        { EmployeeId: userInfo?.employeeId || undefined },
         {
           signal,
-        },
+        }
       );
       if (!data) {
         setHighlightedDays([]);
@@ -59,21 +56,25 @@ const Calendar = () => {
 
       setHighlightedDays(result);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
   );
 
-   const handleClick = (date: string) => {  
-      const mDate = moment(date);
-      const isoDate = mDate.format("YYYY-MM-DD"); 
-      const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
-      const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${userInfo?.employeeId}`;
-      console.log("ISO Date for URL:", isoDate);
-      console.log("Persian Date for UI:", persianDisplayDate);
-      onNavigate({
-        title: `فعالیت های ${persianDisplayDate}`,
-        path,
-      });
-    };
+  const handleClick = (date: string) => {
+    const mDate = moment(date);
+    const isoDate = mDate.format("YYYY-MM-DD");
+    const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
+    const path = `${
+      EmployeeRoutes.CustomerActivities
+    }?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${
+      userInfo?.employeeId
+    }`;
+    console.log("ISO Date for URL:", isoDate);
+    console.log("Persian Date for UI:", persianDisplayDate);
+    onNavigate({
+      title: `فعالیت های ${persianDisplayDate}`,
+      path,
+    });
+  };
 
   useEffect(() => {
     getActivitiesDate();
@@ -125,7 +126,9 @@ const Calendar = () => {
               events: highlightedDays.map((d) => ({
                 date: d.date,
                 className: "!bg-primary",
-                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString("fa-IR")}}`,
+                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString(
+                  "fa-IR"
+                )}}`,
                 title: `(${d.count.toLocaleString("fa-IR")})`,
                 allDay: true,
 

@@ -35,7 +35,6 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     control,
     handleSubmit,
     reset,
-    setValue,
   } = useForm<IForm>({
     defaultValues: {
       customers: [],
@@ -74,15 +73,15 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getCustomersSelectList(
       {
         Q: params.searchedValue
           ? params.searchedValue
           : name
-            ? name
-            : undefined,
+          ? name
+          : undefined,
         AccountType: accountType !== null ? accountType : undefined,
         CenterType: centerType !== null ? centerType : undefined,
         IranCityId: iranCity ? iranCity.value : undefined,
@@ -105,7 +104,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -117,7 +116,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
     // setValue("customers", newOptions);
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -139,7 +138,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
           sendAll: values.sendAll ? values.sendAll : undefined,
           message: values.message,
         },
-        { signal },
+        { signal }
       );
       return message;
     },
@@ -147,7 +146,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       if (message) toast.success(message);
 
       handleClose();
-    },
+    }
   );
 
   return (
@@ -191,7 +190,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                   <TooltipUI title="تعداد صفحه / تعداد کارکتر">
                     <p className="absolute -bottom-2 left-0 border border-gray-200 bg-white rounded-sm shadow-sm text-sm py-[2px] px-1">
                       {`${toPersianDigits(totalPages)} / ${toPersianDigits(
-                        totalCharacters,
+                        totalCharacters
                       )}`}
                     </p>
                   </TooltipUI>

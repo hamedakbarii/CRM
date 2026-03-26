@@ -90,7 +90,7 @@ export const EditCustomerActivity = ({
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       completionHour: moment(new Date()).format("HH:mm"),
-      reminderHour: "",
+      reminderHour: undefined,
       activityType: ActivityType.Call,
       supportContract: undefined,
       completionTime: null,
@@ -567,6 +567,6 @@ export const EditCustomerActivity = ({
     </DialogUI>
   );
 };
-function getCalendarLocale() {
-  throw new Error("Function not implemented.");
-}
+// function getCalendarLocale() {
+//   throw new Error("Function not implemented.");
+// }

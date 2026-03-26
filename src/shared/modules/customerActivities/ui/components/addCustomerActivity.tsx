@@ -10,7 +10,7 @@ import {
   getSupportContractSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
+
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -99,7 +99,7 @@ export const AddCustomerActivity = ({
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
       completionHour: moment(new Date()).format("HH:mm"),
-      reminderHour: moment(new Date()).format("HH:mm"),
+      reminderHour: undefined,
       completionTime: null,
       reminderDate: null,
       supportContract: undefined,

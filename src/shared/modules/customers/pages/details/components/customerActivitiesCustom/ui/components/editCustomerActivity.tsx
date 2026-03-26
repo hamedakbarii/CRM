@@ -13,7 +13,6 @@ import {
 } from "@/shared/services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -23,7 +22,6 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { TimePickerUI } from "@/shared/ui/timePickerUI";
 
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
@@ -45,7 +43,8 @@ import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
-
+import { MenuItem, Select } from "@mui/material";
+import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 interface EditCustomerActivityProps {
   onClose: () => void;
 }
@@ -74,6 +73,7 @@ type IForm = z.infer<typeof AddCustomerActivitySchema>;
 export const EditCustomerActivity = ({
   onClose,
 }: EditCustomerActivityProps) => {
+  const timeOptions = getHalfHourlyTimeOptions();
   const {
     states: {
       customerId,
@@ -99,15 +99,21 @@ export const EditCustomerActivity = ({
       activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
       priorityLevel:
         customerActivity?.priorityLevel ?? ActivityPriorityLevel.Medium,
+
+      // تغییر ۱: تبدیل Moment به String
       completionHour: customerActivity
-        ? moment(customerActivity.completionHour, "HH:mm")
-        : moment(new Date()),
+        ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
+        : moment(new Date()).format("HH:mm"),
+
       completionTime: customerActivity
         ? convertISOToDayValue(customerActivity.completionTime)
         : null,
+
+      // تغییر ۲: تبدیل Moment به String (اگر وجود دارد)
       reminderHour: customerActivity?.reminderHour
-        ? moment(customerActivity.reminderHour, "HH:mm")
+        ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
         : null,
+
       reminderDate: customerActivity?.reminderDate
         ? convertISOToDayValue(customerActivity.reminderDate)
         : null,
@@ -140,7 +146,7 @@ export const EditCustomerActivity = ({
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -148,7 +154,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -158,7 +164,7 @@ export const EditCustomerActivity = ({
     }));
 
     setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -166,7 +172,7 @@ export const EditCustomerActivity = ({
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getSupportContractSelectList(
       {
@@ -175,7 +181,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -185,7 +191,7 @@ export const EditCustomerActivity = ({
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -193,7 +199,7 @@ export const EditCustomerActivity = ({
 
   const loadGroupOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getGroupSelectList(
       {
@@ -201,7 +207,7 @@ export const EditCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -211,7 +217,7 @@ export const EditCustomerActivity = ({
     }));
 
     setٍGroupOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -231,12 +237,14 @@ export const EditCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD",
+        "jYYYY/jMM/jDD"
       ).toISOString();
       const reminderDate = reminderDateObj
         ? moment(
-            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-            "jYYYY/jMM/jDD",
+            `${moment(reminderDateObj).jYear()}/${
+              moment(reminderDateObj).jMonth() + 1
+            }/${moment(reminderDateObj).jDate()}`,
+            "jYYYY/jMM/jDD"
           ).toISOString()
         : undefined;
       const supportContract = values.supportContract;
@@ -247,12 +255,12 @@ export const EditCustomerActivity = ({
           title: values.title,
           employeeId: values.employee.value,
           activityStatus: values.activityStatus,
-          completionHour: timeToQueryString(values.completionHour, false),
+          completionHour: String(values.completionHour),
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
           reminderHour: values.reminderHour
-            ? timeToQueryString(values.reminderHour, false)
+            ? String(values.reminderHour)
             : undefined,
           type: values.activityType,
           contractSupportId: supportContract
@@ -263,7 +271,7 @@ export const EditCustomerActivity = ({
         },
         {
           signal,
-        },
+        }
       );
 
       return message;
@@ -274,7 +282,7 @@ export const EditCustomerActivity = ({
       getCustomerActivitiesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
   return (
@@ -369,13 +377,27 @@ export const EditCustomerActivity = ({
             name="completionHour"
             errors={errors}
             renderField={(field) => (
-              <TimePickerUI
+              <Select
                 {...field}
-                fullWidth
                 disabled={isPending}
-                label="زمان انجام"
+                fullWidth
+                size="small"
                 required
-              />
+                displayEmpty
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
+              >
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
             )}
           />
         </div>
@@ -402,12 +424,30 @@ export const EditCustomerActivity = ({
             name="reminderHour"
             errors={errors}
             renderField={(field) => (
-              <TimePickerUI
+              <Select
                 {...field}
-                fullWidth
                 disabled={isPending}
-                label="زمان یادآوری"
-              />
+                fullWidth
+                size="small"
+                // اصلاح: حذف required و اصلاح لیبل
+                displayEmpty
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
+              >
+                <MenuItem value="" disabled>
+                  <span className="text-gray-400">انتخاب ساعت یادآوری</span>
+                </MenuItem>
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
             )}
           />
         </div>
@@ -425,7 +465,7 @@ export const EditCustomerActivity = ({
                   selectOption={ActivityStatusOptions}
                   value={
                     ActivityStatusOptions.find(
-                      (o) => o.value === field.value,
+                      (o) => o.value === field.value
                     ) || null
                   }
                   onChange={(o) => field.onChange(o ? o.value : null)}
@@ -448,7 +488,7 @@ export const EditCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value,
+                    (o) => o.value === field.value
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}

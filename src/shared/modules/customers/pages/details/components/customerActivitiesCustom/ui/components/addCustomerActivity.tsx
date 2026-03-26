@@ -11,7 +11,7 @@ import {
   getSupportContractSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { timeToQueryString } from "@/shared/lib/helper/timeToQueryString";
+
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import toast from "@/shared/ui/toast";
@@ -22,7 +22,6 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { TimePickerUI } from "@/shared/ui/timePickerUI";
 
 import { createCustomerActivity } from "@/shared/modules/customerActivities/services";
 
@@ -44,7 +43,8 @@ import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
-
+import { MenuItem, Select } from "@mui/material";
+import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 interface AddCustomerActivityProps {
   employee?: {
     id: number;
@@ -86,6 +86,7 @@ export const AddCustomerActivity = ({
   revalidateFn,
   onClose,
 }: AddCustomerActivityProps) => {
+  const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
   const {
     control,
@@ -99,15 +100,15 @@ export const AddCustomerActivity = ({
       employee: employee
         ? { label: employee.name, value: employee.id }
         : userInfo?.employeeId
-          ? {
-              label: userInfo.name,
-              value: userInfo.employeeId,
-            }
-          : undefined,
+        ? {
+            label: userInfo.name,
+            value: userInfo.employeeId,
+          }
+        : undefined,
       activityStatus: status ?? ActivityStatus.Close,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
-      completionHour: moment(new Date()),
+      completionHour: moment(new Date()).format("HH:mm"),
       completionTime: today,
       reminderDate: null,
       reminderHour: null,
@@ -130,7 +131,7 @@ export const AddCustomerActivity = ({
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -138,7 +139,7 @@ export const AddCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -148,7 +149,7 @@ export const AddCustomerActivity = ({
     }));
 
     setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -156,7 +157,7 @@ export const AddCustomerActivity = ({
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getSupportContractSelectList(
       {
@@ -165,7 +166,7 @@ export const AddCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -176,7 +177,7 @@ export const AddCustomerActivity = ({
 
     setValue("supportContract", newOptions[0]);
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -184,7 +185,7 @@ export const AddCustomerActivity = ({
 
   const loadGroupOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getGroupSelectList(
       {
@@ -192,7 +193,7 @@ export const AddCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -202,7 +203,7 @@ export const AddCustomerActivity = ({
     }));
 
     setٍGroupOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -222,12 +223,14 @@ export const AddCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD",
+        "jYYYY/jMM/jDD"
       ).toISOString();
       const reminderDate = reminderDateObj
         ? moment(
-            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-            "jYYYY/jMM/jDD",
+            `${moment(reminderDateObj).year()}/${
+              moment(reminderDateObj).month() + 1
+            }/${moment(reminderDateObj).date()}`,
+            "YYYY/MM/DD"
           ).toISOString()
         : undefined;
       const supportContract = values.supportContract;
@@ -237,12 +240,12 @@ export const AddCustomerActivity = ({
           title: values.title,
           employeeId: values.employee.value,
           activityStatus: values.activityStatus,
-          completionHour: timeToQueryString(values.completionHour, false),
+          completionHour: String(values.completionHour),
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
           reminderHour: values.reminderHour
-            ? timeToQueryString(values.reminderHour, false)
+            ? String(values.reminderHour)
             : undefined,
           type: values.activityType,
           contractSupportId: supportContract
@@ -252,7 +255,7 @@ export const AddCustomerActivity = ({
         },
         {
           signal,
-        },
+        }
       );
 
       return message;
@@ -263,7 +266,7 @@ export const AddCustomerActivity = ({
       if (revalidateFn) revalidateFn();
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
   return (
@@ -352,14 +355,16 @@ export const AddCustomerActivity = ({
         <div className="!space-y-1">
           <FormField
             control={control}
-            name="completionHour"
+            name="completionTime"
             errors={errors}
             renderField={(field) => (
-              <TimePickerUI
+              <DatePickerUI
                 {...field}
                 fullWidth
                 disabled={isPending}
-                label="زمان انجام"
+                label="تاریخ انجام"
+                mode="single"
+                minimummDate={today}
                 required
               />
             )}
@@ -388,12 +393,30 @@ export const AddCustomerActivity = ({
             name="reminderHour"
             errors={errors}
             renderField={(field) => (
-              <TimePickerUI
+              <Select
                 {...field}
-                fullWidth
                 disabled={isPending}
-                label="زمان یادآوری"
-              />
+                fullWidth
+                size="small"
+                // اصلاح: حذف required و اصلاح لیبل
+                displayEmpty
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
+              >
+                <MenuItem value="" disabled>
+                  <span className="text-gray-400">انتخاب ساعت یادآوری</span>
+                </MenuItem>
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
             )}
           />
         </div>
@@ -411,7 +434,7 @@ export const AddCustomerActivity = ({
                   selectOption={ActivityStatusOptions}
                   value={
                     ActivityStatusOptions.find(
-                      (o) => o.value === field.value,
+                      (o) => o.value === field.value
                     ) || null
                   }
                   onChange={(o) => field.onChange(o ? o.value : null)}
@@ -434,7 +457,7 @@ export const AddCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value,
+                    (o) => o.value === field.value
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
