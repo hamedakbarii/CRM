@@ -1,11 +1,9 @@
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { createUser } from "../../services";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -13,12 +11,14 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
 import { FileUploadUI } from "@/shared/ui/fileUploadUI";
-
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useUsersCtx } from "../context/hooks";
-
 import { AddUserSchema } from "../../schema";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
+import { useState, useEffect } from "react";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { User, UserLabelFa } from "@/shared/constants/enums/user";
 
 interface AddUserProps {
   onClose: () => void;
@@ -30,6 +30,9 @@ export const AddUser = ({ onClose }: AddUserProps) => {
   const {
     handlers: { getUsersList },
   } = useUsersCtx();
+
+  const [rolesOptions, setRolesOptions] = useState<IAutoCompleteUIOptions<string, User>[]>([]);
+
   const {
     control,
     formState: { errors },
@@ -43,9 +46,28 @@ export const AddUser = ({ onClose }: AddUserProps) => {
       password: "",
       phoneNumber: null,
       file: null,
+      roles: [], // مقداردهی اولیه نقش‌ها
     },
     resolver: zodResolver(AddUserSchema),
   });
+
+  const loadRolesOptions = async () => {
+    const options = Object.entries(UserLabelFa)
+      .filter(([key]) => isNaN(Number(key)) === false)
+      .map(([key, label]) => ({
+        label: label,
+        value: Number(key) as User,
+      }));
+
+    setRolesOptions(options);
+  };
+
+  useEffect(() => {
+    const fetchData = async () => {
+      await loadRolesOptions();
+    };
+    fetchData();
+  }, []);
 
   const handleClose = () => {
     reset();
@@ -64,6 +86,9 @@ export const AddUser = ({ onClose }: AddUserProps) => {
         ).toLocaleLowerCase()}`;
       }
 
+      // تبدیل Enum به عدد برای ارسال به سرور
+      const rolesToSend = values.roles ? values.roles.map((r) => Number(r)) : undefined;
+
       const { message } = await createUser(
         {
           name: values.name,
@@ -71,6 +96,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
           email: values.email ?? undefined,
           password: values.password,
           phoneNumber: values.phoneNumber ?? undefined,
+          roles: rolesToSend, 
           picture:
             picture && pictureExtension
               ? {
@@ -84,12 +110,10 @@ export const AddUser = ({ onClose }: AddUserProps) => {
           signal,
         }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       getUsersList({});
       handleClose();
     },
@@ -107,7 +131,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1 w-full sm:col-span-2 mb-2">
+        <div className="!space-y-1 w-full sm:col-span-2">
           <FormField
             control={control}
             name="file"
@@ -139,49 +163,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="password"
-            errors={errors}
-            renderField={(field) => (
-              <PasswordFieldUI
-                {...field}
-                disabled={isPending}
-                placeholder="****"
-                label="رمز عبور"
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="userName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="email"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                type="email"
-                placeholder="examole@gmail.com"
-                label="ایمیل"
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
+         <div className="!space-y-1">
           <FormField
             control={control}
             name="phoneNumber"
@@ -202,7 +184,78 @@ export const AddUser = ({ onClose }: AddUserProps) => {
             )}
           />
         </div>
-
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="roles"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteMultipleUI
+                disabled={isPending}
+                label="نقش‌ها"
+                selectOption={rolesOptions}
+                // تبدیل آرایه Enum به آرایه آبجکت‌ها برای نمایش
+                value={
+                  (field.value ?? [])
+                    .map((val) => rolesOptions.find((opt) => opt.value === val))
+                    .filter((item): item is IAutoCompleteUIOptions<string, User> => item !== undefined)
+                }
+                // دریافت آرایه آبجکت‌ها و تبدیل به آرایه Enum
+                onChange={(newValue) => {
+                  const values = newValue.map((item) => item.value);
+                  field.onChange(values);
+                }}
+              />
+            )}
+          />
+        </div>
+            <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="email"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                type="email"
+                placeholder="examole@gmail.com"
+                label="ایمیل"
+              />
+            )}
+          />
+        </div>
+          <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="userName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="password"
+            errors={errors}
+            renderField={(field) => (
+              <PasswordFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="****"
+                label="رمز عبور"
+                required
+              />
+            )}
+          />
+        </div>
+      
+        
+       
+       
+       
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

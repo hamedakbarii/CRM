@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { User } from "@/shared/constants/enums/user"; // ایمپورت Enum
 
 const AddUserSchema = z.object({
   name: z.string("نام الزامیست").min(1, "نام الزامیست"),
@@ -18,6 +19,8 @@ const AddUserSchema = z.object({
     })
     .or(z.string())
     .nullable(),
+  // اصلاح شده: استفاده از nativeEnum که آرایه‌ای از مقادیر enum (اعداد) را می‌پذیرد
+  roles: z.array(z.nativeEnum(User)).nullable().optional(),
 });
 
 export { AddUserSchema };
