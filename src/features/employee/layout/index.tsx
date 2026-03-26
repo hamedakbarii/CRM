@@ -58,6 +58,7 @@ interface ICachedView {
   element: ReactNode;
 }
 
+
 function EmployeeLayout() {
   const location = useLocation();
   const {
@@ -282,8 +283,8 @@ function EmployeeLayout() {
               items={tabItems.map((i) => i.path)}
               strategy={horizontalListSortingStrategy}
             >
-              <div className="px-[29px] bg-transparent">
-                <div className="px-[30px] relative w-full bg-transparent">
+              <div className="px-7.25 bg-transparent">
+                <div className="px-7.5 relative w-full bg-transparent">
                   <div ref={viewportRef} className="bg-primary overflow-hidden">
                     <div
                       className="transition-transform duration-300 ease-in"
@@ -299,16 +300,16 @@ function EmployeeLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
+                          className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
                             ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
                             : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
                             } `}
                         >
                           <NavLink
                             to="/"
-                            className={`!shadow-none !text-[0.7rem] w-full px-7 text-center whitespace-nowrap cursor-pointer ${location.pathname === "/"
-                              ? "!text-primary"
-                              : "!text-slate-50"
+                            className={`shadow-none! text-[0.7rem]! w-full px-7 text-center whitespace-nowrap cursor-pointer ${location.pathname === "/"
+                              ? "text-primary!"
+                              : "text-slate-50!"
                               }`}
                             draggable={false}
                             onDragStart={(e) => e.preventDefault()}
@@ -331,7 +332,7 @@ function EmployeeLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                    className={`absolute left-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
                       }`}
                     type="button"
                     aria-label="Scroll right"
@@ -342,7 +343,7 @@ function EmployeeLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                    className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
                       }`}
                     type="button"
                     aria-label="Scroll left"

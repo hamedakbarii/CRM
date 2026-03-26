@@ -22,19 +22,21 @@ export interface ApiResponse {
     };
 }
 
-const NotificationPanel: React.FC<{ notifications: Notification[], setNotifications: React.Dispatch<React.SetStateAction<Notification[]>> }> = ({ notifications, setNotifications }) => {
+interface NotificationPanelProps {
+    notifications: Notification[];
+    setNotifications: React.Dispatch<React.SetStateAction<Notification[]>>;
+}
+
+const NotificationPanel: React.FC<NotificationPanelProps> = ({ notifications, setNotifications }) => {
     const [userId, setUserId] = useState<number>(1073);
-    // const [notifications, setNotifications] = useState<Notification[]>([]);
     const [status, setStatus] = useState<string>('🔌 قطع');
     const [isConnected, setIsConnected] = useState<boolean>(false);
     const connectionRef = useRef<HubConnection | null>(null);
 
-    // وضعیت پیجینیشن
     const [currentPage, setCurrentPage] = useState<number>(1);
     const [totalPages, setTotalPages] = useState<number>(1);
-    const [pageSize, setPageSize] = useState<number>(50); // اندازه صفحه پیش‌فرض
+    const [pageSize, setPageSize] = useState<number>(50);
 
-    // لود اعلان‌ها
     const loadNotifications = useCallback(async (page: number): Promise<void> => {
         try {
             const response = await fetch(
@@ -50,8 +52,6 @@ const NotificationPanel: React.FC<{ notifications: Notification[], setNotificati
             setCurrentPage(result.data.pagination.pageNumber);
             setTotalPages(result.data?.pagination.totalPages);
             setPageSize(result.data.pagination.pageSize);
-            // setStatus(`✅ صفحه ${result.data.pagination.pageNumber}/${result.data.pagination.totalPages} لود شد`);
-            console.log(result.data.pagination);
 
         } catch (err: unknown) {
             const error = err as Error;
@@ -85,14 +85,13 @@ const NotificationPanel: React.FC<{ notifications: Notification[], setNotificati
             connectionRef.current = newConnection;
             setIsConnected(true);
             setStatus('🔗 متصل ✅');
-            await loadNotifications();
+            await loadNotifications(currentPage);
         } catch (err: unknown) {
             const error = err as Error;
             setStatus(`❌ خطا اتصال: ${error.message}`);
 
         }
     }, [userId, loadNotifications]);
-
 
     const disconnect = useCallback(async (): Promise<void> => {
         if (connectionRef.current) {
@@ -106,15 +105,6 @@ const NotificationPanel: React.FC<{ notifications: Notification[], setNotificati
             }
         }
     }, []);
-
-    // // پاکسازی اتصال هنگام unmount
-    // useEffect(() => {
-    //     return () => {
-    //         if (connectionRef.current) {
-    //             connectionRef.current.stop();
-    //         }
-    //     };
-    // }, []);
 
     // تازه‌سازی خودکار هر 30 ثانیه
     useEffect(() => {
@@ -131,10 +121,6 @@ const NotificationPanel: React.FC<{ notifications: Notification[], setNotificati
     useEffect(() => {
         loadNotifications(currentPage); // شروع از صفحه اول
     }, []);
-
-    useEffect(() => {
-        console.log('notifications ==>', notifications);
-    }, [notifications])
 
     return (
         <div className="w-96 flex flex-col">
@@ -154,7 +140,7 @@ const NotificationPanel: React.FC<{ notifications: Notification[], setNotificati
                     قطع
                 </button>
                 <button
-                    onClick={loadNotifications}
+                    onClick={() => loadNotifications}
                     className="btn btn-refresh"
                     disabled={!isConnected}
                 >
