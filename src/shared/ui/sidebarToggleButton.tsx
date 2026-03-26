@@ -9,7 +9,7 @@ export const SidebarToggleButton = ({ onClick }: SidebarToggleButtonProps) => {
   return (
     <button
       onClick={onClick}
-      className="p-2 rounded-md hover:bg-gray-100 focus:outline-none mb-2 self-start transition-colors translate-y-1"
+      className="p-2 rounded-md hover:bg-gray-100 focus:outline-none mb-2 self-start transition-colors translate-y-1 flex lg:hidden"
       aria-label="Toggle Menu"
     >
       <MenuIcon className="w-6 h-6 text-gray-700" />
