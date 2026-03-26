@@ -49,21 +49,14 @@ import {
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
 import { Searchbar } from "./components/searchbar";
-import { getUserDetail, getUserNotification } from "@/shared/services";
+import NotificationPanel from "./NotificationPanel";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { connection, startConnection, registerUser } from './signalRService';
 
 
 interface ICachedView {
   path: string;
   element: ReactNode;
 }
-
-type Notification = {
-  title: string;
-  message: string;
-};
-
 
 function EmployeeLayout() {
   const location = useLocation();
@@ -211,61 +204,13 @@ function EmployeeLayout() {
     setAnchorEl(event.currentTarget);
   };
 
-  const [userId, setUserId] = useState<any>()
-  const [notifCount, setNotifCount] = useState<any>()
-
-  const user = getUserDetail();
-  useEffect(() => {
-    user.then(item => {
-      setUserId(item?.data?.userId)
-      console.log('userId ==> ', userId)
-    })
-  }, [user])
-
-  useEffect(() => {
-    const getNotif = getUserNotification(userId)
-    getNotif.then(notif => {
-      // console.log('notifs ==>', notif?.data?.list)
-      setNotifCount(notif?.data?.list)
-    })
-  }, [])
-
-
   const [notifications, setNotifications] = useState<Notification[]>([]);
-
-  useEffect(() => {
-    console.log('notifications (signalR) ==>', notifications);
-
-  }, [notifications])
-
-  useEffect(() => {
-
-    startConnection().then(isConnected => {
-      if (isConnected) {
-        registerUser(userId.toString());
-      }
-    });
-
-    const handler = (notification: any) => {
-      console.log("New Notification Received:", notification);
-      setNotifications(prev => [notification, ...prev]);
-      setNotifCount(prev => [notification, ...prev]);
-    };
-
-    connection.on("ReceiveNotification", handler);
-
-    return () => {
-      connection.off("ReceiveNotification");
-    };
-
-  }, [userId]);
-
 
   return (
     <Box sx={{ display: "flex" }}>
       <AppBar
         position="fixed"
-        className="!bg-primary-dark"
+        className="bg-primary-dark!"
         color="default"
         sx={{
           zIndex: (theme) => theme.zIndex.drawer - 1,
@@ -273,7 +218,7 @@ function EmployeeLayout() {
         }}
       >
         <Toolbar className="flex justify-between items-center py-4">
-          <NavLink to={"/"} className="!mr-9">
+          <NavLink to={"/"} className="mr-9!">
             <img
               src={"/images/logo-no-bg.png"}
               alt="logo"
@@ -308,17 +253,7 @@ function EmployeeLayout() {
               },
             }}
           >
-            <div className="p-4 w-87.5">
-              {notifCount?.map((item) => (
-                <div className="flex items-center p-1 gap-1">
-                  <div className="bg-primary w-full flex p-2 shadow-2xl text-green-800 rounded-sm">
-                    <span>{item.id}-</span>
-                    <p>{item.title}</p>
-                  </div>
-                </div>
-              ))}
-
-            </div>
+            <NotificationPanel notifications={notifications} setNotifications={setNotifications} />
           </Menu>
 
           <div className="flex items-center gap-2">
@@ -326,11 +261,8 @@ function EmployeeLayout() {
               handleClick(e)
             }}>
               <ICONS.Notification className="size-5 text-green-600" />
-              {notifCount?.length > 1 ? <BadgeUI
-                className="absolute -top-3 -right-3 rounded-full size-7 flex items-center justify-center"
-                label={notifCount?.length}
-                varriant={"error"}
-              /> : ''
+              {notifications.length > 0 &&
+                <BadgeUI label={<span className="text-xs">{notifications.length}</span>} varriant="error" className="absolute -top-3 -right-3 rounded-full size-7 flex justify-center items-center" />
               }
 
             </div>
