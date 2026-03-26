@@ -677,6 +677,7 @@ const CreateTaskForm = () => {
           disabled={isPending}
           cancelLabel="برگشت"
           onCancel={() => navigate("/tasks")}
+          submitColor="black"
         />
       </div>
     </form>
