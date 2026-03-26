@@ -12,7 +12,10 @@ export interface ICreateCustomerActivityBody {
   reminderHour?: string;
   activityStatus: ActivityStatus;
   priorityLevel: ActivityPriorityLevel;
-  employeeId: number;
+  
+
+  employeeId?: number;
   groupId?: number;
+  
   contractSupportId?: number;
 }
