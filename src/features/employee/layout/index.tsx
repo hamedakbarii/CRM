@@ -1,8 +1,9 @@
-import { ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
+import { MouseEvent, ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   AppBar,
   Box,
   IconButton,
+  Menu,
   Stack,
   Toolbar,
   Typography,
@@ -48,11 +49,21 @@ import {
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
 import { Searchbar } from "./components/searchbar";
+import { getUserDetail, getUserNotification } from "@/shared/services";
+import { BadgeUI } from "@/shared/ui/badgeUI";
+import { connection, startConnection, registerUser } from './signalRService';
+
 
 interface ICachedView {
   path: string;
   element: ReactNode;
 }
+
+type Notification = {
+  title: string;
+  message: string;
+};
+
 
 function EmployeeLayout() {
   const location = useLocation();
@@ -189,6 +200,67 @@ function EmployeeLayout() {
   }, [location.pathname]);
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
+
+  const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const open = Boolean(anchorEl);
+  const handleClose = () => {
+    setAnchorEl(null);
+  };
+
+  const handleClick = (event: MouseEvent<HTMLElement>) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  const [userId, setUserId] = useState<any>()
+  const [notifCount, setNotifCount] = useState<any>()
+
+  const user = getUserDetail();
+  useEffect(() => {
+    user.then(item => {
+      setUserId(item?.data?.userId)
+      console.log('userId ==> ', userId)
+    })
+  }, [user])
+
+  useEffect(() => {
+    const getNotif = getUserNotification(userId)
+    getNotif.then(notif => {
+      // console.log('notifs ==>', notif?.data?.list)
+      setNotifCount(notif?.data?.list)
+    })
+  }, [])
+
+
+  const [notifications, setNotifications] = useState<Notification[]>([]);
+
+  useEffect(() => {
+    console.log('notifications (signalR) ==>', notifications);
+
+  }, [notifications])
+
+  useEffect(() => {
+
+    startConnection().then(isConnected => {
+      if (isConnected) {
+        registerUser(userId.toString());
+      }
+    });
+
+    const handler = (notification: any) => {
+      console.log("New Notification Received:", notification);
+      setNotifications(prev => [notification, ...prev]);
+      setNotifCount(prev => [notification, ...prev]);
+    };
+
+    connection.on("ReceiveNotification", handler);
+
+    return () => {
+      connection.off("ReceiveNotification");
+    };
+
+  }, [userId]);
+
+
   return (
     <Box sx={{ display: "flex" }}>
       <AppBar
@@ -200,7 +272,7 @@ function EmployeeLayout() {
           boxShadow: "none",
         }}
       >
-        <Toolbar className="flex flex-1 justify-between items-center py-4">
+        <Toolbar className="flex justify-between items-center py-4">
           <NavLink to={"/"} className="!mr-9">
             <img
               src={"/images/logo-no-bg.png"}
@@ -221,13 +293,52 @@ function EmployeeLayout() {
             پنل کارمند / {userInfo?.name}
           </Typography>
 
-          <Searchbar />
-
-          <Stack className="flex !flex-row items-center gap-2">
+          <div className="flex w-full justify-center items-center">
             <Shortcuts />
+            <Searchbar />
+          </div>
+
+          <Menu
+            anchorEl={anchorEl}
+            open={open}
+            onClose={handleClose}
+            slotProps={{
+              paper: {
+                className: "!min-w-[200px]",
+              },
+            }}
+          >
+            <div className="p-4 w-87.5">
+              {notifCount?.map((item) => (
+                <div className="flex items-center p-1 gap-1">
+                  <div className="bg-primary w-full flex p-2 shadow-2xl text-green-800 rounded-sm">
+                    <span>{item.id}-</span>
+                    <p>{item.title}</p>
+                  </div>
+                </div>
+              ))}
+
+            </div>
+          </Menu>
+
+          <div className="flex items-center gap-2">
+            <div className="bg-white p-2.5 rounded-full cursor-pointer relative" onClick={(e) => {
+              handleClick(e)
+            }}>
+              <ICONS.Notification className="size-5 text-green-600" />
+              {notifCount?.length > 1 ? <BadgeUI
+                className="absolute -top-3 -right-3 rounded-full size-7 flex items-center justify-center"
+                label={notifCount?.length}
+                varriant={"error"}
+              /> : ''
+              }
+
+            </div>
             <ProfileSection />
-          </Stack>
+          </div>
+
         </Toolbar>
+
         <Stack>
           <DndContext
             sensors={sensors}
@@ -256,19 +367,17 @@ function EmployeeLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${
-                            location.pathname === "/"
-                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
-                          } `}
+                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
+                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                            } `}
                         >
                           <NavLink
                             to="/"
-                            className={`!shadow-none !text-[0.7rem] w-full px-7 text-center whitespace-nowrap cursor-pointer ${
-                              location.pathname === "/"
-                                ? "!text-primary"
-                                : "!text-slate-50"
-                            }`}
+                            className={`!shadow-none !text-[0.7rem] w-full px-7 text-center whitespace-nowrap cursor-pointer ${location.pathname === "/"
+                              ? "!text-primary"
+                              : "!text-slate-50"
+                              }`}
                             draggable={false}
                             onDragStart={(e) => e.preventDefault()}
                           >
@@ -290,9 +399,8 @@ function EmployeeLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
-                      disabledNext ? "opacity-40 cursor-not-allowed" : ""
-                    }`}
+                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                      }`}
                     type="button"
                     aria-label="Scroll right"
                   >
@@ -302,9 +410,8 @@ function EmployeeLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
-                      disabledBack ? "opacity-40 cursor-not-allowed" : ""
-                    }`}
+                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                      }`}
                     type="button"
                     aria-label="Scroll left"
                   >
@@ -378,6 +485,7 @@ function EmployeeLayout() {
           </button>
         </Stack>
       </Stack>
+
       <Box
         component="main"
         sx={{

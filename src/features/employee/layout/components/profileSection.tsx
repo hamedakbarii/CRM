@@ -62,7 +62,7 @@ const ProfileSection = () => {
 
   return (
     <>
-      <Box className="flex justify-between items-center md:justify-end gap-5">
+      <Box className="flex justify-between items-center md:justify-start gap-5">
         <Box
           className="flex flex-row-reverse gap-2 rounded-xl"
           onClick={handleClick}
@@ -80,6 +80,7 @@ const ProfileSection = () => {
         </Box>
         {/* <ProfileMenu /> */}
       </Box>
+
       <Menu
         anchorEl={anchorEl}
         open={open}

@@ -13,17 +13,17 @@ import { IReactFormHookProps } from "@/shared/constants/types";
 
 export interface ITextFieldUiKitProps
   extends BaseTextFieldProps,
-    IReactFormHookProps {
+  IReactFormHookProps {
   onChange?: (value: string) => void;
   queryKey?: string;
   debounced?: boolean;
   delay?: number;
   slotProps?: any;
   InputProps?:
-    | Partial<FilledInputProps>
-    | Partial<OutlinedInputProps>
-    | Partial<InputProps>
-    | undefined;
+  | Partial<FilledInputProps>
+  | Partial<OutlinedInputProps>
+  | Partial<InputProps>
+  | undefined;
 }
 
 export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
