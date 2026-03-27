@@ -40,8 +40,8 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
       spacing={1}
       className={`!shadow-none relative min-w-[186px] h-[30px] px-2 rounded-t-[3px] transition-colors duration-200 group ${
         isActive
-          ? "border border-b-0 border-slate-600 bg-[#fefefe] text-slate-600"
-          : "bg-primary/70 hover:bg-primary text-slate-50"
+          ? "border border-b-0 border-slate-600 bg-[#fefefe] !text-black"
+          : "bg-primary/70 hover:bg-primary !text-black"
       } `}
       ref={setNodeRef}
       style={style}
