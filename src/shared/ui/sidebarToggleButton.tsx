@@ -3,9 +3,17 @@ import { Menu as MenuIcon } from "lucide-react";
 
 interface SidebarToggleButtonProps {
   onClick: () => void;
+  disabled: boolean;
 }
 
-export const SidebarToggleButton = ({ onClick }: SidebarToggleButtonProps) => {
+export const SidebarToggleButton = ({
+  onClick,
+  disabled,
+}: SidebarToggleButtonProps) => {
+  if (disabled) {
+    return null;
+  }
+
   return (
     <button
       onClick={onClick}
