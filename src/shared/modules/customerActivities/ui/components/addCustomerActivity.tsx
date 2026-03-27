@@ -1,5 +1,5 @@
 import moment from "jalali-moment";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -88,6 +88,8 @@ export const AddCustomerActivity = ({
     formState: { errors },
     handleSubmit,
     reset,
+    watch,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -292,6 +294,34 @@ export const AddCustomerActivity = ({
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
+  const completionHourValue = watch("completionHour");
+
+  useEffect(() => {
+    if (completionHourValue) {
+      // تابع کمکی برای محاسبه ۳۰ دقیقه قبل
+      const calculateReminderTime = (time: string): string => {
+        const [hours, minutes] = time.split(":").map(Number);
+
+        const date = new Date();
+        date.setHours(hours);
+        date.setMinutes(minutes);
+
+        // کم کردن ۳۰ دقیقه
+        date.setMinutes(date.getMinutes() - 30);
+
+        // فرمت کردن مجدد ساعت به HH:mm
+        const newHours = String(date.getHours()).padStart(2, "0");
+        const newMinutes = String(date.getMinutes()).padStart(2, "0");
+
+        return `${newHours}:${newMinutes}`;
+      };
+
+      const newReminderTime = calculateReminderTime(completionHourValue);
+
+      // تنظیم مقدار جدید در reminderHour
+      setValue("reminderHour", newReminderTime);
+    }
+  }, [completionHourValue, setValue]);
 
   return (
     <DialogUI
