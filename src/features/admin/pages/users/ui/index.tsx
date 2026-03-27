@@ -106,7 +106,6 @@ const UsersPage = () => {
                 <Table />
               </div>
             </Stack>
-            <Table />
           </Grid>
         </Grid>
       </UsersProvider>

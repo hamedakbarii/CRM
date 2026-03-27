@@ -11,4 +11,5 @@ export interface ICreateUserBody {
     pictureExtension: string;
     type: FolderFileTypes;
   };
+  roles: number[] | null | undefined
 }

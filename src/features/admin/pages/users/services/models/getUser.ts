@@ -5,6 +5,7 @@ interface IGetUserResponse {
   userName: string;
   phoneNumber: string | null;
   createdAt: string;
+  roles?: number[]
 }
 
 export { IGetUserResponse };
