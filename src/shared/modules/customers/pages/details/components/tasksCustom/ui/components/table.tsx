@@ -28,7 +28,8 @@ import {
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
-
+const BASE_URL =
+  import.meta.env.VITE_REACT_APP_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 export const Table = () => {
   const {
     states: { tabItems },
@@ -56,7 +57,7 @@ export const Table = () => {
       text += `\n برچسب: ${task.lables.map((l) => l.name).join("، ")}`;
     }
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
-    text += `\n لینک تسک: ${window.location.href}/${task.id}`;
+    text += `\nلینک تسک: ${BASE_URL}tasks/${task.id}`;
 
     const { isSuccess } = await copyToClipboard(text);
     if (isSuccess) toast.success("اطلاعات تسک کپی شد");
