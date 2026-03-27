@@ -51,10 +51,10 @@ export const Table = () => {
 
     let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
     if (task.customerName.length > 0) {
-      text += `\n مشتری: ${task.customerName.join("، ")}`;
+      text += `\nمشتری: ${task.customerName.join("، ")}`;
     }
     if (task.lables.length > 0) {
-      text += `\n برچسب: ${task.lables.map((l) => l.name).join("، ")}`;
+      text += `\nبرچسب: ${task.lables.map((l) => l.name).join("، ")}`;
     }
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\nلینک تسک: ${BASE_URL}tasks/${task.id}`;

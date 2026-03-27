@@ -9,7 +9,6 @@ const MAX_CONTENT_LENGTH = 1_000;
 const AddCustomerActivitySchema = z.object({
   title: z.string("عنوان را وارد کنید").min(1, "عنوان را وارد کنید"),
 
-
   employeeOrGroup: z.object(
     {
       label: z.string("کارمند یا گروه را انتخاب کنید").min(1, "کارمند یا گروه را انتخاب کنید"),

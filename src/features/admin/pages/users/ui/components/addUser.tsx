@@ -256,6 +256,74 @@ export const AddUser = ({ onClose }: AddUserProps) => {
             )}
           />
         </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="roles"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteMultipleUI
+                disabled={isPending}
+                label="نقش‌ها"
+                selectOption={rolesOptions}
+                // تبدیل آرایه Enum به آرایه آبجکت‌ها برای نمایش
+                value={(field.value ?? [])
+                  .map((val) => rolesOptions.find((opt) => opt.value === val))
+                  .filter(
+                    (item): item is IAutoCompleteUIOptions<string, User> =>
+                      item !== undefined
+                  )}
+                // دریافت آرایه آبجکت‌ها و تبدیل به آرایه Enum
+                onChange={(newValue) => {
+                  const values = newValue.map((item) => item.value);
+                  field.onChange(values);
+                }}
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="email"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                type="email"
+                placeholder="examole@gmail.com"
+                label="ایمیل"
+              />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="userName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="نام کاربری" />
+            )}
+          />
+        </div>
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="password"
+            errors={errors}
+            renderField={(field) => (
+              <PasswordFieldUI
+                {...field}
+                disabled={isPending}
+                placeholder="****"
+                label="رمز عبور"
+                required
+              />
+            )}
+          />
+        </div>
 
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons

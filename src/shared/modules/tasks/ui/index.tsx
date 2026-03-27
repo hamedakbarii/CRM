@@ -77,7 +77,6 @@ const TasksPage = () => {
                   <ICONS.Close className="w-5 h-5" />
                 </ButtonUI>
               </div>
-
               <Sidebar />
             </div>
           </Grid>

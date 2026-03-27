@@ -45,7 +45,7 @@ interface AddCustomerActivityProps {
   };
   customerId?: number;
   type?: ActivityType;
-  status?: ActivityStatus | undefined; // <--- این خط را اضافه کنید
+  status?: ActivityStatus; // <--- این خط را اضافه کنید
   onClose: () => void;
   revalidateFn?: () => void;
 }

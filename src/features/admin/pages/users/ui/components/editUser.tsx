@@ -61,7 +61,6 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       phoneNumber: user?.phoneNumber ?? "",
       password: null,
       file: null,
-
       roles: user?.roles ? (user.roles as User[]) : [],
     },
     resolver: zodResolver(EditUserSchema),
@@ -102,6 +101,8 @@ export const EditUser = ({ onClose }: EditUserProps) => {
           file.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
+
+      // const rolesToSend = values.roles ? values.roles.map(r => Number(r)) : undefined;
 
       const rolesToSend = values.roles
         ? values.roles.map((r) => Number(r))
