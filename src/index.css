@@ -49,6 +49,9 @@ body {
   overflow: hidden;
 }
 
-.fc .fc-toolbar-title{
+.fc .fc-toolbar-title {
   font-size: 20px !important;
+}
+.fc-daygrid-day .fc-daygrid-day-number {
+  opacity: 1;
 }
