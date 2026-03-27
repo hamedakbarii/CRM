@@ -1,5 +1,5 @@
 import moment from "jalali-moment";
-import { useState, useEffect } from "react"; // useEffect اضافه شد
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -72,7 +72,6 @@ export const EditCustomerActivity = ({
   onClose,
 }: EditCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
-
   const {
     states: { customerId, type, customerActivity, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
@@ -86,36 +85,46 @@ export const EditCustomerActivity = ({
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      employee: { label: "", value: 0 },
+      employeeOrGroup: { label: "", value: 0 },
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       completionHour: moment(new Date()).format("HH:mm"),
-      reminderHour: undefined,
+      reminderHour: "",
       activityType: ActivityType.Call,
       supportContract: undefined,
       completionTime: null,
       reminderDate: null,
       description: "",
-      group: null,
     },
     resolver: zodResolver(AddCustomerActivitySchema),
   });
 
-  // اصلاح: اضافه کردن useEffect برای به‌روزرسانی فرم هنگام دریافت داده
   useEffect(() => {
     if (customerActivity) {
+      // منطق ادغام کارمند و گروه برای مقداردهی اولیه فرم
+      let employeeOrGroupValue = { label: "", value: 0 };
+
+      if (customerActivity.employeeId) {
+        employeeOrGroupValue = {
+          label: selectedCustomerActivity?.employeeFullName ?? "",
+          value: customerActivity.employeeId, // شناسه مثبت برای کارمند
+        };
+      } else if (customerActivity.groupId) {
+        employeeOrGroupValue = {
+          label: customerActivity.groupName ?? "",
+          value: -customerActivity.groupId, // شناسه منفی برای گروه
+        };
+      }
+
       reset({
         title: customerActivity.title ?? "",
-        employee: {
-          label: selectedCustomerActivity?.employeeFullName ?? "",
-          value: customerActivity.employeeId ?? 0,
-        },
+        employeeOrGroup: employeeOrGroupValue,
         activityStatus: customerActivity.activityStatus ?? ActivityStatus.Open,
         priorityLevel:
           customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
         completionHour: customerActivity.completionHour
           ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
-          : moment(new Date()).format("HH:mm"),
+          : "",
         reminderHour: customerActivity.reminderHour
           ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
           : "",
@@ -133,13 +142,6 @@ export const EditCustomerActivity = ({
           ? convertISOToDayValue(customerActivity.reminderDate)
           : null,
         description: customerActivity.description ?? "",
-        group:
-          customerActivity.groupId && customerActivity.groupName
-            ? {
-                label: customerActivity.groupName,
-                value: customerActivity.groupId,
-              }
-            : null,
       });
     }
   }, [customerActivity, selectedCustomerActivity, reset]);
@@ -147,34 +149,87 @@ export const EditCustomerActivity = ({
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
-  const [employeeOptions, setٍEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [groupOptions, setٍGroupOptions] = useState<
+
+  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
-  const loadEmployeeOptions = async (
+  // تعریف تابع با تایپ بازگشتی دقیق و صریح
+  const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
-    const newOptions = data.list.map((d) => ({
-      label: d.employeeName,
-      value: d.employeeId,
-    }));
-    setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
-    return data;
+  ): Promise<
+    { list: { id: number; name: string }[]; pagination: any } | undefined
+  > => {
+    try {
+      const [empRes, groupRes] = await Promise.all([
+        getEmployeeSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal }
+        ),
+        getGroupSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal }
+        ),
+      ]);
+
+      const newOptions: IAutoCompleteUIOptions<string, number>[] = [];
+
+      if (empRes?.data?.list) {
+        empRes.data.list.forEach((d) => {
+          newOptions.push({
+            label: d.employeeName,
+            value: d.employeeId,
+          });
+        });
+      }
+      if (groupRes?.data?.list) {
+        groupRes.data.list.forEach((d) => {
+          newOptions.push({
+            label: `گروه: ${d.name}`,
+            value: -d.id,
+          });
+        });
+      }
+
+      setEmployeeOrGroupOptions((prev) =>
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      );
+
+      const combinedList: { id: number; name: string }[] = [];
+
+      if (empRes?.data?.list) {
+        empRes.data.list.forEach((d) => {
+          combinedList.push({ id: d.employeeId, name: d.employeeName });
+        });
+      }
+      if (groupRes?.data?.list) {
+        groupRes.data.list.forEach((d) => {
+          combinedList.push({ id: -d.id, name: `گروه: ${d.name}` });
+        });
+      }
+
+      // بازگرداندن آبجکت با ساختار دقیق مورد نیاز کامپوننت
+      return {
+        list: combinedList,
+        pagination: empRes?.data?.pagination ||
+          groupRes?.data?.pagination || { totalPages: 1 },
+      };
+    } catch (error) {
+      console.log(error);
+      return {
+        list: [],
+        pagination: { totalPages: 1 },
+      };
+    }
   };
 
   const loadSupportContractOptions = async (
@@ -201,29 +256,6 @@ export const EditCustomerActivity = ({
     return data;
   };
 
-  const loadGroupOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal
-  ) => {
-    const { data } = await getGroupSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
-    const newOptions = data.list.map((d) => ({
-      label: d.name,
-      value: d.id,
-    }));
-    setٍGroupOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
-    return data;
-  };
-
   const handleClose = () => {
     reset();
     onClose();
@@ -234,8 +266,6 @@ export const EditCustomerActivity = ({
       if (!values.completionTime || !customerActivity) return;
 
       const completionDateObj = values.completionTime;
-
-      // --- اصلاح مهم: تنظیم ساعت روی ۱۲ تا با تغییر تایم‌زون روز عقب نرود ---
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD"
@@ -247,9 +277,7 @@ export const EditCustomerActivity = ({
 
       const reminderDateObj = values.reminderDate;
       let reminderDate: string | undefined = undefined;
-
       if (reminderDateObj) {
-        // --- همین اصلاح را برای یادآوری هم انجام می‌دهیم ---
         reminderDate = moment(
           `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
           "jYYYY/jMM/jDD"
@@ -262,11 +290,23 @@ export const EditCustomerActivity = ({
 
       const supportContract = values.supportContract;
 
+      // استخراج کارمند یا گروه از مقدار ادغام شده
+      const selectedValue = values.employeeOrGroup.value;
+      let employeeId: number | undefined = undefined;
+      let groupId: number | undefined = undefined;
+
+      if (selectedValue > 0) {
+        employeeId = selectedValue;
+      } else if (selectedValue < 0) {
+        groupId = -selectedValue; // تبدیل به مثبت برای ارسال به سرور
+      }
+
       const { message } = await editCustomerActivity(
         {
           id: customerActivity.customerActivityId,
           title: values.title,
-          employeeId: values.employee.value,
+          employeeId: employeeId || undefined, // ارسال کارمند
+          groupId: groupId, // ارسال گروه
           activityStatus: values.activityStatus,
           completionHour: String(values.completionHour),
           completionTime,
@@ -280,7 +320,6 @@ export const EditCustomerActivity = ({
             ? supportContract.value
             : undefined,
           description: values.description ?? undefined,
-          groupId: values.group ? values.group.value : undefined,
         },
         {
           signal,
@@ -323,22 +362,26 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-        <div className="!space-y-1">
+
+        {/* فیلد ادغام شده کارمند و گروه */}
+        <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
-            name="employee"
+            name="employeeOrGroup"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="کارمند"
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
+                label="کارمند یا گروه"
+                selectOption={employeeOrGroupOptions}
+                onLoadMore={loadEmployeeOrGroupOptions}
+                required
               />
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -360,6 +403,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -378,6 +422,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -408,6 +453,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -425,6 +471,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -436,7 +483,6 @@ export const EditCustomerActivity = ({
                 disabled={isPending}
                 fullWidth
                 size="small"
-                // اصلاح: حذف required و اصلاح لیبل
                 displayEmpty
                 renderValue={(value) =>
                   value
@@ -458,6 +504,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         {type === undefined && (
           <div className="!space-y-1">
             <FormField
@@ -482,6 +529,7 @@ export const EditCustomerActivity = ({
             />
           </div>
         )}
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -504,6 +552,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -521,22 +570,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="group"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="گروه"
-                selectOption={groupOptions}
-                onLoadMore={loadGroupOptions}
-              />
-            )}
-          />
-        </div>
+
         <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
@@ -555,6 +589,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}
@@ -567,6 +602,3 @@ export const EditCustomerActivity = ({
     </DialogUI>
   );
 };
-// function getCalendarLocale() {
-//   throw new Error("Function not implemented.");
-// }

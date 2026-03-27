@@ -1,10 +1,9 @@
 import moment from "jalali-moment";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
-import { editCustomerActivity } from "@/shared/modules/customerActivities/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
@@ -13,7 +12,6 @@ import {
 } from "@/shared/services";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -22,13 +20,8 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-
 import { useCustomerActivitiesCtx } from "../context/hooks";
 
-import {
-  AddCustomerActivitySchema,
-  MAX_CONTENT_LENGTH,
-} from "@/shared/modules/customerActivities/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
@@ -43,8 +36,14 @@ import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
-import { MenuItem, Select } from "@mui/material";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
+import { MenuItem, Select } from "@mui/material";
+import { editCustomerActivity } from "@/shared/modules/customerActivities/services";
+import {
+  AddCustomerActivitySchema,
+  MAX_CONTENT_LENGTH,
+} from "@/shared/modules/customerActivities/schema";
+
 interface EditCustomerActivityProps {
   onClose: () => void;
 }
@@ -55,19 +54,23 @@ const ActivityStatusOptions = Object.entries(ActivityStatus)
     label: ActivityStatusLabel[v as ActivityStatus],
     value: v as ActivityStatus,
   }));
+
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: ActivityPriorityLevelLabel[v as ActivityPriorityLevel],
     value: v as ActivityPriorityLevel,
   }));
+
 const activityTypeOptions = Object.entries(ActivityType)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: ActivityTypeLabel[v as ActivityType],
     value: v as ActivityType,
   }));
+
 const today = utils("fa").getToday();
+
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
 export const EditCustomerActivity = ({
@@ -75,15 +78,10 @@ export const EditCustomerActivity = ({
 }: EditCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
   const {
-    states: {
-      customerId,
-      customerActivity,
-      status,
-      type,
-      selectedCustomerActivity,
-    },
+    states: { customerId, type, customerActivity, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
+
   const {
     control,
     formState: { errors },
@@ -91,83 +89,154 @@ export const EditCustomerActivity = ({
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      title: customerActivity ? customerActivity.title : "",
-      employee: {
-        label: selectedCustomerActivity?.employeeFullName ?? "",
-        value: customerActivity?.employeeId ?? 0,
-      },
-      activityStatus: customerActivity?.activityStatus ?? ActivityStatus.Open,
-      priorityLevel:
-        customerActivity?.priorityLevel ?? ActivityPriorityLevel.Medium,
-
-      // تغییر ۱: تبدیل Moment به String
-      completionHour: customerActivity
-        ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
-        : moment(new Date()).format("HH:mm"),
-
-      completionTime: customerActivity
-        ? convertISOToDayValue(customerActivity.completionTime)
-        : null,
-
-      // تغییر ۲: تبدیل Moment به String (اگر وجود دارد)
-      reminderHour: customerActivity?.reminderHour
-        ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
-        : null,
-
-      reminderDate: customerActivity?.reminderDate
-        ? convertISOToDayValue(customerActivity.reminderDate)
-        : null,
-      activityType: customerActivity?.type ?? ActivityType.Call,
-      supportContract: {
-        label: selectedCustomerActivity?.contractSupport?.contractName ?? "",
-        value: customerActivity?.contractSupportId ?? 0,
-      },
-      description: customerActivity?.description ?? "",
-      group:
-        customerActivity?.groupId && customerActivity?.groupName
-          ? {
-              label: customerActivity.groupName,
-              value: customerActivity.groupId,
-            }
-          : null,
+      title: "",
+      employeeOrGroup: { label: "", value: 0 },
+      activityStatus: ActivityStatus.Open,
+      priorityLevel: ActivityPriorityLevel.Medium,
+      completionHour: moment(new Date()).format("HH:mm"),
+      reminderHour: "",
+      activityType: ActivityType.Call,
+      supportContract: undefined,
+      completionTime: null,
+      reminderDate: null,
+      description: "",
     },
     resolver: zodResolver(AddCustomerActivitySchema),
   });
 
+  useEffect(() => {
+    if (customerActivity) {
+      // منطق ادغام کارمند و گروه برای مقداردهی اولیه فرم
+      let employeeOrGroupValue = { label: "", value: 0 };
+
+      if (customerActivity.employeeId) {
+        employeeOrGroupValue = {
+          label: selectedCustomerActivity?.employeeFullName ?? "",
+          value: customerActivity.employeeId, // شناسه مثبت برای کارمند
+        };
+      } else if (customerActivity.groupId) {
+        employeeOrGroupValue = {
+          label: customerActivity.groupName ?? "",
+          value: -customerActivity.groupId, // شناسه منفی برای گروه
+        };
+      }
+
+      reset({
+        title: customerActivity.title ?? "",
+        employeeOrGroup: employeeOrGroupValue,
+        activityStatus: customerActivity.activityStatus ?? ActivityStatus.Open,
+        priorityLevel:
+          customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
+        completionHour: customerActivity.completionHour
+          ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
+          : "",
+        reminderHour: customerActivity.reminderHour
+          ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
+          : "",
+        activityType: customerActivity.type ?? ActivityType.Call,
+        supportContract: customerActivity.contractSupport
+          ? {
+              label: customerActivity.contractSupport.contractName,
+              value: customerActivity.contractSupport.contractSupportId,
+            }
+          : undefined,
+        completionTime: customerActivity.completionTime
+          ? convertISOToDayValue(customerActivity.completionTime)
+          : null,
+        reminderDate: customerActivity.reminderDate
+          ? convertISOToDayValue(customerActivity.reminderDate)
+          : null,
+        description: customerActivity.description ?? "",
+      });
+    }
+  }, [customerActivity, selectedCustomerActivity, reset]);
+
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
-  const [employeeOptions, setٍEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [groupOptions, setٍGroupOptions] = useState<
+
+  // ادغام State های کارمند و گروه
+  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
-  const loadEmployeeOptions = async (
+  // ادغام توابع لود کارمند و گروه
+  // تعریف تابع با تایپ بازگشتی دقیق و صریح
+  const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
+  ): Promise<
+    { list: { id: number; name: string }[]; pagination: any } | undefined
+  > => {
+    try {
+      const [empRes, groupRes] = await Promise.all([
+        getEmployeeSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal }
+        ),
+        getGroupSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal }
+        ),
+      ]);
 
-    const newOptions = data.list.map((d) => ({
-      label: d.employeeName,
-      value: d.employeeId,
-    }));
+      const newOptions: IAutoCompleteUIOptions<string, number>[] = [];
 
-    setٍEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
+      if (empRes?.data?.list) {
+        empRes.data.list.forEach((d) => {
+          newOptions.push({
+            label: d.employeeName,
+            value: d.employeeId,
+          });
+        });
+      }
+      if (groupRes?.data?.list) {
+        groupRes.data.list.forEach((d) => {
+          newOptions.push({
+            label: `گروه: ${d.name}`,
+            value: -d.id,
+          });
+        });
+      }
 
-    return data;
+      setEmployeeOrGroupOptions((prev) =>
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      );
+
+      const combinedList: { id: number; name: string }[] = [];
+
+      if (empRes?.data?.list) {
+        empRes.data.list.forEach((d) => {
+          combinedList.push({ id: d.employeeId, name: d.employeeName });
+        });
+      }
+      if (groupRes?.data?.list) {
+        groupRes.data.list.forEach((d) => {
+          combinedList.push({ id: -d.id, name: `گروه: ${d.name}` });
+        });
+      }
+
+      // بازگرداندن آبجکت با ساختار دقیق مورد نیاز کامپوننت
+      return {
+        list: combinedList,
+        pagination: empRes?.data?.pagination ||
+          groupRes?.data?.pagination || { totalPages: 1 },
+      };
+    } catch (error) {
+      console.log(error);
+      return {
+        list: [],
+        pagination: { totalPages: 1 },
+      };
+    }
   };
 
   const loadSupportContractOptions = async (
@@ -184,42 +253,13 @@ export const EditCustomerActivity = ({
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.contractName,
       value: d.contractSupportId,
     }));
-
     setSupportContractOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
-    return data;
-  };
-
-  const loadGroupOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal
-  ) => {
-    const { data } = await getGroupSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
-
-    const newOptions = data.list.map((d) => ({
-      label: d.name,
-      value: d.id,
-    }));
-
-    setٍGroupOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
-
     return data;
   };
 
@@ -233,27 +273,47 @@ export const EditCustomerActivity = ({
       if (!values.completionTime || !customerActivity) return;
 
       const completionDateObj = values.completionTime;
-      const reminderDateObj = values.reminderHour;
-
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD"
-      ).toISOString();
-      const reminderDate = reminderDateObj
-        ? moment(
-            `${moment(reminderDateObj).jYear()}/${
-              moment(reminderDateObj).jMonth() + 1
-            }/${moment(reminderDateObj).jDate()}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
-        : undefined;
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .toISOString();
+
+      const reminderDateObj = values.reminderDate;
+      let reminderDate: string | undefined = undefined;
+      if (reminderDateObj) {
+        reminderDate = moment(
+          `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+          "jYYYY/jMM/jDD"
+        )
+          .hour(12)
+          .minute(0)
+          .second(0)
+          .toISOString();
+      }
+
       const supportContract = values.supportContract;
+
+      // استخراج کارمند یا گروه از مقدار ادغام شده
+      const selectedValue = values.employeeOrGroup.value;
+      let employeeId: number | undefined = undefined;
+      let groupId: number | undefined = undefined;
+
+      if (selectedValue > 0) {
+        employeeId = selectedValue;
+      } else if (selectedValue < 0) {
+        groupId = -selectedValue; // تبدیل به مثبت برای ارسال به سرور
+      }
 
       const { message } = await editCustomerActivity(
         {
           id: customerActivity.customerActivityId,
           title: values.title,
-          employeeId: values.employee.value,
+          employeeId: employeeId || undefined, // ارسال کارمند
+          groupId: groupId, // ارسال گروه
           activityStatus: values.activityStatus,
           completionHour: String(values.completionHour),
           completionTime,
@@ -267,30 +327,25 @@ export const EditCustomerActivity = ({
             ? supportContract.value
             : undefined,
           description: values.description ?? undefined,
-          groupId: values.group ? values.group.value : undefined,
         },
         {
           signal,
         }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       getCustomerActivitiesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_CUSTOMER_FORM", error)
   );
 
   return (
     <DialogUI
       open
-      title={`ویرایش فعالیت ${status ? ActivityStatusLabel[status] : ""} ${
-        selectedCustomerActivity?.title
-      }`}
+      title={`ویرایش فعالیت ${customerActivity?.title}`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
       maxWidth="md"
@@ -314,18 +369,20 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-        <div className="!space-y-1">
+
+        {/* فیلد ادغام شده کارمند و گروه */}
+        <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
-            name="employee"
+            name="employeeOrGroup"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="کارمند"
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
+                label="کارمند یا گروه"
+                selectOption={employeeOrGroupOptions}
+                onLoadMore={loadEmployeeOrGroupOptions}
                 required
               />
             )}
@@ -353,6 +410,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -371,6 +429,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -401,6 +460,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -418,6 +478,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -429,7 +490,6 @@ export const EditCustomerActivity = ({
                 disabled={isPending}
                 fullWidth
                 size="small"
-                // اصلاح: حذف required و اصلاح لیبل
                 displayEmpty
                 renderValue={(value) =>
                   value
@@ -451,6 +511,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         {type === undefined && (
           <div className="!space-y-1">
             <FormField
@@ -475,6 +536,7 @@ export const EditCustomerActivity = ({
             />
           </div>
         )}
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -497,6 +559,7 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -510,22 +573,6 @@ export const EditCustomerActivity = ({
                 label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="group"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="گروه"
-                selectOption={groupOptions}
-                onLoadMore={loadGroupOptions}
               />
             )}
           />
