@@ -354,7 +354,7 @@ export const EditCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
-        <div className="!space-y-1 ">
+        <div className="space-y-2! col-span-2">
           <FormField
             control={control}
             name="title"
@@ -371,7 +371,7 @@ export const EditCustomerActivity = ({
         </div>
 
         {/* فیلد ادغام شده کارمند و گروه */}
-        <div className="!space-y-1 ">
+        <div className="space-y-2! ">
           <FormField
             control={control}
             name="employeeOrGroup"
@@ -389,7 +389,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="activityType"
@@ -411,7 +411,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="completionTime"
@@ -430,7 +430,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="completionHour"
@@ -461,7 +461,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="reminderDate"
@@ -479,7 +479,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="reminderHour"
@@ -513,7 +513,7 @@ export const EditCustomerActivity = ({
         </div>
 
         {type === undefined && (
-          <div className="!space-y-1">
+          <div className="space-y-2!">
             <FormField
               control={control}
               name="activityStatus"
@@ -537,7 +537,7 @@ export const EditCustomerActivity = ({
           </div>
         )}
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="priorityLevel"
@@ -560,7 +560,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-2!">
           <FormField
             control={control}
             name="supportContract"
@@ -578,7 +578,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="space-y-2! sm:col-span-2 ">
           <FormField
             control={control}
             name="description"

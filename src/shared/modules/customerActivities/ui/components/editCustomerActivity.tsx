@@ -30,25 +30,25 @@ import {
 } from "@/shared/constants/enums/activityType";
 import {
   ActivityStatus,
-  ActivityStatusLabel,
+  // ActivityStatusLabel,
 } from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
-import { MenuItem, Select } from "@mui/material";
+import { Checkbox, MenuItem, Select } from "@mui/material";
 
 interface EditCustomerActivityProps {
   onClose: () => void;
 }
 
-const ActivityStatusOptions = Object.entries(ActivityStatus)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: ActivityStatusLabel[v as ActivityStatus],
-    value: v as ActivityStatus,
-  }));
+// const ActivityStatusOptions = Object.entries(ActivityStatus)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: ActivityStatusLabel[v as ActivityStatus],
+//     value: v as ActivityStatus,
+//   }));
 
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -347,7 +347,7 @@ export const EditCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
-        <div className="!space-y-1 ">
+        <div className="!space-y-0.5 ">
           <FormField
             control={control}
             name="title"
@@ -364,7 +364,7 @@ export const EditCustomerActivity = ({
         </div>
 
         {/* فیلد ادغام شده کارمند و گروه */}
-        <div className="!space-y-1 ">
+        <div className="!space-y-0.5 ">
           <FormField
             control={control}
             name="employeeOrGroup"
@@ -382,7 +382,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="activityType"
@@ -404,7 +404,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="completionTime"
@@ -423,7 +423,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="completionHour"
@@ -454,7 +454,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="reminderDate"
@@ -472,7 +472,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="reminderHour"
@@ -505,8 +505,8 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {type === undefined && (
-          <div className="!space-y-1">
+        {/* {type === undefined && (
+          <div className="!!space-y-0.5">
             <FormField
               control={control}
               name="activityStatus"
@@ -528,9 +528,31 @@ export const EditCustomerActivity = ({
               )}
             />
           </div>
-        )}
+        )} */}
 
-        <div className="!space-y-1">
+       {type === undefined && (
+        <div className="absolute bottom-1 right-4 flex items-center">
+          <FormField
+            control={control}
+            name="activityStatus"
+            errors={errors}
+            renderField={({ value, onChange }) => ( 
+              <div className="flex items-center gap-2">
+                <Checkbox
+                  checked={value === ActivityStatus.Close}
+                  onChange={(e) => {
+                    onChange(e.target.checked ? ActivityStatus.Close : ActivityStatus.Open);
+                  }}
+                  disabled={isPending}
+                  color="secondary"
+                />
+                <span className="text-sm text-gray-700">انجام شده</span>
+              </div>
+            )}
+          />
+        </div>
+)}
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="priorityLevel"
@@ -553,7 +575,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="supportContract"
@@ -571,7 +593,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="!!space-y-0.5 sm:col-span-2">
           <FormField
             control={control}
             name="description"
@@ -583,7 +605,7 @@ export const EditCustomerActivity = ({
                 fullWidth
                 label="متن"
                 multiline
-                minRows={5}
+                minRows={3}
                 maxContextLength={MAX_CONTENT_LENGTH}
               />
             )}

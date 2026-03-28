@@ -29,7 +29,7 @@ import {
 } from "@/shared/constants/enums/activityType";
 import {
   ActivityStatus,
-  ActivityStatusLabel,
+  // ActivityStatusLabel,
 } from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
@@ -55,12 +55,12 @@ interface AddCustomerActivityProps {
   status: ActivityStatus | undefined;
 }
 
-const ActivityStatusOptions = Object.entries(ActivityStatus)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: ActivityStatusLabel[v as ActivityStatus],
-    value: v as ActivityStatus,
-  }));
+// const ActivityStatusOptions = Object.entries(ActivityStatus)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: ActivityStatusLabel[v as ActivityStatus],
+//     value: v as ActivityStatus,
+//   }));
 
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -337,7 +337,7 @@ export const AddCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
-        <div className="!space-y-1 ">
+        <div className="!space-y-0.5 col-span-2">
           <FormField
             control={control}
             name="title"
@@ -354,7 +354,7 @@ export const AddCustomerActivity = ({
         </div>
 
         {/* فیلد ادغام شده کارمند و گروه */}
-        <div className="!space-y-1 ">
+        <div className="!space-y-0.5 ">
           <FormField
             control={control}
             name="employeeOrGroup"
@@ -372,7 +372,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="activityType"
@@ -394,7 +394,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="completionTime"
@@ -413,7 +413,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="completionHour"
@@ -444,7 +444,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="reminderDate"
@@ -462,7 +462,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="reminderHour"
@@ -495,8 +495,8 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        {type === undefined && (
-          <div className="!space-y-1">
+        {/* {type === undefined && (
+          <div className="!space-y-0.5">
             <FormField
               control={control}
               name="activityStatus"
@@ -518,9 +518,9 @@ export const AddCustomerActivity = ({
               )}
             />
           </div>
-        )}
+        )} */}
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="priorityLevel"
@@ -543,7 +543,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="!space-y-0.5">
           <FormField
             control={control}
             name="supportContract"
@@ -561,7 +561,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="!space-y-0.5 sm:col-span-2">
           <FormField
             control={control}
             name="description"
