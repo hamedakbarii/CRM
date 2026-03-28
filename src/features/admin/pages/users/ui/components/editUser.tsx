@@ -60,7 +60,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       userName: user?.userName ?? "",
       phoneNumber: user?.phoneNumber ?? "",
       password: null,
-      file: null,
+       file: user?.picture ? user.picture : null, 
       roles: user?.roles ? (user.roles as User[]) : [],
     },
     resolver: zodResolver(EditUserSchema),
