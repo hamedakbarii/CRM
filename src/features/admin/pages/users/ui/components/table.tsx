@@ -25,6 +25,7 @@ export const Table = () => {
       key: "name",
       dataIndex: "name",
       title: "نام",
+      
     },
     {
       key: "userName",

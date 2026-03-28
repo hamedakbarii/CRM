@@ -15,7 +15,7 @@ import {
   TableContainerProps,
   Box,
   BoxProps,
-  TableFooter,
+  // TableFooter,
   Skeleton,
   useTheme,
 } from "@mui/material";
@@ -64,6 +64,7 @@ interface Iprops<T> {
   caption?: ReactNode;
   tableFooter?: ReactNode;
   selectedRow?: T | null;
+  showHeader? : boolean;
   onClick?: (record: T) => void;
   onDoubleClick?: (record: T) => void;
   onPaginationLoad?: (page: number, size: number) => void;
@@ -102,6 +103,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     caption,
     tableFooter,
     selectedRow,
+    showHeader = true,
     onPaginationLoad,
     onClick,
     onDoubleClick,
@@ -209,7 +211,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
           {...tableProps}
         >
           {caption && <caption className="!mx-0 !px-0">{caption}</caption>}
-          <TableHead {...headProps}>
+          {showHeader &&    <TableHead {...headProps}>
             {loading ? (
               <TableRow {...headRowProps} className="!w-full">
                 {Array.from({ length: 5 }).map((_, index) => (
@@ -257,7 +259,8 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                 ))}
               </TableRow>
             )}
-          </TableHead>
+          </TableHead>}
+       
           <TableBody {...bodyProps}>
             {loading ? (
               Array.from({ length: 5 }).map((_, index) => (
@@ -311,6 +314,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                           : undefined,
                         position: cell.sticky ? "sticky" : undefined,
                         backgroundColor: "inherit",
+                         
                       }}
                       {...cell.bodyprops}
                     >
@@ -347,13 +351,15 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
               </TableRow>
             )}
           </TableBody>
-          {tableFooter && (
-            <TableFooter className="!w-full !sticky bottom-0">
-              {tableFooter}
-            </TableFooter>
-          )}
+          
+           
+          
         </Table>
       </TableContainer>
+      {tableFooter && <div className="absolute bottom-1 z-10 !py-0 bg-gray-50 border-t border-t-gray-200  w-full flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-6 translate-y-2">
+          {tableFooter}
+        </div>}
+      
       {loading ? (
         <div className="absolute bottom-1 z-10 bg-gray-50 border-t border-t-gray-200 py-3 pt-3.5 w-full flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-6">
           <div className="flex flex-col sm:flex-row gap-2 mr-6">
