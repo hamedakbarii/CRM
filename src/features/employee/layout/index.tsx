@@ -12,6 +12,7 @@ import {
   Box,
   IconButton,
   Menu,
+  Pagination,
   Stack,
   Toolbar,
   Typography,
@@ -64,6 +65,7 @@ import {
   LogLevel,
 } from "@microsoft/signalr";
 import { getUserDetail } from "@/shared/services";
+import moment from "jalali-moment";
 
 interface ICachedView {
   path: string;
@@ -249,7 +251,7 @@ function EmployeeLayout() {
 
   useEffect(() => {
     getUserDetail().then(result => {
-      setUserId(result.data?.userId);
+      setUserId(result?.data?.userId);
     });
   }, []);
 
@@ -281,6 +283,10 @@ function EmployeeLayout() {
   );
 
   const connect = useCallback(async (): Promise<void> => {
+    if (!userId) {
+      return;
+    }
+
     try {
       const newConnection = new HubConnectionBuilder()
         .withUrl("http://109.230.206.175:1013/userNotificationHub", {
@@ -313,7 +319,7 @@ function EmployeeLayout() {
       await loadNotifications(currentPage);
     } catch (err: unknown) {
       const error = err as Error;
-      console.log(`❌ خطا اتصال: ${error.message}`);
+      console.log(`خطا اتصال: ${error.message}`);
     }
   }, [userId, loadNotifications, setTotalCount]);
 
@@ -398,16 +404,17 @@ function EmployeeLayout() {
                       role="alert"
                       aria-label={`اعلان: ${notif.title}`}
                       className={`
-          transition-all duration-300 rounded-md border shadow-sm p-3
+          transition-all duration-300 rounded-md border shadow-sm p-1
           ${!notif.isSeen ? "bg-primary/10 border-primary" : "bg-white"}
           ${index === 0 ? "animate-fade-in" : ""}
         `}
                     >
-                      <div className="flex items-center gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md">
+                      <div className="flex items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
                         {/* <span className="font-bold text-primary">
                           {notif.id}-
                         </span> */}
                         <span className="font-medium">{notif.title}</span>
+                        <span className="text-xs text-gray-400"> ({moment(notif.createDate).format("jYYYY/jMM/jDD")})</span>
                       </div>
                     </div>
                   ))
@@ -415,7 +422,7 @@ function EmployeeLayout() {
               </div>
 
               {/* Pagination */}
-              <div className="flex justify-center gap-3 mt-2 items-center">
+              {/* <div className="flex justify-center gap-3 mt-2 items-center">
                 <button
                   onClick={() => loadNotifications(currentPage - 1)}
                   disabled={currentPage <= 1 || !isConnected}
@@ -435,6 +442,15 @@ function EmployeeLayout() {
                 >
                   بعد
                 </button>
+              </div> */}
+              <div className="flex justify-center mt-2">
+                <Pagination
+                  count={totalPages}
+                  page={currentPage}
+                  onChange={(_e, value) => loadNotifications(value)}
+                  color="primary"
+                  shape="rounded"
+                />
               </div>
             </div>
           </Menu>
@@ -545,11 +561,10 @@ function EmployeeLayout() {
       </AppBar>
 
       {/* menu */}
-
       <Stack
         ref={wrapperRef}
         justifyContent={"center"}
-        className="relative align-middle h-[calc(100dvh-94px)] w-[60px]! mt-[94px] bg-[#343d46] transition-all ease-linear duration-300"
+        className="relative align-middle h-[calc(100dvh-94px)] w-15! mt-23.5 bg-[#343d46] transition-all ease-linear duration-300"
       >
         {menuItems
           .filter((x) => x.show)
@@ -561,7 +576,7 @@ function EmployeeLayout() {
             >
               <IconButton
                 className={cn(
-                  "text-gray-300! hover:bg-primary/80! hover:text-gray-50! w-[50px]! h-[50px]! mx-auto!",
+                  "text-gray-300! hover:bg-primary/80! hover:text-gray-50! w-12.5! h-12.5! mx-auto!",
                   activeMenu?.id === item.id && "bg-primary! text-gray-50!"
                 )}
                 size="small"
@@ -599,7 +614,7 @@ function EmployeeLayout() {
 
           <button
             // onClick={handleVersionClick}
-            className="w-full p-1 flex justify-center !mt-auto border-t-2 border-slate-800 text-slate-200  text-[0.9rem]"
+            className="w-full p-1 flex justify-center mt-auto! border-t-2 border-slate-800 text-slate-200  text-[0.9rem]"
           >
             {`نسخه: ${toPersianDigits(import.meta.env.VITE_REACT_APP_VERSION)}`}
           </button>

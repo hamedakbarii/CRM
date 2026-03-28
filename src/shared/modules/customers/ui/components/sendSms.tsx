@@ -35,7 +35,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     control,
     handleSubmit,
     reset,
-    setValue,
+    // setValue,
   } = useForm<IForm>({
     defaultValues: {
       customers: [],

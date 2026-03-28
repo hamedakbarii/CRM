@@ -37,7 +37,7 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
     formState: { errors },
     handleSubmit,
     reset,
-    setValue,
+    // setValue,
   } = useForm<IForm>({
     defaultValues: {
       name: taskBoard?.name ?? "",

@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
+// import { ButtonUI } from "@/shared/ui/buttonUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { ICONS } from "@/shared/constants/icons";
