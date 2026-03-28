@@ -17,7 +17,8 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import "./styles/calendar.css";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-
+import { CalendarActions } from "./actions/calendarAction";
+import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 interface IHighlightedDay {
   date: Date;
   count: number;
@@ -89,7 +90,7 @@ const Calendar = () => {
   }, []);
 
   return (
-    <Card title="فعالیت ‌های من" className="size-full ">
+    <CustomerActivitiesProvider>  <Card title="فعالیت ‌های من" className="size-full " actions={<CalendarActions />}>
       {isPending ? (
         <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
           <ICONS.Loader className="size-5 animate-spin" />
@@ -130,7 +131,7 @@ const Calendar = () => {
             events={{
               display: "12",
               className:
-                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none !cursor-pointer",
+                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none !cursor-pointer ",
               events: highlightedDays.map((d) => ({
                 date: d.date,
                 className: "!bg-primary",
@@ -157,7 +158,8 @@ const Calendar = () => {
           />
         </>
       )}
-    </Card>
+    </Card></CustomerActivitiesProvider>
+  
   );
 };
 
