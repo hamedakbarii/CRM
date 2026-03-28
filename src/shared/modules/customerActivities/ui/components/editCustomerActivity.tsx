@@ -247,7 +247,7 @@ export const EditCustomerActivity = ({
     );
     if (!data) return;
     const newOptions = data.list.map((d) => ({
-      label: d.contractName,
+      label: `${d.contractName} ${d.customerName}`,
       value: d.contractSupportId,
     }));
     setSupportContractOptions((prev) =>
@@ -347,7 +347,7 @@ export const EditCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
       >
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="!space-y-1 ">
           <FormField
             control={control}
             name="title"
@@ -364,7 +364,7 @@ export const EditCustomerActivity = ({
         </div>
 
         {/* فیلد ادغام شده کارمند و گروه */}
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="!space-y-1 ">
           <FormField
             control={control}
             name="employeeOrGroup"

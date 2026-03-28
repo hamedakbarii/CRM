@@ -50,8 +50,10 @@ body {
 }
 
 .fc .fc-toolbar-title {
+  color : black !important;
   font-size: 20px !important;
 }
 .fc-daygrid-day .fc-daygrid-day-number {
-  opacity: 1;
+  opacity: 1 !important;
+  color: black !important;
 }

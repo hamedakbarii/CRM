@@ -13,6 +13,7 @@ interface IList {
   contractSupportId: number;
   contractId: number;
   contractName: string;
+  customerName: string
 }
 
 export {
