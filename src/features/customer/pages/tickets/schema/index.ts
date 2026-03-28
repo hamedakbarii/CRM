@@ -24,15 +24,13 @@ const AddTicketSchema = z.object({
     label: z.string("قرارداد را انتخاب کنید").min(1, "قرارداد را انتخاب کنید"),
     value: z.number("قرارداد را انتخاب کنید").min(1, "قرارداد را انتخاب کنید"),
   }),
-  file: z
-    .object({
-      name: z.string(),
-      type: z.string(),
+  files: z.array(
+    z.object({
       base64: z.string(),
       path: z.string(),
+      name: z.string(),
     })
-    .or(z.string())
-    .nullable(),
+  ).max(5, "حداکثر 5 فایل"),
 });
 
 export { AddTicketSchema, MAX_DESCRIPTION_LENGTH };

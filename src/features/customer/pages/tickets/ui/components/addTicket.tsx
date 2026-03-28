@@ -45,7 +45,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       title: "",
       description: "",
       contractSupport: { label: "", value: 0 },
-      file: null,
+      file: [],
     },
     resolver: zodResolver(AddTicketSchema),
   });
@@ -90,30 +90,36 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!userInfo?.employeeId) return;
+      // if (!userInfo?.employeeId) return;
 
-      let picture: string | undefined;
-      let pictureExtension: string | undefined;
-      if (values.file && typeof values.file !== "string") {
-        picture = values.file.base64;
-        pictureExtension = `.${(
-          values.file.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
-      }
+      const files = values.files?.map(file => ({
+        picture: file.base64,
+        pictureExtension: `.${file.path.split(".").pop()?.toLowerCase() || "png"}`,
+        type: FolderFileTypes.Ticket,
+      })) || [];
+
+      // let picture: string | undefined;
+      // let pictureExtension: string | undefined;
+      // if (values.file && typeof values.file !== "string") {
+      //   picture = values.file.base64;
+      //   pictureExtension = `.${(
+      //     values.file.path.split(".").pop() || "png"
+      //   ).toLocaleLowerCase()}`;
+      // }
 
       const { message } = await createTicket(
         {
           title: values.title,
           description: values.description,
           contractSupportId: values.contractSupport.value,
-          file:
-            values.file && picture && pictureExtension
-              ? {
-                  picture,
-                  pictureExtension,
-                  type: FolderFileTypes.Ticket,
-                }
-              : undefined,
+          file: files
+          // values.file && picture && pictureExtension
+          //   ? {
+          //     picture,
+          //     pictureExtension,
+          //     type: FolderFileTypes.Ticket,
+          //   }
+          //   : undefined,
         },
         {
           signal,
@@ -142,18 +148,19 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1 w-full sm:col-span-2">
+        <div className="space-y-1! w-full sm:col-span-2">
           <FormField
             control={control}
-            name="file"
+            name="files"
             errors={errors}
             renderField={(field) => (
               <div className="border border-gray-200 rounded-sm space-y-3 p-3">
                 <p className="text-gray-700 text-center my-2">الصاق فایل</p>
                 <FileUploadUI
+                  multiple={true}
                   {...field}
                   disabled={isPending}
-                  className="w-full min-h-[250px]"
+                  className="w-full min-h-62.5"
                   imageClassName="size-full h-56 object-fill rounded-none"
                   inputLabel={<ICONS.File />}
                 />
@@ -161,7 +168,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="title"
@@ -177,7 +184,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="contractSupport"
@@ -194,7 +201,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
           />
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="space-y-1! sm:col-span-2">
           <FormField
             control={control}
             name="description"

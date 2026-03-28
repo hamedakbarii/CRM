@@ -422,27 +422,6 @@ function EmployeeLayout() {
               </div>
 
               {/* Pagination */}
-              {/* <div className="flex justify-center gap-3 mt-2 items-center">
-                <button
-                  onClick={() => loadNotifications(currentPage - 1)}
-                  disabled={currentPage <= 1 || !isConnected}
-                  className="px-3 py-1.5 rounded-md border text-sm disabled:opacity-40 hover:bg-gray-100 transition"
-                >
-                  قبل
-                </button>
-
-                <span className="text-gray-600 text-sm">
-                  {currentPage} از {totalPages}
-                </span>
-
-                <button
-                  onClick={() => loadNotifications(currentPage + 1)}
-                  disabled={currentPage >= totalPages || !isConnected}
-                  className="px-3 py-1.5 rounded-md border text-sm disabled:opacity-40 hover:bg-gray-100 transition"
-                >
-                  بعد
-                </button>
-              </div> */}
               <div className="flex justify-center mt-2">
                 <Pagination
                   count={totalPages}
@@ -466,7 +445,7 @@ function EmployeeLayout() {
               {notifications.length > 0 && (
                 <BadgeUI
                   label={<span className="text-xs">{totalCount}</span>}
-                  varriant="error"
+                  varriant="red"
                   className="absolute -top-3 -right-3 rounded-full size-7 flex justify-center items-center"
                 />
               )}
