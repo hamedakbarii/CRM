@@ -12,18 +12,19 @@ import { Card } from "@/shared/ui/card";
 
 import {
   EmployeeRoutes,
-  
+  EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
 import { ICONS } from "@/shared/constants/icons";
 import "./styles/calendar.css";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+
 interface IHighlightedDay {
   date: Date;
   count: number;
 }
 
 const Calendar = () => {
-  const{userInfo}=useAppSelector(s=>s.user)
+  const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -32,7 +33,7 @@ const Calendar = () => {
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
       const { data } = await getCustomerActivitiesDate(
-        {EmployeeId : userInfo?.employeeId || undefined},
+         { EmployeeId: userInfo?.employeeId || undefined },
         {
           signal,
         },
@@ -78,10 +79,11 @@ const Calendar = () => {
     console.log("Persian Date for UI:", persianDisplayDate);
 
     onNavigate({
-      title: `فعالیت های ${persianDisplayDate}`,
+      title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path,
     });
   };
+
   useEffect(() => {
     getActivitiesDate();
   }, []);

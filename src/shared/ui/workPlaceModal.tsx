@@ -147,13 +147,13 @@ export const WorkPlaceModal = ({
   return (
     <DialogUI open title="انتخاب محل کار" onClose={handleClose} maxWidth="xs">
       {isLoadingUserData ? (
-        <div className="min-h-[200px] flex items-center justify-center">
+        <div className="min-h-50 flex items-center justify-center">
           <ICONS.Loader className="size-8 animate-spin" />
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
           {userRolesOptions.length > 0 && (
-            <div className="!space-y-1">
+            <div className="space-y-1!">
               <Controller
                 control={control}
                 name="userType"

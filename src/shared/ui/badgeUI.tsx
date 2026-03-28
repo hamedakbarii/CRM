@@ -1,14 +1,15 @@
 import { cn } from "@/shared/lib/utils/cn";
+import { ReactNode } from "react";
 
 interface BadgeUIProps {
-  label: string;
+  label: string | ReactNode;
   varriant?:
-    | "primary"
-    | "primary"
-    | "success"
-    | "error"
-    | "warning"
-    | "inherit";
+  | "primary"
+  | "primary"
+  | "success"
+  | "error"
+  | "warning"
+  | "inherit";
   className?: string;
 }
 

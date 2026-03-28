@@ -6,7 +6,7 @@ import { cn } from "@/shared/lib";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
+// import { ButtonUI } from "@/shared/ui/buttonUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { ICONS } from "@/shared/constants/icons";
@@ -33,9 +33,8 @@ export const Searchbar = () => {
     customer: IGetCustomersSelectListResponse["list"][number],
   ) => {
     onNavigate({
-      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
-        customer.name
-      }`,
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${customer.name
+        }`,
       path: `${EmployeeRoutes.Customers}/details/${customer.id}`,
     });
   };
@@ -71,11 +70,11 @@ export const Searchbar = () => {
   return (
     <form
       onSubmit={onSubmit}
-      className="relative hidden sm:flex items-center gap-1.5 rounded-sm w-full max-w-xl"
+      className="relative hidden sm:flex items-center rounded-sm w-full max-w-xl"
     >
       <TextFieldUI
         fullWidth
-        placeholder="نام مشتری"
+        placeholder="جستجوی مشتری"
         value={name}
         onChange={(v) => {
           if (!v) {
@@ -91,18 +90,23 @@ export const Searchbar = () => {
           setTimeout(() => setShowList(false), 150);
         }}
         InputProps={{
-          className: "bg-gray-50",
+          className: "bg-primary-darker !border-none !text-white focous:!border-none",
         }}
       />
 
-      <ButtonUI
+      {/* <ButtonUI
         type="submit"
         className="!py-2 !min-w-fit !h-full"
         color="inherit"
         endIcon={<ICONS.Search className="size-4.5" />}
       >
         جستجو
-      </ButtonUI>
+      </ButtonUI> */}
+
+      <button type="submit" className="bg-primary-darker p-3 rounded-sm cursor-pointer text-white" >
+        <ICONS.Search className="size-4.5" />
+      </button>
+
 
       {showList ? (
         isPending ? (

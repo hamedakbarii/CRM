@@ -1,6 +1,6 @@
 interface IGetCustomerActivitiesDateParams {
   Date?: string;
-  EmployeeId? :number | undefined
+  EmployeeId : any
 }
 
 export { IGetCustomerActivitiesDateParams };
