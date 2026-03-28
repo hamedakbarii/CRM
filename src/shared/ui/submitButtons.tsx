@@ -1,7 +1,5 @@
 import { cn } from "@/shared/lib/utils/cn";
-
 import { ButtonUI } from "./buttonUI";
-
 interface SubmitButtonsProps {
   loading?: boolean;
   disabled?: boolean;
@@ -15,7 +13,8 @@ interface SubmitButtonsProps {
     | "success"
     | "error"
     | "info"
-    | "warning";
+    | "warning"
+    | "black";
   submitEndIcon?: React.ReactNode;
   submitStartIcon?: React.ReactNode;
   cancelEndIcon?: React.ReactNode;
@@ -34,7 +33,6 @@ interface SubmitButtonsProps {
   onSubmit?: () => Promise<void> | void;
   onCancel?: () => Promise<void> | void;
 }
-
 export const SubmitButtons = ({
   loading,
   disabled,
@@ -58,15 +56,22 @@ export const SubmitButtons = ({
         className
       )}
     >
-      <ButtonUI
+       <ButtonUI
         loading={loading}
         disabled={disabled}
         type={submitButtonType}
-        color={submitColor}
+         color={submitColor === 'black' ? undefined : submitColor}
         endIcon={submitEndIcon}
         startIcon={submitStartIcon}
         className="!text-base !px-7 !py-1"
         onClick={onSubmit}
+        sx={{
+          ...(submitColor === 'black' && {
+            backgroundColor: "#000",
+            color: "#fff",
+            "&:hover": { backgroundColor: "#333" }
+          })
+        }}
       >
         {submitLabel}
       </ButtonUI>

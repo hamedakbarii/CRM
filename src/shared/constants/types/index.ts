@@ -81,3 +81,11 @@ export interface ISelectListResponse {
   }[];
   pagination: IPagination;
 }
+
+export interface IApiResponse<T = any> {
+  list: T[];
+  pagination?: any;
+  message?: string;
+  success?: boolean;
+
+}
