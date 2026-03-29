@@ -28,7 +28,7 @@ import {
 } from "./models/getIranCitySelectList";
 import { IGetCustomerActivitiesDateParams } from "./models/getCustomerActivitiesDate";
 import { IGetCustomersParams } from "../modules/customers/services/models/getCustomers";
-import { IGetUserNotificationResponse } from "./models/userNotification";
+import { ICreateUserNotificationBody, IGetUserNotificationResponse } from "./models/userNotification";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
@@ -195,11 +195,13 @@ const getUserNotification = async (
   return res.data;
 };
 
-const postUserNotification = async (
-  config?: AxiosRequestConfig<any>,
+const createUserNotification = async (
+  data: ICreateUserNotificationBody,
+  config?: AxiosRequestConfig<any>
 ) => {
-  const res = await http.post<IResBase<IGetUserNotificationResponse>>(
+  const res = await http.post<IResBase<any>>(
     "V1/UserNotification",
+    data,
     { ...config }
   );
   return res.data;
@@ -221,5 +223,5 @@ export {
   getGroupSelectList,
   getUserNotification,
   //
-  postUserNotification
+  createUserNotification
 };
