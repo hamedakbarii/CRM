@@ -5,7 +5,7 @@ import Container from "@/shared/modules/container";
 
 import { UsersProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
-import { Actions } from "./components/actions";
+// import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
 import {
@@ -98,7 +98,7 @@ const UsersPage = () => {
                     setIsSidebarOpen(!isSidebarOpen);
                   }}
                 />
-                <Actions />
+                {/* <Actions /> */}
               </div>
             </Stack>
             <Stack className="flex-1 !space-y-2 min-h-0">
