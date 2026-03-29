@@ -23,6 +23,7 @@ import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
+import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 
 let init = true;
 
@@ -221,6 +222,49 @@ export const CreateCustomerForm = () => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
+
+  const [isSyncing, setIsSyncing] = useState(true);
+
+  const centerNameValue = form.watch("centerName");
+  const displayNameValue = form.watch("displayName");
+
+  useEffect(() => {
+  
+    if (isSyncing && centerNameValue) {
+      form.setValue("displayName", centerNameValue);
+    }
+  }, [centerNameValue, form, isSyncing]);
+
+  useEffect(() => {
+   
+    if (displayNameValue && centerNameValue && displayNameValue !== centerNameValue) {
+      setIsSyncing(false);
+    } else if (displayNameValue === centerNameValue) {
+     
+      setIsSyncing(true);
+    }
+  }, [displayNameValue, centerNameValue]);
+
+
+   useEffect(() => {
+    const sofwareStatus = form.watch("sofwareStatus");
+    
+    if (sofwareStatus && sofwareStatus.length > 0) {
+      
+      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
+
+      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
+      for (let i = 0; i <= maxStatusValue; i++) {
+        if (SoftwareStatusLabel[i as SoftwareStatus]) {
+          newStatusList.push({
+            label: SoftwareStatusLabel[i as SoftwareStatus], 
+            value: i as SoftwareStatus,
+          });
+        }
+      }
+      form.setValue("sofwareStatus", newStatusList);
+    }
+  }, [form.watch("sofwareStatus"), form]);
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:
