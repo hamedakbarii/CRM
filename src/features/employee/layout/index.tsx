@@ -66,6 +66,8 @@ import {
 } from "@microsoft/signalr";
 import { getUserDetail } from "@/shared/services";
 import moment from "jalali-moment";
+import { EditCustomerActivity } from "@/shared/modules/customerActivities/ui/components/editCustomerActivity";
+import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
 
 interface ICachedView {
   path: string;
@@ -249,6 +251,13 @@ function EmployeeLayout() {
   const [pageSize, setPageSize] = useState<number>(50);
   const [totalCount, setTotalCount] = useState<number>(1);
 
+  const [notifId, setNotifId] = useState<number>()
+  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
+  const {
+    handlers: { getCustomerActivityById }, // استفاده از هندلر موجود
+  } = useCustomerActivitiesCtx();
+
+  // set userId
   useEffect(() => {
     getUserDetail().then(result => {
       setUserId(result?.data?.userId);
@@ -282,6 +291,7 @@ function EmployeeLayout() {
     [userId, pageSize, setNotifications]
   );
 
+  // connect to signalR
   const connect = useCallback(async (): Promise<void> => {
     if (!userId) {
       return;
@@ -341,6 +351,21 @@ function EmployeeLayout() {
     connect();
   }, [totalCount]);
 
+  useEffect(() => {
+    const fetchActivity = async () => {
+      setIsEditModalOpen(true)
+      if (notifId) {
+        try {
+          await getCustomerActivityById(notifId);
+        } catch (error) {
+          console.error("خطا در دریافت اطلاعات فعالیت:", error);
+        }
+      }
+    };
+
+    fetchActivity();
+  }, [notifId, getCustomerActivityById]);
+
   return (
     <Box sx={{ display: "flex" }}>
       <AppBar
@@ -390,7 +415,7 @@ function EmployeeLayout() {
           >
             <div className="w-96 flex flex-col gap-3">
               {/* Notifications */}
-              <div className="max-h-96 overflow-auto space-y-2 pr-1 custom-scroll">
+              <div className="max-h-96 overflow-auto space-y-2 pr-1 custom-scroll" >
                 {notifications.length === 0 ? (
                   <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                     {isConnected
@@ -400,6 +425,10 @@ function EmployeeLayout() {
                 ) : (
                   notifications.map((notif, index) => (
                     <div
+                      onClick={() => {
+                        setNotifId(notif.id)
+                        setIsEditModalOpen(true);
+                      }}
                       key={notif.id ?? index}
                       role="alert"
                       aria-label={`اعلان: ${notif.title}`}
@@ -434,6 +463,7 @@ function EmployeeLayout() {
             </div>
           </Menu>
 
+          {/* Notifications Icon & Badge */}
           <div className="flex items-center gap-2">
             <div
               className="bg-white p-2.5 rounded-full cursor-pointer relative"
@@ -627,7 +657,16 @@ function EmployeeLayout() {
           </Stack>
         ))}
       </Box>
+
+      {isEditModalOpen && <EditCustomerActivity
+        onClose={() => {
+          setIsEditModalOpen(false)
+          setNotifId(undefined)
+        }}
+      />}
+
     </Box>
+
   );
 }
 

@@ -32,6 +32,7 @@ const CustomerActivitiesPage = lazy(
 );
 
 import { EmployeeRoutes } from "./types";
+import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 
 const loadingFallback = <div>Loading...</div>; // Define your fallback UI
 
@@ -40,9 +41,11 @@ const employeeRoutes: RouteObject[] = [
     path: EmployeeRoutes.Home,
     element: (
       <TabProvider>
-        <Suspense fallback={loadingFallback}>
-          <EmployeeLayout />
-        </Suspense>
+        <CustomerActivitiesProvider>
+          <Suspense fallback={loadingFallback}>
+            <EmployeeLayout />
+          </Suspense>
+        </CustomerActivitiesProvider>
       </TabProvider>
     ),
     errorElement: <Error />,

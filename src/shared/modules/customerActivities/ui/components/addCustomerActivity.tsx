@@ -5,9 +5,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
+  createUserNotification,
   getEmployeeSelectList,
   getGroupSelectList,
   getSupportContractSelectList,
+  getUserDetail,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import toast from "@/shared/ui/toast";
@@ -87,7 +89,7 @@ export const AddCustomerActivity = ({
     const minutes = date.getMinutes();
     let roundedMinutes: number;
 
-    
+
     if (minutes < 15) {
       roundedMinutes = 0;
     } else if (minutes < 45) {
@@ -106,10 +108,17 @@ export const AddCustomerActivity = ({
   const now = new Date();
   const initialCompletionHour = getRoundedTime(now);
 
-  
+
   const initialReminderDate = new Date(now);
   initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
   const initialReminderHour = getRoundedTime(initialReminderDate);
+
+  const [userId, setUserId] = useState<number>()
+  const userDetails = getUserDetail()
+  useEffect(() => {
+    userDetails.then(user => setUserId(user?.data?.userId))
+    console.log('userId==>', userId);
+  }, [userId])
 
   const {
     control,
@@ -141,12 +150,12 @@ export const AddCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-  
+
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
-  
+
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
@@ -209,7 +218,7 @@ export const AddCustomerActivity = ({
         });
       }
 
-      
+
       return {
         list: combinedList,
         pagination: empRes?.data?.pagination ||
@@ -267,13 +276,13 @@ export const AddCustomerActivity = ({
         .toISOString();
       const reminderDate = reminderDateObj
         ? moment(
-            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-            "jYYYY/jMM/jDD"
-          )
-            .hour(12)
-            .minute(0)
-            .second(0)
-            .toISOString()
+          `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+          "jYYYY/jMM/jDD"
+        )
+          .hour(12)
+          .minute(0)
+          .second(0)
+          .toISOString()
         : undefined;
       const supportContract = values.supportContract;
 
@@ -285,14 +294,14 @@ export const AddCustomerActivity = ({
       if (selectedValue > 0) {
         employeeId = selectedValue;
       } else if (selectedValue < 0) {
-        groupId = -selectedValue; 
+        groupId = -selectedValue;
       }
 
       const { message } = await createCustomerActivity(
         {
           title: values.title,
-          employeeId: employeeId, 
-          groupId: groupId, 
+          employeeId: employeeId,
+          groupId: groupId,
           activityStatus: values.activityStatus,
           completionHour: String(values.completionHour),
           completionTime,
@@ -311,6 +320,13 @@ export const AddCustomerActivity = ({
           signal,
         }
       );
+      await createUserNotification({
+        employeeId: employeeId || 0,
+        userId: userId || 0,
+        title: values.title,
+        description: values.description || "",
+        type: values.activityType,
+      });
       return message;
     },
     (message) => {
@@ -320,24 +336,25 @@ export const AddCustomerActivity = ({
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
+
   const completionHourValue = watch("completionHour");
   useEffect(() => {
     if (completionHourValue) {
-    
+
       const calculateReminderTime = (time: string): string => {
         const [hours, minutes] = time.split(":").map(Number);
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-   
+
         date.setMinutes(date.getMinutes() - 30);
-       
+
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
         return `${newHours}:${newMinutes}`;
       };
       const newReminderTime = calculateReminderTime(completionHourValue);
-  
+
       setValue("reminderHour", newReminderTime);
     }
   }, [completionHourValue, setValue]);
@@ -592,7 +609,7 @@ export const AddCustomerActivity = ({
                 multiline
                 minRows={3}
                 maxContextLength={MAX_CONTENT_LENGTH}
-              
+
               />
             )}
           />

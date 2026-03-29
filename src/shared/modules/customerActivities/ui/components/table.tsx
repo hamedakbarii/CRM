@@ -214,6 +214,10 @@ export const Table = () => {
     },
   ];
 
+  useEffect(() => {
+    console.log('customerActivity==>', customerActivity);
+  }, [customerActivity])
+
   return (
     <div className="h-full">
       <MuiTable
