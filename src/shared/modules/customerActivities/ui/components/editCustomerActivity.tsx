@@ -345,7 +345,7 @@ export const EditCustomerActivity = ({
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[380px]"
       >
         <div className="!space-y-0.5 ">
           <FormField
@@ -530,28 +530,32 @@ export const EditCustomerActivity = ({
           </div>
         )} */}
 
-       {type === undefined && (
-        <div className="absolute bottom-1 right-4 flex items-center">
-          <FormField
-            control={control}
-            name="activityStatus"
-            errors={errors}
-            renderField={({ value, onChange }) => ( 
-              <div className="flex items-center gap-2">
-                <Checkbox
-                  checked={value === ActivityStatus.Close}
-                  onChange={(e) => {
-                    onChange(e.target.checked ? ActivityStatus.Close : ActivityStatus.Open);
-                  }}
-                  disabled={isPending}
-                  color="secondary"
-                />
-                <span className="text-sm text-gray-700">انجام شده</span>
-              </div>
-            )}
-          />
-        </div>
-)}
+        {type === undefined && (
+          <div className="absolute bottom-1 right-4 flex items-center">
+            <FormField
+              control={control}
+              name="activityStatus"
+              errors={errors}
+              renderField={({ value, onChange }) => (
+                <div className="flex items-center gap-2">
+                  <Checkbox
+                    checked={value === ActivityStatus.Close}
+                    onChange={(e) => {
+                      onChange(
+                        e.target.checked
+                          ? ActivityStatus.Close
+                          : ActivityStatus.Open
+                      );
+                    }}
+                    disabled={isPending}
+                    color="secondary"
+                  />
+                  <span className="text-sm text-gray-700">انجام شده</span>
+                </div>
+              )}
+            />
+          </div>
+        )}
         <div className="!space-y-0.5">
           <FormField
             control={control}

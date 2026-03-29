@@ -87,7 +87,6 @@ export const AddCustomerActivity = ({
     const minutes = date.getMinutes();
     let roundedMinutes: number;
 
-    
     if (minutes < 15) {
       roundedMinutes = 0;
     } else if (minutes < 45) {
@@ -106,7 +105,6 @@ export const AddCustomerActivity = ({
   const now = new Date();
   const initialCompletionHour = getRoundedTime(now);
 
-  
   const initialReminderDate = new Date(now);
   initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
   const initialReminderHour = getRoundedTime(initialReminderDate);
@@ -141,12 +139,10 @@ export const AddCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-  
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
-  
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
@@ -209,7 +205,6 @@ export const AddCustomerActivity = ({
         });
       }
 
-      
       return {
         list: combinedList,
         pagination: empRes?.data?.pagination ||
@@ -285,14 +280,14 @@ export const AddCustomerActivity = ({
       if (selectedValue > 0) {
         employeeId = selectedValue;
       } else if (selectedValue < 0) {
-        groupId = -selectedValue; 
+        groupId = -selectedValue;
       }
 
       const { message } = await createCustomerActivity(
         {
           title: values.title,
-          employeeId: employeeId, 
-          groupId: groupId, 
+          employeeId: employeeId,
+          groupId: groupId,
           activityStatus: values.activityStatus,
           completionHour: String(values.completionHour),
           completionTime,
@@ -323,21 +318,20 @@ export const AddCustomerActivity = ({
   const completionHourValue = watch("completionHour");
   useEffect(() => {
     if (completionHourValue) {
-    
       const calculateReminderTime = (time: string): string => {
         const [hours, minutes] = time.split(":").map(Number);
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-   
+
         date.setMinutes(date.getMinutes() - 30);
-       
+
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
         return `${newHours}:${newMinutes}`;
       };
       const newReminderTime = calculateReminderTime(completionHourValue);
-  
+
       setValue("reminderHour", newReminderTime);
     }
   }, [completionHourValue, setValue]);
@@ -352,7 +346,7 @@ export const AddCustomerActivity = ({
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-3 min-h-[500px]"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-3 min-h-[380px]"
       >
         <div className="space-y-0.5! col-span-2">
           <FormField
@@ -592,7 +586,6 @@ export const AddCustomerActivity = ({
                 multiline
                 minRows={3}
                 maxContextLength={MAX_CONTENT_LENGTH}
-              
               />
             )}
           />
