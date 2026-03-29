@@ -65,7 +65,10 @@ interface IGetCustomerResponse {
     posDeviceIPAddress: string | null;
     terminalNumber: string | null;
     paymentMethod: PaymentMethods;
-  }[];
+   
+  }[]; 
+  parsiztebId : string;
+  parsizLicenseId : number
 }
 
 export { IGetCustomerResponse };

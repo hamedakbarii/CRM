@@ -22,6 +22,7 @@ import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
+import { SmsInfo } from "../../shared/ui/smsInfo";
 
 let init = true;
 
@@ -69,7 +70,7 @@ export const CreateCustomerForm = () => {
       userName: "",
       password: "",
       displayName: "",
-      accountType: AccountType.None,
+      accountType: AccountType.Real,
       logo: null,
       centerType: null,
       departmentType: null,
@@ -98,6 +99,9 @@ export const CreateCustomerForm = () => {
       smsNumberNotification: null,
       website: null,
       payments: null,
+      parsizLicenseId : null , 
+      parsiztebId : null
+
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -195,6 +199,10 @@ export const CreateCustomerForm = () => {
                 }))
               : undefined
             : undefined,
+
+
+          parsizLicenseId : values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
+          parsiztebId: values.parsiztebId ?? "",
         },
         {
           signal,
@@ -221,8 +229,8 @@ export const CreateCustomerForm = () => {
         return <ProductInfo disabled={isPending} />;
       case TabKind.ATMInfo:
         return <ATMInfo disabled={isPending} />;
-      // case TabKind.SmsInfo:
-      //   return <SmsInfo disabled={isPending} />;
+      case TabKind.SmsInfo:
+        return <SmsInfo disabled={isPending} />;
       case TabKind.UserInfo:
         return <UserInfo disabled={isPending} />;
     }
@@ -247,12 +255,12 @@ export const CreateCustomerForm = () => {
       value: TabKind.ATMInfo,
       disabled: isPending,
     },
-    // {
-    //   key: TabKind.SmsInfo,
-    //   label: TabKindLabel[TabKind.SmsInfo],
-    //   value: TabKind.SmsInfo,
-    //   disabled: isPending,
-    // },
+    {
+      key: TabKind.SmsInfo,
+      label: TabKindLabel[TabKind.SmsInfo],
+      value: TabKind.SmsInfo,
+      disabled: isPending,
+    },
     {
       key: TabKind.UserInfo,
       label: TabKindLabel[TabKind.UserInfo],

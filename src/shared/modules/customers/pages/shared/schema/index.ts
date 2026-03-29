@@ -124,6 +124,8 @@ const AddCustomerSchema = z.object({
     )
     .nullable()
     .optional(),
+    parsizLicenseId : z.string("شناسه مشتری در سامانه لایسنس را وارد کنید").nullable() ,
+    parsiztebId : z.string("شناسه مرکز در پارسیز تب را وارد کنید").nullable()
 });
 
 export { AddCustomerSchema };
