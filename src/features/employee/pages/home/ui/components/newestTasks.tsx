@@ -1,19 +1,16 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { getTasks } from "@/shared/modules/tasks/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
-
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import toast from "@/shared/ui/toast";
 import { Card } from "@/shared/ui/card";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTasksResponse } from "@/shared/modules/tasks/services/models/getTasks";
@@ -25,17 +22,16 @@ import {
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
-
+import { NewestTasksActions } from "./actions/newestTasksActions";
+import { TasksProvider } from "@/shared/modules/tasks/ui/context";
 export const NewestTasks = () => {
   const navigate = useNavigate();
-
   const {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
-
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
-
+  
   const { isPending: isLoading, onSubmit: getTasksList } =
     useAbortableCall<IGetTasksResponse | null>(
       async ({ signal }) => {
@@ -48,7 +44,6 @@ export const NewestTasks = () => {
           { signal }
         );
         if (!data) return null;
-
         return data;
       },
       (data) => {
@@ -62,7 +57,6 @@ export const NewestTasks = () => {
     task: IGetTasksResponse["list"][number]
   ) => {
     e.stopPropagation();
-
     let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
     if (task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
@@ -72,7 +66,6 @@ export const NewestTasks = () => {
     }
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\n لینک تسک: ${window.location.href}/${task.id}`;
-
     const { isSuccess } = await copyToClipboard(text);
     if (isSuccess) toast.success("اطلاعات تسک کپی شد");
     else toast.error("کپی اطلاعات با خطا مواجه شد");
@@ -129,15 +122,39 @@ export const NewestTasks = () => {
   ];
 
   return (
-    <Card title="آخرین تسک‌ها" className="w-1/2">
+    <TasksProvider>  <Card title="آخرین تسک‌ها" className="w-1/2" actions={<NewestTasksActions />}>
       <div className="h-full">
         <MuiTable
           loading={isLoading}
           rowKey="id"
           columns={columns}
           data={tasksList?.list ?? []}
+          showHeader={false}
+          tableFooter={
+            <div className="flex justify-center  w-full my-auto">
+              <button
+                onClick={() => {
+                  const path = `${AdminRoutes.Tasks}`;
+                  const exist = tabItems.find((t) => t.path === path);
+                  if (!exist) {
+                    onNavigate({
+                      title: `${AdminRoutesLabel[AdminRoutes.EditTask]}`,
+                      path,
+                    });
+                  } else {
+                    navigate(path);
+                  }
+                }}
+                className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-10 "
+              >
+                نمایش همه
+              </button>
+            </div>
+          }
         />
       </div>
     </Card>
+    </TasksProvider>
+  
   );
 };
