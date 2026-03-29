@@ -50,11 +50,28 @@ body {
   overflow: hidden;
 }
 
-.fc .fc-toolbar-title {
+/* حذف تمام استایل‌های رنگی از رویدادها */
+/* سیاه کردن تمام اعداد روزهای تقویم */
+/* فورس سیاه کردن تمام اعداد تقویم */
+.fc .fc-daygrid-day-number,
+.fc-daygrid-day-number,
+.fc-col-header-cell-cushion,
+.fc-daygrid-day-top .fc-daygrid-day-number {
+  color: #000000 !important;
   color: black !important;
-  font-size: 20px !important;
 }
-.fc-daygrid-day .fc-daygrid-day-number {
-  opacity: 1 !important;
+
+/* تمام حالات مختلف */
+.fc-day-today .fc-daygrid-day-number,
+.fc-daygrid-day-other .fc-daygrid-day-number,
+.fc-highlight .fc-daygrid-day-number,
+.fc-daygrid-day-bg .fc-daygrid-day-number {
+  color: #000000 !important;
+  color: black !important;
+}
+
+/* هدر و عنوان‌ها */
+.fc-toolbar-title,
+.fc-col-header-cell .fc-col-header-cell-cushion {
   color: black !important;
 }

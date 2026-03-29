@@ -16,13 +16,16 @@ import {
 } from "@/app/routes/privateRoutes/employee/types";
 import { ICONS } from "@/shared/constants/icons";
 import "./styles/calendar.css";
-
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { CalendarActions } from "./actions/calendarAction";
+import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 interface IHighlightedDay {
   date: Date;
   count: number;
 }
 
 const Calendar = () => {
+  const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -31,10 +34,10 @@ const Calendar = () => {
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
     async ({ signal }) => {
       const { data } = await getCustomerActivitiesDate(
-        {},
+        { EmployeeId: userInfo?.employeeId || undefined },
         {
           signal,
-        }
+        },
       );
       if (!data) {
         setHighlightedDays([]);
@@ -58,11 +61,24 @@ const Calendar = () => {
 
       setHighlightedDays(result);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
   );
 
   const handleClick = (date: string) => {
-    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${date}`;
+
+    const mDate = moment(date);
+
+
+    const isoDate = mDate.format("YYYY-MM-DD");
+
+
+    const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
+
+    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${userInfo?.employeeId}`;
+
+    console.log("ISO Date for URL:", isoDate);
+    console.log("Persian Date for UI:", persianDisplayDate);
+
     onNavigate({
       title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path,
@@ -74,11 +90,11 @@ const Calendar = () => {
   }, []);
 
   return (
-    <Card title="فعالیت ‌های من" className="size-full">
+    <CustomerActivitiesProvider>  <Card title="فعالیت ‌های من" className="size-full " actions={<CalendarActions />}>
       {isPending ? (
         <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
           <ICONS.Loader className="size-5 animate-spin" />
-          در حال دریافت اطلاعات ...
+          در حال دریافت اطلاعات فعالیت...
         </div>
       ) : (
         <>
@@ -115,13 +131,11 @@ const Calendar = () => {
             events={{
               display: "12",
               className:
-                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none cursor-pointer",
+                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none !cursor-pointer ",
               events: highlightedDays.map((d) => ({
                 date: d.date,
                 className: "!bg-primary",
-                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString(
-                  "fa-IR"
-                )}}`,
+                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString("fa-IR")}}`,
                 title: `(${d.count.toLocaleString("fa-IR")})`,
                 allDay: true,
 
@@ -144,7 +158,8 @@ const Calendar = () => {
           />
         </>
       )}
-    </Card>
+    </Card></CustomerActivitiesProvider>
+
   );
 };
 

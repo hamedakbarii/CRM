@@ -14,14 +14,18 @@ import {
 } from "@/app/routes/privateRoutes/admin/types";
 import { IGetCustomersResponse } from "@/shared/modules/customers/services/models/getCustomers";
 import { ICONS } from "@/shared/constants/icons";
-
+import { useNavigate } from "react-router-dom";
+import { NewestCustomersActions } from "./actions/newestCustomersAction";
+import { CustomersProvider } from "@/shared/modules/customers/ui/context";
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const NewestCustomers = () => {
+  const navigate = useNavigate();
   const {
+    states: { tabItems },
     handlers: { onNavigate },
-  } = useTabCtx();
+  } = useTabCtx(); useTabCtx();
 
   const [customersList, setCustomersList] =
     useState<IGetCustomersResponse | null>(null);
@@ -96,15 +100,40 @@ export const NewestCustomers = () => {
   ];
 
   return (
-    <Card title="جدیدترین مشتری‌ها" className="w-1/2">
+    <CustomersProvider> 
+       <Card title="جدیدترین مشتری‌ها" className="w-1/2" actions={<NewestCustomersActions />}>
       <div className="h-11/12">
         <MuiTable
           loading={isLoading}
           rowKey="customerId"
           columns={columns}
           data={customersList?.list ?? []}
+          showHeader={false}
+          tableFooter={
+            <div className="flex justify-center  w-full my-auto">
+              <button
+                onClick={() => {
+                  const path = `${AdminRoutes.Customers}`;
+                  const exist = tabItems.find((t) => t.path === path);
+                  if (!exist) {
+                    onNavigate({
+                      title: `${AdminRoutesLabel[AdminRoutes.Customers]}`,
+                      path,
+                    });
+                  } else {
+                    navigate(path);
+                  }
+                }}
+                className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-10 "
+              >
+                نمایش همه
+              </button>
+            </div>
+          }
         />
       </div>
     </Card>
+    </CustomersProvider>
+  
   );
 };

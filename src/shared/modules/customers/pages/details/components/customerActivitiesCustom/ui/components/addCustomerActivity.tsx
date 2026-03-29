@@ -10,7 +10,6 @@ import {
   getSupportContractSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -21,8 +20,9 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { MenuItem, Select } from "@mui/material";
 
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import {
   ActivityType,
   ActivityTypeLabel,
@@ -36,12 +36,9 @@ import {
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
-import {
-  AddCustomerActivitySchema,
-  MAX_CONTENT_LENGTH,
-} from "@/shared/modules/customerActivities/schema";
 import { createCustomerActivity } from "@/shared/modules/customerActivities/services";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
+// فرض بر وجود این تایپ برای رفع ارور قبلی
 
 interface AddCustomerActivityProps {
   employee?: {
@@ -50,9 +47,9 @@ interface AddCustomerActivityProps {
   };
   customerId?: number;
   type?: ActivityType;
+  status?: ActivityStatus; // <--- این خط را اضافه کنید
   onClose: () => void;
   revalidateFn?: () => void;
-  status: ActivityStatus | undefined;
 }
 
 // const ActivityStatusOptions = Object.entries(ActivityStatus)
@@ -88,6 +85,34 @@ export const AddCustomerActivity = ({
   onClose,
 }: AddCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
+  const getRoundedTime = (date: Date) => {
+    const minutes = date.getMinutes();
+    let roundedMinutes: number;
+
+    
+    if (minutes < 15) {
+      roundedMinutes = 0;
+    } else if (minutes < 45) {
+      roundedMinutes = 30;
+    } else {
+      roundedMinutes = 0;
+      date.setHours(date.getHours() + 1);
+    }
+
+    date.setMinutes(roundedMinutes);
+    const hours = String(date.getHours()).padStart(2, "0");
+    const newMinutes = String(date.getMinutes()).padStart(2, "0");
+    return `${hours}:${newMinutes}`;
+  };
+
+  const now = new Date();
+  const initialCompletionHour = getRoundedTime(now);
+
+  
+  const initialReminderDate = new Date(now);
+  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
+  const initialReminderHour = getRoundedTime(initialReminderDate);
+
   const {
     control,
     formState: { errors },
@@ -98,15 +123,14 @@ export const AddCustomerActivity = ({
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      // مقداردهی اولیه فیلد ادغام شده
       employeeOrGroup: employee
         ? { label: employee.name, value: employee.id }
         : { label: "", value: 0 },
-      activityStatus: ActivityStatus.Open,
+      activityStatus: ActivityStatus.Close,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
-      completionHour: moment(new Date()).format("HH:mm"),
-      reminderHour: moment(new Date()).format("HH:mm"),
+      completionHour: initialCompletionHour,
+      reminderHour: initialReminderHour,
       completionTime: null,
       reminderDate: null,
       supportContract: undefined,
@@ -119,13 +143,12 @@ export const AddCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-  // ادغام State های کارمند و گروه
+  
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
-  // ادغام توابع لود کارمند و گروه
-  // تعریف تابع با تایپ بازگشتی دقیق و صریح
+  
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
@@ -188,7 +211,7 @@ export const AddCustomerActivity = ({
         });
       }
 
-      // بازگرداندن آبجکت با ساختار دقیق مورد نیاز کامپوننت
+      
       return {
         list: combinedList,
         pagination: empRes?.data?.pagination ||
@@ -202,7 +225,6 @@ export const AddCustomerActivity = ({
       };
     }
   };
-
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
@@ -265,14 +287,14 @@ export const AddCustomerActivity = ({
       if (selectedValue > 0) {
         employeeId = selectedValue;
       } else if (selectedValue < 0) {
-        groupId = -selectedValue; // تبدیل به مثبت برای ارسال به سرور
+        groupId = -selectedValue; 
       }
 
       const { message } = await createCustomerActivity(
         {
           title: values.title,
-          employeeId: employeeId, // ارسال کارمند
-          groupId: groupId, // ارسال گروه
+          employeeId: employeeId, 
+          groupId: groupId, 
           activityStatus: values.activityStatus,
           completionHour: String(values.completionHour),
           completionTime,
@@ -301,26 +323,23 @@ export const AddCustomerActivity = ({
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
   const completionHourValue = watch("completionHour");
-
   useEffect(() => {
     if (completionHourValue) {
+    
       const calculateReminderTime = (time: string): string => {
         const [hours, minutes] = time.split(":").map(Number);
-
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-
+   
         date.setMinutes(date.getMinutes() - 30);
-
+       
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
-
         return `${newHours}:${newMinutes}`;
       };
-
       const newReminderTime = calculateReminderTime(completionHourValue);
-
+  
       setValue("reminderHour", newReminderTime);
     }
   }, [completionHourValue, setValue]);
@@ -335,9 +354,9 @@ export const AddCustomerActivity = ({
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-3 min-h-[500px]"
       >
-        <div className="!space-y-0.5 col-span-2">
+        <div className="space-y-0.5! col-span-2">
           <FormField
             control={control}
             name="title"
@@ -354,7 +373,7 @@ export const AddCustomerActivity = ({
         </div>
 
         {/* فیلد ادغام شده کارمند و گروه */}
-        <div className="!space-y-0.5 ">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="employeeOrGroup"
@@ -372,7 +391,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="activityType"
@@ -394,7 +413,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="completionTime"
@@ -413,7 +432,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="completionHour"
@@ -444,7 +463,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="reminderDate"
@@ -462,7 +481,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="reminderHour"
@@ -496,7 +515,7 @@ export const AddCustomerActivity = ({
         </div>
 
         {/* {type === undefined && (
-          <div className="!space-y-0.5">
+          <div className="space-y-0.5!">
             <FormField
               control={control}
               name="activityStatus"
@@ -520,7 +539,7 @@ export const AddCustomerActivity = ({
           </div>
         )} */}
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="priorityLevel"
@@ -543,7 +562,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5">
+        <div className="space-y-0.5!">
           <FormField
             control={control}
             name="supportContract"
@@ -561,7 +580,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="!space-y-0.5 sm:col-span-2">
+        <div className="space-y-0.5! sm:col-span-2">
           <FormField
             control={control}
             name="description"
@@ -573,8 +592,9 @@ export const AddCustomerActivity = ({
                 fullWidth
                 label="متن"
                 multiline
-                minRows={5}
+                minRows={3}
                 maxContextLength={MAX_CONTENT_LENGTH}
+              
               />
             )}
           />
