@@ -81,6 +81,7 @@ interface Notification {
   description?: string;
   createDate: string;
   isSeen: boolean;
+  customId: number;
 }
 
 interface ApiResponse {
@@ -433,7 +434,7 @@ function EmployeeLayout() {
                   notifications.map((notif, index) => (
                     <div
                       onClick={() => {
-                        setNotifId(notif.id)
+                        setNotifId(notif.customId)
                         setIsEditModalOpen(true);
                         setLoading(true)
                       }}

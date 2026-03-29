@@ -49,7 +49,11 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       },
       title: ticket?.title ?? "",
       description: ticket?.description ?? "",
-      file: ticket?.file ?? null,
+      files: ticket?.file
+        ? typeof ticket.file === "string"
+          ? [{ path: ticket.file }] // تبدیل رشته به آبجکت داخل آرایه
+          : ticket.file // اگر خودش آرایه بود همان را استفاده کن
+        : [],
     },
     resolver: zodResolver(AddTicketSchema),
   });
@@ -95,17 +99,17 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (!userInfo?.employeeId || !ticket) return;
-
       let picture: string | undefined;
       let pictureExtension: string | undefined;
-      const file = values.file;
+
+      const file = values.files && values.files.length > 0 ? values.files[0] : undefined;
+
       if (file && typeof file !== "string") {
         picture = file.base64;
         pictureExtension = `.${(
           file.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
-
       const { message } = await editTicket(
         {
           id: ticket.id,
@@ -113,24 +117,22 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
           description: values.description,
           contractSupportId: values.contractSupport.value,
           file:
-            values.file && picture && pictureExtension
-              ? {
-                  picture,
-                  pictureExtension,
-                  type: FolderFileTypes.Ticket,
-                }
+            file && picture && pictureExtension
+              ? [{
+                picture,
+                pictureExtension,
+                type: FolderFileTypes.Ticket,
+              }]
               : undefined,
         },
         {
           signal,
         }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       getTicketsList({});
       handleClose();
     },
@@ -148,10 +150,10 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1 w-full sm:col-span-2">
+        <div className="space-y-1! w-full sm:col-span-2">
           <FormField
             control={control}
-            name="file"
+            name="files"
             errors={errors}
             renderField={(field) => (
               <div className="border border-gray-200 rounded-sm space-y-3">
@@ -163,14 +165,18 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
                   disabled={isPending}
                   className="size-36 min-h-fit rounded-full"
                   imageClassName="size-[150px]"
-                  fileWrapperClassName="mx-auto w-fit"
+                  // fileWrapperClassName="mx-auto w-fit"
                   inputLabel={<ICONS.Image />}
+                  value={field.value?.map((file) => ({
+                    ...file,
+                    type: file.path.split(".").pop()?.toLowerCase() || "png",
+                  }))}
                 />
               </div>
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="title"
@@ -186,7 +192,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="contractSupport"
@@ -203,7 +209,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
           />
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="space-y-1! sm:col-span-2">
           <FormField
             control={control}
             name="description"

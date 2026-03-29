@@ -40,6 +40,8 @@ const TicketsPage = () => {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
+
+
   return (
     <Container>
       <Breadcrumb
@@ -85,6 +87,7 @@ const TicketsPage = () => {
               <Sidebar />
             </div>
           </Grid>
+
           <Grid
             size={{
               xs: 12,
@@ -106,11 +109,12 @@ const TicketsPage = () => {
               {/* <Filter /> */}
             </Stack>
             <Stack className="flex-1 space-y-2! min-h-0">
-              <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
-                <Table />
-              </div>
+              {/* <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full"> */}
+              <Table />
+              {/* </div> */}
             </Stack>
-            <Table />
+
+            {/* <Table /> */}
           </Grid>
         </Grid>
       </TicketsProvider>

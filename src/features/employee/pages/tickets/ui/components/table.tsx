@@ -42,6 +42,10 @@ export const Table = () => {
     },
   ];
 
+  useEffect(() => {
+    console.log('ticketsList ==>', ticketsList);
+  }, [ticketsList])
+
   return (
     <div className="h-full">
       <MuiTable

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useEffectEvent, useState, useMemo } from "react";
+import { useCallback, useEffect, useState, useMemo } from "react";
 import { FileWithPath, useDropzone } from "react-dropzone";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import { cn } from "@/shared/lib/utils/cn";
@@ -18,7 +18,7 @@ interface FileUploadUIProps {
   multiple?: boolean;
 }
 
-const BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+// const BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const FileUploadUI = ({
   value,
