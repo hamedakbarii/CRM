@@ -9,6 +9,7 @@ import { ICreateCustomerBody } from "./models/createCustomer";
 import { IEditCustomerBody } from "./models/editCustomer";
 import { IGetCustomerResponse } from "./models/getCustomer";
 import { ISendSmsToCustomersBody } from "./models/sendSmsToCustomers";
+import { IGetLicensesResponse } from "./models/getCustomerLicence";
 
 const getCustomers = async (
   params: IGetCustomersParams,
@@ -73,7 +74,16 @@ const sendSmsToCustomers = async (
   );
   return res.data;
 };
-
+const getLicenses = async (
+  id : number,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<IGetLicensesResponse>>(
+    `V1/Customer/${id}/License`, 
+    { ...config }
+  );
+  return res.data;
+};
 export {
   getCustomers,
   getCustomer,
@@ -81,4 +91,5 @@ export {
   editCustomer,
   toggleCustomer,
   sendSmsToCustomers,
+  getLicenses
 };
