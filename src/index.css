@@ -75,3 +75,10 @@ body {
 .fc-col-header-cell .fc-col-header-cell-cushion {
   color: black !important;
 }
+
+
+
+.MuiTableCell-root {
+  height: 40px  !important;
+  max-height: 40px !important;
+}
