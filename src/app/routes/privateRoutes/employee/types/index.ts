@@ -39,6 +39,10 @@ enum EmployeeRoutes {
    * فعالیت مشتری
    */
   CustomerActivities = "/customer-activities",
+  /**
+   * تیکت
+   */
+  Tickets = "/tickets"
 }
 
 const EmployeeRoutesLabel = {
@@ -52,6 +56,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.EditTask]: "ویرایش تسک‌",
   [EmployeeRoutes.CustomerNotes]: "یادداشت مشتری",
   [EmployeeRoutes.CustomerActivities]: "فعالیت مشتری",
+  [EmployeeRoutes.Tickets]: "تیکت ها",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];

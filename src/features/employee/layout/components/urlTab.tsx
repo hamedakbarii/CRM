@@ -37,11 +37,10 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
       direction={"row"}
       alignItems={"center"}
       spacing={1}
-      className={`!shadow-none relative min-w-[186px] h-[30px] px-2 rounded-t-[3px] transition-colors duration-200 group ${
-        isActive
+      className={`!shadow-none relative min-w-[186px] h-[30px] px-2 rounded-t-[3px] transition-colors duration-200 group ${isActive
           ? "border border-b-0 border-slate-50 bg-[#fefefe] text-black"
           : "bg-primary/70 hover:bg-primary text-black"
-      } `}
+        } `}
       ref={setNodeRef}
       style={style}
     >
@@ -69,11 +68,10 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
 
       {tab.path !== "" && (
         <IconButton
-          className={`!mr-auto hover:!text-red-500 !transition-colors !duration-200 ${
-            isActive
+          className={`!mr-auto hover:!text-red-500 !transition-colors !duration-200 ${isActive
               ? " bg-slate-50 !text-slate-600"
               : "bg-slate-600 !text-slate-50"
-          }`}
+            }`}
           size="small"
           onClick={handleClick}
         >

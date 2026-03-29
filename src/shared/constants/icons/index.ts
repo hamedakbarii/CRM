@@ -127,6 +127,7 @@ import {
   TestTube2,
   Server,
   FileClockIcon,
+  Ticket,
 } from "lucide-react";
 
 export const ICONS = {
@@ -258,4 +259,5 @@ export const ICONS = {
   Test: TestTube2,
   Server,
   Activity: FileClockIcon,
+  Ticket: Ticket
 };

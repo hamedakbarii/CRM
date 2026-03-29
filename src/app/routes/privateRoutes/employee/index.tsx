@@ -30,6 +30,9 @@ const CustomerNotesPage = lazy(
 const CustomerActivitiesPage = lazy(
   () => import("@/features/employee/pages/customerActivity")
 );
+const Tickets = lazy(
+  () => import("@/features/employee/pages/tickets/ui/index")
+);
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
@@ -127,6 +130,14 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <CustomerActivitiesPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.Tickets,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <Tickets />
           </Suspense>
         ),
       },
