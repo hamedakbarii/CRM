@@ -17,7 +17,7 @@ import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
-import { Filter } from "lucide-react";
+// import { Filter } from "lucide-react";
 
 const TicketsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -91,9 +91,9 @@ const TicketsPage = () => {
               md: isSidebarOpen ? 9 : 12,
               lg: isSidebarOpen ? 9.5 : 12,
             }}
-            className="flex flex-col !space-y-1"
+            className="flex flex-col space-y-1!"
           >
-            <Stack className="!flex !flex-row justify-between pl-2">
+            <Stack className="flex! flex-row! justify-between pl-2">
               <div className="flex gap-1 items-center justify-center">
                 <SidebarToggleButton
                   disabled={!isMobile}
@@ -103,9 +103,9 @@ const TicketsPage = () => {
                 />
                 <Actions />
               </div>
-              <Filter />
+              {/* <Filter /> */}
             </Stack>
-            <Stack className="flex-1 !space-y-2 min-h-0">
+            <Stack className="flex-1 space-y-2! min-h-0">
               <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
                 <Table />
               </div>

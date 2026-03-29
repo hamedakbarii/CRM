@@ -68,6 +68,7 @@ import { getUserDetail } from "@/shared/services";
 import moment from "jalali-moment";
 import { EditCustomerActivity } from "@/shared/modules/customerActivities/ui/components/editCustomerActivity";
 import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
+import Loading from "@/shared/ui/loading";
 
 interface ICachedView {
   path: string;
@@ -239,6 +240,9 @@ function EmployeeLayout() {
   const handleClick = (event: MouseEvent<HTMLElement>) => {
     setAnchorEl(event.currentTarget);
   };
+  // /////////////////////////////////////////////////////////////////////////////////////////////
+  // ---------------------------- *************** -----------------------------------------------
+  // ////////////////////////////////////////////////////////////////////////////////////////////
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
 
@@ -251,10 +255,12 @@ function EmployeeLayout() {
   const [pageSize, setPageSize] = useState<number>(50);
   const [totalCount, setTotalCount] = useState<number>(1);
 
+  const [loading, setLoading] = useState(false)
+
   const [notifId, setNotifId] = useState<number>()
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const {
-    handlers: { getCustomerActivityById }, // استفاده از هندلر موجود
+    handlers: { getCustomerActivityById },
   } = useCustomerActivitiesCtx();
 
   // set userId
@@ -353,10 +359,11 @@ function EmployeeLayout() {
 
   useEffect(() => {
     const fetchActivity = async () => {
-      setIsEditModalOpen(true)
       if (notifId) {
         try {
-          await getCustomerActivityById(notifId);
+          getCustomerActivityById(notifId);
+          setIsEditModalOpen(true)
+          setLoading(false)
         } catch (error) {
           console.error("خطا در دریافت اطلاعات فعالیت:", error);
         }
@@ -428,6 +435,7 @@ function EmployeeLayout() {
                       onClick={() => {
                         setNotifId(notif.id)
                         setIsEditModalOpen(true);
+                        setLoading(true)
                       }}
                       key={notif.id ?? index}
                       role="alert"
@@ -664,7 +672,7 @@ function EmployeeLayout() {
           setNotifId(undefined)
         }}
       />}
-
+      {loading && <Loading />}
     </Box>
 
   );
