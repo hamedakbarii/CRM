@@ -34,7 +34,7 @@ const Calendar = () => {
         {},
         {
           signal,
-        },
+        }
       );
       if (!data) {
         setHighlightedDays([]);
@@ -58,7 +58,7 @@ const Calendar = () => {
 
       setHighlightedDays(result);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
   );
 
   const handleClick = (date: string) => {
@@ -78,15 +78,15 @@ const Calendar = () => {
       {isPending ? (
         <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
           <ICONS.Loader className="size-5 animate-spin" />
-          در حال دریافت اطلاعات فعالیت...
+          در حال دریافت اطلاعات ...
         </div>
       ) : (
         <>
           <FullCalendar
             headerToolbar={{
               left: "today",
-              center: "prev next title",
-              right: "",
+              center: "title",
+              right: "prev next",
             }}
             buttonText={{
               today: "امروز",
@@ -115,11 +115,13 @@ const Calendar = () => {
             events={{
               display: "12",
               className:
-                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none",
+                "!mx-auto !size-9 !flex !justify-center !items-center !rounded-full !border-none cursor-pointer",
               events: highlightedDays.map((d) => ({
                 date: d.date,
                 className: "!bg-primary",
-                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString("fa-IR")}}`,
+                display: `تعداد فعالیت‌های قبت شده ${d.count.toLocaleString(
+                  "fa-IR"
+                )}}`,
                 title: `(${d.count.toLocaleString("fa-IR")})`,
                 allDay: true,
 

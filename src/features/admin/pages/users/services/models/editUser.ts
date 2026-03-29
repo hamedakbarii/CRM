@@ -5,4 +5,5 @@ export interface IEditUserBody
   id: number;
   email: string;
   password?: string;
+  roles: number[] | null | undefined
 }

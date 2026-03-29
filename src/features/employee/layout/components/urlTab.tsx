@@ -39,8 +39,8 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
       spacing={1}
       className={`!shadow-none relative min-w-[186px] h-[30px] px-2 rounded-t-[3px] transition-colors duration-200 group ${
         isActive
-          ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-          : "bg-primary/70 hover:bg-primary text-primary"
+          ? "border border-b-0 border-slate-50 bg-[#fefefe] text-black"
+          : "bg-primary/70 hover:bg-primary text-black"
       } `}
       ref={setNodeRef}
       style={style}
@@ -50,15 +50,11 @@ const UrlTab: FC<IProps> = ({ tab, onClose }) => {
         {...attributes}
         {...listeners}
         fontSize="small"
-        className={`cursor-move ${
-          isActive ? "!text-primary" : "!text-slate-50"
-        }`}
+        className={`cursor-move !text-black`}
       />
       <NavLink
         to={tab.path}
-        className={`!text-[0.7rem] w-full whitespace-nowrap cursor-pointer ${
-          isActive ? "!text-primary" : "!text-slate-50"
-        }`}
+        className={`!text-[0.7rem] w-full whitespace-nowrap cursor-pointer !text-black`}
         draggable={false}
         onDragStart={(e) => e.preventDefault()}
       >
