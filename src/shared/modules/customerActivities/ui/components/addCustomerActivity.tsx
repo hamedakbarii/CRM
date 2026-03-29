@@ -27,16 +27,12 @@ import {
   ActivityType,
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
-import {
-  ActivityStatus,
-  // ActivityStatusLabel,
-} from "@/shared/constants/enums/activityStatus";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
-// فرض بر وجود این تایپ برای رفع ارور قبلی
 
 interface AddCustomerActivityProps {
   employee?: {
@@ -45,17 +41,10 @@ interface AddCustomerActivityProps {
   };
   customerId?: number;
   type?: ActivityType;
-  status?: ActivityStatus; // <--- این خط را اضافه کنید
+  status?: ActivityStatus;
   onClose: () => void;
   revalidateFn?: () => void;
 }
-
-// const ActivityStatusOptions = Object.entries(ActivityStatus)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: ActivityStatusLabel[v as ActivityStatus],
-//     value: v as ActivityStatus,
-//   }));
 
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -505,32 +494,6 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
-
-        {/* {type === undefined && (
-          <div className="space-y-0.5!">
-            <FormField
-              control={control}
-              name="activityStatus"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  label="وضعیت فعالیت"
-                  selectOption={ActivityStatusOptions}
-                  value={
-                    ActivityStatusOptions.find(
-                      (o) => o.value === field.value
-                    ) || null
-                  }
-                  onChange={(o) => field.onChange(o ? o.value : null)}
-                  required
-                />
-              )}
-            />
-          </div>
-        )} */}
-
         <div className="space-y-0.5!">
           <FormField
             control={control}

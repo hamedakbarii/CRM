@@ -28,10 +28,7 @@ import {
   ActivityType,
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
-import {
-  ActivityStatus,
-  // ActivityStatusLabel,
-} from "@/shared/constants/enums/activityStatus";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
@@ -42,14 +39,6 @@ import { Checkbox, MenuItem, Select } from "@mui/material";
 interface EditCustomerActivityProps {
   onClose: () => void;
 }
-
-// const ActivityStatusOptions = Object.entries(ActivityStatus)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: ActivityStatusLabel[v as ActivityStatus],
-//     value: v as ActivityStatus,
-//   }));
-
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -101,18 +90,17 @@ export const EditCustomerActivity = ({
 
   useEffect(() => {
     if (customerActivity) {
-      // منطق ادغام کارمند و گروه برای مقداردهی اولیه فرم
       let employeeOrGroupValue = { label: "", value: 0 };
 
       if (customerActivity.employeeId) {
         employeeOrGroupValue = {
           label: selectedCustomerActivity?.employeeFullName ?? "",
-          value: customerActivity.employeeId, // شناسه مثبت برای کارمند
+          value: customerActivity.employeeId,
         };
       } else if (customerActivity.groupId) {
         employeeOrGroupValue = {
           label: customerActivity.groupName ?? "",
-          value: -customerActivity.groupId, // شناسه منفی برای گروه
+          value: -customerActivity.groupId,
         };
       }
 
@@ -154,7 +142,6 @@ export const EditCustomerActivity = ({
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
-  // تعریف تابع با تایپ بازگشتی دقیق و صریح
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
@@ -216,8 +203,6 @@ export const EditCustomerActivity = ({
           combinedList.push({ id: -d.id, name: `گروه: ${d.name}` });
         });
       }
-
-      // بازگرداندن آبجکت با ساختار دقیق مورد نیاز کامپوننت
       return {
         list: combinedList,
         pagination: empRes?.data?.pagination ||
@@ -504,32 +489,6 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-
-        {/* {type === undefined && (
-          <div className="!!space-y-0.5">
-            <FormField
-              control={control}
-              name="activityStatus"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  label="وضعیت فعالیت"
-                  selectOption={ActivityStatusOptions}
-                  value={
-                    ActivityStatusOptions.find(
-                      (o) => o.value === field.value
-                    ) || null
-                  }
-                  onChange={(o) => field.onChange(o ? o.value : null)}
-                  required
-                />
-              )}
-            />
-          </div>
-        )} */}
-
         {type === undefined && (
           <div className="absolute bottom-1 right-4 flex items-center">
             <FormField
