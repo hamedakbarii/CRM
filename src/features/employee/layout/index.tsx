@@ -250,7 +250,7 @@ function EmployeeLayout() {
   const [totalCount, setTotalCount] = useState<number>(1);
 
   useEffect(() => {
-    getUserDetail().then(result => {
+    getUserDetail().then((result) => {
       setUserId(result?.data?.userId);
     });
   }, []);
@@ -308,7 +308,7 @@ function EmployeeLayout() {
         const audio = new Audio(
           "data:audio/wav;base64,UklGRnoGAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQoGAACBhYqFbF1fdJivrJBhNjVgodDbq2EcBj+a2/LDciUFLIHO8tiJNwgZaLvt559NEAxQp+PwtmMcBj+a2/LDciUFLIHO8tiJNwgZaLvt559N"
         );
-        audio.play().catch(() => { });
+        audio.play().catch(() => {});
       });
 
       await newConnection.start();
@@ -414,7 +414,10 @@ function EmployeeLayout() {
                           {notif.id}-
                         </span> */}
                         <span className="font-medium">{notif.title}</span>
-                        <span className="text-xs text-gray-400"> ({moment(notif.createDate).format("jYYYY/jMM/jDD")})</span>
+                        <span className="text-xs text-gray-400">
+                          {" "}
+                          ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
+                        </span>
                       </div>
                     </div>
                   ))
@@ -503,17 +506,15 @@ function EmployeeLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
-                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
-                            } `}
+                          className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${
+                            location.pathname === "/"
+                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                          } `}
                         >
                           <NavLink
                             to="/"
-                            className={`shadow-none! text-[0.7rem]! w-full px-7 text-center whitespace-nowrap cursor-pointer ${location.pathname === "/"
-                              ? "text-primary!"
-                              : "text-slate-50!"
-                              }`}
+                            className={`shadow-none! text-[0.7rem]! w-full px-7 text-center whitespace-nowrap cursor-pointer !text-black`}
                             draggable={false}
                             onDragStart={(e) => e.preventDefault()}
                           >
@@ -535,8 +536,9 @@ function EmployeeLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute left-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll right"
                   >
@@ -546,8 +548,9 @@ function EmployeeLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll left"
                   >
@@ -578,7 +581,6 @@ function EmployeeLayout() {
                 className={cn(
                   "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
                   activeMenu?.id === item.id && "!bg-primary !text-gray-50"
-                 
                 )}
                 size="small"
                 onClick={() => handleMenuClick(item)}
