@@ -163,6 +163,10 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
                   className="w-full min-h-62.5"
                   imageClassName="size-full h-56 object-fill rounded-none"
                   inputLabel={<ICONS.File />}
+                  value={field.value?.map((file) => ({
+                    ...file,
+                    type: file.path.split(".").pop()?.toLowerCase() || "png",
+                  }))}
                 />
               </div>
             )}
