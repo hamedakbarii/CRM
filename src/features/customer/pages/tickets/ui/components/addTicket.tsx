@@ -45,7 +45,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       title: "",
       description: "",
       contractSupport: { label: "", value: 0 },
-      file: [],
+      files: [],
     },
     resolver: zodResolver(AddTicketSchema),
   });

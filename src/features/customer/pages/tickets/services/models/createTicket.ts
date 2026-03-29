@@ -8,5 +8,5 @@ export interface ICreateTicketBody {
     picture: string;
     pictureExtension: string;
     type: FolderFileTypes;
-  };
+  }[];
 }
