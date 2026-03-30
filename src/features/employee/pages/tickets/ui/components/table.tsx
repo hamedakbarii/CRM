@@ -8,6 +8,10 @@ import { useTicketsCtx } from "../context/hooks";
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
 import moment from "jalali-moment";
+import { BadgeUI } from "@/shared/ui/badgeUI";
+import { EmployeeRoutes, EmployeeRoutesLabel } from "@/app/routes/privateRoutes/employee/types";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { useNavigate } from "react-router-dom";
 
 export const Table = () => {
   const {
@@ -16,23 +20,72 @@ export const Table = () => {
     handlers: { getTicketsList },
   } = useTicketsCtx();
 
+  const {
+    states: { tabItems },
+    handlers: { onNavigate },
+  } = useTabCtx();
+  const navigate = useNavigate();
+
+
   useEffect(() => {
     getTicketsList({});
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetTicketsResponse["list"][number]>[] = [
     {
+      key: "createdAt",
+      dataIndex: "createdAt",
+      title: "تاریخ ایجاد",
+      width: 150,
+      render: (v) => (
+        <PopoverCol
+          title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
+          maxLengthValue={50}
+        />)
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 250,
+      width: 400,
+      render: (v, r) => <div className="transition-all duration-300 hover:underline" onClick={() => {
+        const path = `${EmployeeRoutes.Tickets}/${r.id}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${EmployeeRoutesLabel[EmployeeRoutes.TicketsAnswer]} ${v}`,
+            path,
+          });
+        } else {
+          navigate(path);
+        }
+      }}>
+        <span>{v}</span>
+      </div>
     },
     {
-      key: "contractName",
-      dataIndex: "contractName",
-      title: "قرارداد",
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "نام مشتری",
+      width: 200,
+      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
+    },
+    {
+      key: "ticketStatus",
+      dataIndex: "ticketStatus",
+      title: "وضعیت",
       width: 250,
-      render: (v) => (v ? <PopoverCol title={v} maxLengthValue={50} /> : "-"),
+      render: (v) => (
+        <div className="flex justify-center items-center">
+          {/* <PopoverCol title={''} maxLengthValue={50} />, */}
+          <BadgeUI
+            label={v === 0 ? 'باز' : v === 1 ? "درحال انجام" : v === 2 ? 'انجام شده' : v === 3 ? 'بسته شده' : '-'}
+            varriant={
+              v === 0 ? 'primary' : v === 1 ? 'error' : v === 2 ? 'success' : v === 3 ? 'inherit' : 'inherit'
+            }
+          />
+        </div>
+      )
     },
     {
       key: "description",
@@ -42,41 +95,17 @@ export const Table = () => {
       render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
     },
     {
-      key: "createdAt",
-      dataIndex: "createdAt",
-      title: "تاریخ ایجاد",
-      width: 250,
-      render: (v) => (
-        <PopoverCol
-          title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
-          maxLengthValue={50}
-        />)
-    },
-    {
       key: "lastResponseDate",
       dataIndex: "lastResponseDate",
       title: "تاریخ آخرین پاسخ",
-      width: 250,
+      width: 150,
       render: (v) => (
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
         />)
     },
-    {
-      key: "customerName",
-      dataIndex: "customerName",
-      title: "نام مشتری",
-      width: 250,
-      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
-    },
-    {
-      key: "ticketStatus",
-      dataIndex: "ticketStatus",
-      title: "وضعیت",
-      width: 250,
-      render: (v) => <PopoverCol title={(v === 0 ? 'فعال' : 'غیرفعال')} maxLengthValue={50} />,
-    },
+
   ];
 
   useEffect(() => {
