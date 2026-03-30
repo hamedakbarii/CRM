@@ -9,7 +9,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { PaginationUI } from "@/shared/ui/paginationUI";
+// import { PaginationUI } from "@/shared/ui/paginationUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 
 import { WriteTaskComment } from "./writeTaskComment";
@@ -61,7 +61,7 @@ const TaskCommnets = ({
           Q: !reset ? (name ? name : undefined) : undefined,
           TaskId: taskId,
           PageNumber: pn ?? 1,
-          PageSize: ps ?? 10,
+          PageSize: ps ?? 1000,
         },
         { signal }
       );
@@ -156,7 +156,7 @@ const TaskCommnets = ({
         </div>
       )}
       {comments && !isPending && (
-        <div className="relative space-y-4 max-h-[340px] overflow-y-auto">
+        <div className="relative pb-20 overflow-y-auto">
           {comments.list?.length > 0 ? (
             comments.list.map((c, index) => (
               <CommentItem
@@ -171,12 +171,12 @@ const TaskCommnets = ({
             </div>
           )}
 
-          <PaginationUI
+          {/* <PaginationUI
             className="sticky"
             searchParams={false}
             onChange={(pn, ps) => getComments({ pn: pn + 1, ps })}
             pagination={comments?.pagination}
-          />
+          /> */}
         </div>
       )}
       {isError && (
