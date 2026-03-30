@@ -22,6 +22,8 @@ import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
+import { SmsInfo } from "../../shared/ui/smsInfo";
+import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 
 let init = true;
 
@@ -69,7 +71,7 @@ export const CreateCustomerForm = () => {
       userName: "",
       password: "",
       displayName: "",
-      accountType: AccountType.None,
+      accountType: AccountType.Real,
       logo: null,
       centerType: null,
       departmentType: null,
@@ -98,6 +100,9 @@ export const CreateCustomerForm = () => {
       smsNumberNotification: null,
       website: null,
       payments: null,
+      parsizLicenseId : null , 
+      parsiztebId : null
+
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -195,6 +200,10 @@ export const CreateCustomerForm = () => {
                 }))
               : undefined
             : undefined,
+
+
+          parsizLicenseId : values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
+          parsiztebId: values.parsiztebId ?? "",
         },
         {
           signal,
@@ -213,6 +222,49 @@ export const CreateCustomerForm = () => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
+
+  const [isSyncing, setIsSyncing] = useState(true);
+
+  const centerNameValue = form.watch("centerName");
+  const displayNameValue = form.watch("displayName");
+
+  useEffect(() => {
+  
+    if (isSyncing && centerNameValue) {
+      form.setValue("displayName", centerNameValue);
+    }
+  }, [centerNameValue, form, isSyncing]);
+
+  useEffect(() => {
+   
+    if (displayNameValue && centerNameValue && displayNameValue !== centerNameValue) {
+      setIsSyncing(false);
+    } else if (displayNameValue === centerNameValue) {
+     
+      setIsSyncing(true);
+    }
+  }, [displayNameValue, centerNameValue]);
+
+
+   useEffect(() => {
+    const sofwareStatus = form.watch("sofwareStatus");
+    
+    if (sofwareStatus && sofwareStatus.length > 0) {
+      
+      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
+
+      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
+      for (let i = 0; i <= maxStatusValue; i++) {
+        if (SoftwareStatusLabel[i as SoftwareStatus]) {
+          newStatusList.push({
+            label: SoftwareStatusLabel[i as SoftwareStatus], 
+            value: i as SoftwareStatus,
+          });
+        }
+      }
+      form.setValue("sofwareStatus", newStatusList);
+    }
+  }, [form.watch("sofwareStatus"), form]);
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:
@@ -221,8 +273,8 @@ export const CreateCustomerForm = () => {
         return <ProductInfo disabled={isPending} />;
       case TabKind.ATMInfo:
         return <ATMInfo disabled={isPending} />;
-      // case TabKind.SmsInfo:
-      //   return <SmsInfo disabled={isPending} />;
+      case TabKind.SmsInfo:
+        return <SmsInfo disabled={isPending} />;
       case TabKind.UserInfo:
         return <UserInfo disabled={isPending} />;
     }
@@ -247,12 +299,12 @@ export const CreateCustomerForm = () => {
       value: TabKind.ATMInfo,
       disabled: isPending,
     },
-    // {
-    //   key: TabKind.SmsInfo,
-    //   label: TabKindLabel[TabKind.SmsInfo],
-    //   value: TabKind.SmsInfo,
-    //   disabled: isPending,
-    // },
+    {
+      key: TabKind.SmsInfo,
+      label: TabKindLabel[TabKind.SmsInfo],
+      value: TabKind.SmsInfo,
+      disabled: isPending,
+    },
     {
       key: TabKind.UserInfo,
       label: TabKindLabel[TabKind.UserInfo],

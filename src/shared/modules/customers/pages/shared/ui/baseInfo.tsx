@@ -14,7 +14,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
+// import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
 
 import {
   AccountType,
@@ -214,7 +214,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               value={
                 accountTypeOptions.find((o) => o.value === field.value) || null
               }
-              onChange={(o) => field.onChange(o ? o.value : AccountType.None)}
+              onChange={(o) => field.onChange(o ? o.value : AccountType.Real)}
             />
           )}
         />
@@ -306,17 +306,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="address"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI {...field} disabled={disabled} label="آدرس" />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
+    <div className="!space-y-1">
         <FormField
           control={control}
           name="phones"
@@ -334,25 +324,35 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-      </div>
+     
+      
+      </div>  
       <div className="!space-y-1">
         <FormField
           control={control}
-          name="sofwareStatus"
+          name="smsNumberNotification"
           errors={errors}
           renderField={(field) => (
-            <AutocompleteMultipleUI
+            <TextFieldUI
               {...field}
               disabled={disabled}
-              label="وضعیت نرم افزار"
-              selectOption={softwareStatusOptions}
-              value={field.value ?? []}
-              limitTags={6}
-              required
+              label="شماره پیامک اطلاع رسانی"
+              onChange={(v) => numberCheck(v, field.onChange)}
             />
           )}
         />
       </div>
+         <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="address"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI {...field} disabled={disabled} label="آدرس" />
+          )}
+        />
+      </div>
+      
 
       <div className="!space-y-1">
         <FormField
@@ -401,66 +401,28 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+     
+    <div className="!space-y-1 col-span-2">
         <FormField
           control={control}
-          name="smsPrivateLineNumber"
+          name="sofwareStatus"
           errors={errors}
           renderField={(field) => (
-            <TextFieldUI
+            <AutocompleteMultipleUI
               {...field}
               disabled={disabled}
-              label="شماره پیامک اختصاصی"
-              onChange={(v) => numberCheck(v, field.onChange)}
+              label="وضعیت نرم افزار"
+              selectOption={softwareStatusOptions}
+              value={field.value ?? []}
+              limitTags={6}
+              required
             />
           )}
         />
       </div>
 
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="smsNumberNotification"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI
-              {...field}
-              disabled={disabled}
-              label="شماره پیامک اطلاع رسانی"
-              onChange={(v) => numberCheck(v, field.onChange)}
-            />
-          )}
-        />
-      </div>
-
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="smsUserName"
-          errors={errors}
-          renderField={(field) => (
-            <TextFieldUI
-              {...field}
-              disabled={disabled}
-              label="نام کاربری پیامک"
-            />
-          )}
-        />
-      </div>
-      <div className="!space-y-1">
-        <FormField
-          control={control}
-          name="smsPassword"
-          errors={errors}
-          renderField={(field) => (
-            <PasswordFieldUI
-              {...field}
-              disabled={disabled}
-              label="رمز عبور پیامک"
-            />
-          )}
-        />
-      </div>
+     
+     
       <div className="!space-y-1">
         <FormField
           control={control}

@@ -124,7 +124,7 @@ export const NewestCustomers = () => {
                     navigate(path);
                   }
                 }}
-                className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-10 "
+                className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-14 "
               >
                 نمایش همه
               </button>

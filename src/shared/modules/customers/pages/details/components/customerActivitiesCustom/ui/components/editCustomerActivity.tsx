@@ -352,7 +352,7 @@ export const EditCustomerActivity = ({
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px]"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[380px]"
       >
         <div className="space-y-2! col-span-2">
           <FormField

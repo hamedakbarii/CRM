@@ -76,6 +76,9 @@ const CreateTaskForm = () => {
   const storedFields = localStorageUtils.getItem(
     localStoragesName.taskFieldsKey
   ) as ITaskFields | undefined;
+  const storedTaskType = storedFields?.taskType;
+  const storedTaskLabels = storedFields?.taskLabels;
+
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
@@ -94,12 +97,14 @@ const CreateTaskForm = () => {
   } = useForm<IForm>({
     defaultValues: {
       title: "",
+
+      taskType: storedTaskType ?? TaskTypes.Bug,
       taskStatus: TaskStatus.Todo,
       priority: Priority.Medium,
-      taskType: TaskTypes.Bug,
       dueDate: null,
       customers: null,
-      taskLabels: undefined,
+
+      taskLabels: storedTaskLabels ?? undefined,
       employee: storedFields?.employee ?? undefined,
       taskBoard: storedFields?.taskBoard ?? undefined,
       description: "",
@@ -242,7 +247,15 @@ const CreateTaskForm = () => {
     const newObj = { label: customerName, value: Number(customerId) };
     setValue("customers", [newObj]);
   };
-
+  useEffect(() => {
+    if (storedFields?.taskBoard) {
+      loadTaskLabelOptions({
+        PageNumber: 1,
+        PageSize: 100,
+        taskBoardId: storedFields.taskBoard.value,
+      });
+    }
+  }, []);
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       const date = values.dueDate;
@@ -283,6 +296,8 @@ const CreateTaskForm = () => {
         localStorageUtils.setItem(localStoragesName.taskFieldsKey, {
           taskBoard: values.taskBoard,
           employee: values.employee,
+          taskType: values.taskType,
+          taskLabels: values.taskLabels,
         });
       }
       return message;

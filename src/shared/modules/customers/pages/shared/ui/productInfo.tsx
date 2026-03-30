@@ -73,13 +73,27 @@ export const ProductInfo = ({ disabled }: ProductInfoProps) => {
       <div className="!space-y-1">
         <FormField
           control={control}
-          name="uniqId"
+          name="parsiztebId"
           errors={errors}
           renderField={(field) => (
             <TextFieldUI
               {...field}
               disabled={disabled}
               label="شناسه مرکز در پارسیزطب"
+            />
+          )}
+        />
+      </div>
+      <div className="!space-y-1">
+        <FormField
+          control={control}
+          name="parsizLicenseId"
+          errors={errors}
+          renderField={(field) => (
+            <TextFieldUI
+              {...field}
+              disabled={disabled}
+              label="شناسه مشتری در سامانه لایسنس"
             />
           )}
         />
