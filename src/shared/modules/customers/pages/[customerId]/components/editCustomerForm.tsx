@@ -28,6 +28,7 @@ import { SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
+import { SmsInfo } from "../../shared/ui/smsInfo";
 
 interface EditCustomerFormProps {
   customer: IGetCustomerResponse | null;
@@ -84,7 +85,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       userName: customer?.userName ?? "",
       displayName: customer?.displayName ?? "",
       logo: customer?.logo ?? null,
-      accountType: customer?.accountType ?? AccountType.None,
+      accountType: customer?.accountType ?? AccountType.Real,
       centerType: customer?.centerType ?? null,
       departmentType: customer?.departmentType
         ? customer.departmentType.map((t) => ({
@@ -143,6 +144,8 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       smsNumberNotification: customer ? customer.smsNumberNotification : null,
       website: customer ? customer.website : null,
       payments: customer?.payments ?? null,
+      parsizLicenseId: customer?.parsizLicenseId ? String(customer.parsizLicenseId) : null,
+      parsiztebId : customer?.parsiztebId
     },
     resolver: zodResolver(EditCustomerFormSchema),
   });
@@ -249,6 +252,8 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
                 }))
               : undefined
             : undefined,
+             parsizLicenseId : values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
+            parsiztebId: values.parsiztebId ?? "",
         },
         {
           signal,
@@ -275,8 +280,8 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         return <ProductInfo disabled={isPending} />;
       case TabKind.ATMInfo:
         return <ATMInfo disabled={isPending} />;
-      // case TabKind.SmsInfo:
-      //   return <SmsInfo disabled={isPending} />;
+      case TabKind.SmsInfo:
+        return <SmsInfo disabled={isPending} />;
       case TabKind.UserInfo:
         return <UserInfo disabled={isPending} />;
     }
@@ -301,12 +306,12 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       value: TabKind.ATMInfo,
       disabled: isPending,
     },
-    // {
-    //   key: TabKind.SmsInfo,
-    //   label: TabKindLabel[TabKind.SmsInfo],
-    //   value: TabKind.SmsInfo,
-    //   disabled: isPending,
-    // },
+    {
+      key: TabKind.SmsInfo,
+      label: TabKindLabel[TabKind.SmsInfo],
+      value: TabKind.SmsInfo,
+      disabled: isPending,
+    },
     {
       key: TabKind.UserInfo,
       label: TabKindLabel[TabKind.UserInfo],

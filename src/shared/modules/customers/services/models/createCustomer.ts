@@ -68,4 +68,6 @@ export interface ICreateCustomerBody {
     terminalNumber?: string;
     paymentMethod: PaymentMethods;
   }[];
+  parsizLicenseId :  number , 
+  parsiztebId : string
 }

@@ -33,7 +33,7 @@ import TasksCustom from "./components/tasksCustom/ui";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-
+import CustomerLicences from "./components/licenceCustom/index"
 interface CustomerDetailsProps {
   customer: IGetCustomerResponse;
 }
@@ -192,7 +192,7 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
           className="w-full lg:w-1/2 h-[450px]"
         />
       </Stack>
-
+      <CustomerLicences title="لایسنس های مشتری" customerId={customer.customerId} />
       <TasksCustom
         title="تسک‌ها"
         customer={{

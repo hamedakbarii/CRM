@@ -29,16 +29,12 @@ import {
   ActivityType,
   ActivityTypeLabel,
 } from "@/shared/constants/enums/activityType";
-import {
-  ActivityStatus,
-  // ActivityStatusLabel,
-} from "@/shared/constants/enums/activityStatus";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import {
   ActivityPriorityLevel,
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
-// فرض بر وجود این تایپ برای رفع ارور قبلی
 
 interface AddCustomerActivityProps {
   employee?: {
@@ -47,17 +43,10 @@ interface AddCustomerActivityProps {
   };
   customerId?: number;
   type?: ActivityType;
-  status?: ActivityStatus; // <--- این خط را اضافه کنید
+  status?: ActivityStatus;
   onClose: () => void;
   revalidateFn?: () => void;
 }
-
-// const ActivityStatusOptions = Object.entries(ActivityStatus)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: ActivityStatusLabel[v as ActivityStatus],
-//     value: v as ActivityStatus,
-//   }));
 
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -89,7 +78,6 @@ export const AddCustomerActivity = ({
     const minutes = date.getMinutes();
     let roundedMinutes: number;
 
-
     if (minutes < 15) {
       roundedMinutes = 0;
     } else if (minutes < 45) {
@@ -107,7 +95,6 @@ export const AddCustomerActivity = ({
 
   const now = new Date();
   const initialCompletionHour = getRoundedTime(now);
-
 
   const initialReminderDate = new Date(now);
   initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
@@ -150,11 +137,9 @@ export const AddCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
@@ -217,7 +202,6 @@ export const AddCustomerActivity = ({
           combinedList.push({ id: -d.id, name: `گروه: ${d.name}` });
         });
       }
-
 
       return {
         list: combinedList,
@@ -340,7 +324,6 @@ export const AddCustomerActivity = ({
   const completionHourValue = watch("completionHour");
   useEffect(() => {
     if (completionHourValue) {
-
       const calculateReminderTime = (time: string): string => {
         const [hours, minutes] = time.split(":").map(Number);
         const date = new Date();
@@ -369,7 +352,7 @@ export const AddCustomerActivity = ({
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-3 min-h-[500px]"
+        className="grid grid-cols-1 sm:grid-cols-2 gap-y-1 gap-x-3 min-h-[380px]"
       >
         <div className="space-y-0.5! col-span-2">
           <FormField
@@ -528,32 +511,6 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
-
-        {/* {type === undefined && (
-          <div className="space-y-0.5!">
-            <FormField
-              control={control}
-              name="activityStatus"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  label="وضعیت فعالیت"
-                  selectOption={ActivityStatusOptions}
-                  value={
-                    ActivityStatusOptions.find(
-                      (o) => o.value === field.value
-                    ) || null
-                  }
-                  onChange={(o) => field.onChange(o ? o.value : null)}
-                  required
-                />
-              )}
-            />
-          </div>
-        )} */}
-
         <div className="space-y-0.5!">
           <FormField
             control={control}
@@ -609,7 +566,6 @@ export const AddCustomerActivity = ({
                 multiline
                 minRows={3}
                 maxContextLength={MAX_CONTENT_LENGTH}
-
               />
             )}
           />

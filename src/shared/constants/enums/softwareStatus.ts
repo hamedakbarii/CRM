@@ -27,10 +27,7 @@ enum SoftwareStatus {
    * در حال بهره برداری
    */
   InProduction,
-  /**
-   * غیرفعال
-   */
-  Inactive,
+  
   /**
    * نیاز به پیگیری مدیریت
    */
@@ -45,7 +42,6 @@ const SoftwareStatusLabel = {
   [SoftwareStatus.TrainingCompleted]: "آموزش داده شده",
   [SoftwareStatus.TestingStarted]: "شروع تستی",
   [SoftwareStatus.InProduction]: "در حال بهره برداری",
-  [SoftwareStatus.Inactive]: "غیرفعال",
   [SoftwareStatus.ManagementFollowUp]: "نیاز به پیگیری مدیریت",
 } as const;
 

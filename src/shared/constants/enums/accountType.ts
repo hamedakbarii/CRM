@@ -3,9 +3,7 @@
  */
 enum AccountType {
   /**
-   * No account type selected
-   */
-  None = 0,
+  
   /**
    * Real person (Individual / حقیقی)
    */
@@ -17,7 +15,7 @@ enum AccountType {
 }
 
 const AccountTypeLabel = {
-  [AccountType.None]: "انتخاب نشده",
+
   [AccountType.Real]: "حقیقی",
   [AccountType.Legal]: "حقوقی",
 } as const;

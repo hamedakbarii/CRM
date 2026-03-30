@@ -280,7 +280,7 @@ function EmployeeLayout() {
 
   // set userId
   useEffect(() => {
-    getUserDetail().then(result => {
+    getUserDetail().then((result) => {
       setUserId(result?.data?.userId);
     });
   }, []);
@@ -459,7 +459,10 @@ function EmployeeLayout() {
                     >
                       <div className="flex items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
                         <span className="font-medium">{notif.title}</span>
-                        <span className="text-xs text-gray-400"> ({moment(notif.createDate).format("jYYYY/jMM/jDD")})</span>
+                        <span className="text-xs text-gray-400">
+                          {" "}
+                          ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
+                        </span>
                       </div>
                     </div>
                   ))
@@ -532,10 +535,7 @@ function EmployeeLayout() {
                         >
                           <NavLink
                             to="/"
-                            className={`shadow-none! text-[0.7rem]! w-full px-7 text-center whitespace-nowrap cursor-pointer ${location.pathname === "/"
-                              ? "text-primary!"
-                              : "text-slate-50!"
-                              }`}
+                            className={`shadow-none! text-[0.7rem]! w-full px-7 text-center whitespace-nowrap cursor-pointer !text-black`}
                             draggable={false}
                             onDragStart={(e) => e.preventDefault()}
                           >
