@@ -50,6 +50,7 @@ import {
   CustomerRoutes,
   CustomerRoutesLabel,
 } from "@/app/routes/privateRoutes/customer/types";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 interface ICachedView {
   path: string;
@@ -57,17 +58,24 @@ interface ICachedView {
 }
 
 function CustomerLayout() {
+  const {
+    states: { tabItems },
+    actions: { setTabItems },
+    handlers: { onNavigate },
+  } = useTabCtx();
+
   const location = useLocation();
   const navigate = useNavigate();
-  const navigationTabs =
-    (localStorageUtils.getItem(localStoragesName.navigationTabsKey) as
-      | ITabItems[]
-      | undefined) || [];
+
+  // const navigationTabs =
+  //   (localStorageUtils.getItem(localStoragesName.navigationTabsKey) as
+  //     | ITabItems[]
+  //     | undefined) || [];
 
   const sensors = useSensors(useSensor(PointerSensor));
   const { userInfo } = useAppSelector((s) => s.user);
 
-  const [tabItems, setTabItems] = useState<ITabItems[]>(navigationTabs);
+  // const [tabItems, setTabItems] = useState<ITabItems[]>(navigationTabs);
   const [cache, setCache] = useState<ICachedView[]>([]);
   const [activeMenu, setActiveMenu] = useState<IBasicMenu | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
@@ -122,7 +130,12 @@ function CustomerLayout() {
   };
 
   const handleMenuClick = (item: IBasicMenu) => {
-    setActiveMenu(item);
+    if (item.path)
+      onNavigate({
+        title: item.title,
+        path: item.path,
+      });
+    // setActiveMenu(item);
   };
 
   const viewportRef = useRef<HTMLDivElement | null>(null);

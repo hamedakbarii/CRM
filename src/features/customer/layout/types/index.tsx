@@ -6,6 +6,8 @@ interface IBasicMenu {
   submenu?: IBasicSubMenu[];
   icon?: any;
   show?: boolean;
+  path?: string;
+
 }
 interface IBasicSubMenu {
   id: number;
