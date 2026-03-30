@@ -31,7 +31,7 @@ export const NewestTasks = () => {
     handlers: { onNavigate },
   } = useTabCtx();
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
-  
+
   const { isPending: isLoading, onSubmit: getTasksList } =
     useAbortableCall<IGetTasksResponse | null>(
       async ({ signal }) => {
@@ -155,6 +155,6 @@ export const NewestTasks = () => {
       </div>
     </Card>
     </TasksProvider>
-  
+
   );
 };
