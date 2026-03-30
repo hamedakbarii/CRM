@@ -9,6 +9,9 @@ import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
 import moment from "jalali-moment";
 import { BadgeUI } from "@/shared/ui/badgeUI";
+import { EmployeeRoutes, EmployeeRoutesLabel } from "@/app/routes/privateRoutes/employee/types";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { useNavigate } from "react-router-dom";
 
 export const Table = () => {
   const {
@@ -16,6 +19,13 @@ export const Table = () => {
     actions: { setPageNumber, setPageSize, setSelectedTicket },
     handlers: { getTicketsList },
   } = useTicketsCtx();
+
+  const {
+    states: { tabItems },
+    handlers: { onNavigate },
+  } = useTabCtx();
+  const navigate = useNavigate();
+
 
   useEffect(() => {
     getTicketsList({});
@@ -38,6 +48,20 @@ export const Table = () => {
       dataIndex: "title",
       title: "عنوان",
       width: 400,
+      render: (v, r) => <div className="transition-all duration-300 hover:underline" onClick={() => {
+        const path = `${EmployeeRoutes.Tickets}/${r.id}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${EmployeeRoutesLabel[EmployeeRoutes.TicketsAnswer]} ${v}`,
+            path,
+          });
+        } else {
+          navigate(path);
+        }
+      }}>
+        <span>{v}</span>
+      </div>
     },
     {
       key: "customerName",

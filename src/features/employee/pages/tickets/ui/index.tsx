@@ -106,7 +106,6 @@ const TicketsPage = () => {
                 />
                 <Actions />
               </div>
-              {/* <Filter /> */}
             </Stack>
 
             <Stack className="flex-1 space-y-2! min-h-0">
@@ -114,8 +113,7 @@ const TicketsPage = () => {
                 <Table />
               </div>
             </Stack>
-
-            {/* <Table /> */}
+            <Table />
           </Grid>
         </Grid>
       </TicketsProvider>
