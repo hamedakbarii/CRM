@@ -63,7 +63,7 @@ export const SubmitButtons = ({
          color={submitColor === 'black' ? undefined : submitColor}
         endIcon={submitEndIcon}
         startIcon={submitStartIcon}
-        className="!text-base !px-7 !py-1"
+        className="!text-base !px-7 !py-1 !bg-gray-700"
         onClick={onSubmit}
         sx={{
           ...(submitColor === 'black' && {
