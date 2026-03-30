@@ -12,9 +12,15 @@ interface IGetTicketsResponse {
 }
 
 interface IList {
-  id: number;
-  title: string;
+  contractName: string;
+  contractSupportId: number;
+  createdAt: string;
+  customerName: string;
   description: string;
+  id: number;
+  lastResponseDate: string;
+  ticketStatus: number;
+  title: string;
 }
 
 export { IGetTicketsParams, IGetTicketsResponse };

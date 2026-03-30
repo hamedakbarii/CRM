@@ -6,8 +6,8 @@ import { ICONS } from "@/shared/constants/icons";
 import { ICustomFile } from "@/shared/constants/types";
 
 interface FileUploadUIProps {
-  value: ICustomFile[] | ICustomFile | string | null;
-  onChange: (files: ICustomFile[] | ICustomFile | null) => void;
+  value: any;
+  onChange: (files: any) => void;
   inputLabel?: React.ReactNode;
   className?: string;
   fullWidth?: boolean;
@@ -17,8 +17,6 @@ interface FileUploadUIProps {
   showFileName?: boolean;
   multiple?: boolean;
 }
-
-// const BASE_URL = import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const FileUploadUI = ({
   value,
@@ -34,15 +32,8 @@ export const FileUploadUI = ({
 }: FileUploadUIProps) => {
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
 
-  // ✅ تشخیص single/multiple mode
-  const isMultipleMode = multiple || Array.isArray(value);
-  const files = useMemo(() => {
-    if (Array.isArray(value)) return value;
-    if (value) return [value as ICustomFile];
-    return [];
-  }, [value]);
+  const files = useMemo(() => value || [], [value]);
 
-  // ✅ onDrop برای multiple/single
   const onDrop = useCallback(async (acceptedFiles: FileWithPath[]) => {
     if (disabled || acceptedFiles.length === 0) return;
 
@@ -57,16 +48,9 @@ export const FileUploadUI = ({
     });
 
     const newFiles = await Promise.all(newFilesPromises);
-
-    if (isMultipleMode) {
-      // ✅ Multiple: append to existing
-      const updatedFiles = [...files, ...newFiles].slice(0, maxFiles);
-      onChange(updatedFiles);
-    } else {
-      // Single: replace
-      onChange(newFiles[0]);
-    }
-  }, [onChange, disabled, files, isMultipleMode, maxFiles]);
+    const updatedFiles = [...files, ...newFiles].slice(0, maxFiles);
+    onChange(updatedFiles);
+  }, [onChange, disabled, files, maxFiles]);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -75,54 +59,58 @@ export const FileUploadUI = ({
     maxFiles,
   });
 
-  // ✅ Generate previews
+  // Generate previews
   useEffect(() => {
     const urls: string[] = [];
     files.forEach((file) => {
-      if (file.base64) {
+      if (file.base64 && file.type) {
         urls.push(`data:${file.type};base64,${file.base64}`);
       }
     });
     setPreviewUrls(urls);
   }, [files]);
 
-  // ✅ Remove file
-  const removeFile = (index: number) => {
-    if (isMultipleMode) {
-      const newFiles = files.filter((_, i) => i !== index);
-      onChange(newFiles.length ? newFiles : null);
-    } else {
-      onChange(null);
-    }
-  };
+  const removeFile = useCallback((index: number) => {
+    const newFiles = files.filter((_, i) => i !== index);
+    onChange(newFiles);
+  }, [files, onChange]);
 
-  // ✅ Single file render (قدیمی)
-  if (!isMultipleMode && files[0]) {
+  // Single file mode (اولین فایل رو نشون میده)
+  if (files.length > 0 && !multiple) {
     const file = files[0];
     const isPdf = file.type === "application/pdf";
+    const previewUrl = previewUrls[0] || "";
+
     return (
       <div className={cn("relative size-full", fullWidth && "w-full")}>
         {isPdf ? (
-          <iframe src={previewUrls[0]} className={cn("size-full", imageClassName)} />
+          <iframe
+            src={previewUrl}
+            className={cn("size-full", imageClassName)}
+            title={file.name}
+          />
         ) : (
-          <img src={previewUrls[0]} className={cn("size-full object-fill", imageClassName)} />
+          <img
+            src={previewUrl}
+            alt={file.name}
+            className={cn("size-full object-fill", imageClassName)}
+          />
         )}
         <button
           type="button"
           disabled={disabled}
           onClick={() => removeFile(0)}
-          className="absolute -top-2 right-0 z-10 size-7 bg-white border rounded-full flex items-center justify-center hover:bg-red-500 hover:text-white transition-all"
+          className="absolute -top-2 right-0 z-10 size-7 bg-white border rounded-full flex items-center justify-center hover:bg-red-500 hover:text-white transition-all shadow-md"
         >
           <ICONS.Close className="size-4" />
         </button>
         {showFileName && (
-          <p className="mt-2 text-xs text-center text-gray-500">{file.name}</p>
+          <p className="mt-2 text-xs text-center text-gray-500 truncate">{file.name}</p>
         )}
       </div>
     );
   }
 
-  // ✅ Multiple files render
   return (
     <div className={cn("w-full space-y-3", className)}>
       {/* Files List */}
@@ -130,13 +118,13 @@ export const FileUploadUI = ({
         <div className="space-y-2 max-h-80 overflow-y-auto">
           {files.map((file, index) => (
             <div
-              key={index}
-              className="relative flex items-center gap-3 p-3 border rounded-lg bg-gray-50"
+              key={`${file.name}-${index}`}
+              className="relative flex items-center gap-3 p-3 border rounded-lg bg-gray-50 hover:bg-gray-100 transition-colors"
             >
               <div className="flex-shrink-0 w-12 h-12 rounded overflow-hidden bg-gray-200">
-                {file.type.startsWith("image/") ? (
+                {file.type?.startsWith("image/") ? (
                   <img
-                    src={previewUrls[index]}
+                    src={previewUrls[index] || ""}
                     alt={file.name}
                     className="w-full h-full object-cover"
                   />
@@ -149,16 +137,19 @@ export const FileUploadUI = ({
 
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-medium truncate">{file.name}</p>
-                <p className="text-xs text-gray-500">
-                  {Math.round((file.base64.length * 3 / 4) / 1024)} KB
-                </p>
+                {file.base64 && (
+                  <p className="text-xs text-gray-500">
+                    {Math.round((file.base64.length * 3 / 4) / 1024)} KB
+                  </p>
+                )}
               </div>
 
               <button
                 type="button"
                 disabled={disabled}
                 onClick={() => removeFile(index)}
-                className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all disabled:opacity-50"
+                className="p-1 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-full transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                title="حذف فایل"
               >
                 <ICONS.Close className="w-4 h-4" />
               </button>

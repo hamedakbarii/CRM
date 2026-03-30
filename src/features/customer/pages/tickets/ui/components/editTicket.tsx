@@ -1,13 +1,11 @@
-import { useState } from "react";
+import { useState, useEffect } from "react"; // useEffect اضافه شد
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { editTicket } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getSupportContractSelectList } from "@/shared/services";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -15,9 +13,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FileUploadUI } from "@/shared/ui/fileUploadUI";
-
 import { useTicketsCtx } from "../context/hooks";
-
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
@@ -27,7 +23,6 @@ import { ICONS } from "@/shared/constants/icons";
 interface EditTicketProps {
   onClose: () => void;
 }
-
 type IForm = z.infer<typeof AddTicketSchema>;
 
 export const EditTicket = ({ onClose }: EditTicketProps) => {
@@ -36,6 +31,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
     states: { ticket },
     handlers: { getTicketsList },
   } = useTicketsCtx();
+
   const {
     control,
     formState: { errors },
@@ -44,15 +40,34 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
   } = useForm<IForm>({
     defaultValues: {
       contractSupport: {
-        label: ticket?.title ?? "",
-        value: ticket?.id ?? 0,
+        label: "",
+        value: 0,
       },
-      title: ticket?.title ?? "",
-      description: ticket?.description ?? "",
-      file: ticket?.file ?? null,
+      title: "",
+      description: "",
+      files: [], // مقدار پیش‌فرض آرایه خالی
     },
     resolver: zodResolver(AddTicketSchema),
   });
+
+  // useEffect برای پر کردن فرم وقتی ticket لود شد
+  useEffect(() => {
+    if (ticket) {
+      reset({
+        contractSupport: {
+          label: ticket.title ?? "",
+          value: ticket.id ?? 0,
+        },
+        title: ticket.title ?? "",
+        description: ticket.description ?? "",
+        files: ticket.file
+          ? (typeof ticket.file === "string"
+            ? [{ path: ticket.file, name: "File", base64: "", type: "image/png" }]
+            : (ticket.file as any).map((f: any) => ({ ...f, type: f.type || "png" })))
+          : [],
+      });
+    }
+  }, [ticket, reset]);
 
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -63,7 +78,6 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
     signal?: AbortSignal
   ) => {
     if (!userInfo?.customerId) return;
-
     const { data } = await getSupportContractSelectList(
       {
         CustomerId: userInfo.customerId,
@@ -74,16 +88,13 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.contractName,
       value: d.contractSupportId,
     }));
-
     setSupportContractOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -96,13 +107,16 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
     async (values: IForm, { signal }) => {
       if (!userInfo?.employeeId || !ticket) return;
 
+      // اصلاح: استفاده از values.files
+      const files = values.files && values.files.length > 0 ? values.files[0] : undefined;
+
       let picture: string | undefined;
       let pictureExtension: string | undefined;
-      const file = values.file;
-      if (file && typeof file !== "string") {
-        picture = file.base64;
+
+      if (files && typeof files !== "string") {
+        picture = files.base64;
         pictureExtension = `.${(
-          file.path.split(".").pop() || "png"
+          files.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
 
@@ -113,28 +127,26 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
           description: values.description,
           contractSupportId: values.contractSupport.value,
           file:
-            values.file && picture && pictureExtension
-              ? {
-                  picture,
-                  pictureExtension,
-                  type: FolderFileTypes.Ticket,
-                }
+            files && picture && pictureExtension
+              ? [{
+                picture,
+                pictureExtension,
+                type: FolderFileTypes.Ticket,
+              }]
               : undefined,
         },
         {
           signal,
         }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       getTicketsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_TICKET_FORM", error)
   );
 
   return (
@@ -151,26 +163,32 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         <div className="!space-y-1 w-full sm:col-span-2">
           <FormField
             control={control}
-            name="file"
+            name="files"
             errors={errors}
             renderField={(field) => (
               <div className="border border-gray-200 rounded-sm space-y-3">
                 <p className="text-gray-700 text-center mt-1 mb-2">
                   الصاق فایل
                 </p>
-                <FileUploadUI
-                  {...field}
-                  disabled={isPending}
-                  className="size-36 min-h-fit rounded-full"
-                  imageClassName="size-[150px]"
-                  fileWrapperClassName="mx-auto w-fit"
-                  inputLabel={<ICONS.Image />}
-                />
+                <div className="flex justify-center items-center">
+                  <FileUploadUI
+                    {...field}
+                    disabled={isPending}
+                    className="size-36 min-h-fit rounded-full"
+                    imageClassName="size-[150px]"
+                    inputLabel={<ICONS.Image />}
+                    // اضافه کردن map برای رفع خطای تایپ
+                    value={field.value?.map((file) => ({
+                      ...file,
+                      type: file.path.split(".").pop()?.toLowerCase() || "png",
+                    })) || []}
+                  />
+                </div>
               </div>
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="title"
@@ -185,7 +203,6 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
             )}
           />
         </div>
-
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -202,7 +219,6 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
             )}
           />
         </div>
-
         <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
@@ -221,7 +237,6 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
                   onChange={(v) => {
                     if (v.length <= MAX_DESCRIPTION_LENGTH)
                       return field.onChange(v);
-
                     return field.onChange(v.slice(0, MAX_DESCRIPTION_LENGTH));
                   }}
                 />
@@ -234,7 +249,6 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
             )}
           />
         </div>
-
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

@@ -46,6 +46,10 @@ export const Table = () => {
     handlers: { getCustomerActivitiesList, getCustomerActivityById },
   } = useCustomerActivitiesCtx();
 
+  useEffect(() => {
+    console.log('customerActivity==>', customerActivitiesList);
+  }, [customerActivitiesList])
+
   const confirm = useConfirm();
 
   const handleRemove = async (id: number) => {
@@ -213,10 +217,6 @@ export const Table = () => {
       ),
     },
   ];
-
-  useEffect(() => {
-    console.log('customerActivity==>', customerActivity);
-  }, [customerActivity])
 
   return (
     <div className="h-full">

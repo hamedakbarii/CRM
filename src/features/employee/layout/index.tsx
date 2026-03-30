@@ -64,11 +64,10 @@ import {
   HubConnectionBuilder,
   LogLevel,
 } from "@microsoft/signalr";
-import { getUserDetail } from "@/shared/services";
+import { getUserDetail, getUserNotificationById } from "@/shared/services";
 import moment from "jalali-moment";
 import { EditCustomerActivity } from "@/shared/modules/customerActivities/ui/components/editCustomerActivity";
 import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
-import Loading from "@/shared/ui/loading";
 
 interface ICachedView {
   path: string;
@@ -93,6 +92,9 @@ interface ApiResponse {
       totalCount: number;
       totalPages: number;
     };
+    extraData: {
+      unSeenCount: number
+    }
   };
 }
 
@@ -255,14 +257,26 @@ function EmployeeLayout() {
   const [totalPages, setTotalPages] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(50);
   const [totalCount, setTotalCount] = useState<number>(1);
+  const [unSeenCount, setUnSeenCount] = useState<number>(1);
 
-  const [loading, setLoading] = useState(false)
 
   const [notifId, setNotifId] = useState<number>()
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const {
     handlers: { getCustomerActivityById },
   } = useCustomerActivitiesCtx();
+
+  const notifOnClickHandler = async (notif) => {
+    setNotifId(notif.customId);
+    setIsEditModalOpen(true);
+    try {
+      const notificationDetails = await getUserNotificationById(notif.id);
+      console.log('Notification details:', notificationDetails);
+    } catch (error) {
+      console.error('Error fetching notification:', error);
+    }
+  }
+
 
   // set userId
   useEffect(() => {
@@ -290,6 +304,7 @@ function EmployeeLayout() {
         setTotalPages(result.data?.pagination.totalPages);
         setPageSize(result.data.pagination.pageSize);
         setTotalCount(result.data.pagination.totalCount);
+        setUnSeenCount(result.data.extraData.unSeenCount)
       } catch (err: unknown) {
         const error = err as Error;
         console.log(`❌ خطا لود: ${error.message}`);
@@ -364,7 +379,6 @@ function EmployeeLayout() {
         try {
           getCustomerActivityById(notifId);
           setIsEditModalOpen(true)
-          setLoading(false)
         } catch (error) {
           console.error("خطا در دریافت اطلاعات فعالیت:", error);
         }
@@ -421,9 +435,9 @@ function EmployeeLayout() {
               },
             }}
           >
-            <div className="w-96 flex flex-col gap-3">
+            <div className="w-96 flex flex-col items-center justify-center gap-4 p-2">
               {/* Notifications */}
-              <div className="max-h-96 overflow-auto space-y-2 pr-1 custom-scroll" >
+              <div className="max-h-96 overflow-auto w-full" >
                 {notifications.length === 0 ? (
                   <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                     {isConnected
@@ -433,24 +447,17 @@ function EmployeeLayout() {
                 ) : (
                   notifications.map((notif, index) => (
                     <div
-                      onClick={() => {
-                        setNotifId(notif.customId)
-                        setIsEditModalOpen(true);
-                        setLoading(true)
-                      }}
+                      onClick={() => notifOnClickHandler(notif)}
                       key={notif.id ?? index}
                       role="alert"
                       aria-label={`اعلان: ${notif.title}`}
                       className={`
-          transition-all duration-300 rounded-md border shadow-sm p-1
+          transition-all duration-300 rounded-md border shadow-sm my-2
           ${!notif.isSeen ? "bg-primary/10 border-primary" : "bg-white"}
           ${index === 0 ? "animate-fade-in" : ""}
         `}
                     >
                       <div className="flex items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
-                        {/* <span className="font-bold text-primary">
-                          {notif.id}-
-                        </span> */}
                         <span className="font-medium">{notif.title}</span>
                         <span className="text-xs text-gray-400"> ({moment(notif.createDate).format("jYYYY/jMM/jDD")})</span>
                       </div>
@@ -459,16 +466,13 @@ function EmployeeLayout() {
                 )}
               </div>
 
-              {/* Pagination */}
-              <div className="flex justify-center mt-2">
-                <Pagination
-                  count={totalPages}
-                  page={currentPage}
-                  onChange={(_e, value) => loadNotifications(value)}
-                  color="primary"
-                  shape="rounded"
-                />
-              </div>
+              <Pagination
+                count={totalPages}
+                page={currentPage}
+                onChange={(_e, value) => loadNotifications(value)}
+                color="primary"
+                shape="rounded"
+              />
             </div>
           </Menu>
 
@@ -481,9 +485,9 @@ function EmployeeLayout() {
               }}
             >
               <ICONS.Notification className="size-5 text-green-600" />
-              {notifications.length > 0 && (
+              {unSeenCount > 0 && (
                 <BadgeUI
-                  label={<span className="text-xs">{totalCount}</span>}
+                  label={<span className="text-xs">{unSeenCount}</span>}
                   varriant="red"
                   className="absolute -top-3 -right-3 rounded-full size-7 flex justify-center items-center"
                 />
@@ -673,7 +677,6 @@ function EmployeeLayout() {
           setNotifId(undefined)
         }}
       />}
-      {loading && <Loading />}
     </Box>
 
   );

@@ -60,7 +60,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       userName: user?.userName ?? "",
       phoneNumber: user?.phoneNumber ?? "",
       password: null,
-       file: user?.picture ? user.picture : null, 
+      file: user?.picture ? user.picture : null,
       roles: user?.roles ? (user.roles as User[]) : [],
     },
     resolver: zodResolver(EditUserSchema),
@@ -120,10 +120,10 @@ export const EditUser = ({ onClose }: EditUserProps) => {
           picture:
             picture && pictureExtension
               ? {
-                  picture,
-                  pictureExtension,
-                  type: FolderFileTypes.User,
-                }
+                picture,
+                pictureExtension,
+                type: FolderFileTypes.User,
+              }
               : undefined,
         },
         {
@@ -162,13 +162,13 @@ export const EditUser = ({ onClose }: EditUserProps) => {
                 disabled={isPending}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
-                fileWrapperClassName="mx-auto w-fit"
+                // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="name"

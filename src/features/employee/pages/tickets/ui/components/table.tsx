@@ -7,6 +7,7 @@ import { useTicketsCtx } from "../context/hooks";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
+import moment from "jalali-moment";
 
 export const Table = () => {
   const {
@@ -39,6 +40,42 @@ export const Table = () => {
       title: "توضیحات",
       width: 250,
       render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
+    },
+    {
+      key: "createdAt",
+      dataIndex: "createdAt",
+      title: "تاریخ ایجاد",
+      width: 250,
+      render: (v) => (
+        <PopoverCol
+          title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
+          maxLengthValue={50}
+        />)
+    },
+    {
+      key: "lastResponseDate",
+      dataIndex: "lastResponseDate",
+      title: "تاریخ آخرین پاسخ",
+      width: 250,
+      render: (v) => (
+        <PopoverCol
+          title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
+          maxLengthValue={50}
+        />)
+    },
+    {
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "نام مشتری",
+      width: 250,
+      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
+    },
+    {
+      key: "ticketStatus",
+      dataIndex: "ticketStatus",
+      title: "وضعیت",
+      width: 250,
+      render: (v) => <PopoverCol title={(v === 0 ? 'فعال' : 'غیرفعال')} maxLengthValue={50} />,
     },
   ];
 

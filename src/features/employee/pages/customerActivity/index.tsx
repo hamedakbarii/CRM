@@ -11,12 +11,17 @@ import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
+// import { useEffect } from "react";
 
 const CustomerActivitiesPage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
   const [searchParams] = useSearchParams();
 
   const completionTime = searchParams.get("completionTime");
+
+  // useEffect(() => {
+  //   console.log('userInfo==>', userInfo);
+  // }, [userInfo])
 
   return (
     <Container>
@@ -35,9 +40,9 @@ const CustomerActivitiesPage = () => {
           employee={
             userInfo?.employeeId
               ? {
-                  id: userInfo.employeeId,
-                  name: userInfo.name,
-                }
+                id: userInfo.employeeId,
+                name: userInfo.name,
+              }
               : undefined
           }
           completionTime={

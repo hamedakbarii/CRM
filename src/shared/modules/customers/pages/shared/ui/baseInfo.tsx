@@ -162,7 +162,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                 value={field.value ?? null}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
-                fileWrapperClassName="mx-auto w-fit"
+                // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
             </div>

@@ -20,7 +20,7 @@ import { useTicketsCtx } from "../context/hooks";
 
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
 
@@ -45,7 +45,8 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       title: "",
       description: "",
       contractSupport: { label: "", value: 0 },
-      files: [],
+      files: [] as ICustomFile[],
+      // files: null,
     },
     resolver: zodResolver(AddTicketSchema),
   });
@@ -163,10 +164,14 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
                   className="w-full min-h-62.5"
                   imageClassName="size-full h-56 object-fill rounded-none"
                   inputLabel={<ICONS.File />}
+                  // value={field.value?.map((file) => ({
+                  //   ...file,
+                  //   type: file.path.split(".").pop()?.toLowerCase() || "png",
+                  // }))}
                   value={field.value?.map((file) => ({
                     ...file,
                     type: file.path.split(".").pop()?.toLowerCase() || "png",
-                  }))}
+                  })) || []}
                 />
               </div>
             )}

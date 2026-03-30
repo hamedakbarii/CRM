@@ -88,10 +88,10 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
           picture:
             picture && pictureExtension
               ? {
-                  picture,
-                  pictureExtension,
-                  type: FolderFileTypes.User,
-                }
+                picture,
+                pictureExtension,
+                type: FolderFileTypes.User,
+              }
               : undefined,
         },
         {
@@ -121,7 +121,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1 w-full sm:col-span-2 mb-2">
+        <div className="space-y-1! w-full sm:col-span-2 mb-2">
           <FormField
             control={control}
             name="file"
@@ -132,13 +132,13 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
                 disabled={isPending}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
-                fileWrapperClassName="mx-auto w-fit"
+                // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="name"

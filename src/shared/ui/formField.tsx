@@ -14,7 +14,7 @@ import {
 } from "@hookform/error-message";
 
 interface IFormFieldProps<T extends FieldValues, K extends Path<T>> {
-  control: Control<T>;
+  control: Control<any>;
   name: K;
   errors: FieldErrors<T>;
   renderField: (field: ControllerRenderProps<T, K>) => ReactElement;

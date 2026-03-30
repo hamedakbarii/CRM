@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -20,7 +20,7 @@ import { useTicketsCtx } from "../context/hooks";
 
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
 
@@ -36,6 +36,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
     states: { ticket },
     handlers: { getTicketsList },
   } = useTicketsCtx();
+
   const {
     control,
     formState: { errors },
@@ -49,14 +50,30 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       },
       title: ticket?.title ?? "",
       description: ticket?.description ?? "",
-      files: ticket?.file
-        ? typeof ticket.file === "string"
-          ? [{ path: ticket.file }] // تبدیل رشته به آبجکت داخل آرایه
-          : ticket.file // اگر خودش آرایه بود همان را استفاده کن
-        : [],
+      files: [] as ICustomFile[],
     },
     resolver: zodResolver(AddTicketSchema),
   });
+
+  // useEffect برای پر کردن فرم با اطلاعات تیکت وقتی کامپوننت مونت شد
+  useEffect(() => {
+    if (ticket) {
+      reset({
+        contractSupport: {
+          label: ticket.title ?? "",
+          value: ticket.id ?? 0,
+        },
+        title: ticket.title ?? "",
+        description: ticket.description ?? "",
+        // تنظیم فایل‌ها بر اساس ticket.file
+        files: ticket.file
+          ? (typeof ticket.file === "string"
+            ? [{ path: ticket.file, name: "File", base64: "", type: "image/png" }]
+            : (ticket.file as any).map((f: any) => ({ ...f, type: f.type || "png" })))
+          : null,
+      });
+    }
+  }, [ticket, reset]);
 
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -167,10 +184,14 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
                   imageClassName="size-[150px]"
                   // fileWrapperClassName="mx-auto w-fit"
                   inputLabel={<ICONS.Image />}
+                  // value={field.value?.map((file) => ({
+                  //   ...file,
+                  //   type: file.path.split(".").pop()?.toLowerCase() || "png",
+                  // }))}
                   value={field.value?.map((file) => ({
                     ...file,
                     type: file.path.split(".").pop()?.toLowerCase() || "png",
-                  }))}
+                  })) || []}
                 />
               </div>
             )}

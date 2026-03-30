@@ -195,6 +195,18 @@ const getUserNotification = async (
   return res.data;
 };
 
+const getUserNotificationById = async (
+  id: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<IGetUserNotificationResponse>>(
+    `/V1/UserNotification/${id}`,
+    { ...config }
+  );
+  return res.data;
+};
+
+
 const createUserNotification = async (
   data: ICreateUserNotificationBody,
   config?: AxiosRequestConfig<any>
@@ -222,6 +234,7 @@ export {
   getCustomerActivitiesDate,
   getGroupSelectList,
   getUserNotification,
+  getUserNotificationById,
   //
   createUserNotification
 };
