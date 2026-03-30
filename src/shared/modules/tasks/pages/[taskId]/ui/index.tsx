@@ -67,7 +67,7 @@ const EditTaskPage = () => {
         copy
       />
       {isLoading && (
-        <div className="flex items-center justify-center h-[calc(100vh-150px)] gap-2 border border-gray-300 rounded-sm">
+        <div className="flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
           <ICONS.Loader className="size-5 animate-spin" />
           در حال دریافت اطلاعات تسک...
         </div>

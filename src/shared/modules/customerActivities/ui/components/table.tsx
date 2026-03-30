@@ -112,12 +112,12 @@ export const Table = () => {
     {
       key: "contractSupport",
       dataIndex: "contractSupport",
-      title: "قرارداد",
+      title: "نام مشتری",
       width: 200,
       render: (v) =>
         v ? (
           <div className="flex items-center justify-center gap-1.5">
-            <span>{v.contractName}</span>
+            <span>{v.customerName}</span>
             <TooltipUI
               title={
                 <div className="space-y-1 py-1 px-0.5">

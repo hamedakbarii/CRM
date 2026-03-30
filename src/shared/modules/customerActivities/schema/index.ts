@@ -27,6 +27,10 @@ const AddCustomerActivitySchema = z.object({
     })
     .optional()
     .nullable(),
+  customer: z.object({ 
+  label: z.string(), 
+  value: z.number()  
+}).optional().nullable(),
   completionTime: z.custom<DayValue>(
     (data) => {
       return data;
