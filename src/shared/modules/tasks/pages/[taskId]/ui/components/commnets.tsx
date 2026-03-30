@@ -156,7 +156,7 @@ const TaskCommnets = ({
         </div>
       )}
       {comments && !isPending && (
-        <div className="relative pb-20 overflow-y-auto">
+        <div className="relative pb-20 overflow-y-auto flex flex-col gap-3">
           {comments.list?.length > 0 ? (
             comments.list.map((c, index) => (
               <CommentItem
