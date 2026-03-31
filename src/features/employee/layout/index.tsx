@@ -285,14 +285,14 @@ function EmployeeLayout() {
     });
   }, []);
 
-  const BASE_URL =
+  const BASE_URL_API =
     import.meta.env.VITE_REACT_APP_API_BASE_URL;
 
   const loadNotifications = useCallback(
     async (page: number): Promise<void> => {
       try {
         const response = await fetch(
-          `${BASE_URL}V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`
+          `${BASE_URL_API}V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`
         );
 
         if (!response.ok) {
@@ -316,6 +316,8 @@ function EmployeeLayout() {
     [userId, pageSize, setNotifications]
   );
 
+  const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL
+
   // connect to signalR
   const connect = useCallback(async (): Promise<void> => {
     if (!userId) {
@@ -324,7 +326,7 @@ function EmployeeLayout() {
 
     try {
       const newConnection = new HubConnectionBuilder()
-        .withUrl("http://109.230.206.175:1013/userNotificationHub", {
+        .withUrl(`${BASE_URL}userNotificationHub`, {
           withCredentials: false,
         })
         .configureLogging(LogLevel.Information)
