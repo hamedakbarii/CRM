@@ -285,11 +285,14 @@ function EmployeeLayout() {
     });
   }, []);
 
+  const BASE_URL =
+    import.meta.env.VITE_REACT_APP_API_BASE_URL;
+
   const loadNotifications = useCallback(
     async (page: number): Promise<void> => {
       try {
         const response = await fetch(
-          `http://109.230.206.175:1013/api/V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`
+          `${BASE_URL}V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`
         );
 
         if (!response.ok) {
