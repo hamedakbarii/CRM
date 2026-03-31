@@ -6,7 +6,7 @@ import { Sidebar } from "./components/sidebar";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-import { Filter } from "./components/filter";
+// import { Filter } from "./components/filter";
 import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
 import {

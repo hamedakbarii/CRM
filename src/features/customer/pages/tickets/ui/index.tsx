@@ -17,7 +17,7 @@ import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
-import { Filter } from "lucide-react";
+// import { Filter } from "lucide-react";
 
 const TicketsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
