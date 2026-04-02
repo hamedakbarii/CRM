@@ -25,7 +25,8 @@ export const NewestCustomers = () => {
   const {
     states: { tabItems },
     handlers: { onNavigate },
-  } = useTabCtx(); useTabCtx();
+  } = useTabCtx();
+  useTabCtx();
 
   const [customersList, setCustomersList] =
     useState<IGetCustomersResponse | null>(null);
@@ -100,40 +101,43 @@ export const NewestCustomers = () => {
   ];
 
   return (
-    <CustomersProvider> 
-       <Card title="جدیدترین مشتری‌ها" className="w-1/2" actions={<NewestCustomersActions />}>
-      <div className="h-11/12">
-        <MuiTable
-          loading={isLoading}
-          rowKey="customerId"
-          columns={columns}
-          data={customersList?.list ?? []}
-          showHeader={false}
-          tableFooter={
-            <div className="flex justify-center  w-full my-auto">
-              <button
-                onClick={() => {
-                  const path = `${AdminRoutes.Customers}`;
-                  const exist = tabItems.find((t) => t.path === path);
-                  if (!exist) {
-                    onNavigate({
-                      title: `${AdminRoutesLabel[AdminRoutes.Customers]}`,
-                      path,
-                    });
-                  } else {
-                    navigate(path);
-                  }
-                }}
-                className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-14 "
-              >
-                نمایش همه
-              </button>
-            </div>
-          }
-        />
-      </div>
-    </Card>
+    <CustomersProvider>
+      <Card
+        title="جدیدترین مشتری‌ها"
+        className="w-full md:w-1/2"
+        actions={<NewestCustomersActions />}
+      >
+        <div className="h-11/12">
+          <MuiTable
+            loading={isLoading}
+            rowKey="customerId"
+            columns={columns}
+            data={customersList?.list ?? []}
+            showHeader={false}
+            tableFooter={
+              <div className="flex justify-center  w-full my-auto">
+                <button
+                  onClick={() => {
+                    const path = `${AdminRoutes.Customers}`;
+                    const exist = tabItems.find((t) => t.path === path);
+                    if (!exist) {
+                      onNavigate({
+                        title: `${AdminRoutesLabel[AdminRoutes.Customers]}`,
+                        path,
+                      });
+                    } else {
+                      navigate(path);
+                    }
+                  }}
+                  className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-14 "
+                >
+                  نمایش همه
+                </button>
+              </div>
+            }
+          />
+        </div>
+      </Card>
     </CustomersProvider>
-  
   );
 };
