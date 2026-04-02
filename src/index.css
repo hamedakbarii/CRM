@@ -50,23 +50,73 @@ body {
   overflow: hidden;
 }
 
-
-.fc-daygrid-day-top{
-  color : black !important;
+.fc-daygrid-day-top {
+  color: black !important;
   opacity: 1 !important;
 }
 
-
-<<<<<<< HEAD
-/* هدر و عنوان‌ها */
 .fc-toolbar-title,
 .fc-col-header-cell .fc-col-header-cell-cushion {
   color: black !important;
 }
-=======
 
 .MuiTableCell-root {
-  height: 40px  !important;
+  height: 40px !important;
   max-height: 40px !important;
 }
->>>>>>> b42b881e234002e388d84e4b42af70eb237042f1
+
+/* calendar.css */
+.fc {
+  direction: rtl;
+  height: 100% !important;
+}
+
+.fc-toolbar-title {
+  font-size: 1.1rem !important;
+  font-weight: 600;
+}
+
+/* موبایل */
+@media (max-width: 768px) {
+  .fc {
+    height: 500px !important; /* ارتفاع ثابت */
+  }
+
+  .fc-toolbar {
+    flex-direction: column !important;
+    gap: 8px !important;
+  }
+
+  .fc-toolbar-chunk {
+    order: 2 !important;
+  }
+
+  .fc-toolbar-ltr .fc-button-group {
+    order: 1 !important;
+  }
+
+  .fc-button {
+    padding: 4px 8px !important;
+    font-size: 0.8rem !important;
+    min-height: 32px !important;
+  }
+
+  .fc-daygrid-day-number {
+    font-size: 0.75rem !important;
+  }
+
+  .fc-daygrid-event {
+    font-size: 0.7rem !important;
+    padding: 1px 2px !important;
+  }
+  .fc-col-header-cell-cushion {
+    font-size: 8px;
+  }
+}
+
+/* تبلت */
+@media (min-width: 769px) and (max-width: 1024px) {
+  .fc {
+    height: 600px !important;
+  }
+}
