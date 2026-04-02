@@ -183,7 +183,7 @@ export const SoftwareStatusStage = ({ customer }: SoftwareStatusStageProps) => {
     <div className="p-4">
       <div className="relative">
         <div className="hidden lg:block absolute w-full top-[5%] -translate-y-[5%] z-0 h-3 bg-gray-100/80 rounded-full overflow-hidden" />
-        <div className="flex flex-wrap justify-between gap-3">
+        <div className="flex flex-col md:flex-row flex-wrap justify-between gap-3">
           {stages?.map((s) => (
             <StageCard
               key={s.stage}
@@ -220,7 +220,7 @@ const StageCard = ({
 
       <div
         className={cn(
-          "p-3 min-h-44 rounded-sm space-y-3 min-w-[210px] max-w-3xs",
+          "p-3 min-h-21 md:min-h-44 rounded-sm space-y-3 min-w-[210px] max-w-3xs",
           themeColor
         )}
       >

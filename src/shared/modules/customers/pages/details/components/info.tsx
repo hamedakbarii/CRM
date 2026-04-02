@@ -35,7 +35,7 @@ export const Info = ({ customer }: InfoProps) => {
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
 
   return (
-    <div className="relative flex justify-evenly gap-5 p-2.5 pb-16">
+    <div className="relative flex flex-col md:flex-row justify-evenly gap-5 p-2.5 pb-16 text-[8px] lg:text-xl">
       <div className="flex justify-center">
         {customer.logo ? (
           <div className="relative size-32 rounded-full overflow-hidden">
@@ -49,7 +49,7 @@ export const Info = ({ customer }: InfoProps) => {
           <ICONS.NoImage className="size-32 text-gray-500" />
         )}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-5/6 gap-y-4 gap-x-8">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full md:w-5/6 gap-y-4 gap-x-8">
         <div className="flex items-center gap-x-1.5">
           <p>نام مرکز:</p>
           <p className="font-semibold">{customer.centerName ?? "ثبت نشده"}</p>
