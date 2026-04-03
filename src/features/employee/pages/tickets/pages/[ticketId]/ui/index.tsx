@@ -8,11 +8,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { WriteTaskCommentSchema } from "@/shared/modules/tasks/pages/shared/schema";
 import { useParams } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getTicket } from "../../../services";
+import {
+  getTicket,
+  getTicketMessage,
+  sendTicketMessage,
+} from "../../../services";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { IGetTicketResponse } from "../../../services/models/getTicket";
 import { z } from "zod";
 import { AnswerTicketSchema } from "../../../schema";
+import { ITicketMessage } from "../../../services/models/getTicketMessage";
 
 type AnswerTicketFormData = z.infer<typeof AnswerTicketSchema>;
 
@@ -22,15 +27,13 @@ export default function AnswerTicketPage() {
     undefined
   );
   const [isShowEditor, setIsShowEditor] = useState<boolean>(false);
+  const [messages, setMessages] = useState<ITicketMessage[]>([]);
 
-  const {
-    //  isPending: isGetTicketByIdLoading,
-    onSubmit: getTicketById,
-  } = useAbortableCall(
+  // دریافت تیکت
+  const { onSubmit: getTicketById } = useAbortableCall(
     async (id: number, { signal }) => {
       const { data } = await getTicket(id, { signal });
       if (!data) return null;
-
       return data;
     },
     (data) => {
@@ -39,36 +42,63 @@ export default function AnswerTicketPage() {
     (error) => console.log("ERROR_IN_GETTING_TICKET", error)
   );
 
+  // دریافت پیام‌ها
+  const { onSubmit: fetchTicketMessages } = useAbortableCall(
+    async (ticketId: number, { signal }) => {
+      const { data } = await getTicketMessage({ ticketId }, { signal });
+      return data;
+    },
+    (data) => {
+      if (data?.list) {
+        setMessages(data.list);
+      }
+    },
+    (error) => console.log("ERROR_IN_GETTING_MESSAGES", error)
+  );
+
+  // ارسال پیام
+  const { onSubmit: submitMessage, isPending: isSubmittingMessage } =
+    useAbortableCall(
+      async (payload: { ticketId: number; message: string }, { signal }) => {
+        const { data } = await sendTicketMessage(payload, { signal });
+        return data;
+      },
+      () => {
+        if (ticketId) {
+          fetchTicketMessages(Number(ticketId));
+        }
+        setIsShowEditor(false);
+        reset();
+      },
+      (error) => console.log("ERROR_IN_SENDING_MESSAGE", error)
+    );
+
   const {
     control,
     formState: { errors },
     handleSubmit,
     reset,
-    // clearErrors,
   } = useForm<AnswerTicketFormData>({
-    defaultValues: {},
+    defaultValues: { content: "" },
     resolver: zodResolver(WriteTaskCommentSchema),
   });
 
-  const onSubmit = (data: { content: string }) => {
+  // Submit فرم
+  const onSubmit = (data: AnswerTicketFormData) => {
     if (!ticketId) return;
-    console.log("data==>", data);
-
-    // submitResponse({
-    //   ticketId: Number(ticketId),
-    //   content: data.content,
-    // });
+    submitMessage({
+      ticketId: Number(ticketId),
+      message: data.content,
+    });
   };
 
+  // بارگذاری اولیه داده‌ها
   useEffect(() => {
     if (ticketId) {
       getTicketById(Number(ticketId));
+      fetchTicketMessages(Number(ticketId));
     }
-  }, []);
-
-  useEffect(() => {
-    console.log("--ticket:", ticket);
-  }, [ticket]);
+  }, [ticketId]);
 
   return (
     <TicketsProvider>
@@ -77,23 +107,32 @@ export default function AnswerTicketPage() {
           <span>محتوای تیکت</span>
         </div>
 
-        {/* Ticket Content */}
+        {/* لیست پیام‌ها */}
+        <div className="space-y-4 mb-4 mt-4">
+          {messages.map((message) => (
+            <div
+              key={message.id}
+              className={`p-3 rounded ${
+                message.isFromSupport
+                  ? "bg-blue-100 ml-10"
+                  : "bg-gray-100 mr-10"
+              }`}
+            >
+              <p>{message.message}</p>
+              <span className="text-sm text-gray-500">
+                {ToShamsiDate(message.sentAt)}
+              </span>
+            </div>
+          ))}
+        </div>
+
+        {/* محتوای تیکت */}
         <div className="bg-gray-100 p-4 rounded-sm w-full mt-10 flex flex-col">
           <span className="text-center">{ticket?.title}</span>
-
           <div className="flex justify-start gap-2">
-            <img
-              src={
-                // item.employee.picture
-                //     ? BASE_URL + item.employee.picture
-                //     : "/images/noProfile.png"
-                "/images/noProfile.png"
-              }
-              alt={ticket?.customerName}
-            />
+            <img src="/images/noProfile.png" alt={ticket?.customerName} />
             <p>{ticket?.customerName}</p>
           </div>
-
           <div className="flex gap-2">
             <span>تاریخ ایجاد:</span>
             <p className="text-gray-600">
@@ -102,7 +141,6 @@ export default function AnswerTicketPage() {
                 : "اطلاعات موجود نیست"}
             </p>
           </div>
-
           <div className="flex gap-2">
             <span>تاریخ آخرین تغییر:</span>
             <p className="text-gray-600">
@@ -111,9 +149,7 @@ export default function AnswerTicketPage() {
                 : "اطلاعات موجود نیست"}
             </p>
           </div>
-
           <div className="p-4">{ticket?.description}</div>
-
           <div
             className="cursor-pointer flex justify-end"
             onClick={() => setIsShowEditor(!isShowEditor)}
@@ -125,23 +161,20 @@ export default function AnswerTicketPage() {
         {/* Editor */}
         {isShowEditor && (
           <form onSubmit={handleSubmit(onSubmit)} className="w-full my-2">
-            <div className="space-y-1!">
+            <div className="space-y-1">
               <FormField
                 control={control}
                 name="content"
                 errors={errors}
                 renderField={(field) => <RichTextEditor {...field} />}
               />
-
-              <div className="flex justify-center">
-                <SubmitButtons
-                  //   onSubmit={handleSubmit(onSubmit)}
-                  onCancel={() => {
-                    setIsShowEditor(false);
-                    reset();
-                  }}
-                />
-              </div>
+              <SubmitButtons
+                loading={isSubmittingMessage}
+                onCancel={() => {
+                  setIsShowEditor(false);
+                  reset();
+                }}
+              />
             </div>
           </form>
         )}
