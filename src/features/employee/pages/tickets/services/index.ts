@@ -52,4 +52,16 @@ const deleteTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
-export { getTickets, getTicket, createTicket, editTicket, deleteTicket };
+const sendTicketMessage = async () => {};
+
+const getTicketMessage = async () => {};
+
+export {
+  getTickets,
+  getTicket,
+  createTicket,
+  editTicket,
+  deleteTicket,
+  getTicketMessage,
+  sendTicketMessage,
+};
