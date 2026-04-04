@@ -69,9 +69,9 @@ export const Table = () => {
     if (location.pathname === AdminRoutes.Customers) getCustomersList({});
   }, [pageNumber, pageSize, location.pathname]);
 
-  useEffect(() => {
-    console.log('--customersList:', customersList);
-  }, [customersList])
+  // useEffect(() => {
+  //   console.log('--customersList:', customersList);
+  // }, [customersList])
 
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
     {
