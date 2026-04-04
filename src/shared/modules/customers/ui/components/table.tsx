@@ -69,27 +69,37 @@ export const Table = () => {
     if (location.pathname === AdminRoutes.Customers) getCustomersList({});
   }, [pageNumber, pageSize, location.pathname]);
 
+  // useEffect(() => {
+  //   console.log('--customersList:', customersList);
+  // }, [customersList])
+
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
     {
       key: "picture",
       dataIndex: "picture",
       title: "تصویر",
       width: 60,
-      render: (v: string, r) => (
-        <div className="flex justify-center">
-          {v ? (
-            <div className="relative size-5.5 rounded-full overflow-hidden">
-              <img
-                src={BASE_URL + v}
-                alt={r.centerName}
-                className="object-fill"
-              />
-            </div>
-          ) : (
-            <ICONS.NoImage className="text-gray-500" />
-          )}
-        </div>
-      ),
+      render: (v: string, r) => {
+        const imageSrc = v?.startsWith('data:')
+          ? v
+          : `data:image/jpeg;base64,${v}`;
+
+        return (
+          <div className="flex justify-center">
+            {v ? (
+              <div className="relative size-5.5 rounded-full overflow-hidden">
+                <img
+                  src={imageSrc}
+                  alt={r.centerName}
+                  className="object-fill"
+                />
+              </div>
+            ) : (
+              <ICONS.NoImage className="text-gray-500" />
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "centerName",
@@ -101,9 +111,8 @@ export const Table = () => {
           className="hover:underline cursor-pointer"
           onClick={() => {
             onNavigate({
-              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
-                r.centerName
-              }`,
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName
+                }`,
               path: `${AdminRoutes.Customers}/details/${r.customerId}`,
             });
           }}
