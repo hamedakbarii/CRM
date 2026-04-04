@@ -1,12 +1,9 @@
 import { createContext, useState } from "react";
-
 import {
   getCustomerActivities,
   getCustomerActivity,
 } from "@/shared/modules/customerActivities/services";
-
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-
 import { ICtxValue } from "./interface";
 import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivity";
@@ -17,8 +14,8 @@ import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 interface CustomerActivitiesProviderProps {
   customerId?: number;
   employee?: {
-    id:number
-    name:string
+    id: number;
+    name: string;
   };
   type?: ActivityType;
   status?: ActivityStatus;
@@ -60,15 +57,12 @@ const CustomerActivitiesProvider = ({
   } = useAbortableCall(
     async (values: { reset?: boolean }, { signal }) => {
       const { reset } = values;
-
       if (reset) {
         setCustomer(null);
         setPageNumber(1);
         setPageSize(25);
       }
-
       setSelectedCustomerActivity(null);
-
       const CustomerId = customerId
         ? customerId
         : !reset
@@ -76,22 +70,19 @@ const CustomerActivitiesProvider = ({
           ? customer.value
           : undefined
         : undefined;
-      const Type = type !== undefined ? type : undefined;
-      const Status = status !== undefined ? status : undefined;
 
       const { data } = await getCustomerActivities(
         {
           CustomerId,
-          Employee: employee?.id,
-          Type,
-          Status,
+          EmployeeId: employee?.id,
+          Type: type,
+          ActivityStatus: status,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
         { signal }
       );
       if (!data) return null;
-
       return data;
     },
     (data) => {
@@ -107,7 +98,6 @@ const CustomerActivitiesProvider = ({
     async (id: number, { signal }) => {
       const { data } = await getCustomerActivity(id, { signal });
       if (!data) return null;
-
       return data;
     },
     (data) => {

@@ -259,5 +259,5 @@ export const ICONS = {
   Test: TestTube2,
   Server,
   Activity: FileClockIcon,
-  Ticket: Ticket
+  Ticket: Ticket,
 };

@@ -85,6 +85,7 @@ interface IHandlers {
     employeeIds?: number[];
     taskStatus?: TaskStatus[];
     reset?: boolean;
+    CustomerIds?: number[]
   }) => void;
   getTaskById: (id: number) => void;
   handlePersistParams: () => void;

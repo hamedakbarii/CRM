@@ -1,5 +1,4 @@
 import { DialogUI } from "@/shared/ui/dialogUI";
-import { BadgeUI } from "@/shared/ui/badgeUI";
 import { ILicenseData } from "../context/interface";
 import { IGetProductModules } from "@/shared/modules/customers/services/models/productModule";
 import { getProductModules } from "@/shared/modules/customers/services";
@@ -23,7 +22,7 @@ export const LicenseModulesModal = ({
 
   // دریافت تمام ماژول‌های محصول
   const { isPending, onSubmit: fetchProductModules } = useAbortableCall(
-    async ({ signal }) => {
+    async () => {
       const { data } = await getProductModules({});
       if (!data) {
         setProductModules(null);
@@ -40,7 +39,7 @@ export const LicenseModulesModal = ({
   // وقتی ماژول باز شد، داده‌ها را دریافت کن
   useEffect(() => {
     if (open) {
-      fetchProductModules();
+      fetchProductModules({});
     }
   }, [open]);
 

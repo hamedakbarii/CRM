@@ -90,7 +90,6 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      // if (!userInfo?.employeeId) return;
 
       const files = values.files?.map(file => ({
         picture: file.base64,
@@ -98,14 +97,6 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
         type: FolderFileTypes.Ticket,
       })) || [];
 
-      // let picture: string | undefined;
-      // let pictureExtension: string | undefined;
-      // if (values.file && typeof values.file !== "string") {
-      //   picture = values.file.base64;
-      //   pictureExtension = `.${(
-      //     values.file.path.split(".").pop() || "png"
-      //   ).toLocaleLowerCase()}`;
-      // }
 
       const { message } = await createTicket(
         {
@@ -113,13 +104,6 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
           description: values.description,
           contractSupportId: values.contractSupport.value,
           file: files
-          // values.file && picture && pictureExtension
-          //   ? {
-          //     picture,
-          //     pictureExtension,
-          //     type: FolderFileTypes.Ticket,
-          //   }
-          //   : undefined,
         },
         {
           signal,
