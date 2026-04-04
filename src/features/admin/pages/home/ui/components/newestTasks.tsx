@@ -122,39 +122,44 @@ export const NewestTasks = () => {
   ];
 
   return (
-    <TasksProvider>  <Card title="آخرین تسک‌ها" className="w-1/2" actions={<NewestTasksActions />}>
-      <div className="h-full">
-        <MuiTable
-          loading={isLoading}
-          rowKey="id"
-          columns={columns}
-          data={tasksList?.list ?? []}
-          showHeader={false}
-          tableFooter={
-            <div className="flex justify-center  w-full my-auto">
-              <button
-                onClick={() => {
-                  const path = `${AdminRoutes.Tasks}`;
-                  const exist = tabItems.find((t) => t.path === path);
-                  if (!exist) {
-                    onNavigate({
-                      title: `${AdminRoutesLabel[AdminRoutes.EditTask]}`,
-                      path,
-                    });
-                  } else {
-                    navigate(path);
-                  }
-                }}
-                className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-14 "
-              >
-                نمایش همه
-              </button>
-            </div>
-          }
-        />
-      </div>
-    </Card>
+    <TasksProvider>
+      {" "}
+      <Card
+        title="آخرین تسک‌ها"
+        className="w-full md:w-1/2"
+        actions={<NewestTasksActions />}
+      >
+        <div className="h-full">
+          <MuiTable
+            loading={isLoading}
+            rowKey="id"
+            columns={columns}
+            data={tasksList?.list ?? []}
+            showHeader={false}
+            tableFooter={
+              <div className="flex justify-center  w-full my-auto">
+                <button
+                  onClick={() => {
+                    const path = `${AdminRoutes.Tasks}`;
+                    const exist = tabItems.find((t) => t.path === path);
+                    if (!exist) {
+                      onNavigate({
+                        title: `${AdminRoutesLabel[AdminRoutes.EditTask]}`,
+                        path,
+                      });
+                    } else {
+                      navigate(path);
+                    }
+                  }}
+                  className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-14 "
+                >
+                  نمایش همه
+                </button>
+              </div>
+            }
+          />
+        </div>
+      </Card>
     </TasksProvider>
-
   );
 };

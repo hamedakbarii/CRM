@@ -38,6 +38,6 @@ export interface ILicenseData {
 
 export interface IGetLicensesResponse {
   list: ILicenseData[];
-  // اگر فیلدهای دیگری مثل pagination در پاسخ اصلی دارید اینجا اضافه کنید
+ 
   pagination?: any;
 }

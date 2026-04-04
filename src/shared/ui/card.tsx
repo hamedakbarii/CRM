@@ -18,6 +18,7 @@ interface CardProps {
   className?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
+  filter?: React.ReactNode;
 }
 
 export const Card = ({
@@ -26,6 +27,7 @@ export const Card = ({
   className,
   actions,
   children,
+  filter,
 }: CardProps) => {
   const [expanded, setExpanded] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -87,7 +89,10 @@ export const Card = ({
   return (
     <div className={cn("border border-gray-200 rounded-sm", className)}>
       <div className="flex justify-between items-center gap-2 pl-4">
-        <h1 className="p-3">{title}</h1>
+        <div className="flex gap-2">
+          <h1 className="p-3">{title}</h1>
+          {filter}
+        </div>
 
         {actions}
       </div>
