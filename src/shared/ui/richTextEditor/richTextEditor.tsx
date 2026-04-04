@@ -15,6 +15,7 @@ interface RichTextEditorProps
   value: string | null;
   onChange: (v: string | null) => void;
   onSave?: () => Promise<void> | void;
+  height?: string;
 }
 
 export default function RichTextEditor({
@@ -22,6 +23,7 @@ export default function RichTextEditor({
   value,
   onChange,
   onSave,
+  height = "300px",
   ...props
 }: RichTextEditorProps) {
   const [isLoading, setIsLoading] = useState(true);
@@ -79,6 +81,7 @@ export default function RichTextEditor({
 
   const editorConfiguration = {
     language: "fa",
+     height: "100%",
     contentsLangDirection: "rtl",
 
     font_names:
@@ -150,7 +153,7 @@ export default function RichTextEditor({
 
   // TODO: Modify the fonts
   return (
-    <div className="relative size-full">
+    <div className="relative size-full" style={{ minHeight: height }}>
       {/* Loading overlay */}
       {isLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center gap-2 rounded-lg border border-gray-200 bg-gray-50">
