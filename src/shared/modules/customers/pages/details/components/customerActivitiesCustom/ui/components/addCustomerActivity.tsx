@@ -111,7 +111,7 @@ export const AddCustomerActivity = ({
       employeeOrGroup: employee
         ? { label: employee.name, value: employee.id }
         : { label: "", value: 0 },
-      activityStatus: ActivityStatus.Close,
+      activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
       completionHour: initialCompletionHour,
