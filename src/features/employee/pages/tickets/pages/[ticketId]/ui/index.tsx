@@ -18,6 +18,7 @@ import { IGetTicketResponse } from "../../../services/models/getTicket";
 import { z } from "zod";
 import { AnswerTicketSchema } from "../../../schema";
 import { ITicketMessage } from "../../../services/models/getTicketMessage";
+import { PopoverCol } from "@/shared/ui/popoverCol";
 
 type AnswerTicketFormData = z.infer<typeof AnswerTicketSchema>;
 
@@ -29,7 +30,7 @@ export default function AnswerTicketPage() {
   const [isShowEditor, setIsShowEditor] = useState<boolean>(false);
   const [messages, setMessages] = useState<ITicketMessage[]>([]);
 
-  // دریافت تیکت
+  // getTicket
   const { onSubmit: getTicketById } = useAbortableCall(
     async (id: number, { signal }) => {
       const { data } = await getTicket(id, { signal });
@@ -42,21 +43,21 @@ export default function AnswerTicketPage() {
     (error) => console.log("ERROR_IN_GETTING_TICKET", error)
   );
 
-  // دریافت پیام‌ها
+  // getMessages
   const { onSubmit: fetchTicketMessages } = useAbortableCall(
     async (ticketId: number, { signal }) => {
       const { data } = await getTicketMessage({ ticketId }, { signal });
       return data;
     },
-    (data) => {
-      if (data?.list) {
-        setMessages(data.list);
+    (data: any) => {
+      if (data) {
+        setMessages(data.list.reverse());
       }
     },
     (error) => console.log("ERROR_IN_GETTING_MESSAGES", error)
   );
 
-  // ارسال پیام
+  // sendMessage
   const { onSubmit: submitMessage, isPending: isSubmittingMessage } =
     useAbortableCall(
       async (payload: { ticketId: number; message: string }, { signal }) => {
@@ -65,7 +66,7 @@ export default function AnswerTicketPage() {
       },
       () => {
         if (ticketId) {
-          fetchTicketMessages(Number(ticketId));
+          fetchTicketMessages(Number(ticketId))
         }
         setIsShowEditor(false);
         reset();
@@ -83,7 +84,7 @@ export default function AnswerTicketPage() {
     resolver: zodResolver(WriteTaskCommentSchema),
   });
 
-  // Submit فرم
+  // Submit form
   const onSubmit = (data: AnswerTicketFormData) => {
     if (!ticketId) return;
     submitMessage({
@@ -92,7 +93,7 @@ export default function AnswerTicketPage() {
     });
   };
 
-  // بارگذاری اولیه داده‌ها
+  // load data
   useEffect(() => {
     if (ticketId) {
       getTicketById(Number(ticketId));
@@ -102,31 +103,12 @@ export default function AnswerTicketPage() {
 
   return (
     <TicketsProvider>
-      <div className="w-full h-screen flex flex-col p-4">
+      <div className="w-full h-screen flex flex-col p-4 overflow-auto">
         <div className="w-full flex justify-between items-start">
           <span>محتوای تیکت</span>
         </div>
 
-        {/* لیست پیام‌ها */}
-        <div className="space-y-4 mb-4 mt-4">
-          {messages.map((message) => (
-            <div
-              key={message.id}
-              className={`p-3 rounded ${
-                message.isFromSupport
-                  ? "bg-blue-100 ml-10"
-                  : "bg-gray-100 mr-10"
-              }`}
-            >
-              <p>{message.message}</p>
-              <span className="text-sm text-gray-500">
-                {ToShamsiDate(message.sentAt)}
-              </span>
-            </div>
-          ))}
-        </div>
-
-        {/* محتوای تیکت */}
+        {/* Ticket Content */}
         <div className="bg-gray-100 p-4 rounded-sm w-full mt-10 flex flex-col">
           <span className="text-center">{ticket?.title}</span>
           <div className="flex justify-start gap-2">
@@ -156,6 +138,29 @@ export default function AnswerTicketPage() {
           >
             پاسخ
           </div>
+        </div>
+
+        {/* Messages List */}
+        <div className="space-y-4 mb-4 mt-4">
+          {messages.map((message) => (
+            <div
+              key={message.id}
+              className={`p-3 rounded ${message.isFromSupport ? "bg-blue-100 ml-10" : "bg-gray-100 mr-10"
+                }`}
+            >
+              {/* <p>{message.message}</p> */}
+              <PopoverCol
+                title={message.message}
+                maxLengthValue={100}
+                dangerouslySetInnerHTML={{
+                  __html: message.message,
+                }}
+              />
+              <span className="text-sm text-gray-500">
+                {ToShamsiDate(message.sentAt)}
+              </span>
+            </div>
+          ))}
         </div>
 
         {/* Editor */}

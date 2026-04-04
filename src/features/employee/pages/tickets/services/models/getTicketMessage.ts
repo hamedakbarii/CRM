@@ -3,4 +3,10 @@ export interface ITicketMessage {
   ticketId: number;
   message: string;
   createdAt: string;
+  isFromSupport: boolean;
+  sentAt: string;
+}
+
+export interface ITicketMessageResponse {
+  list: ITicketMessage[];
 }
