@@ -13,6 +13,9 @@ import { AddTicket } from "./addTicket";
 import { EditTicket } from "./editTicket";
 
 import { ICONS } from "@/shared/constants/icons";
+import { EmployeeRoutes, EmployeeRoutesLabel } from "@/app/routes/privateRoutes/employee/types";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 export const Actions = () => {
   const {
@@ -20,6 +23,11 @@ export const Actions = () => {
     actions: { setSelectedTicket, setTicket },
     handlers: { getTicketsList, getTicketById },
   } = useTicketsCtx();
+
+  const {
+    states: { tabItems },
+    handlers: { onNavigate },
+  } = useTabCtx();
 
   const [actions, setActions] = useState({
     add: false,
@@ -49,7 +57,22 @@ export const Actions = () => {
       icon: (
         <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
       ),
-      onClick: () => setActions((prev) => ({ ...prev, add: true })),
+      onClick: () => {
+        // TODO: Write more advanced algorithm
+        const newTabsLength =
+          tabItems.filter((t) => t.path.startsWith(`${EmployeeRoutes.NewTicket}?n=`))
+            .length + 1;
+
+        const path = `${EmployeeRoutes.NewTicket}?n=${newTabsLength}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${EmployeeRoutesLabel[EmployeeRoutes.NewTicket]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+              }`,
+            path,
+          });
+        }
+      },
       disabled: isLoading,
     },
     {
