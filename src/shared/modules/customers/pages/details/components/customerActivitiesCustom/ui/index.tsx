@@ -61,13 +61,13 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
 
   if (status === ActivityStatus.Close)
     return (
-      <p className="font-semibold">
-        تعداد فعالیت انجام نشده: {customerActivitiesList.extraData.closeCount}
+      <p className="text-xs sm:md">
+       نشده تعداد فعالیت انجام : {customerActivitiesList.extraData.closeCount}
       </p>
     );
 
   return (
-    <p className="font-semibold">
+    <p className="text-xs sm:md">
       تعداد فعالیت انجام شده: {customerActivitiesList.extraData.openCount}
     </p>
   );
