@@ -81,9 +81,8 @@ export default function RichTextEditor({
 
   const editorConfiguration = {
     language: "fa",
-     height: "100%",
+     height: "100px",
     contentsLangDirection: "rtl",
-
     font_names:
       "B Nazanin;B Zar;B Lotus;B Titr;B Jadid;B Traffic;Mitra;Bodoni;Times New Roman;Tahoma;Arial",
 
@@ -168,6 +167,7 @@ export default function RichTextEditor({
         disabled={disabled}
         initData={value}
         config={editorConfiguration}
+        style={{minHeight: height}}
         onInstanceReady={(evt: any) => {
           const editor = evt.editor;
           editorRef.current = editor;
