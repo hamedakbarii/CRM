@@ -17,8 +17,9 @@ import { ICONS } from "@/shared/constants/icons";
 import { useNavigate } from "react-router-dom";
 import { NewestCustomersActions } from "./actions/newestCustomersAction";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
+// const BASE_URL =
+//   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const NewestCustomers = () => {
   const navigate = useNavigate();
@@ -61,21 +62,27 @@ export const NewestCustomers = () => {
       dataIndex: "picture",
       title: "تصویر",
       width: 60,
-      render: (v: string, r) => (
-        <div className="flex justify-center">
-          {v ? (
-            <div className="relative size-10 rounded-full overflow-hidden">
-              <img
-                src={BASE_URL + v}
-                alt={r.centerName}
-                className="object-fill"
-              />
-            </div>
-          ) : (
-            <ICONS.NoImage className="text-gray-500" />
-          )}
-        </div>
-      ),
+      render: (v: string, r) => {
+        const imageSrc = v?.startsWith('data:')
+          ? v
+          : `data:image/jpeg;base64,${v}`;
+
+        return (
+          <div className="flex justify-center">
+            {v ? (
+              <div className="relative size-5.5 rounded-full overflow-hidden">
+                <img
+                  src={imageSrc}
+                  alt={r.centerName}
+                  className="object-fill"
+                />
+              </div>
+            ) : (
+              <ICONS.NoImage className="text-gray-500" />
+            )}
+          </div>
+        );
+      },
     },
     {
       key: "centerName",
@@ -87,9 +94,8 @@ export const NewestCustomers = () => {
           className="hover:underline cursor-pointer"
           onClick={() => {
             onNavigate({
-              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
-                r.centerName
-              }`,
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName
+                }`,
               path: `${AdminRoutes.Customers}/details/${r.customerId}`,
             });
           }}
