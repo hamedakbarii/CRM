@@ -17,16 +17,10 @@ import "./styles/calendar.css";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { CalendarActions } from "./actions/calendarAction";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
-<<<<<<< HEAD
 import { EmployeeFilter } from "./filters/filterEmployees";
 import { IGetEmployeesResponse } from "../../../employees/services/models/employees";
 import sessionStorageUtils from "@/shared/lib/utils/sessionStorage";
 import { STORAGE_KEYS } from "@/shared/constants/enums/keys";
-=======
-
-import { EmployeeFilter } from "./filter/filterEmloyees";
-import { IGetEmployeesResponse } from "../../../employees/services/models/employees"; 
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
 
 interface IHighlightedDay {
   date: Date;
@@ -38,11 +32,7 @@ const Calendar = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
-  
   const [highlightedDays, setHighlightedDays] = useState<IHighlightedDay[]>([]);
-  
- 
-  const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(null);
 
   // بارگذاری اولیه از session storage
   const [selectedEmployeeId, setSelectedEmployeeId] = useState<
@@ -65,16 +55,8 @@ const Calendar = () => {
   }, [selectedEmployeeId, userInfo?.employeeId]);
 
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
-<<<<<<< HEAD
     async () => {
       const { data } = await fetchActivities();
-=======
-    async ({ signal }) => {
-      const { data } = await getCustomerActivitiesDate(
-        { EmployeeId: userInfo?.employeeId || undefined },
-        { signal }
-      );
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
       if (!data) {
         setHighlightedDays([]);
         return;
@@ -97,7 +79,6 @@ const Calendar = () => {
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
   );
 
-<<<<<<< HEAD
   const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } =
     useAbortableCall(
       async ({ signal }) => {
@@ -135,33 +116,14 @@ const Calendar = () => {
   useEffect(() => {
     getEmployeesList();
   }, []);
-=======
-  const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } = useAbortableCall(
-    async ({ signal }) => {
-      const { data } = await getEmployees({}, { signal });
-      if (!data) {
-        setEmployees(null);
-        return;
-      } 
-      setEmployees(data);
-      return data;
-    },
-    (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error)
-  );
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
 
   const handleClick = (date: string) => {
     const mDate = moment(date);
     const isoDate = mDate.format("YYYY-MM-DD");
     const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
-<<<<<<< HEAD
     const employeeId = selectedEmployeeId ?? userInfo?.employeeId;
-    const path = `${
-      EmployeeRoutes.CustomerActivities
-    }?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
-=======
-    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${userInfo?.employeeId}`;
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
+    const path = `${EmployeeRoutes.CustomerActivities
+      }?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
     console.log("ISO Date for URL:", isoDate);
     console.log("Persian Date for UI:", persianDisplayDate);
     onNavigate({
@@ -170,7 +132,6 @@ const Calendar = () => {
     });
   };
 
-<<<<<<< HEAD
   return (
     <CustomerActivitiesProvider>
       <Card
@@ -186,16 +147,6 @@ const Calendar = () => {
         }
         actions={<CalendarActions />}
       >
-=======
-  useEffect(() => {
-    getActivitiesDate();
-    getEmployeesList();
-  }, []);
-
-  return (
-    <CustomerActivitiesProvider>
-      <Card title="فعالیت ‌های من" className="size-full " filter={<EmployeeFilter />} actions={<CalendarActions />}>
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
         {isPending ? (
           <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
             <ICONS.Loader className="size-5 animate-spin" />
@@ -223,12 +174,8 @@ const Calendar = () => {
               eventClick={(e) => {
                 const selectedDate = e.event._instance?.range.start;
                 if (!selectedDate) return;
-<<<<<<< HEAD
                 const normalizedDate =
                   moment(selectedDate).format("YYYY-MM-DD");
-=======
-                const normalizedDate = moment(selectedDate).format("YYYY-MM-DD");
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
                 handleClick(normalizedDate);
               }}
               dateClick={(e) => {
