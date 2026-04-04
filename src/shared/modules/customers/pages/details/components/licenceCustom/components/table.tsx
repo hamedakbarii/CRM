@@ -10,25 +10,17 @@ import { LicenseModulesModal } from "./moudulesModal"; // ایمپورت مود�
 
 export const Table = () => {
   const {
-    states: {
-      isLoading,
-      selectedLicense,
-      pageNumber,
-      pageSize,
-      licensesList
-    },
-    actions: {
-      setPageNumber,
-      setPageSize,
-      setSelectedLicense
-    },
+    states: { isLoading, selectedLicense, pageNumber, pageSize, licensesList },
+    actions: { setPageNumber, setPageSize, setSelectedLicense },
     handlers: { getLicensesList },
   } = useCustomerLicenceCtx();
 
   // استیت برای باز و بسته کردن مودال
   const [isModalOpen, setIsModalOpen] = useState(false);
   // استیت برای نگهداری لایسنس انتخاب شده برای نمایش در مودال
-  const [modalLicense, setModalLicense] = useState<IGetLicensesResponse["list"][number] | null>(null);
+  const [modalLicense, setModalLicense] = useState<
+    IGetLicensesResponse["list"][number] | null
+  >(null);
 
   useEffect(() => {
     getLicensesList({});
@@ -71,8 +63,8 @@ export const Table = () => {
       key: "licenseKey",
       dataIndex: "licenseKey",
       title: "کلید لایسنس",
-      width: 200,
-      render: (v) => <PopoverCol title={v} maxLengthValue={20} />
+      width: 250,
+      render: (v) => <PopoverCol title={v} maxLengthValue={60} />,
     },
     {
       key: "expirationDate",
@@ -101,9 +93,7 @@ export const Table = () => {
       title: "تعداد ماژول‌ها",
       width: 100,
       render: (modules) => (
-        <div className="text-center">
-          {modules?.length ?? 0}
-        </div>
+        <div className="text-center">{modules?.length ?? 0}</div>
       ),
     },
   ];
@@ -126,7 +116,7 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
-      
+
       {/* اضافه کردن کامپوننت مودال */}
       <LicenseModulesModal
         open={isModalOpen}

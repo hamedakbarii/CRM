@@ -5,7 +5,7 @@ import { IPagination } from "@/shared/constants/types";
 
 interface IGetCustomerActivitiesParams {
   CustomerId?: number;
-  Employee?: number;
+  EmployeeId?: number;
   Type?: ActivityType;
   Status?: ActivityStatus;
   CompletionTime?: string;

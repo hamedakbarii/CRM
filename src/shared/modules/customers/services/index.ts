@@ -10,6 +10,7 @@ import { IEditCustomerBody } from "./models/editCustomer";
 import { IGetCustomerResponse } from "./models/getCustomer";
 import { ISendSmsToCustomersBody } from "./models/sendSmsToCustomers";
 import { IGetLicensesResponse } from "./models/getCustomerLicence";
+import { IGetProductModules } from "./models/productModule";
 
 const getCustomers = async (
   params: IGetCustomersParams,
@@ -75,15 +76,24 @@ const sendSmsToCustomers = async (
   return res.data;
 };
 const getLicenses = async (
-  id : number,
+  id: number,
   config?: AxiosRequestConfig<any>
 ) => {
   const res = await http.get<IResBase<IGetLicensesResponse>>(
-    `V1/Customer/${id}/License`, 
+    `V1/Customer/${id}/License`,
     { ...config }
   );
   return res.data;
 };
+// const getCustomerInvoces = async( id : number , config?:AxiosRequestConfig<any>){
+//   const res = await http.get<IResBase<>>(`V1/Invoice/${id}`)
+//   return res.data
+// }
+
+const getProductModules = async (config: AxiosRequestConfig) => {
+  const res = await http.get<IResBase<IGetProductModules>>("V1/ProductModules/SelectList", { ...config })
+  return res.data
+}
 export {
   getCustomers,
   getCustomer,
@@ -91,5 +101,7 @@ export {
   editCustomer,
   toggleCustomer,
   sendSmsToCustomers,
-  getLicenses
+  getLicenses,
+  getProductModules
+  // getCustomerInvoces
 };
