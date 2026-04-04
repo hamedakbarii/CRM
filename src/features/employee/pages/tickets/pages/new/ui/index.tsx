@@ -25,7 +25,7 @@ import fileHelper from "@/shared/lib/helper/fileHelper";
 type IForm = z.infer<typeof AddTicketSchema>;
 
 export default function AddTicketForm() {
-    const { userInfo } = useAppSelector((s) => s.user);
+    // const { userInfo } = useAppSelector((s) => s.user);
     const {
         handlers: { getTicketsList },
     } = useTicketsCtx();
@@ -141,14 +141,7 @@ export default function AddTicketForm() {
         onChange(newFiles.length > 0 ? newFiles : null);
     };
 
-    // useEffect(() => {
-    //     loadSupportContractOptions({
-    //         PageNumber: 1,
-    //         PageSize: 10,
-    //         searchedValue: "",
-    //     });
-    //     console.log('supportContractOptions ==>', supportContractOptions);
-    // }, [supportContractOptions])
+
 
     return (
         <div className="p-4">
