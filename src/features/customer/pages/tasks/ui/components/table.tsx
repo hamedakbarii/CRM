@@ -67,6 +67,7 @@ export const Table = () => {
     setCustomerId(cid);
     if (cid) {
       // این آیتم باعث می‌شود CustomerIds در getTasksList شامل شود
+      // eslint-disable-next-line react-hooks/immutability
       setCustomers([{ label: "", value: cid }]);
     }
   }, [userInfo]);

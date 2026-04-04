@@ -23,6 +23,7 @@ interface IGetCustomersParams {
   DepartmentType?: DepartmentTypes[];
   PageNumber?: number;
   PageSize?: number;
+  CustomerId? : number; 
 }
 
 interface IGetCustomersResponse {

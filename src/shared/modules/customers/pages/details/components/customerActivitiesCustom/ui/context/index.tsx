@@ -82,7 +82,7 @@ const CustomerActivitiesProvider = ({
       const { data } = await getCustomerActivities(
         {
           CustomerId,
-          Employee: employee?.id,
+          EmployeeId: employee?.id,
           Type,
           Status,
           PageNumber: !reset ? pageNumber : 1,
