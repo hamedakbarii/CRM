@@ -18,11 +18,7 @@ interface CardProps {
   className?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
-<<<<<<< HEAD
-  filter?: React.ReactNode;
-=======
-  filter ? : React.ReactNode
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
+  filter?: React.ReactNode
 }
 
 export const Card = ({
@@ -31,11 +27,7 @@ export const Card = ({
   className,
   actions,
   children,
-<<<<<<< HEAD
-  filter,
-=======
   filter
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
 }: CardProps) => {
   const [expanded, setExpanded] = useState(true);
   const [isFullScreen, setIsFullScreen] = useState(false);
@@ -47,7 +39,7 @@ export const Card = ({
         className={cn(
           "!shadow-sm !border-none",
           isFullScreen &&
-            "!fixed !inset-0 !size-full !h-full !bg-white !z-[9999] !m-0"
+          "!fixed !inset-0 !size-full !h-full !bg-white !z-[9999] !m-0"
         )}
         onChange={(_, expanded) => {
           if (isFullScreen) return;
@@ -97,20 +89,12 @@ export const Card = ({
   return (
     <div className={cn("border border-gray-200 rounded-sm", className)}>
       <div className="flex justify-between items-center gap-2 pl-4">
-<<<<<<< HEAD
-        <div className="flex gap-2">
-          <h1 className="p-3">{title}</h1>
-          {filter}
-        </div>
-
-=======
         <h1 className="p-3">{title}</h1>
         {filter}
->>>>>>> c64fab34f290ac156974281337bd6dd4fd5cd712
         {actions}
-      </div>
+      </div >
       <hr className="text-gray-300" />
       <div className="p-2 h-5/6">{children}</div>
-    </div>
+    </div >
   );
 };
