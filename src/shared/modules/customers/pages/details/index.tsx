@@ -177,7 +177,13 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
         className="h-[600px]"
       />
-      <Stack className="!flex-col lg:!flex-row gap-3">  
+      <Stack className="!flex-col lg:!flex-row gap-3"> 
+         <CustomerActivitiesCustom
+          title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Open]} مشتری`}
+          customerId={Number(customer.customerId)}
+          status={ActivityStatus.Open}
+          className="w-full lg:w-1/2 h-[450px]"
+        />  
          <CustomerActivitiesCustom
           title={`فعالیت‌های ${
             ActivityStatusLabel[ActivityStatus.Close]
@@ -186,17 +192,12 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
           status={ActivityStatus.Close}
           className="w-full lg:w-1/2 h-[450px]"
         />
-        <CustomerActivitiesCustom
-          title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Open]} مشتری`}
-          customerId={Number(customer.customerId)}
-          status={ActivityStatus.Open}
-          className="w-full lg:w-1/2 h-[450px]"
-        />
-       
-      
       </Stack>
-      <CustomerLicences title="لایسنس های مشتری" customerId={customer.customerId} />
-      <CustomerInvoices  title="فاکتور های مشتری" customerId={customer.customerId} />
+      <Stack className="flex !flex-col lg:!flex-row flex-row gap-3"> 
+        <CustomerLicences className="w-full lg:w-1/2 h-[450px]" title="لایسنس های مشتری" customerId={customer.customerId} />
+        <CustomerInvoices className="w-full lg:w-1/2 h-[450px]" title="فاکتور های مشتری" customerId={customer.customerId} />
+      </Stack>
+     
       <TasksCustom
         title="تسک‌ها"
         customer={{

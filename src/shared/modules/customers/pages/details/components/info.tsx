@@ -35,7 +35,7 @@ export const Info = ({ customer }: InfoProps) => {
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
 
   return (
-    <div className="relative flex flex-col md:flex-row justify-evenly gap-5 p-2.5 pb-16 text-[8px] lg:text-xl">
+    <div className="relative flex flex-col md:flex-row justify-evenly gap-5 p-2.5 pb-16 text-[14px] lg:text-[16px]">
       <div className="flex justify-center">
         {customer.logo ? (
           <div className="relative size-32 rounded-full overflow-hidden">
