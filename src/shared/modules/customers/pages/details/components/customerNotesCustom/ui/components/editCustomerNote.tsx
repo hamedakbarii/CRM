@@ -26,7 +26,7 @@ import {
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 
@@ -279,7 +279,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: any = {
+                      const result: IFile = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

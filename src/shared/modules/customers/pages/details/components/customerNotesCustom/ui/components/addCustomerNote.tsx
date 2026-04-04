@@ -261,7 +261,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: any = {
+                      const result: IFile = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

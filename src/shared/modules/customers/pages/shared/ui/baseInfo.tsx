@@ -39,7 +39,7 @@ import {
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ILoadMoreParams } from "@/shared/constants/types";
+import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 
 interface BaseInfoProps {
@@ -526,7 +526,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                       .replace("data:image/png;base64,", "")
                       .replace("data:application/pdf;base64,", "");
 
-                    const result: any = {
+                    const result: IFile = {
                       name: acceptedFile.name,
                       type: acceptedFile.type,
                       base64,

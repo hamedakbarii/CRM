@@ -55,14 +55,20 @@ export type IPagination = {
 };
 
 export interface ICustomFile {
+  name: string;
   id: number;
   fileName: string;
-  name: string;
   type: string;
   file: string;
-  // preview: string;
   base64: string;
   readonly path: string;
+}
+
+export interface IFile {
+  name: string,
+  type: string,
+  base64: string,
+  path: string,
 }
 
 export type ILoadMoreParams = {
