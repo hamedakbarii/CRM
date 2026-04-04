@@ -7,6 +7,7 @@ import { TabProvider } from "@/app/providers/tabProvider";
 const CustomerLayout = lazy(() => import("@/features/customer/layout"));
 const CustomerHomePage = lazy(() => import("@/features/customer/pages/home"));
 const TicketsPage = lazy(() => import("@/features/customer/pages/tickets/ui"));
+const TasksPage = lazy(() => import("@/features/customer/pages/tasks/ui"));
 
 import { CustomerRoutes } from "./types";
 
@@ -37,6 +38,14 @@ const customerRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <TicketsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: CustomerRoutes.Tasks,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <TasksPage />
           </Suspense>
         ),
       },

@@ -93,8 +93,8 @@ interface ApiResponse {
       totalPages: number;
     };
     extraData: {
-      unSeenCount: number
-    }
+      unSeenCount: number;
+    };
   };
 }
 
@@ -259,8 +259,7 @@ function EmployeeLayout() {
   const [totalCount, setTotalCount] = useState<number>(1);
   const [unSeenCount, setUnSeenCount] = useState<number>(1);
 
-
-  const [notifId, setNotifId] = useState<number>()
+  const [notifId, setNotifId] = useState<number>();
   const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const {
     handlers: { getCustomerActivityById },
@@ -271,12 +270,11 @@ function EmployeeLayout() {
     setIsEditModalOpen(true);
     try {
       const notificationDetails = await getUserNotificationById(notif.id);
-      console.log('Notification details:', notificationDetails);
+      console.log("Notification details:", notificationDetails);
     } catch (error) {
-      console.error('Error fetching notification:', error);
+      console.error("Error fetching notification:", error);
     }
-  }
-
+  };
 
   // set userId
   useEffect(() => {
@@ -285,14 +283,13 @@ function EmployeeLayout() {
     });
   }, []);
 
-  const BASE_URL =
-    import.meta.env.VITE_REACT_APP_API_BASE_URL;
+  const BASE_URL_API = import.meta.env.VITE_REACT_APP_API_BASE_URL;
 
   const loadNotifications = useCallback(
     async (page: number): Promise<void> => {
       try {
         const response = await fetch(
-          `${BASE_URL}V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`
+          `${BASE_URL_API}V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`
         );
 
         if (!response.ok) {
@@ -307,7 +304,7 @@ function EmployeeLayout() {
         setTotalPages(result.data?.pagination.totalPages);
         setPageSize(result.data.pagination.pageSize);
         setTotalCount(result.data.pagination.totalCount);
-        setUnSeenCount(result.data.extraData.unSeenCount)
+        setUnSeenCount(result.data.extraData.unSeenCount);
       } catch (err: unknown) {
         const error = err as Error;
         console.log(`❌ خطا لود: ${error.message}`);
@@ -315,6 +312,8 @@ function EmployeeLayout() {
     },
     [userId, pageSize, setNotifications]
   );
+
+  const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
   // connect to signalR
   const connect = useCallback(async (): Promise<void> => {
@@ -324,7 +323,7 @@ function EmployeeLayout() {
 
     try {
       const newConnection = new HubConnectionBuilder()
-        .withUrl("http://109.230.206.175:1013/userNotificationHub", {
+        .withUrl(`${BASE_URL}userNotificationHub`, {
           withCredentials: false,
         })
         .configureLogging(LogLevel.Information)
@@ -381,7 +380,7 @@ function EmployeeLayout() {
       if (notifId) {
         try {
           getCustomerActivityById(notifId);
-          setIsEditModalOpen(true)
+          setIsEditModalOpen(true);
         } catch (error) {
           console.error("خطا در دریافت اطلاعات فعالیت:", error);
         }
@@ -440,7 +439,7 @@ function EmployeeLayout() {
           >
             <div className="w-96 flex flex-col items-center justify-center gap-4 p-2">
               {/* Notifications */}
-              <div className="max-h-96 overflow-auto w-full" >
+              <div className="max-h-96 overflow-auto w-full">
                 {notifications.length === 0 ? (
                   <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                     {isConnected
@@ -532,8 +531,8 @@ function EmployeeLayout() {
                           alignItems={"center"}
                           spacing={1}
                           className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
-                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
                             } `}
                         >
                           <NavLink
@@ -674,14 +673,15 @@ function EmployeeLayout() {
         ))}
       </Box>
 
-      {isEditModalOpen && <EditCustomerActivity
-        onClose={() => {
-          setIsEditModalOpen(false)
-          setNotifId(undefined)
-        }}
-      />}
+      {isEditModalOpen && (
+        <EditCustomerActivity
+          onClose={() => {
+            setIsEditModalOpen(false);
+            setNotifId(undefined);
+          }}
+        />
+      )}
     </Box>
-
   );
 }
 

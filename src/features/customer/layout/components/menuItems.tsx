@@ -6,20 +6,6 @@ import {
 } from "@/app/routes/privateRoutes/customer/types";
 
 const menuItems: IBasicMenu[] = [
-  // {
-  //   id: 1,
-  //   title: "درخواست",
-  //   icon: <ICONS.Edit />,
-  //   show: true,
-  //   submenu: [
-  //     {
-  //       id: 1,
-  //       subTitle: CustomerRoutesLabel[CustomerRoutes.Tickets],
-  //       path: CustomerRoutes.Tickets,
-  //       show: true,
-  //     },
-  //   ],
-  // },
   {
     id: 1,
     title: CustomerRoutesLabel[CustomerRoutes.Tickets],

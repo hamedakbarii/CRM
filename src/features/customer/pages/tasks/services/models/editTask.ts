@@ -1,0 +1,5 @@
+import { ICreateTaskBody } from "./createTask";
+
+export interface IEditTaskBody extends ICreateTaskBody {
+  id: number;
+}
