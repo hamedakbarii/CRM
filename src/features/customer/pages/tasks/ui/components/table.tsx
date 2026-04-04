@@ -60,11 +60,11 @@ const priorityOptions = Object.entries(Priority)
 export const Table = () => {
 
   const { userInfo } = useAppSelector((state) => state.user);
-  const [customerId, setCustomerId] = useState<number | null>()
+  // const [customerId, setCustomerId] = useState<number | null>()
 
   useEffect(() => {
-    console.log('customer Id ==>', userInfo?.customerId);
-    setCustomerId(userInfo?.customerId)
+    // console.log('customer Id ==>', userInfo?.customerId);
+    // setCustomerId(userInfo?.customerId)
   }, [userInfo])
 
   const storedParams = localStorageUtils.getItem(

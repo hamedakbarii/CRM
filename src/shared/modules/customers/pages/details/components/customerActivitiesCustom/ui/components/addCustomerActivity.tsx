@@ -456,253 +456,253 @@ export const AddCustomerActivity = ({
       contentClassName=""
       maxWidth="md"
     >
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px] sm:min-h-[400px] "
-      >
-       
+       <form
+           onSubmit={handleSubmit(onSubmit)}
+           className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px] sm:min-h-[400px] "
+         >
+          
+              <div className="col-span-2 sm:col-span-1">
+                 <FormField
+                   control={control}
+                   name="title"
+                   errors={errors}
+                   renderField={(field) => (
+                     <TextFieldUI
+                       {...field}
+                       disabled={isPending}
+                       label="عنوان"
+                       required
+                     />
+                   )}
+                 />
+               </div>
+   
+         <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="activityType"
+               errors={errors}
+               renderField={(field) => (
+                 <AutocompleteUI
+                   {...field}
+                   disabled={isPending}
+                   label="نوع فعالیت"
+                   selectOption={activityTypeOptions}
+                   value={
+                     activityTypeOptions.find((o) => o.value === field.value) ||
+                     null
+                   }
+                   onChange={(o) => field.onChange(o ? o.value : null)}
+                   required
+                 />
+               )}
+             />
+           </div>
+          
+   
+           
+   
            <div className="col-span-2 sm:col-span-1">
-              <FormField
-                control={control}
-                name="title"
-                errors={errors}
-                renderField={(field) => (
-                  <TextFieldUI
-                    {...field}
-                    disabled={isPending}
-                    label="عنوان"
-                    required
-                  />
-                )}
-              />
-            </div>
-
-      <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="activityType"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="نوع فعالیت"
-                selectOption={activityTypeOptions}
-                value={
-                  activityTypeOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-                required
-              />
-            )}
-          />
-        </div>
-       
-
-        
-
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="completionTime"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ انجام"
-                mode="single"
-                minimummDate={today}
-                required
-              />
-            )}
-          />
-        </div>
- <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="employeeOrGroup"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="کارمند یا گروه"
-                selectOption={employeeOrGroupOptions}
-                onLoadMore={loadEmployeeOrGroupOptions}
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="completionHour"
-            errors={errors}
-            renderField={(field) => (
-              <Select
-                {...field}
-                disabled={isPending}
-                fullWidth
-                size="small"
-                required
-                displayEmpty
-                renderValue={(value) =>
-                  value
-                    ? timeOptions.find((t) => t.value === value)?.label
-                    : "انتخاب ساعت"
-                }
-              >
-                {timeOptions.map((o) => (
-                  <MenuItem key={o.label} value={o.value}>
-                    <div className="flex items-center gap-2">
-                      <p>{o.label}</p>
-                    </div>
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="reminderDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                fullWidth
-                disabled={isPending}
-                label="تاریخ یادآوری"
-                mode="single"
-                minimummDate={today}
-              />
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="reminderHour"
-            errors={errors}
-            renderField={(field) => (
-              <Select
-                {...field}
-                disabled={isPending}
-                fullWidth
-                size="small"
-                displayEmpty
-                renderValue={(value) =>
-                  value
-                    ? timeOptions.find((t) => t.value === value)?.label
-                    : "انتخاب ساعت"
-                }
-              >
-                <MenuItem value="" disabled>
-                  <span className="text-gray-400">انتخاب ساعت یادآوری</span>
-                </MenuItem>
-                {timeOptions.map((o) => (
-                  <MenuItem key={o.label} value={o.value}>
-                    <div className="flex items-center gap-2">
-                      <p>{o.label}</p>
-                    </div>
-                  </MenuItem>
-                ))}
-              </Select>
-            )}
-          />
-        </div>
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="priorityLevel"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="سطح اولویت"
-                selectOption={activityPriorityLevelOptions}
-                value={
-                  activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
-                  ) || null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="customer"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                value={field.value ?? null}
-                label="انتخاب مشتری"
-                selectOption={customerOptions}
-                onLoadMore={loadCustomersOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="supportContract"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                value={field.value ?? null}
-                label="قرارداد پشتیبانی"
-                selectOption={supportContractOptions}
-
-              />
-            )}
-          />
-        </div>
-        
-
-        <div className="col-span-2">
-          <FormField
-            control={control}
-            name="description"
-            errors={errors}
-            renderField={(field) => (
-              <TextAreaUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="متن"
-                multiline
-                minRows={3}
-                maxContextLength={MAX_CONTENT_LENGTH}
-              />
-            )}
-          />
-        </div>
-        <div className="col-span-2">
-          <SubmitButtons
-            loading={isPending}
-            disabled={isPending}
-            cancelLabel="لغو"
-            onCancel={handleClose}
-          />
-        </div>
-      </form>
+             <FormField
+               control={control}
+               name="completionTime"
+               errors={errors}
+               renderField={(field) => (
+                 <DatePickerUI
+                   {...field}
+                   fullWidth
+                   disabled={isPending}
+                   label="تاریخ انجام"
+                   mode="single"
+                   minimummDate={today}
+                   required
+                 />
+               )}
+             />
+           </div>
+    <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="employeeOrGroup"
+               errors={errors}
+               renderField={(field) => (
+                 <AutocompleteUI
+                   {...field}
+                   disabled={isPending}
+                   label="کارمند یا گروه"
+                   selectOption={employeeOrGroupOptions}
+                   onLoadMore={loadEmployeeOrGroupOptions}
+                   required
+                 />
+               )}
+             />
+           </div>
+           <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="completionHour"
+               errors={errors}
+               renderField={(field) => (
+                 <Select
+                   {...field}
+                   disabled={isPending}
+                   fullWidth
+                   size="small"
+                   required
+                   displayEmpty
+                   renderValue={(value) =>
+                     value
+                       ? timeOptions.find((t) => t.value === value)?.label
+                       : "انتخاب ساعت"
+                   }
+                 >
+                   {timeOptions.map((o) => (
+                     <MenuItem key={o.label} value={o.value}>
+                       <div className="flex items-center gap-2">
+                         <p>{o.label}</p>
+                       </div>
+                     </MenuItem>
+                   ))}
+                 </Select>
+               )}
+             />
+           </div>
+   
+           <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="reminderDate"
+               errors={errors}
+               renderField={(field) => (
+                 <DatePickerUI
+                   {...field}
+                   fullWidth
+                   disabled={isPending}
+                   label="تاریخ یادآوری"
+                   mode="single"
+                   minimummDate={today}
+                 />
+               )}
+             />
+           </div>
+   
+           <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="reminderHour"
+               errors={errors}
+               renderField={(field) => (
+                 <Select
+                   {...field}
+                   disabled={isPending}
+                   fullWidth
+                   size="small"
+                   displayEmpty
+                   renderValue={(value) =>
+                     value
+                       ? timeOptions.find((t) => t.value === value)?.label
+                       : "انتخاب ساعت"
+                   }
+                 >
+                   <MenuItem value="" disabled>
+                     <span className="text-gray-400">انتخاب ساعت یادآوری</span>
+                   </MenuItem>
+                   {timeOptions.map((o) => (
+                     <MenuItem key={o.label} value={o.value}>
+                       <div className="flex items-center gap-2">
+                         <p>{o.label}</p>
+                       </div>
+                     </MenuItem>
+                   ))}
+                 </Select>
+               )}
+             />
+           </div>
+           <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="priorityLevel"
+               errors={errors}
+               renderField={(field) => (
+                 <AutocompleteUI
+                   {...field}
+                   disabled={isPending}
+                   label="سطح اولویت"
+                   selectOption={activityPriorityLevelOptions}
+                   value={
+                     activityPriorityLevelOptions.find(
+                       (o) => o.value === field.value
+                     ) || null
+                   }
+                   onChange={(o) => field.onChange(o ? o.value : null)}
+                   required
+                 />
+               )}
+             />
+           </div>
+           <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="customer"
+               errors={errors}
+               renderField={(field) => (
+                 <AutocompleteUI
+                   {...field}
+                   disabled={isPending}
+                   value={field.value ?? null}
+                   label="انتخاب مشتری"
+                   selectOption={customerOptions}
+                   onLoadMore={loadCustomersOptions}
+                 />
+               )}
+             />
+           </div>
+           <div className="col-span-2 sm:col-span-1">
+             <FormField
+               control={control}
+               name="supportContract"
+               errors={errors}
+               renderField={(field) => (
+                 <AutocompleteUI
+                   {...field}
+                   disabled={isPending}
+                   value={field.value ?? null}
+                   label="قرارداد پشتیبانی"
+                   selectOption={supportContractOptions}
+                   // onLoadMore={loadSupportContractOptions}
+                 />
+               )}
+             />
+           </div>
+           
+   
+           <div className="col-span-2">
+             <FormField
+               control={control}
+               name="description"
+               errors={errors}
+               renderField={(field) => (
+                 <TextAreaUI
+                   {...field}
+                   disabled={isPending}
+                   fullWidth
+                   label="متن"
+                   multiline
+                   minRows={3}
+                   maxContextLength={MAX_CONTENT_LENGTH}
+                 />
+               )}
+             />
+           </div>
+           <div className="col-span-2">
+             <SubmitButtons
+               loading={isPending}
+               disabled={isPending}
+               cancelLabel="لغو"
+               onCancel={handleClose}
+             />
+           </div>
+         </form>
     </DialogUI>
   );
 };

@@ -34,6 +34,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import CustomerLicences from "./components/licenceCustom/index"
+import CustomerInvoices from "./components/customerInvioces";
 interface CustomerDetailsProps {
   customer: IGetCustomerResponse;
 }
@@ -193,6 +194,7 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
         />
       </Stack>
       <CustomerLicences title="لایسنس های مشتری" customerId={customer.customerId} />
+      <CustomerInvoices  title="فاکتور های مشتری" customerId={customer.customerId} />
       <TasksCustom
         title="تسک‌ها"
         customer={{
