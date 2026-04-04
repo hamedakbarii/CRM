@@ -11,6 +11,7 @@ interface IGetCustomerActivitiesParams {
   CompletionTime?: string;
   PageNumber?: number;
   PageSize?: number;
+  StatusActivity? : ActivityStatus
 }
 
 interface IGetCustomerActivitiesResponse {
