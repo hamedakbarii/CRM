@@ -1,63 +1,60 @@
-import { Dispatch, SetStateAction } from "react";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ActivityType } from "@/shared/constants/enums/activityType";
 import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivity";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 export interface ICtxValue {
-  states: IStates;
-  actions: IActions;
-  handlers: IHandlers;
-}
-
-interface IStates {
-  isLoading: boolean;
-  customerActivitiesList: IGetCustomerActivitiesResponse | null;
-  customerActivity: IGetCustomerActivityResponse | null;
-  selectedCustomerActivity:
-    | IGetCustomerActivitiesResponse["list"][number]
-    | null;
-  employee?: {
-    id: number;
-    name: string;
-  };
-  customerId?: number;
-  type?: ActivityType;
-  status?: ActivityStatus;
-  pageNumber: number;
-  pageSize: number;
-  customer: IAutoCompleteUIOptions<string, number, never, string | null> | null;
-  actions: {
-    add: boolean;
-    edit: boolean;
-  };
-}
-interface IActions {
-  setSelectedCustomerActivity: Dispatch<
-    SetStateAction<IGetCustomerActivitiesResponse["list"][number] | null>
-  >;
-  setActions: Dispatch<
-    SetStateAction<{
+  states: {
+    isLoading: boolean;
+    customerActivitiesList: IGetCustomerActivitiesResponse | null;
+    customerActivity: IGetCustomerActivityResponse | null;
+    employee?: {
+      id: number;
+      name: string;
+    };
+    customerId?: number;
+    type?: ActivityType;
+    status?: ActivityStatus;
+    selectedCustomerActivity: IGetCustomerActivitiesResponse["list"][number] | null;
+    pageNumber: number;
+    pageSize: number;
+    customer: IAutoCompleteUIOptions<string, number, never, string | null> | null;
+    actions: {
       add: boolean;
       edit: boolean;
-    }>
-  >;
-  setCustomerActivity: Dispatch<
-    SetStateAction<IGetCustomerActivityResponse | null>
-  >;
-  setPageNumber: Dispatch<SetStateAction<number>>;
-  setPageSize: Dispatch<SetStateAction<number>>;
-  setCustomer: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<
-      string,
-      number,
-      never,
-      string | null
-    > | null>
-  >;
-}
-interface IHandlers {
-  getCustomerActivitiesList: (values: { reset?: boolean }) => void;
-  getCustomerActivityById: (id: number) => void;
+    };
+  };
+  actions: {
+    setSelectedCustomerActivity: React.Dispatch<
+      React.SetStateAction<IGetCustomerActivitiesResponse["list"][number] | null>
+    >;
+    setCustomerActivity: React.Dispatch<
+      React.SetStateAction<IGetCustomerActivityResponse | null>
+    >;
+    setPageNumber: React.Dispatch<React.SetStateAction<number>>;
+    setPageSize: React.Dispatch<React.SetStateAction<number>>;
+    setCustomer: React.Dispatch<
+      React.SetStateAction<
+        IAutoCompleteUIOptions<string, number, never, string | null> | null
+      >
+    >;
+    setActions: React.Dispatch<
+      React.SetStateAction<{
+        add: boolean;
+        edit: boolean;
+      }>
+    >;
+  };
+  handlers: {
+    getCustomerActivitiesList: (
+      values: { reset?: boolean },
+      options?: { signal?: AbortSignal }
+    ) => void;
+    getCustomerActivityById: (
+      id: number,
+      options?: { signal?: AbortSignal }
+    ) => void;
+  };
+  onActivityChange?: () => void;
 }

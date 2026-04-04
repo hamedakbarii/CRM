@@ -1,10 +1,8 @@
 import { cn } from "@/shared/lib";
-
 import { useCustomerActivitiesCtx } from "./context/hooks";
 import { CustomerActivitiesProvider } from "./context";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
@@ -18,6 +16,7 @@ interface CustomerActivitiesCustomProps {
   status?: ActivityStatus;
   title: string;
   className?: string;
+  onActivityChange?: () => void;
 }
 
 const CustomerActivitiesCustom = ({
@@ -27,6 +26,7 @@ const CustomerActivitiesCustom = ({
   status,
   title,
   className,
+  onActivityChange,
 }: CustomerActivitiesCustomProps) => {
   return (
     <CustomerActivitiesProvider
@@ -34,6 +34,7 @@ const CustomerActivitiesCustom = ({
       employee={employee}
       type={type}
       status={status}
+      onActivityChange={onActivityChange}
     >
       <div className={cn("border border-gray-200 rounded-sm", className)}>
         <div className="flex justify-between items-center pl-4">
@@ -62,7 +63,7 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
   if (status === ActivityStatus.Close)
     return (
       <p className="text-xs sm:md">
-       نشده تعداد فعالیت انجام : {customerActivitiesList.extraData.closeCount}
+        نشده تعداد فعالیت انجام : {customerActivitiesList.extraData.closeCount}
       </p>
     );
 

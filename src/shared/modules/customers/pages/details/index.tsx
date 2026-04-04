@@ -1,24 +1,19 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Stack } from "@mui/material";
-
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { getCustomer } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-
 import Container from "@/shared/modules/container";
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import { cn } from "@/shared/lib";
-
 import CustomerActivitiesCustom from "./components/customerActivitiesCustom/ui";
 import CustomerContactsCustom from "./components/customerContactsCustom/ui";
 import CustomerNotesCustom from "./components/customerNotesCustom/ui";
 import SupportContractsCustom from "./components/supportContractsCustom/ui";
-
 import { Card } from "@/shared/ui/card";
 import { Info } from "./components/info";
 import { SoftwareStatusStage } from "./components/softwareStatusStage";
-
 import { IGetCustomerResponse } from "../../services/models/getCustomer";
 import {
   AdminRoutes,
@@ -33,15 +28,13 @@ import TasksCustom from "./components/tasksCustom/ui";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import CustomerLicences from "./components/licenceCustom/index"
+import CustomerLicences from "./components/licenceCustom/index";
 import CustomerInvoices from "./components/customerInvioces";
-interface CustomerDetailsProps {
-  customer: IGetCustomerResponse;
-}
 
 const CustomerDetailsPage = () => {
   const { customerId } = useParams<{ customerId: string }>();
   const [customer, setCustomer] = useState<IGetCustomerResponse | null>(null);
+  const [refreshKey, setRefreshKey] = useState(0);
 
   const {
     isPending: isLoading,
@@ -51,7 +44,6 @@ const CustomerDetailsPage = () => {
     async (id: number, { signal }) => {
       const { data } = await getCustomer(id, { signal });
       if (!data) return null;
-
       return data;
     },
     (data) => {
@@ -59,6 +51,10 @@ const CustomerDetailsPage = () => {
     },
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
   );
+
+  const handleActivityChange = () => {
+    setRefreshKey((prev) => prev + 1);
+  };
 
   useEffect(() => {
     if (customerId) {
@@ -91,7 +87,13 @@ const CustomerDetailsPage = () => {
             در حال دریافت اطلاعات تسک...
           </div>
         )}
-        {customer && <CustomerDetails customer={customer} />}
+        {customer && (
+          <CustomerDetails
+            customer={customer}
+            refreshKey={refreshKey}
+            onActivityChange={handleActivityChange}
+          />
+        )}
         {isError && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.ServerCrash className="size-5 text-rose-600" />
@@ -103,7 +105,17 @@ const CustomerDetailsPage = () => {
   );
 };
 
-const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
+interface CustomerDetailsProps {
+  customer: IGetCustomerResponse;
+  refreshKey: number;
+  onActivityChange: () => void;
+}
+
+const CustomerDetails = ({
+  customer,
+  refreshKey,
+  onActivityChange,
+}: CustomerDetailsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
@@ -156,7 +168,6 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
           title="مخاطبین"
           className="w-full lg:w-1/2"
         />
-
         <SupportContractsCustom
           title="قرارداد پشتیبانی"
           className="w-full lg:w-1/2"
@@ -177,27 +188,39 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
         className="h-[600px]"
       />
-      <Stack className="!flex-col lg:!flex-row gap-3"> 
-         <CustomerActivitiesCustom
+      <Stack className="!flex-col lg:!flex-row gap-3">
+        <CustomerActivitiesCustom
+          key={`open-${refreshKey}`}
           title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Open]} مشتری`}
           customerId={Number(customer.customerId)}
           status={ActivityStatus.Open}
           className="w-full lg:w-1/2 h-[450px]"
-        />  
-         <CustomerActivitiesCustom
+          onActivityChange={onActivityChange}
+        />
+        <CustomerActivitiesCustom
+          key={`close-${refreshKey}`}
           title={`فعالیت‌های ${
             ActivityStatusLabel[ActivityStatus.Close]
           } مشتری`}
           customerId={Number(customer.customerId)}
           status={ActivityStatus.Close}
           className="w-full lg:w-1/2 h-[450px]"
+          onActivityChange={onActivityChange}
         />
       </Stack>
-      <Stack className="flex !flex-col lg:!flex-row flex-row gap-3"> 
-        <CustomerLicences className="w-full lg:w-1/2 h-[450px]" title="لایسنس های مشتری" customerId={customer.customerId} />
-        <CustomerInvoices className="w-full lg:w-1/2 h-[450px]" title="فاکتور های مشتری" customerId={customer.customerId} />
+      <Stack className="flex !flex-col lg:!flex-row flex-row gap-3">
+        <CustomerLicences
+          className="w-full lg:w-1/2 h-[450px]"
+          title="لایسنس های مشتری"
+          customerId={customer.customerId}
+        />
+        <CustomerInvoices
+          className="w-full lg:w-1/2 h-[450px]"
+          title="فاکتور های مشتری"
+          customerId={customer.customerId}
+        />
       </Stack>
-     
+
       <TasksCustom
         title="تسک‌ها"
         customer={{
