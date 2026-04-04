@@ -24,10 +24,6 @@ import fileHelper from "@/shared/lib/helper/fileHelper";
 
 type IForm = z.infer<typeof AddTicketSchema>;
 
-// interface AddTicketFormProps {
-//     handleClose: () => void;
-// }
-
 export default function AddTicketForm() {
     const { userInfo } = useAppSelector((s) => s.user);
     const {
@@ -103,7 +99,6 @@ export default function AddTicketForm() {
         (message) => {
             if (message) toast.success(message);
             getTicketsList({});
-            // handleClose();
         },
         (error) => console.error("ERROR_IN_ADDING_TICKET_FORM", error)
     );
@@ -222,11 +217,6 @@ export default function AddTicketForm() {
                 {/* Files Section */}
                 <div className="space-y-1 flex gap-2 items-center">
                     <p className="font-semibold text-gray-700">پیوست:</p>
-                    {/* {field.value && field.value.length > 0 && (
-                        <span className="px-2.5 py-1 text-xs font-bold bg-indigo-100 text-indigo-700 rounded-full">
-                            {field.value.length} فایل انتخاب شده
-                        </span>
-                    )} */}
                     <FormField
                         control={control}
                         name="files"

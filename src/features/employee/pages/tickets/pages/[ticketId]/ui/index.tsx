@@ -101,6 +101,13 @@ export default function AnswerTicketPage() {
     }
   }, [ticketId]);
 
+  useEffect(() => {
+    console.log('--ticket:', ticket);
+  }, [ticket])
+  useEffect(() => {
+    console.log('--messages:', messages);
+  }, [messages])
+
   return (
     <TicketsProvider>
       <div className="w-full h-screen flex flex-col p-4 overflow-auto">
@@ -115,23 +122,31 @@ export default function AnswerTicketPage() {
             <img src="/images/noProfile.png" alt={ticket?.customerName} />
             <p>{ticket?.customerName}</p>
           </div>
-          <div className="flex gap-2">
-            <span>تاریخ ایجاد:</span>
-            <p className="text-gray-600">
-              {ticket?.createdAt
-                ? ToShamsiDate(ticket.createdAt)
-                : "اطلاعات موجود نیست"}
-            </p>
+
+          <div className="flex gap-6">
+            <div className="flex gap-2">
+              <span>تاریخ ایجاد:</span>
+              <p className="text-gray-600">
+                {ticket?.createdAt
+                  ? ToShamsiDate(ticket.createdAt)
+                  : "اطلاعات موجود نیست"}
+              </p>
+            </div>
+            <div className="flex gap-2">
+              <span>تاریخ آخرین تغییر:</span>
+              <p className="text-gray-600">
+                {ticket?.lastResponseDate
+                  ? ToShamsiDate(ticket.lastResponseDate)
+                  : "اطلاعات موجود نیست"}
+              </p>
+            </div>
           </div>
-          <div className="flex gap-2">
-            <span>تاریخ آخرین تغییر:</span>
-            <p className="text-gray-600">
-              {ticket?.lastResponseDate
-                ? ToShamsiDate(ticket.lastResponseDate)
-                : "اطلاعات موجود نیست"}
-            </p>
+
+          <div className="flex items-center gap-2 p-2">
+            <span className="text-gray-500">موضوع:</span>
+            <div className="">{ticket?.description}</div>
           </div>
-          <div className="p-4">{ticket?.description}</div>
+
           <div
             className="cursor-pointer flex justify-end"
             onClick={() => setIsShowEditor(!isShowEditor)}
@@ -148,17 +163,24 @@ export default function AnswerTicketPage() {
               className={`p-3 rounded ${message.isFromSupport ? "bg-blue-100 ml-10" : "bg-gray-100 mr-10"
                 }`}
             >
-              {/* <p>{message.message}</p> */}
-              <PopoverCol
-                title={message.message}
-                maxLengthValue={100}
-                dangerouslySetInnerHTML={{
-                  __html: message.message,
-                }}
-              />
-              <span className="text-sm text-gray-500">
-                {ToShamsiDate(message.sentAt)}
-              </span>
+              <div className="flex items-center gap-2">
+                <img src="" alt="تصویر فرستنده" />
+                <span className="text-gray-500 text-sm">نام فرستنده</span>
+                <span className="text-sm text-gray-500">
+                  {ToShamsiDate(message.sentAt)}
+                </span>
+              </div>
+
+              <div className="p-2">
+                <PopoverCol
+                  title={message.message}
+                  maxLengthValue={100}
+                  dangerouslySetInnerHTML={{
+                    __html: message.message,
+                  }}
+                />
+              </div>
+
             </div>
           ))}
         </div>
