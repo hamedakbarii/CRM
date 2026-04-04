@@ -36,6 +36,9 @@ const Tickets = lazy(
 const AnswerTicketPage = lazy(
   () => import("@/features/employee/pages/tickets/pages/[ticketId]/ui")
 );
+const NewTicket = lazy(
+  () => import("@/features/employee/pages/tickets/pages/new/ui")
+);
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
@@ -151,6 +154,16 @@ const employeeRoutes: RouteObject[] = [
           <TicketsProvider>
             <Suspense fallback={loadingFallback}>
               <AnswerTicketPage />
+            </Suspense>
+          </TicketsProvider>
+        ),
+      },
+      {
+        path: EmployeeRoutes.NewTicket,
+        element: (
+          <TicketsProvider>
+            <Suspense fallback={loadingFallback}>
+              <NewTicket />
             </Suspense>
           </TicketsProvider>
         ),
