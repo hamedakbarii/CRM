@@ -1,12 +1,12 @@
 import { useState } from "react";
-import toast from "@/shared/ui/toast";
+// import toast from "@/shared/ui/toast";
 
-import { deleteTicket } from "../../services";
+// import { deleteTicket } from "../../services";
 import { cn } from "@/shared/lib";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
+// import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useTicketsCtx } from "../context/hooks";
 import { AddTicket } from "./addTicket";
@@ -25,23 +25,23 @@ export const Actions = () => {
     add: false,
     edit: false,
   });
-  const confirm = useConfirm();
+  // const confirm = useConfirm();
 
-  const handleRemove = async () => {
-    if (!selectedTicket) return;
+  // const handleRemove = async () => {
+  //   if (!selectedTicket) return;
 
-    await confirm({
-      description: "آیا از حذف این تیکت مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteTicket(selectedTicket.id);
-      if (!res) return;
+  //   await confirm({
+  //     description: "آیا از حذف این تیکت مطمئنید؟",
+  //   }).then(async () => {
+  //     const res = await deleteTicket(selectedTicket.id);
+  //     if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
-      getTicketsList({});
-      setSelectedTicket(null);
-    });
-  };
+  //     const { message } = res;
+  //     toast.success(message);
+  //     getTicketsList({});
+  //     setSelectedTicket(null);
+  //   });
+  // };
 
   const actionButtons = [
     {
@@ -70,19 +70,19 @@ export const Actions = () => {
       },
       disabled: !selectedTicket || isLoading,
     },
-    {
-      label: "حذف",
-      icon: (
-        <ICONS.Remove
-          className={cn(
-            "size-5",
-            selectedTicket && !isLoading && "text-rose-600 "
-          )}
-        />
-      ),
-      onClick: handleRemove,
-      disabled: !selectedTicket || isLoading,
-    },
+    // {
+    //   label: "حذف",
+    //   icon: (
+    //     <ICONS.Remove
+    //       className={cn(
+    //         "size-5",
+    //         selectedTicket && !isLoading && "text-rose-600 "
+    //       )}
+    //     />
+    //   ),
+    //   onClick: handleRemove,
+    //   disabled: !selectedTicket || isLoading,
+    // },
     {
       label: "بازنشانی",
       icon: (

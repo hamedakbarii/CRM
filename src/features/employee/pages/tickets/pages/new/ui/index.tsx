@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -25,7 +25,7 @@ import fileHelper from "@/shared/lib/helper/fileHelper";
 type IForm = z.infer<typeof AddTicketSchema>;
 
 export default function AddTicketForm() {
-    const { userInfo } = useAppSelector((s) => s.user);
+    // const { userInfo } = useAppSelector((s) => s.user);
     const {
         handlers: { getTicketsList },
     } = useTicketsCtx();
@@ -50,11 +50,11 @@ export default function AddTicketForm() {
         params: ILoadMoreParams,
         signal?: AbortSignal
     ) => {
-        if (!userInfo?.customerId) return;
+        // if (!userInfo?.customerId) return;
 
         const { data } = await getSupportContractSelectList(
             {
-                CustomerId: userInfo.customerId,
+                // CustomerId: userInfo.customerId,
                 Q: params.searchedValue,
                 PageNumber: params.PageNumber,
                 PageSize: params.PageSize,
@@ -141,6 +141,8 @@ export default function AddTicketForm() {
         onChange(newFiles.length > 0 ? newFiles : null);
     };
 
+
+
     return (
         <div className="p-4">
             <h2>تیکت جدید</h2>
@@ -198,7 +200,7 @@ export default function AddTicketForm() {
                                     fullWidth
                                     label="توضیحات"
                                     multiline
-                                    minRows={5}
+                                    minRows={10}
                                     value={field.value || ""}
                                     onChange={(value) => {
                                         if (value.length <= MAX_DESCRIPTION_LENGTH) {
