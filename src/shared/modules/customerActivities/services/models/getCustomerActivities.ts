@@ -7,10 +7,11 @@ interface IGetCustomerActivitiesParams {
   CustomerId?: number;
   EmployeeId?: number;
   Type?: ActivityType;
-  Status?: ActivityStatus;
+  ActivityStatus?: ActivityStatus;
   CompletionTime?: string;
   PageNumber?: number;
   PageSize?: number;
+  StatusActivity? : ActivityStatus
 }
 
 interface IGetCustomerActivitiesResponse {

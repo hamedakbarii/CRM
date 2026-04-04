@@ -524,15 +524,15 @@ const CreateTaskForm = () => {
           />
         </div>
       </div>
-      <div className="space-y-2 h-2/3">
+      <div className="space-y-2">
         <p className="font-semibold">توضیحات:</p>
-        <div className="space-y-2 w-full h-11/12">
+        <div className="space-y-2 w-full bg-action">
           <FormField
             control={control}
             name="description"
             errors={errors}
             renderField={(field) => (
-              <RichTextEditor {...field} disabled={isPending} />
+              <RichTextEditor  {...field} disabled={isPending}  />
             )}
           />
         </div>

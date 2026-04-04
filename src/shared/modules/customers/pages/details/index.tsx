@@ -177,8 +177,8 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
         className="h-[600px]"
       />
-      <Stack className="!flex-col lg:!flex-row gap-3">
-        <CustomerActivitiesCustom
+      <Stack className="!flex-col lg:!flex-row gap-3">  
+         <CustomerActivitiesCustom
           title={`فعالیت‌های ${
             ActivityStatusLabel[ActivityStatus.Close]
           } مشتری`}
@@ -192,6 +192,8 @@ const CustomerDetails = ({ customer }: CustomerDetailsProps) => {
           status={ActivityStatus.Open}
           className="w-full lg:w-1/2 h-[450px]"
         />
+       
+      
       </Stack>
       <CustomerLicences title="لایسنس های مشتری" customerId={customer.customerId} />
       <CustomerInvoices  title="فاکتور های مشتری" customerId={customer.customerId} />

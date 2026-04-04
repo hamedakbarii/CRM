@@ -10,8 +10,8 @@ enum ActivityStatus {
 }
 
 const ActivityStatusLabel = {
-  [ActivityStatus.Open]: "انجام شده",
-  [ActivityStatus.Close]: "انجام نشده",
+  [ActivityStatus.Open]: "انجام نشده",
+  [ActivityStatus.Close]: "انجام شده",
 };
 
 type IActivityStatusLabel =
