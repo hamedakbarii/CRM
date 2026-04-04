@@ -591,6 +591,23 @@ export const AddCustomerActivity = ({
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
+            name="employeeOrGroup"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                label="کارمند یا گروه"
+                selectOption={employeeOrGroupOptions}
+                onLoadMore={loadEmployeeOrGroupOptions}
+                required
+              />
+            )}
+          />
+        </div>
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
             name="completionTime"
             errors={errors}
             renderField={(field) => (
@@ -601,24 +618,6 @@ export const AddCustomerActivity = ({
                 label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
-                required
-              />
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="employeeOrGroup"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="کارمند یا گروه"
-                selectOption={employeeOrGroupOptions}
-                onLoadMore={loadEmployeeOrGroupOptions}
                 required
               />
             )}
@@ -703,29 +702,6 @@ export const AddCustomerActivity = ({
                   </MenuItem>
                 ))}
               </Select>
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="priorityLevel"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="سطح اولویت"
-                selectOption={activityPriorityLevelOptions}
-                value={
-                  activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
-                  ) || null
-                }
-                onChange={(o) => field.onChange(o ? o.value : null)}
-                required
-              />
             )}
           />
         </div>
