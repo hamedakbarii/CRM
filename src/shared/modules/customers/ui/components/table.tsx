@@ -35,8 +35,8 @@ import {
   ServerTypesLabel,
 } from "@/shared/constants/enums/serverTypes";
 
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+// const BASE_URL =
+//   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Table = () => {
   const {

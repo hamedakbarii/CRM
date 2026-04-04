@@ -17,8 +17,8 @@ import { ICONS } from "@/shared/constants/icons";
 import { useNavigate } from "react-router-dom";
 import { NewestCustomersActions } from "./actions/newestCustomersAction";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+// const BASE_URL =
+//   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const NewestCustomers = () => {
   const navigate = useNavigate();

@@ -1,11 +1,11 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../../schema";
 import { useTicketsCtx } from "../../../ui/context/hooks";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+// import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { createTicket } from "../../../services";
 import { getSupportContractSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -117,7 +117,7 @@ export default function AddTicketForm() {
             .replace("data:image/png;base64,", "")
             .replace("data:application/pdf;base64,", "");
 
-        const newFile: ICustomFile = {
+        const newFile: any = {
             id: currentFiles ? currentFiles.length + 1 : 1,
             fileName: acceptedFile.name,
             file: cleanBase64,

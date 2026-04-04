@@ -27,7 +27,7 @@ import {
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
 
@@ -57,9 +57,9 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       employee:
         employeeId && userInfo
           ? {
-              label: userInfo.name,
-              value: employeeId,
-            }
+            label: userInfo.name,
+            value: employeeId,
+          }
           : undefined,
       content: "",
     },
@@ -142,10 +142,10 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
           content: values.content,
           file: values.files
             ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.CustomerNote,
-              }))
+              picture: f.file,
+              pictureExtension: f.fileExtension,
+              type: FolderFileTypes.CustomerNote,
+            }))
             : undefined,
         },
         {
@@ -261,7 +261,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: ICustomFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

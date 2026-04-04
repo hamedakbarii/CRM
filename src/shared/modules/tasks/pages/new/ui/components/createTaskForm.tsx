@@ -37,7 +37,7 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
@@ -262,9 +262,9 @@ const CreateTaskForm = () => {
 
       const dueDate = date
         ? moment(
-            `${date.year}/${date.month}/${date.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${date.year}/${date.month}/${date.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -283,10 +283,10 @@ const CreateTaskForm = () => {
           description: values.description ?? undefined,
           files: values.files
             ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.Task,
-              }))
+              picture: f.file,
+              pictureExtension: f.fileExtension,
+              type: FolderFileTypes.Task,
+            }))
             : undefined,
         },
         { signal }
@@ -531,9 +531,9 @@ const CreateTaskForm = () => {
             control={control}
             name="description"
             errors={errors}
-          
+
             renderField={(field) => (
-              <RichTextEditor height="500px" {...field} disabled={isPending}  />
+              <RichTextEditor height="500px" {...field} disabled={isPending} />
             )}
           />
         </div>
@@ -650,7 +650,7 @@ const CreateTaskForm = () => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: ICustomFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

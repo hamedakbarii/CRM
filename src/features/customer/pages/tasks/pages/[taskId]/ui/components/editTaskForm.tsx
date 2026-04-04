@@ -37,7 +37,7 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
@@ -105,33 +105,33 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
       files: task
         ? task.files.map((f, index) => {
-            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
-            const fileName = fileNameWithExtension.substring(
-              0,
-              fileNameWithExtension.indexOf(".")
-            );
+          const fileNameWithExtension = f.picture.split("/").pop() ?? "";
+          const fileName = fileNameWithExtension.substring(
+            0,
+            fileNameWithExtension.indexOf(".")
+          );
 
-            return {
-              id: index,
-              file: f.picture,
-              fileName,
-              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
-            };
-          })
+          return {
+            id: index,
+            file: f.picture,
+            fileName,
+            fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
+          };
+        })
         : null,
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
@@ -270,9 +270,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const dueDate = values.dueDate
         ? moment(
-            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : null;
 
       const files =
@@ -662,7 +662,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: ICustomFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

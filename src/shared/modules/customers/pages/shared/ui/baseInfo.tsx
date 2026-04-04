@@ -39,7 +39,7 @@ import {
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 
 interface BaseInfoProps {
@@ -306,7 +306,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-    <div className="!space-y-1">
+      <div className="!space-y-1">
         <FormField
           control={control}
           name="phones"
@@ -324,9 +324,9 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-     
-      
-      </div>  
+
+
+      </div>
       <div className="!space-y-1">
         <FormField
           control={control}
@@ -342,7 +342,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-         <div className="!space-y-1">
+      <div className="!space-y-1">
         <FormField
           control={control}
           name="address"
@@ -352,7 +352,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      
+
 
       <div className="!space-y-1">
         <FormField
@@ -401,8 +401,8 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-     
-    <div className="!space-y-1 col-span-2">
+
+      <div className="!space-y-1 col-span-2">
         <FormField
           control={control}
           name="sofwareStatus"
@@ -421,8 +421,8 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-     
-     
+
+
       <div className="!space-y-1">
         <FormField
           control={control}
@@ -526,7 +526,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                       .replace("data:image/png;base64,", "")
                       .replace("data:application/pdf;base64,", "");
 
-                    const result: ICustomFile = {
+                    const result: any = {
                       name: acceptedFile.name,
                       type: acceptedFile.type,
                       base64,

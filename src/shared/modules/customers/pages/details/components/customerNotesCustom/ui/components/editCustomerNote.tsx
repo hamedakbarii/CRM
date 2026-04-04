@@ -26,7 +26,7 @@ import {
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 
@@ -52,25 +52,25 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-              label: selectedCustomerNote.customerFullName,
-              value: customerNote.customerId,
-            }
+            label: selectedCustomerNote.customerFullName,
+            value: customerNote.customerId,
+          }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-              label: selectedCustomerNote.employeeFullName,
-              value: customerNote.employeeId,
-            }
+            label: selectedCustomerNote.employeeFullName,
+            value: customerNote.employeeId,
+          }
           : undefined,
       content: customerNote?.content ?? "",
       files: customerNote
         ? customerNote.files?.map((f, index) => ({
-            id: index,
-            file: f.filePath,
-            fileName: f.fileName,
-            fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
-          }))
+          id: index,
+          file: f.filePath,
+          fileName: f.fileName,
+          fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
+        }))
         : null,
     },
     resolver: zodResolver(AddCustomerNoteSchema),
@@ -153,10 +153,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           content: values.content,
           file: values.files
             ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.CustomerNote,
-              }))
+              picture: f.file,
+              pictureExtension: f.fileExtension,
+              type: FolderFileTypes.CustomerNote,
+            }))
             : undefined,
         },
         {
@@ -279,7 +279,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: ICustomFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,
