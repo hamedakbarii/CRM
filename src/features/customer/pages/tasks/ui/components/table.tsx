@@ -60,12 +60,17 @@ const priorityOptions = Object.entries(Priority)
 export const Table = () => {
 
   const { userInfo } = useAppSelector((state) => state.user);
-  // const [customerId, setCustomerId] = useState<number | null>()
+  const [customerId, setCustomerId] = useState<number | null>()
 
   useEffect(() => {
-    // console.log('customer Id ==>', userInfo?.customerId);
-    // setCustomerId(userInfo?.customerId)
-  }, [userInfo])
+    const cid = userInfo?.customerId ?? null;
+    setCustomerId(cid);
+    if (cid) {
+      // این آیتم باعث می‌شود CustomerIds در getTasksList شامل شود
+      // eslint-disable-next-line react-hooks/immutability
+      setCustomers([{ label: "", value: cid }]);
+    }
+  }, [userInfo]);
 
   const storedParams = localStorageUtils.getItem(
     localStoragesName.taskParamsKey,
@@ -218,16 +223,26 @@ export const Table = () => {
   };
 
   useEffect(() => {
-    if (location.pathname === AdminRoutes.Tasks)
-      getTasksList({
-        employeeIds: storedParams?.employeeIdFilter
-          ? [storedParams?.employeeIdFilter]
-          : undefined,
-        taskStatus: storedParams?.taskStatusFilter
-          ? [storedParams?.taskStatusFilter]
-          : undefined,
-      });
-  }, [pageNumber, pageSize, location.pathname]);
+    // if (location.pathname === AdminRoutes.Tasks) {
+    const employeeIds = storedParams?.employeeIdFilter
+      ? [storedParams.employeeIdFilter]
+      : undefined;
+    const taskStatus = storedParams?.taskStatusFilter
+      ? [storedParams.taskStatusFilter]
+      : undefined;
+
+    // اضافه کردن فیلتر مشتری
+    getTasksList({
+      employeeIds,
+      taskStatus,
+      // getTasksList خودش CustomerIds را از customers state می‌گیرد
+    });
+    // }
+  }, [pageNumber, pageSize, location.pathname, customerId]);
+
+  useEffect(() => {
+    console.log('tasksList:', tasksList);
+  }, [tasksList])
 
   const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
