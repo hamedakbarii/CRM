@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react"; // Import useState
 
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
@@ -26,10 +26,23 @@ export const Table = () => {
   } = useTabCtx();
   const navigate = useNavigate();
 
+  const [reversedTicketsList, setReversedTicketsList] = useState<IGetTicketsResponse | null>(null);
 
   useEffect(() => {
     getTicketsList({});
   }, [pageNumber, pageSize]);
+
+  useEffect(() => {
+    if (ticketsList && ticketsList.list) {
+      const reversedList = [...ticketsList.list].reverse();
+      setReversedTicketsList({
+        ...ticketsList,
+        list: reversedList,
+      });
+    } else {
+      setReversedTicketsList(null);
+    }
+  }, [ticketsList]);
 
   const columns: IColumn<IGetTicketsResponse["list"][number]>[] = [
     {
@@ -109,8 +122,13 @@ export const Table = () => {
   ];
 
   useEffect(() => {
-    console.log('ticketsList ==>', ticketsList);
-  }, [ticketsList])
+    console.log('Original ticketsList ==>', ticketsList?.list);
+  }, [ticketsList]);
+
+  useEffect(() => {
+    console.log('Reversed ticketsList ==>', reversedTicketsList?.list);
+  }, [reversedTicketsList]);
+
 
   return (
     <div className="h-full">
@@ -119,11 +137,13 @@ export const Table = () => {
         rowKey="id"
         columns={columns}
         selectedRow={selectedTicket}
-        data={ticketsList?.list ?? []}
-        pageNumber={ticketsList?.pagination.pageNumber}
-        totalPages={ticketsList?.pagination.totalPages}
-        totalCount={ticketsList?.pagination.totalCount}
-        pageSize={ticketsList?.pagination.pageSize}
+        // Use the reversedTicketsList for the data prop
+        data={reversedTicketsList?.list ?? []}
+        // Pass pagination details from the reversedTicketsList state
+        pageNumber={reversedTicketsList?.pagination.pageNumber}
+        totalPages={reversedTicketsList?.pagination.totalPages}
+        totalCount={reversedTicketsList?.pagination.totalCount}
+        pageSize={reversedTicketsList?.pagination.pageSize}
         onClick={setSelectedTicket}
         onPaginationLoad={(pn, ps) => {
           setPageNumber(pn + 1);
