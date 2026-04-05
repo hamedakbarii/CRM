@@ -136,11 +136,9 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         customer?.files && Array.isArray(customer.files)
           ? customer.files.map((f, index) => ({
               id: index,
-              file: f.filePath,
-              fileName: f.fileName,
-              fileExtension: f.filePath.substring(
-                f.filePath.lastIndexOf(".") + 1
-              ),
+              file: f.filePath ?? "",
+              fileName: f.fileName ?? "",
+              fileExtension: f.filePath?.split(".").pop()?.toLowerCase() ?? "",
             }))
           : null,
       password: null,
