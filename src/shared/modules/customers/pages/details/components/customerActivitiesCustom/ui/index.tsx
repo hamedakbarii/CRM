@@ -58,18 +58,28 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
     states: { customerActivitiesList },
   } = useCustomerActivitiesCtx();
 
-  if (!customerActivitiesList || status === undefined) return;
+  // ✅ اصلاح: بررسی هم customerActivitiesList و هم extraData
+  if (
+    !customerActivitiesList ||
+    !customerActivitiesList.extraData ||
+    status === undefined
+  ) {
+    return null;
+  }
 
-  if (status === ActivityStatus.Close)
+  const { openCount, closeCount } = customerActivitiesList.extraData;
+
+  if (status === ActivityStatus.Close) {
     return (
       <p className="text-xs sm:md">
-        نشده تعداد فعالیت انجام : {customerActivitiesList.extraData.closeCount}
+        نشده تعداد فعالیت انجام : {closeCount ?? 0}
       </p>
     );
+  }
 
   return (
     <p className="text-xs sm:md">
-      تعداد فعالیت انجام شده: {customerActivitiesList.extraData.openCount}
+      تعداد فعالیت انجام شده: {openCount ?? 0}
     </p>
   );
 };
