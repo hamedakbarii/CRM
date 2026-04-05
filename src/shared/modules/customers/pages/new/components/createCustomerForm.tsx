@@ -3,21 +3,16 @@ import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
-
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createCustomer } from "../../../services";
-
 import toast from "@/shared/ui/toast";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TabUI } from "@/shared/ui/tab";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
 import { ATMInfo } from "../../shared/ui/atmInfo";
-// import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
-
 import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
@@ -29,8 +24,6 @@ import {
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-
-let init = true;
 
 enum TabKind {
   /**
@@ -62,8 +55,10 @@ const TabKindLabel = {
   [TabKind.SmsInfo]: "اطلاعات پیامک",
   [TabKind.UserInfo]: "اطلاعات کاربر",
 } as const;
+
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
+
 const today = utils("fa").getToday();
 
 export const CreateCustomerForm = () => {
@@ -71,6 +66,10 @@ export const CreateCustomerForm = () => {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+
+  // ✅ متغیر init را به state تبدیل کردیم
+  const [init, setInit] = useState(true);
+
   const form = useForm<IForm>({
     defaultValues: {
       centerName: "",
@@ -135,7 +134,6 @@ export const CreateCustomerForm = () => {
           logo.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
-
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
@@ -143,7 +141,6 @@ export const CreateCustomerForm = () => {
             "jYYYY/jMM/jDD"
           ).toISOString()
         : undefined;
-
       const { message } = await createCustomer(
         {
           centerName: values.centerName,
@@ -210,7 +207,6 @@ export const CreateCustomerForm = () => {
                 }))
               : undefined
             : undefined,
-
           parsizLicenseId: values.parsizLicenseId
             ? Number(values.parsizLicenseId)
             : 0,
@@ -220,12 +216,10 @@ export const CreateCustomerForm = () => {
           signal,
         }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
       resetForm();
@@ -234,7 +228,6 @@ export const CreateCustomerForm = () => {
   );
 
   const [isSyncing, setIsSyncing] = useState(true);
-
   const centerNameValue = form.watch("centerName");
   const displayNameValue = form.watch("displayName");
 
@@ -258,12 +251,10 @@ export const CreateCustomerForm = () => {
 
   useEffect(() => {
     const sofwareStatus = form.watch("sofwareStatus");
-
     if (sofwareStatus && sofwareStatus.length > 0) {
       const maxStatusValue = Math.max(
         ...sofwareStatus.map((item) => item.value)
       );
-
       const newStatusList: {
         label: ISoftwareStatusLabel;
         value: SoftwareStatus;
@@ -279,6 +270,17 @@ export const CreateCustomerForm = () => {
       form.setValue("sofwareStatus", newStatusList);
     }
   }, [form.watch("sofwareStatus"), form]);
+
+  useEffect(() => {
+    if (init) {
+      resetForm();
+      setInit(false);
+    }
+    const path = `${location.pathname}${location.search}`;
+    const exist = Boolean(tabItems.find((t) => t.path === path));
+    if (!exist) resetForm();
+  }, [location.pathname, tabItems, init]);
+
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:
@@ -327,16 +329,6 @@ export const CreateCustomerForm = () => {
     },
   ];
 
-  useEffect(() => {
-    if (init) {
-      resetForm();
-      init = false;
-    }
-    const path = `${location.pathname}${location.search}`;
-    const exist = Boolean(tabItems.find((t) => t.path === path));
-    if (!exist) resetForm();
-  }, [location.pathname]);
-
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10">
@@ -350,9 +342,7 @@ export const CreateCustomerForm = () => {
             },
           }}
         />
-
         {renderContent()}
-
         <div className="fixed bottom-0 right-1/2 translate-x-1/2 z-10 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

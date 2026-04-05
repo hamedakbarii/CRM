@@ -99,7 +99,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
   const loadProvinceOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getProvinceSelectList(
       {
@@ -107,7 +107,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) {
       setProvinces(null);
@@ -121,14 +121,14 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
     setProvinces(data);
     setProvinceOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
   };
 
   const loadCityOptions = (
-    province: IAutoCompleteUIOptions<string, number> | null,
+    province: IAutoCompleteUIOptions<string, number> | null
   ) => {
     if (!province || !provinces) {
       setValue("city", null);
@@ -167,7 +167,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                   inputLabel={<ICONS.Image />}
                 />
               </div>
-
             </div>
           )}
         />
@@ -327,8 +326,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-
-
       </div>
       <div className="col-span-2 sm:col-span-1">
         <FormField
@@ -355,7 +352,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-
 
       <div className="col-span-2 sm:col-span-1">
         <FormField
@@ -424,8 +420,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-
-
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -474,44 +468,45 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           errors={errors}
           renderField={(field) => (
             <div className="flex flex-wrap items-center gap-2">
-              {field.value?.map((file) => (
-                <div
-                  key={file.id}
-                  className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
-                >
-                  {file.file.startsWith("/") ? (
-                    <a href={BASE_URL + file.file} target="_blank">
+              {/* ✅ بررسی اضافه شد */}
+              {field.value &&
+                Array.isArray(field.value) &&
+                field.value.map((file) => (
+                  <div
+                    key={file.id}
+                    className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
+                  >
+                    {file.file.startsWith("/") ? (
+                      <a href={BASE_URL + file.file} target="_blank">
+                        <PopoverCol
+                          title={file.fileName}
+                          className="w-fit"
+                          maxLengthValue={30}
+                        />
+                      </a>
+                    ) : (
                       <PopoverCol
                         title={file.fileName}
                         className="w-fit"
                         maxLengthValue={30}
                       />
-                    </a>
-                  ) : (
-                    <PopoverCol
-                      title={file.fileName}
-                      className="w-fit"
-                      maxLengthValue={30}
-                    />
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      if (!field.value) return;
-
-                      const newFiles = [...field.value].filter(
-                        (f) => f.id !== file.id,
-                      );
-
-                      if (newFiles.length === 0) return field.onChange(null);
-                      field.onChange(newFiles);
-                    }}
-                    className="hover:text-rose-400 cursor-pointer"
-                  >
-                    <ICONS.Close className="size-4" />
-                  </button>
-                </div>
-              ))}
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        if (!field.value || !Array.isArray(field.value)) return;
+                        const newFiles = [...field.value].filter(
+                          (f) => f.id !== file.id
+                        );
+                        if (newFiles.length === 0) return field.onChange(null);
+                        field.onChange(newFiles);
+                      }}
+                      className="hover:text-rose-400 cursor-pointer"
+                    >
+                      <ICONS.Close className="size-4" />
+                    </button>
+                  </div>
+                ))}
               <div>
                 <input
                   type="file"
@@ -521,26 +516,27 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                   onChange={async (e) => {
                     const acceptedFile = e.target.files?.[0];
                     if (!acceptedFile) return;
-
                     const base64 = (
                       (await fileHelper().toBase64(acceptedFile)) as string
                     )
                       .replace("data:image/jpeg;base64,", "")
                       .replace("data:image/png;base64,", "")
                       .replace("data:application/pdf;base64,", "");
-
                     const result: IFile = {
                       name: acceptedFile.name,
                       type: acceptedFile.type,
                       base64,
                       path: acceptedFile.name,
                     };
-
-                    const lastItem = field.value
-                      ? field.value.at(-1)
-                      : undefined;
-
-                    const fileArray = field.value ? [...field.value] : [];
+                    // ✅ بررسی اضافه شد
+                    const lastItem =
+                      field.value && Array.isArray(field.value)
+                        ? field.value.at(-1)
+                        : undefined;
+                    const fileArray =
+                      field.value && Array.isArray(field.value)
+                        ? [...field.value]
+                        : [];
                     const newFile = {
                       id: lastItem ? lastItem.id + 1 : 1,
                       fileName: result.name,
