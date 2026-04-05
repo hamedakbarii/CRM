@@ -37,7 +37,7 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { ICustomFile, IFile, ILoadMoreParams } from "@/shared/constants/types";
+import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";

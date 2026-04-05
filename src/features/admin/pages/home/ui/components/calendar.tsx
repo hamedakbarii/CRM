@@ -22,10 +22,73 @@ import { IGetEmployeesResponse } from "../../../employees/services/models/employ
 import sessionStorageUtils from "@/shared/lib/utils/sessionStorage";
 import { STORAGE_KEYS } from "@/shared/constants/enums/keys";
 
+interface IActivityDateData {
+  date: string;
+  countOpen: number;
+  countClose: number;
+}
+
 interface IHighlightedDay {
   date: Date;
-  count: number;
+  countOpen: number;
+  countClose: number;
+  total: number;
 }
+
+// ✅ کامپوننت سفارشی با منطق تاریخ
+const EventContent: React.FC<{ event: { extendedProps: IHighlightedDay; start: Date } }> = ({ event }) => {
+  const { countOpen, countClose } = event.extendedProps;
+  const eventDate = event.start;
+
+  // دریافت تاریخ امروز
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  const eventDateOnly = new Date(eventDate);
+  eventDateOnly.setHours(0, 0, 0, 0);
+
+  // بررسی اینکه آیا تاریخ گذشته است یا نه
+  const isPast = eventDateOnly <= today;
+
+  if (isPast) {
+    // ✅ تاریخ گذشته: نمایش قرمز و سبز
+    return (
+      <div className="flex items-center justify-center gap-1 w-full h-full">
+        {countOpen >= 0 && (
+          <div className="" title={`فعالیت باز: ${countOpen}`}>
+            <div className="w-6 h-6  bg-red-500 flex items-center justify-center text-[10px] text-white font-bold">
+              {countOpen}
+            </div>
+          </div>
+        )}
+
+        {countClose >= 0 && (
+          <div className="" title={`فعالیت بسته: ${countClose}`}>
+            <div className="w-6 h-6  bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">
+              {countClose}
+            </div>
+          </div>
+        )}
+
+        {countOpen === 0 && countClose === 0 && (
+          <span className="text-[10px] text-gray-400">0</span>
+        )}
+      </div>
+    );
+  } else {
+    // ✅ امروز یا آینده: نمایش دایره خاکستری با مجموع
+    return (
+      <div className="flex items-center justify-center gap-2 w-full h-full">
+        <div className="w-6 h-6  bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
+          {countOpen}
+        </div>
+        <div className="w-6 h-6  bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
+          {countClose}
+        </div>
+      </div>
+    );
+  }
+};
 
 const Calendar = () => {
   const { userInfo } = useAppSelector((s) => s.user);
@@ -34,98 +97,78 @@ const Calendar = () => {
   } = useTabCtx();
   const [highlightedDays, setHighlightedDays] = useState<IHighlightedDay[]>([]);
 
-  // بارگذاری اولیه از session storage
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState<
-    number | undefined
-  >(() => {
-    const savedEmployeeId = sessionStorageUtils.getItem(
-      STORAGE_KEYS.SELECTED_EMPLOYEE_ID
-    );
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | undefined>(() => {
+    const savedEmployeeId = sessionStorageUtils.getItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID);
     return savedEmployeeId ?? undefined;
   });
 
-  const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(
-    null
-  );
+  const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(null);
 
-  // تابع برای دریافت فعالیت‌ها بر اساس employeeId
-  const fetchActivities = useCallback(() => {
-    const employeeId = selectedEmployeeId ?? userInfo?.employeeId;
-    return getCustomerActivitiesDate({ EmployeeId: employeeId }, {});
-  }, [selectedEmployeeId, userInfo?.employeeId]);
-
-  const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<string[]>(
+  // ✅ استفاده از overload صحیح - فقط یک generic برای نوع خروجی
+  const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<IActivityDateData[]>(
     async () => {
-      const { data } = await fetchActivities();
-      if (!data) {
+      const employeeId = selectedEmployeeId ?? userInfo?.employeeId;
+      const { data } = await getCustomerActivitiesDate(
+        { EmployeeId: employeeId }
+      );
+      if (!data || !Array.isArray(data)) {
+        return [];
+      }
+      return data as unknown as IActivityDateData[];
+    },
+    (data) => {
+      if (!data || !Array.isArray(data)) {
         setHighlightedDays([]);
         return;
       }
-      return data;
-    },
-    (data) => {
-      if (!data || data.length === 0) return setHighlightedDays([]);
-      const groupedByDate = data.reduce((acc, date) => {
-        const normalizedDate = moment(date).format("YYYY-MM-DD");
-        acc[normalizedDate] = (acc[normalizedDate] || 0) + 1;
-        return acc;
-      }, {} as Record<string, number>);
-      const result = Object.entries(groupedByDate).map(([date, count]) => ({
-        date: new Date(date),
-        count,
+      const result: IHighlightedDay[] = data.map((item: IActivityDateData) => ({
+        date: new Date(item.date),
+        countOpen: item.countOpen,
+        countClose: item.countClose,
+        total: item.countOpen + item.countClose,
       }));
       setHighlightedDays(result);
     },
     (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
   );
 
-  const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } =
-    useAbortableCall(
-      async ({ signal }) => {
-        const { data } = await getEmployees({}, { signal });
-        if (!data) {
-          setEmployees(null);
-          return;
-        }
-        setEmployees(data);
-        return data;
-      },
-      (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error)
-    );
+  // ✅ این هم درست شد - بدون پارامتر ورودی
+  const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } = useAbortableCall(
+    async () => {
+      const { data } = await getEmployees({});
+      if (!data) {
+        setEmployees(null);
+        return;
+      }
+      setEmployees(data);
+      return data;
+    },
+    (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error)
+  );
 
-  // مدیریت تغییر فیلتر کارمند + ذخیره در session storage
   const handleEmployeeSelect = useCallback((employeeId: number | undefined) => {
     setSelectedEmployeeId(employeeId);
-
-    // ذخیره در session storage
     if (employeeId !== undefined) {
-      sessionStorageUtils.setItem(
-        STORAGE_KEYS.SELECTED_EMPLOYEE_ID,
-        employeeId
-      );
+      sessionStorageUtils.setItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID, employeeId);
     } else {
       sessionStorageUtils.removeItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID);
     }
   }, []);
 
-  // وقتی employeeId تغییر کرد، داده‌ها را مجدداً دریافت کن
+  // ✅ فراخوانی بدون پارامتر
   useEffect(() => {
     getActivitiesDate();
   }, [selectedEmployeeId]);
 
   useEffect(() => {
-    getEmployeesList();
+    getEmployeesList({});
   }, []);
 
   const handleClick = (date: string) => {
     const mDate = moment(date);
     const isoDate = mDate.format("YYYY-MM-DD");
-    const persianDisplayDate = mDate.locale("fa").format("YYYY/MM/DD");
     const employeeId = selectedEmployeeId ?? userInfo?.employeeId;
-    const path = `${EmployeeRoutes.CustomerActivities
-      }?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
-    console.log("ISO Date for URL:", isoDate);
-    console.log("Persian Date for UI:", persianDisplayDate);
+    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
     onNavigate({
       title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path,
@@ -174,8 +217,7 @@ const Calendar = () => {
               eventClick={(e) => {
                 const selectedDate = e.event._instance?.range.start;
                 if (!selectedDate) return;
-                const normalizedDate =
-                  moment(selectedDate).format("YYYY-MM-DD");
+                const normalizedDate = moment(selectedDate).format("YYYY-MM-DD");
                 handleClick(normalizedDate);
               }}
               dateClick={(e) => {
@@ -184,15 +226,37 @@ const Calendar = () => {
               height={"100%"}
               plugins={[dayGridPlugin, interactionPlugin]}
               locale={"fa"}
-              events={highlightedDays.map((d) => ({
+              events={highlightedDays.map((d: IHighlightedDay) => ({
                 date: d.date,
-                className: "!bg-primary",
-                title: `(${d.count.toLocaleString("fa-IR")})`,
+                start: d.date,
+                className: "cursor-pointer hover:opacity-80 transition-opacity",
+                extendedProps: {
+                  countOpen: d.countOpen,
+                  countClose: d.countClose,
+                  total: d.total,
+                },
                 allDay: true,
               }))}
+              eventContent={EventContent}
               firstDay={6}
               direction="rtl"
+              dayMaxEvents={3}
             />
+            {/* ✅ راهنمای رنگ‌ها */}
+            <div className="flex justify-center gap-6 mt-3 text-xs px-4 flex-wrap">
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-red-500"></span>
+                <span className="text-gray-600">باز (گذشته)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-green-500"></span>
+                <span className="text-gray-600">بسته (گذشته)</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="w-3 h-3 rounded-full bg-gray-400"></span>
+                <span className="text-gray-600">آینده</span>
+              </div>
+            </div>
           </>
         )}
       </Card>

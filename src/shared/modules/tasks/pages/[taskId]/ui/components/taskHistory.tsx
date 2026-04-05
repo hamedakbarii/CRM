@@ -6,6 +6,7 @@ import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { IGetTaskResponse } from "../../../../services/models/getTask";
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
 type IHistory = IGetTaskResponse["taskHistories"][number];
 interface INormalizedHistory extends Omit<IHistory, "text"> {
@@ -16,8 +17,7 @@ interface TaskHistoryProps {
   histories: IHistory[];
 }
 
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 
 const TaskHistory = ({ histories }: TaskHistoryProps) => {
   const normalizedHistory = useMemo(() => {
@@ -53,11 +53,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                         <div className="relative size-8 rounded-full overflow-hidden">
                           <img
-                            src={
-                              h.employee.picture
-                                ? BASE_URL + h.employee.picture
-                                : "/images/noProfile.png"
-                            }
+                            src={getImageSrc(h.employee.picture)}
                             alt={h.employee.fullname}
                           />
                         </div>

@@ -155,19 +155,19 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           errors={errors}
           renderField={(field) => (
             <div className="border border-gray-200 rounded-sm space-y-3 py-2 flex items-center justify-center">
-              <div className="flex flex-col gap-3"> 
+              <div className="flex flex-col gap-3">
                 <p className="text-gray-700 text-center">لوگو مرکز</p>
-              <FileUploadUI
-                {...field}
-                disabled={disabled}
-                value={field.value ?? null}
-                className="size-36 min-h-fit rounded-full"
-                imageClassName="size-[118px]"
-                // fileWrapperClassName="mx-auto w-fit"
-                inputLabel={<ICONS.Image />}
-              />
+                <FileUploadUI
+                  {...field}
+                  disabled={disabled}
+                  value={field.value ?? null}
+                  className="size-36 min-h-fit rounded-full"
+                  imageClassName="size-[118px]"
+                  // fileWrapperClassName="mx-auto w-fit"
+                  inputLabel={<ICONS.Image />}
+                />
               </div>
-             
+
             </div>
           )}
         />
@@ -309,11 +309,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-<<<<<<< HEAD
-      <div className="!space-y-1">
-=======
-    <div className="col-span-2 sm:col-span-1">
->>>>>>> 8c154a980f96d42448fddee5c1af51d27b34f0bd
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="phones"
@@ -331,17 +327,10 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-<<<<<<< HEAD
 
 
       </div>
-      <div className="!space-y-1">
-=======
-     
-      
-      </div>  
       <div className="col-span-2 sm:col-span-1">
->>>>>>> 8c154a980f96d42448fddee5c1af51d27b34f0bd
         <FormField
           control={control}
           name="smsNumberNotification"
@@ -356,11 +345,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-<<<<<<< HEAD
-      <div className="!space-y-1">
-=======
-         <div className="col-span-2 sm:col-span-1">
->>>>>>> 8c154a980f96d42448fddee5c1af51d27b34f0bd
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="address"
@@ -419,13 +404,8 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-<<<<<<< HEAD
 
-      <div className="!space-y-1 col-span-2">
-=======
-     
-    <div className="col-span-2 sm:col-span-1 col-span-2">
->>>>>>> 8c154a980f96d42448fddee5c1af51d27b34f0bd
+      <div className="col-span-2 sm:col-span-1 col-span-2">
         <FormField
           control={control}
           name="sofwareStatus"
@@ -444,15 +424,9 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-<<<<<<< HEAD
 
 
-      <div className="!space-y-1">
-=======
-     
-     
       <div className="col-span-2 sm:col-span-1">
->>>>>>> 8c154a980f96d42448fddee5c1af51d27b34f0bd
         <FormField
           control={control}
           name="managementFollowUp"

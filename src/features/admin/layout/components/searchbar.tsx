@@ -90,7 +90,7 @@ export const Searchbar = () => {
           setTimeout(() => setShowList(false), 150);
         }}
         InputProps={{
-          className: "bg-gray-50",
+          className: "bg-primary-darker !border-none !text-white focous:!border-none",
         }}
       />
 
@@ -103,9 +103,10 @@ export const Searchbar = () => {
         جستجو
       </ButtonUI> */}
 
-      <button type="submit" className="bg-gray-50 p-2.5 rounded-sm cursor-pointer" >
+      <button type="submit" className="bg-primary-darker p-3 rounded-sm cursor-pointer text-white" >
         <ICONS.Search className="size-4.5" />
       </button>
+
 
       {showList ? (
         isPending ? (

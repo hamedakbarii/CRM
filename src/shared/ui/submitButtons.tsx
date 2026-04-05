@@ -63,7 +63,7 @@ export const SubmitButtons = ({
          color={submitColor === 'black' ? undefined : submitColor}
         endIcon={submitEndIcon}
         startIcon={submitStartIcon}
-        className="!text-base !px-7 !py-1 !bg-gray-700"
+        className="!text-base !px-7 !py-1 !bg-gray-700 !min-w-25"
         onClick={onSubmit}
         sx={{
           ...(submitColor === 'black' && {
@@ -81,7 +81,7 @@ export const SubmitButtons = ({
         endIcon={cancelEndIcon}
         startIcon={cancelStartIcon}
         onClick={onCancel}
-        className="!text-base !px-7 !py-1"
+        className="!text-base !px-7 !py-1 !min-w-25"
       >
         {cancelLabel}
       </ButtonUI>
