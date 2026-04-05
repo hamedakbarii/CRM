@@ -22,23 +22,19 @@ import {
   SortableContext,
 } from "@dnd-kit/sortable";
 import { restrictToParentElement } from "@dnd-kit/modifiers";
-
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useClickOutside } from "@/shared/hooks/useClickOutside";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { cn } from "@/shared/lib";
-
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-
 import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
 import Shortcuts from "./components/shortcuts";
 import { Searchbar } from "./components/searchbar";
-
 import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "@/app/providers/tabProvider/types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
@@ -48,6 +44,7 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+import Notifications from "@/shared/ui/notification/ui/Notification";
 
 interface ICachedView {
   path: string;
@@ -61,29 +58,24 @@ function AdminLayout() {
     actions: { setTabItems },
     handlers: { onNavigate, onCloseTab },
   } = useTabCtx();
-
   const sensors = useSensors(useSensor(PointerSensor));
   const { userInfo, userType } = useAppSelector((s) => s.user);
-
   const [cache, setCache] = useState<ICachedView[]>([]);
   const [activeMenu, setActiveMenu] = useState<IBasicMenu | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
   const handleDragEnd = (event: DragEndEvent) => {
     const { active, over } = event;
-
     if (active.id !== over?.id) {
       const oldIndex = tabItems.findIndex((i) => i.path === active.id);
       const newIndex = tabItems.findIndex((i) => i.path === over?.id);
       const newItems = arrayMove(tabItems, oldIndex, newIndex);
-
       setTabItems(newItems);
     }
   };
 
   const handleBeforeNavigate = (item: IBasicSubMenu) => {
     if (!item.path) return;
-
     onNavigate({
       title: item.subTitle,
       path: item.path,
@@ -104,16 +96,13 @@ function AdminLayout() {
   const [translateX, setTranslateX] = useState(0);
   const [maxPos, setMaxPos] = useState(0);
   const prevLength = useRef(tabItems.length);
-
   const STEP = 200;
 
   useEffect(() => {
     if (!viewportRef.current || !trackRef.current) return;
-
     const viewportWidth = viewportRef.current.offsetWidth;
     const totalWidth = trackRef.current.scrollWidth;
     const maxPositive = Math.max(0, totalWidth - viewportWidth);
-
     setTranslateX((prev) => Math.min(maxPositive, Math.max(0, prev)));
     setMaxPos(maxPositive);
   }, [tabItems.length]);
@@ -129,19 +118,14 @@ function AdminLayout() {
   const updateCache = useEffectEvent((pathname: string) => {
     const routes = adminRoutes[0].children!;
     const matches = matchRoutes(routes, { pathname });
-
     if (!matches) return;
-
     const route = matches[matches.length - 1].route;
-
     setCache((prev) => {
       if (prev.some((c) => c.path === pathname)) {
         return prev;
       }
-
       return [...prev, { path: pathname, element: route.element }];
     });
-
     if (!tabItems.length) {
       setTabItems([
         {
@@ -157,17 +141,13 @@ function AdminLayout() {
 
   useEffect(() => {
     if (!viewportRef.current || !trackRef.current) return;
-
     const viewportWidth = viewportRef.current.offsetWidth;
     const totalWidth = trackRef.current.scrollWidth;
     const maxPositive = Math.max(0, totalWidth - viewportWidth);
-
     setMaxPos(maxPositive);
-
     if (tabItems.length > prevLength.current && totalWidth > viewportWidth) {
       setTranslateX(maxPositive);
     }
-
     prevLength.current = tabItems.length;
   }, [tabItems]);
 
@@ -184,6 +164,7 @@ function AdminLayout() {
   }, [location.pathname]);
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
+
   return (
     <Box sx={{ display: "flex" }}>
       <AppBar
@@ -204,7 +185,6 @@ function AdminLayout() {
               className="ml-4"
             />
           </NavLink>
-
           <Typography
             className="hidden mobile:block !mr-6 !text-sm"
             component="h5"
@@ -213,16 +193,20 @@ function AdminLayout() {
             noWrap
             sx={{ flexGrow: 1 }}
           >
-            پنل کارمند / {userInfo?.name}
+            پنل مدیریت / {userInfo?.name}
           </Typography>
-
-          <Searchbar />
-
-          <Stack className="flex !flex-row items-center gap-2">
+          <div className="flex w-full justify-center items-center">
             <Shortcuts />
+            <Searchbar />
+          </div>
+          
+          {/* ✅ اضافه شد: کامپوننت Notifications */}
+          <div className="flex items-center gap-2">
+            <Notifications />
             <ProfileSection />
-          </Stack>
+          </div>
         </Toolbar>
+
         <Stack>
           <DndContext
             sensors={sensors}
@@ -266,7 +250,6 @@ function AdminLayout() {
                             {AdminRoutesLabel[AdminRoutes.Home]}
                           </NavLink>
                         </Stack>
-
                         {tabItems.slice(1).map((tab) => (
                           <UrlTab
                             key={tab.path}
@@ -277,7 +260,6 @@ function AdminLayout() {
                       </div>
                     </div>
                   </div>
-
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
@@ -289,7 +271,6 @@ function AdminLayout() {
                   >
                     <ICONS.ChevronLeft />
                   </button>
-
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
@@ -309,7 +290,6 @@ function AdminLayout() {
       </AppBar>
 
       {/* menu */}
-
       <Stack
         ref={wrapperRef}
         justifyContent={"center"}
@@ -335,7 +315,6 @@ function AdminLayout() {
               </IconButton>
             </TooltipUI>
           ))}
-
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-100 w-50 h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-50 origin-right transition-all ease-linear duration-300",
@@ -348,7 +327,6 @@ function AdminLayout() {
               {activeMenu?.title}
             </span>
           </Stack>
-
           <Stack className="h-full overflow-y-auto scrollbar-none gap-1">
             {activeMenu?.submenu
               ?.filter((x) => x.show)
@@ -360,15 +338,14 @@ function AdminLayout() {
                 />
               ))}
           </Stack>
-
           <button
-            // onClick={handleVersionClick}
             className="w-full p-1 flex justify-center !mt-auto border-t-2 border-slate-800 text-slate-200  text-[0.9rem]"
           >
             {`نسخه: ${toPersianDigits(import.meta.env.VITE_REACT_APP_VERSION)}`}
           </button>
         </Stack>
       </Stack>
+
       <Box
         component="main"
         sx={{
