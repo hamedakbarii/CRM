@@ -67,7 +67,7 @@ export const SelectUI: React.FC<ISelectUIProps> = ({
             {placeholder}
           </MenuItem>
         )}
-        
+
         {/* رندر کردن لیست آپشن‌ها */}
         {options.map((option) => (
           <MenuItem key={option.value} value={option.value}>
@@ -75,7 +75,7 @@ export const SelectUI: React.FC<ISelectUIProps> = ({
           </MenuItem>
         ))}
       </Select>
-      
+
       {/* نمایش متن خطا در زیر سلکت */}
       {error && <FormHelperText>{error.message}</FormHelperText>}
     </FormControl>
