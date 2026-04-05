@@ -1,10 +1,8 @@
 import { cn } from "@/shared/lib";
-
 import { useCustomerActivitiesCtx } from "./context/hooks";
 import { CustomerActivitiesProvider } from "./context";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
@@ -18,6 +16,7 @@ interface CustomerActivitiesCustomProps {
   status?: ActivityStatus;
   title: string;
   className?: string;
+  onActivityChange?: () => void;
 }
 
 const CustomerActivitiesCustom = ({
@@ -27,6 +26,7 @@ const CustomerActivitiesCustom = ({
   status,
   title,
   className,
+  onActivityChange,
 }: CustomerActivitiesCustomProps) => {
   return (
     <CustomerActivitiesProvider
@@ -34,6 +34,7 @@ const CustomerActivitiesCustom = ({
       employee={employee}
       type={type}
       status={status}
+      onActivityChange={onActivityChange}
     >
       <div className={cn("border border-gray-200 rounded-sm", className)}>
         <div className="flex justify-between items-center pl-4">
@@ -57,18 +58,28 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
     states: { customerActivitiesList },
   } = useCustomerActivitiesCtx();
 
-  if (!customerActivitiesList || status === undefined) return;
+  // ✅ اصلاح: بررسی هم customerActivitiesList و هم extraData
+  if (
+    !customerActivitiesList ||
+    !customerActivitiesList.extraData ||
+    status === undefined
+  ) {
+    return null;
+  }
 
-  if (status === ActivityStatus.Close)
+  const { openCount, closeCount } = customerActivitiesList.extraData;
+
+  if (status === ActivityStatus.Close) {
     return (
       <p className="text-xs sm:md">
-       نشده تعداد فعالیت انجام : {customerActivitiesList.extraData.closeCount}
+        نشده تعداد فعالیت انجام : {closeCount ?? 0}
       </p>
     );
+  }
 
   return (
     <p className="text-xs sm:md">
-      تعداد فعالیت انجام شده: {customerActivitiesList.extraData.openCount}
+      تعداد فعالیت انجام شده: {openCount ?? 0}
     </p>
   );
 };

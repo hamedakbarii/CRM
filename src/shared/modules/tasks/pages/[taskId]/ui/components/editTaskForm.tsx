@@ -6,7 +6,6 @@ import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editTask } from "../../../../services";
 import {
@@ -18,7 +17,6 @@ import {
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 import fileHelper from "@/shared/lib/helper/fileHelper";
-
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -28,7 +26,6 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-
 import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
@@ -58,6 +55,7 @@ const priorityOptions = Object.entries(Priority)
     label: PriorityLabel[v as Priority],
     value: v as Priority,
   }));
+
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -65,6 +63,7 @@ const taskStatusOptions = Object.entries(TaskStatus)
     value: v as TaskStatus,
     color: TaskStatusColor[v as TaskStatus],
   }));
+
 const taskTypeOptions = Object.entries(TaskTypes)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -72,17 +71,40 @@ const taskTypeOptions = Object.entries(TaskTypes)
     value: v as TaskTypes,
     picture: TaskTypesIcons[v as TaskTypes],
   }));
+
 const today = utils("fa").getToday();
+
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 type IForm = z.infer<typeof AddTaskSchema>;
+
+// ✅ تابع کمکی برای استخراج نام فایل
+const extractFileName = (filePath: string | undefined | null): string => {
+  if (!filePath) return "";
+  const fileNameWithExtension = filePath.split("/").pop() ?? "";
+  return fileNameWithExtension.substring(
+    0,
+    fileNameWithExtension.indexOf(".")
+  );
+};
+
+// ✅ تابع کمکی برای استخراج پسوند فایل
+const extractFileExtension = (
+  filePath: string | undefined | null
+): string => {
+  if (!filePath) return "";
+  return filePath.substring(filePath.lastIndexOf("."));
+};
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+
   const location = useLocation();
+
   const {
     control,
     formState: { errors },
@@ -117,27 +139,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
-      files: task
-        ? task.files.map((f, index) => {
-          const fileNameWithExtension = f.picture.split("/").pop() ?? "";
-          const fileName = fileNameWithExtension.substring(
-            0,
-            fileNameWithExtension.indexOf(".")
-          );
-
-          return {
+      // ✅ اصلاح: اضافه کردن چک برای undefined/null
+      files: task?.files
+        ? task.files
+          .filter((f) => f.picture) // فیلتر کردن فایل‌های بدون picture
+          .map((f, index) => ({
             id: index,
             file: f.picture,
-            fileName,
-            fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
-          };
-        })
+            fileName: extractFileName(f.picture), // ✅ استفاده از تابع کمکی
+            fileExtension: extractFileExtension(f.picture), // ✅ استفاده از تابع کمکی
+          }))
         : null,
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
     },
     resolver: zodResolver(AddTaskSchema),
   });
+
   const navigate = useNavigate();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
@@ -166,16 +184,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((u) => ({
       label: u.name,
       value: u.id,
     }));
-
     setTaskBoardOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -194,16 +209,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((u) => ({
       label: u.name,
       value: u.id,
     }));
-
     setTaskLabelOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -220,16 +232,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((u) => ({
       label: u.name,
       value: u.id,
     }));
-
     setCustomerOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -246,16 +255,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((u) => ({
       label: u.employeeName,
       value: u.employeeId,
     }));
-
     setEmployeeOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -277,7 +283,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const files =
         values.files
-          ?.filter((f) => !f.file.startsWith("/"))
+          ?.filter((f) => f.file && !f.file.startsWith("/")) // ✅ چک اضافه شد
           .map((f) => ({
             picture: f.file,
             pictureExtension: f.fileExtension,
@@ -309,7 +315,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     },
     (message) => {
       if (message) toast.success(message);
-
       const path = location.pathname;
       onCloseTab(path);
       resetForm();
@@ -318,7 +323,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   useEffect(() => {
     if (!task) return;
-
     const path = `${AdminRoutes.Tasks}/${task.id}`;
     const exist = Boolean(tabItems.find((t) => t.path === path));
     if (!exist) resetForm();
@@ -333,15 +337,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           errors={errors}
           renderField={(field) => (
             <div className="!space-y-1 w-full md:max-w-50 flex items-center gap-1.5">
-              {/* TODO: Refactor with SelectUI component */}
               <span className="text-sm font-semibold">نوع:</span>
-              <Select
-                {...field}
-                disabled={isPending}
-                fullWidth
-                size="small"
-                required
-              >
+              <Select {...field} disabled={isPending} fullWidth size="small" required>
                 {taskTypeOptions.map((o) => (
                   <MenuItem key={o.label} value={o.value}>
                     <div className="flex items-center gap-2">
@@ -391,6 +388,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           />
         </div>
       </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
         <div className="!space-y-1 w-full xl:max-w-2xs">
           <FormField
@@ -398,16 +396,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             name="taskStatus"
             errors={errors}
             renderField={(field) => (
-              // TODO: Refactor with SelectUI component
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold">وضعیت:</span>
-                <Select
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  size="small"
-                  required
-                >
+                <Select {...field} disabled={isPending} fullWidth size="small" required>
                   {taskStatusOptions.map((o) => (
                     <MenuItem key={o.label} value={o.value}>
                       <div className="flex items-center gap-2">
@@ -434,16 +425,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             name="priority"
             errors={errors}
             renderField={(field) => (
-              // TODO: Refactor with SelectUI component
               <div className="flex items-center gap-1.5">
                 <span className="text-sm font-semibold">اولویت:</span>
-                <Select
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  size="small"
-                  required
-                >
+                <Select {...field} disabled={isPending} fullWidth size="small" required>
                   {priorityOptions.map((o) => (
                     <MenuItem key={o.label} value={o.value}>
                       <div className="flex items-center gap-2">
@@ -527,6 +511,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           />
         </div>
       </div>
+
       <div className="space-y-2 h-[400px]">
         <p className="font-semibold">توضیحات:</p>
         <div className="space-y-2 w-full h-11/12">
@@ -612,7 +597,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                     key={file.id}
                     className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
                   >
-                    {file.file.startsWith("/") ? (
+                    {file.file?.startsWith("/") ? ( // ✅ چک اضافه شد
                       <a href={BASE_URL + file.file} target="_blank">
                         <PopoverCol
                           title={file.fileName}
@@ -630,13 +615,10 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                     <button
                       onClick={() => {
                         if (!field.value) return;
-
                         const newFiles = [...field.value].filter(
                           (f) => f.id !== file.id
                         );
-
                         if (newFiles.length === 0) return field.onChange(null);
-
                         field.onChange(newFiles);
                       }}
                       className="hover:text-rose-400 cursor-pointer"
@@ -672,7 +654,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                       const lastItem = field.value
                         ? field.value.at(-1)
                         : undefined;
-
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
                         id: lastItem ? lastItem.id + 1 : 1,

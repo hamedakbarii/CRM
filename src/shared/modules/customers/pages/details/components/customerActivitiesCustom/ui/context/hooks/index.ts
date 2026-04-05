@@ -1,14 +1,13 @@
 import { useContext } from "react";
-import { CustomerActivitiesContext } from "..";
+import { CustomerActivitiesContext } from "../index";
+import { ICtxValue } from "../interface";
 
-const useCustomerActivitiesCtx = () => {
-  const ctx = useContext(CustomerActivitiesContext);
-  if (!ctx)
+export const useCustomerActivitiesCtx = () => {
+  const context = useContext(CustomerActivitiesContext);
+  if (!context) {
     throw new Error(
       "useCustomerActivitiesCtx must be used within CustomerActivitiesProvider"
     );
-
-  return ctx;
+  }
+  return context as ICtxValue & { onActivityChange?: () => void };
 };
-
-export { useCustomerActivitiesCtx };

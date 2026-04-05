@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useContext } from "react";
 import {
   getCustomerActivities,
   getCustomerActivity,
@@ -20,6 +20,7 @@ interface CustomerActivitiesProviderProps {
   type?: ActivityType;
   status?: ActivityStatus;
   children: React.ReactNode;
+  onActivityChange?: () => void;
 }
 
 const CustomerActivitiesContext = createContext<ICtxValue | null>(null);
@@ -30,6 +31,7 @@ const CustomerActivitiesProvider = ({
   type,
   status,
   children,
+  onActivityChange,
 }: CustomerActivitiesProviderProps) => {
   const [customerActivitiesList, setCustomerActivitiesList] =
     useState<IGetCustomerActivitiesResponse | null>(null);
@@ -70,7 +72,6 @@ const CustomerActivitiesProvider = ({
           ? customer.value
           : undefined
         : undefined;
-
       const { data } = await getCustomerActivities(
         {
           CustomerId,
@@ -136,6 +137,7 @@ const CustomerActivitiesProvider = ({
       getCustomerActivitiesList,
       getCustomerActivityById,
     },
+    onActivityChange,
   };
 
   return (

@@ -333,6 +333,7 @@ export const CreateCustomerForm = () => {
           sx={{
             ".material-ui-rtl-hzcega-MuiTabs-list": {
               justifyContent: "center",
+              
             },
           }}
         />
