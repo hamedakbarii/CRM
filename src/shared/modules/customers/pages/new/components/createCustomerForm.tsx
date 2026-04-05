@@ -28,6 +28,7 @@ import {
   SoftwareStatus,
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 let init = true;
 
@@ -63,6 +64,7 @@ const TabKindLabel = {
 } as const;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
+const today = utils("fa").getToday();
 
 export const CreateCustomerForm = () => {
   const {
@@ -95,7 +97,7 @@ export const CreateCustomerForm = () => {
       address: null,
       centerDetailsType: null,
       psbCompanyName: null,
-      purchaseDate: null,
+      purchaseDate: today,
       smsPassword: null,
       smsPrivateLineNumber: null,
       smsUserName: null,
