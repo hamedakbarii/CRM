@@ -32,25 +32,34 @@ export const FileUploadUI = ({
 }: FileUploadUIProps) => {
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
 
-  const files = useMemo(() => value || [], [value]);
+  // ✅ اصلاح شده - اطمینان از آرایه بودن
+  const files = useMemo(() => {
+    const val = value;
+    if (!val) return [];
+    if (Array.isArray(val)) return val;
+    return [val]; // اگر شیء است، در آرایه قرار دهید
+  }, [value]);
 
-  const onDrop = useCallback(async (acceptedFiles: FileWithPath[]) => {
-    if (disabled || acceptedFiles.length === 0) return;
+  const onDrop = useCallback(
+    async (acceptedFiles: FileWithPath[]) => {
+      if (disabled || acceptedFiles.length === 0) return;
 
-    const newFilesPromises = acceptedFiles.map(async (file) => {
-      const base64 = (await fileHelper().toBase64(file)) as string;
-      return {
-        name: file.name,
-        type: file.type,
-        base64: base64.replace(/^data:.+;base64,/, ""),
-        path: file.name,
-      } as ICustomFile;
-    });
+      const newFilesPromises = acceptedFiles.map(async (file) => {
+        const base64 = (await fileHelper().toBase64(file)) as string;
+        return {
+          name: file.name,
+          type: file.type,
+          base64: base64.replace(/^data:.+;base64,/, ""),
+          path: file.name,
+        } as ICustomFile;
+      });
 
-    const newFiles = await Promise.all(newFilesPromises);
-    const updatedFiles = [...files, ...newFiles].slice(0, maxFiles);
-    onChange(updatedFiles);
-  }, [onChange, disabled, files, maxFiles]);
+      const newFiles = await Promise.all(newFilesPromises);
+      const updatedFiles = [...files, ...newFiles].slice(0, maxFiles);
+      onChange(updatedFiles);
+    },
+    [onChange, disabled, files, maxFiles]
+  );
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
@@ -70,10 +79,13 @@ export const FileUploadUI = ({
     setPreviewUrls(urls);
   }, [files]);
 
-  const removeFile = useCallback((index: number) => {
-    const newFiles = files.filter((_, i) => i !== index);
-    onChange(newFiles);
-  }, [files, onChange]);
+  const removeFile = useCallback(
+    (index: number) => {
+      const newFiles = files.filter((_, i) => i !== index);
+      onChange(newFiles);
+    },
+    [files, onChange]
+  );
 
   // Single file mode (اولین فایل رو نشون میده)
   if (files.length > 0 && !multiple) {
@@ -105,7 +117,9 @@ export const FileUploadUI = ({
           <ICONS.Close className="size-4" />
         </button>
         {showFileName && (
-          <p className="mt-2 text-xs text-center text-gray-500 truncate">{file.name}</p>
+          <p className="mt-2 text-xs text-center text-gray-500 truncate">
+            {file.name}
+          </p>
         )}
       </div>
     );
@@ -139,7 +153,7 @@ export const FileUploadUI = ({
                 <p className="text-sm font-medium truncate">{file.name}</p>
                 {file.base64 && (
                   <p className="text-xs text-gray-500">
-                    {Math.round((file.base64.length * 3 / 4) / 1024)} KB
+                    {Math.round((file.base64.length * 3) / 4 / 1024)} KB
                   </p>
                 )}
               </div>
@@ -174,7 +188,9 @@ export const FileUploadUI = ({
           <input {...getInputProps()} />
           <div className="space-y-1">
             {isDragActive ? (
-              <p className="text-lg font-medium text-blue-600">فایل‌ها را رها کنید</p>
+              <p className="text-lg font-medium text-blue-600">
+                فایل‌ها را رها کنید
+              </p>
             ) : (
               <>
                 <ICONS.File className="w-12 h-12 mx-auto text-gray-400" />

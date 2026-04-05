@@ -132,20 +132,25 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       status: customer?.status ?? false,
       nationalId: customer?.nationalId ?? null,
       registrationNumber: customer?.registrationNumber ?? null,
-      files: customer
-        ? customer.files?.map((f, index) => ({
-            id: index,
-            file: f.filePath,
-            fileName: f.fileName,
-            fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
-          }))
-        : null,
+      files:
+        customer?.files && Array.isArray(customer.files)
+          ? customer.files.map((f, index) => ({
+              id: index,
+              file: f.filePath,
+              fileName: f.fileName,
+              fileExtension: f.filePath.substring(
+                f.filePath.lastIndexOf(".") + 1
+              ),
+            }))
+          : null,
       password: null,
       smsNumberNotification: customer ? customer.smsNumberNotification : null,
       website: customer ? customer.website : null,
       payments: customer?.payments ?? null,
-      parsizLicenseId: customer?.parsizLicenseId ? String(customer.parsizLicenseId) : null,
-      parsiztebId : customer?.parsiztebId
+      parsizLicenseId: customer?.parsizLicenseId
+        ? String(customer.parsizLicenseId)
+        : null,
+      parsiztebId: customer?.parsiztebId,
     },
     resolver: zodResolver(EditCustomerFormSchema),
   });
@@ -252,8 +257,10 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
                 }))
               : undefined
             : undefined,
-             parsizLicenseId : values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
-            parsiztebId: values.parsiztebId ?? "",
+          parsizLicenseId: values.parsizLicenseId
+            ? Number(values.parsizLicenseId)
+            : 0,
+          parsiztebId: values.parsiztebId ?? "",
         },
         {
           signal,
