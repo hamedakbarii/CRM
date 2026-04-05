@@ -3,7 +3,6 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../../schema";
-import { useTicketsCtx } from "../../../ui/context/hooks";
 import { createTicket } from "../../../services";
 import { getSupportContractSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -27,10 +26,6 @@ interface IFileWithPreview {
 type IForm = z.infer<typeof AddTicketSchema>;
 
 export default function AddTicketForm() {
-  const {
-    handlers: { getTicketsList },
-  } = useTicketsCtx();
-
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [uploadedFiles, setUploadedFiles] = useState<IFileWithPreview[]>([]);
 
@@ -140,7 +135,7 @@ export default function AddTicketForm() {
     },
     (message) => {
       if (message) toast.success(message);
-      getTicketsList({});
+      // getTicketsList({});
       setUploadedFiles([]);
       setValue("files", []);
       reset();
@@ -222,7 +217,7 @@ export default function AddTicketForm() {
           />
         </div>
 
-        <div className="!space-y-1 w-full sm:col-span-2">
+        <div className="space-y-1 w-full sm:col-span-2">
           <FormField
             control={control}
             name="files"

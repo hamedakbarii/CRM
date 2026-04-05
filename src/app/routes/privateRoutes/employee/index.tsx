@@ -43,6 +43,7 @@ const NewTicket = lazy(
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { TicketsProvider } from "@/features/employee/pages/tickets/ui/context";
+import { CustomersProvider } from "@/shared/modules/customers/ui/context";
 
 const loadingFallback = <div>Loading...</div>; // Define your fallback UI
 
@@ -144,7 +145,9 @@ const employeeRoutes: RouteObject[] = [
         path: EmployeeRoutes.Tickets,
         element: (
           <Suspense fallback={loadingFallback}>
-            <Tickets />
+            <CustomersProvider>
+              <Tickets />
+            </CustomersProvider>
           </Suspense>
         ),
       },
