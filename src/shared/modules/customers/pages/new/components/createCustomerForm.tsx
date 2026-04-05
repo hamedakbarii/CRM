@@ -23,7 +23,11 @@ import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
-import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
+import {
+  ISoftwareStatusLabel,
+  SoftwareStatus,
+  SoftwareStatusLabel,
+} from "@/shared/constants/enums/softwareStatus";
 
 let init = true;
 
@@ -78,7 +82,12 @@ export const CreateCustomerForm = () => {
       deploymentType: null,
       serverType: null,
       serviceType: null,
-      sofwareStatus: [],
+      sofwareStatus: [
+        {
+          value: SoftwareStatus.StartupServer,
+          label: SoftwareStatusLabel[SoftwareStatus.StartupServer],
+        },
+      ],
       posDeviceIPAddress: null,
       province: null,
       city: null,
@@ -100,9 +109,8 @@ export const CreateCustomerForm = () => {
       smsNumberNotification: null,
       website: null,
       payments: null,
-      parsizLicenseId : null , 
-      parsiztebId : null
-
+      parsizLicenseId: null,
+      parsiztebId: null,
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -201,8 +209,9 @@ export const CreateCustomerForm = () => {
               : undefined
             : undefined,
 
-
-          parsizLicenseId : values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
+          parsizLicenseId: values.parsizLicenseId
+            ? Number(values.parsizLicenseId)
+            : 0,
           parsiztebId: values.parsiztebId ?? "",
         },
         {
@@ -222,42 +231,45 @@ export const CreateCustomerForm = () => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
-
   const [isSyncing, setIsSyncing] = useState(true);
 
   const centerNameValue = form.watch("centerName");
   const displayNameValue = form.watch("displayName");
 
   useEffect(() => {
-  
     if (isSyncing && centerNameValue) {
       form.setValue("displayName", centerNameValue);
     }
   }, [centerNameValue, form, isSyncing]);
 
   useEffect(() => {
-   
-    if (displayNameValue && centerNameValue && displayNameValue !== centerNameValue) {
+    if (
+      displayNameValue &&
+      centerNameValue &&
+      displayNameValue !== centerNameValue
+    ) {
       setIsSyncing(false);
     } else if (displayNameValue === centerNameValue) {
-     
       setIsSyncing(true);
     }
   }, [displayNameValue, centerNameValue]);
 
-
-   useEffect(() => {
+  useEffect(() => {
     const sofwareStatus = form.watch("sofwareStatus");
-    
-    if (sofwareStatus && sofwareStatus.length > 0) {
-      
-      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
 
-      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
+    if (sofwareStatus && sofwareStatus.length > 0) {
+      const maxStatusValue = Math.max(
+        ...sofwareStatus.map((item) => item.value)
+      );
+
+      const newStatusList: {
+        label: ISoftwareStatusLabel;
+        value: SoftwareStatus;
+      }[] = [];
       for (let i = 0; i <= maxStatusValue; i++) {
         if (SoftwareStatusLabel[i as SoftwareStatus]) {
           newStatusList.push({
-            label: SoftwareStatusLabel[i as SoftwareStatus], 
+            label: SoftwareStatusLabel[i as SoftwareStatus],
             value: i as SoftwareStatus,
           });
         }
@@ -333,7 +345,6 @@ export const CreateCustomerForm = () => {
           sx={{
             ".material-ui-rtl-hzcega-MuiTabs-list": {
               justifyContent: "center",
-              
             },
           }}
         />
