@@ -147,15 +147,16 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
   };
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-      <div className="!space-y-1 w-full sm:col-span-2">
+    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+      <div className="col-span-2  w-full ">
         <FormField
           control={control}
           name="logo"
           errors={errors}
           renderField={(field) => (
-            <div className="border border-gray-200 rounded-sm space-y-3 py-2">
-              <p className="text-gray-700 text-center">لوگو مرکز</p>
+            <div className="border border-gray-200 rounded-sm space-y-3 py-2 flex items-center justify-center">
+              <div className="flex flex-col gap-3"> 
+                <p className="text-gray-700 text-center">لوگو مرکز</p>
               <FileUploadUI
                 {...field}
                 disabled={disabled}
@@ -165,11 +166,13 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                 // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
+              </div>
+             
             </div>
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="centerName"
@@ -184,7 +187,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="displayName"
@@ -199,7 +202,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="accountType"
@@ -219,7 +222,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="centerType"
@@ -238,7 +241,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="centerDetailsType"
@@ -255,7 +258,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="departmentType"
@@ -271,7 +274,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="province"
@@ -291,7 +294,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="city"
@@ -306,7 +309,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-    <div className="!space-y-1">
+    <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="phones"
@@ -327,7 +330,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
      
       
       </div>  
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="smsNumberNotification"
@@ -342,7 +345,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-         <div className="!space-y-1">
+         <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="address"
@@ -354,7 +357,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       </div>
       
 
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="nationalId"
@@ -370,7 +373,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="registrationNumber"
@@ -386,7 +389,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="website"
@@ -402,7 +405,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
      
-    <div className="!space-y-1 col-span-2">
+    <div className="col-span-2 sm:col-span-1 col-span-2">
         <FormField
           control={control}
           name="sofwareStatus"
@@ -423,7 +426,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
      
      
-      <div className="!space-y-1">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="managementFollowUp"
