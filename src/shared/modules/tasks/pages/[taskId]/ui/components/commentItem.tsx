@@ -1,24 +1,20 @@
 import { z } from "zod";
 import { useState } from "react";
-
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { deleteTaskComment, editTaskComment } from "../../../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-
 import { WriteTaskComment } from "./writeTaskComment";
-
 import { WriteTaskCommentSchema } from "../../../shared/schema";
 import { IGetTaskCommentsResponse } from "../../../../services/models/getTaskComments";
 import { ICONS } from "@/shared/constants/icons";
 import { User } from "@/shared/constants/enums";
-
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 interface CommentItemProps {
   item: IGetTaskCommentsResponse["list"][number];
   revalidateFn: () => void;
@@ -26,8 +22,8 @@ interface CommentItemProps {
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
 
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
+
 
 const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
@@ -40,14 +36,11 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   const { isPending: isDeleting, onSubmit: onDelete } = useAbortableCall(
     async (id: number, { signal }) => {
       if (userInfo?.employeeId !== item.employee.id) return;
-
       const { message } = await deleteTaskComment(id, { signal });
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       revalidateFn();
     },
     (error) => console.error("ERROR_IN_DELETING_TASK_COMMENT", error)
@@ -56,7 +49,6 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   const { isPending: isEditing, onSubmit: onEdit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (userInfo?.employeeId !== item.employee.id) return;
-
       const { message } = await editTaskComment(
         {
           id: item.id,
@@ -66,12 +58,10 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
         },
         { signal }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       revalidateFn();
     },
     (error) => console.error("ERROR_IN_EDIING_TASK_COMMENT", error)
@@ -105,22 +95,18 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                 <div className="flex items-center gap-1.5">
                   <div className="relative size-10 rounded-full overflow-hidden">
                     <img
-                      src={
-                        item.employee.picture
-                          ? BASE_URL + item.employee.picture
-                          : "/images/noProfile.png"
-                      }
+                      // ✅ اصلاح شد: استفاده از تابع getImageSrc
+                      src={getImageSrc(item.employee.picture)}
                       alt={item.employee.fullname}
+                      className="object-cover"
                     />
                   </div>
                   <p>{item.employee.fullname}</p>
                 </div>
-                {/* TODO: Uncomment when createAt added in response */}
                 <p className="text-gray-600">
                   {ToShamsiDate(item.createDate, "date-time")}
                 </p>
               </div>
-
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out !space-x-1">
                 {userInfo?.employeeId === item.employee.id && (
                   <TooltipUI title="ویرایش">
@@ -150,7 +136,6 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                   )}
               </div>
             </div>
-
             <div className="!space-y-1">
               <PopoverCol
                 title={item.content}
@@ -166,4 +151,5 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
     </div>
   );
 };
+
 export default CommentItem;
