@@ -46,6 +46,19 @@ export const Table = () => {
 
   const columns: IColumn<IGetTicketsResponse["list"][number]>[] = [
     {
+      key: "isSeen",
+      dataIndex: "isSeen",
+      title: "",
+      width: 50,
+      render: (v) => (
+        <div className="flex justify-center">
+          {v === false && (
+            <span className="w-3 h-3 rounded-full bg-blue-500 animate-pulse" title="خوانده نشده" />
+          )}
+        </div>
+      )
+    },
+    {
       key: "createdAt",
       dataIndex: "createdAt",
       title: "تاریخ ایجاد",
@@ -137,9 +150,7 @@ export const Table = () => {
         rowKey="id"
         columns={columns}
         selectedRow={selectedTicket}
-        // Use the reversedTicketsList for the data prop
         data={reversedTicketsList?.list ?? []}
-        // Pass pagination details from the reversedTicketsList state
         pageNumber={reversedTicketsList?.pagination.pageNumber}
         totalPages={reversedTicketsList?.pagination.totalPages}
         totalCount={reversedTicketsList?.pagination.totalCount}
