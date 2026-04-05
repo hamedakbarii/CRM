@@ -386,9 +386,8 @@ function EmployeeLayout() {
         }
       }
     };
-
     fetchActivity();
-  }, [notifId, getCustomerActivityById]);
+  }, [notifId]);
 
   return (
     <Box sx={{ display: "flex" }}>
@@ -531,8 +530,8 @@ function EmployeeLayout() {
                           alignItems={"center"}
                           spacing={1}
                           className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
-                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
                             } `}
                         >
                           <NavLink
