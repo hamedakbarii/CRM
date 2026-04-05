@@ -48,10 +48,18 @@ const DateTimeFooter = () => {
     >
       <Stack spacing={2} direction={"row"}>
         {isSuccess && (
-          <span className="font-bold flex text-sm items-center gap-1.5 text-slate-800">
-            <ICONS.CalendarClock className="size-5" />
-            {`${toPersianDigits(nowTime)} - ${ToShamsiDate(data)} `}
-          </span>
+          <div className="flex gap-3"> 
+            <div className="font-bold flex text-sm items-center gap-1.5 text-slate-800">
+            <ICONS.CalendarClock className="size-5 -translate-y-0.5" />
+            {`${ToShamsiDate(data)} `}
+          </div>
+          <div className="font-bold flex text-sm items-center gap-1.5 text-slate-800">
+              <ICONS.Clock className="size-5 -translate-y-0.5" />
+            {`${toPersianDigits(nowTime)}`}
+          </div>
+          </div>
+         
+          
         )}
       </Stack>
     </Stack>
