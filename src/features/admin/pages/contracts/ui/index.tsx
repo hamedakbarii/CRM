@@ -17,7 +17,7 @@ import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
-import { Filter } from "lucide-react";
+
 
 const ContractsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -100,7 +100,7 @@ const ContractsPage = () => {
                 />
                 <Actions />
               </div>
-              <Filter />
+             
             </Stack>
             <Stack className="flex-1 !space-y-2 min-h-0">
               <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
