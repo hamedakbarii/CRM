@@ -17,7 +17,7 @@ interface IStates {
   pageSize: number;
   name: string;
   status: string
-  customerName: string;
+  customer: any;
   createDateRange: any;
 }
 interface IActions {
@@ -29,8 +29,8 @@ interface IActions {
   setPageSize: Dispatch<SetStateAction<number>>;
   setName: Dispatch<SetStateAction<string>>;
   setStatus: Dispatch<SetStateAction<string>>;
-  setCustomerName: Dispatch<SetStateAction<string>>;
   setCreateDateRange: Dispatch<SetStateAction<any>>;
+  setCustomer: Dispatch<SetStateAction<any>>;
 }
 interface IHandlers {
   getTicketsList: (values: { reset?: boolean }) => void;

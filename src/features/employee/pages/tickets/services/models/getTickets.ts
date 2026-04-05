@@ -4,10 +4,11 @@ interface IGetTicketsParams {
   Q?: string;
   PageNumber?: number;
   PageSize?: number;
-  status?: string;
-  customerName?: string;
+  Status?: string;
+  CustomerName?: string;
   FromCreateDate?: string;
   UpToCreateDate?: string;
+  CustomerId: number | undefined;
 }
 
 interface IGetTicketsResponse {

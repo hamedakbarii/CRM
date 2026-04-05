@@ -1,4 +1,5 @@
 import { createContext, useState } from "react";
+import moment from "jalali-moment";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTicket, getTickets } from "../../services";
@@ -8,7 +9,7 @@ import { IGetTicketResponse } from "../../services/models/getTicket";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { localStoragesName } from "@/shared/constants/enums";
 import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
-import moment from "jalali-moment";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 const TicketsContext = createContext<ICtxValue | null>(null);
 
@@ -31,7 +32,9 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 25);
   const [name, setName] = useState(storedParams?.name ?? "");
   const [status, setStatus] = useState(storedParams?.status ?? "");
-  const [customerName, setCustomerName] = useState(storedParams?.customerName ?? "");
+  const [customer, setCustomer] = useState<IAutoCompleteUIOptions<string, number, never, string | null> | null>(
+    storedParams?.customer ?? null,
+  );
   const [createDateRange, setCreateDateRange] = useState<DayRange>(
     storedParams?.createDateRange ?? {
       from: null,
@@ -49,7 +52,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
         if (reset) {
           setName("");
           setStatus("");
-          setCustomerName("");
+          setCustomer(null);
           setCreateDateRange({
             from: null,
             to: null,
@@ -82,10 +85,10 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
         const { data } = await getTickets(
           {
             Q: !reset ? (name ? name : undefined) : undefined,
-            status: !reset ? (status ? status : undefined) : undefined,
-            customerName: !reset
-              ? customerName
-                ? customerName
+            Status: !reset ? (status ? status : undefined) : undefined,
+            CustomerId: !reset
+              ? customer
+                ? customer.value
                 : undefined
               : undefined,
             FromCreateDate,
@@ -122,7 +125,8 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
     const params = {
       name,
       status,
-      customerName,
+      customer,
+      createDateRange,
       pageNumber,
       pageSize,
     };
@@ -141,7 +145,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       name,
       ticket,
       status,
-      customerName,
+      customer,
       createDateRange,
     },
     actions: {
@@ -151,7 +155,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       setPageSize,
       setName,
       setStatus,
-      setCustomerName,
+      setCustomer,
       setCreateDateRange,
     },
     handlers: {

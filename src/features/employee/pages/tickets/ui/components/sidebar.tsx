@@ -4,6 +4,9 @@ import { useTicketsCtx } from "../context/hooks";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import { useCustomersCtx } from "@/shared/modules/customers/ui/context/hooks";
+import { useEffect, useState } from "react";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 const statusOptions = [
   { label: "همه", value: "" },
@@ -14,16 +17,46 @@ const statusOptions = [
 
 export const Sidebar = () => {
   const {
-    states: { isLoading, name, status, customerName, createDateRange },
-    actions: { setName, setStatus, setCustomerName, setCreateDateRange },
+    states: { isLoading, name, status, customer, createDateRange },
+    actions: { setName, setStatus, setCustomer, setCreateDateRange },
     handlers: { getTicketsList, handlePersistParams },
   } = useTicketsCtx();
 
+  const {
+    states: { customersList },
+    handlers: { getCustomersList },
+  } = useCustomersCtx();
+
+  const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
+  >([]);
+
+  useEffect(() => {
+    getCustomersList({});
+  }, []);
+
+  useEffect(() => {
+    console.log('--customerList:', customersList);
+  }, [customersList])
+
+  useEffect(() => {
+    if (customersList) {
+      const options = customersList?.list.map((c) => ({
+        label: c.centerName,
+        value: c.customerId,
+      }));
+      setCustomerOptions(options);
+    }
+  }, [customersList]);
+
   return (
-    <SidebarFilter disabled={isLoading} onSearch={() => {
-      handlePersistParams();
-      getTicketsList({})
-    }}>
+    <SidebarFilter
+      disabled={isLoading}
+      onSearch={() => {
+        handlePersistParams();
+        getTicketsList({});
+      }}
+    >
       <TextFieldUI
         disabled={isLoading}
         label="عنوان"
@@ -31,11 +64,12 @@ export const Sidebar = () => {
         onChange={setName}
       />
 
-      <TextFieldUI
+      <AutocompleteUI
         disabled={isLoading}
-        label="نام مشتری"
-        value={customerName}
-        onChange={setCustomerName}
+        label="مشتری"
+        selectOption={customerOptions}
+        value={customer}
+        onChange={(o) => setCustomer(o)}
       />
 
       <AutocompleteUI
