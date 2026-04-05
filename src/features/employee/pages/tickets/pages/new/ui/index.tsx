@@ -1,15 +1,12 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm } from "react-hook-form";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { AddTicketSchema, MAX_DESCRIPTION_LENGTH } from "../../../schema";
 import { useTicketsCtx } from "../../../ui/context/hooks";
-// import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { createTicket } from "../../../services";
 import { getSupportContractSelectList } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-
 import toast from "@/shared/ui/toast";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -18,21 +15,24 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
-import { PopoverCol } from "@/shared/ui/popoverCol";
-
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
-import { ICustomFile, ILoadMoreParams } from "@/shared/constants/types";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
-import fileHelper from "@/shared/lib/helper/fileHelper";
-import { FileUploadUI } from "@/shared/ui/fileUploadUI";
+
+interface IFileWithPreview {
+  base64: string;
+  name: string;
+  path: string;
+}
 
 type IForm = z.infer<typeof AddTicketSchema>;
 
 export default function AddTicketForm() {
-  // const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { getTicketsList },
   } = useTicketsCtx();
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [uploadedFiles, setUploadedFiles] = useState<IFileWithPreview[]>([]);
 
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -42,6 +42,8 @@ export default function AddTicketForm() {
     control,
     formState: { errors },
     handleSubmit,
+    reset,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -52,44 +54,77 @@ export default function AddTicketForm() {
     resolver: zodResolver(AddTicketSchema),
   });
 
+  const convertFileToBase64 = (file: File): Promise<string> => {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.readAsDataURL(file);
+      reader.onload = () => resolve(reader.result as string);
+      reader.onerror = (error) => reject(error);
+    });
+  };
+
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files) return;
+
+    const newFiles: IFileWithPreview[] = [];
+
+    for (let i = 0; i < files.length; i++) {
+      const file = files[i];
+      const base64 = await convertFileToBase64(file);
+
+      newFiles.push({
+        base64: base64.split(",")[1], // حذف data:image/...;base64,
+        name: file.name,
+        path: file.name,
+      });
+    }
+
+    const updatedFiles = [...uploadedFiles, ...newFiles];
+    setUploadedFiles(updatedFiles);
+    setValue("files", updatedFiles); // ✅ آپدیت فرم
+
+    // ریست کردن input برای انتخاب مجدد فایل
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
+  };
+
+  const removeFile = (index: number) => {
+    const updatedFiles = uploadedFiles.filter((_, i) => i !== index);
+    setUploadedFiles(updatedFiles);
+    setValue("files", updatedFiles);
+  };
+
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    // if (!userInfo?.customerId) return;
-
     const { data } = await getSupportContractSelectList(
       {
-        // CustomerId: userInfo.customerId,
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
       { signal }
     );
-
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.contractName,
       value: d.contractSupportId,
     }));
-
     setSupportContractOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       const files = (values.files || []).map((file) => ({
-        picture: file.base64,
-        pictureExtension: `.${
-          file.path.split(".").pop()?.toLowerCase() || "png"
-        }`,
-        type: FolderFileTypes.Ticket,
+        file: file.base64,
+        fileName: file.name,
+        fileExtension: file.name.split(".").pop()?.toLowerCase() || "png",
       }));
 
       const { message } = await createTicket(
@@ -97,62 +132,25 @@ export default function AddTicketForm() {
           title: values.title,
           description: values.description,
           contractSupportId: values.contractSupport.value,
-          file: files,
+          file: files as unknown as Parameters<typeof createTicket>[0]["file"],
         },
         { signal }
       );
-
       return message;
     },
     (message) => {
       if (message) toast.success(message);
       getTicketsList({});
+      setUploadedFiles([]);
+      setValue("files", []);
+      reset();
     },
     (error) => console.error("ERROR_IN_ADDING_TICKET_FORM", error)
   );
 
-  const handleFileChange = async (
-    event: React.ChangeEvent<HTMLInputElement>,
-    onChange: (files: ICustomFile[]) => void,
-    currentFiles: ICustomFile[] | undefined
-  ) => {
-    const acceptedFile = event.target.files?.[0];
-    if (!acceptedFile) return;
-
-    const base64 = await fileHelper().toBase64(acceptedFile);
-    const cleanBase64 = (base64 as string)
-      .replace("data:image/jpeg;base64,", "")
-      .replace("data:image/png;base64,", "")
-      .replace("data:application/pdf;base64,", "");
-
-    const newFile: any = {
-      id: currentFiles ? currentFiles.length + 1 : 1,
-      fileName: acceptedFile.name,
-      file: cleanBase64,
-      base64: cleanBase64,
-      path: acceptedFile.name,
-      type: acceptedFile.type,
-    };
-
-    onChange(currentFiles ? [...currentFiles, newFile] : [newFile]);
-    event.target.value = "";
-  };
-
-  const handleRemoveFile = (
-    fileId: number,
-    currentFiles: ICustomFile[] | undefined,
-    onChange: (files: ICustomFile[] | null) => void
-  ) => {
-    if (!currentFiles) return;
-
-    const newFiles = currentFiles.filter((f: any) => f.id !== fileId);
-    onChange(newFiles.length > 0 ? newFiles : null);
-  };
-
   return (
     <div className="p-4">
       <h2>تیکت جدید</h2>
-
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="flex flex-col gap-4 mt-10"
@@ -229,16 +227,53 @@ export default function AddTicketForm() {
             control={control}
             name="files"
             errors={errors}
-            renderField={(field) => (
-              <div className="border border-gray-200 rounded-sm space-y-3 p-3">
-                <p className="text-gray-700 text-center my-2">الصاق فایل</p>
-                <FileUploadUI
-                  {...field}
-                  disabled={isPending}
-                  className="w-full min-h-[250px]"
-                  imageClassName="size-full h-56 object-fill rounded-none"
-                  inputLabel={<ICONS.File />}
-                />
+            renderField={() => (
+              <div className="flex flex-col gap-2">
+                <div className="flex items-center gap-2">
+                  <span >پیوست:</span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    multiple
+                    accept="image/*,.pdf,.doc,.docx"
+                    onChange={handleFileChange}
+                    className="hidden"
+                    id="file-upload"
+                  />
+                  <label
+                    className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                    htmlFor="file-upload"
+                  >
+                    <span>انتخاب فایل</span>
+                  </label>
+                  <span className="text-sm text-gray-500">
+                    ({uploadedFiles.length} فایل انتخاب شده)
+                  </span>
+                </div>
+
+                {uploadedFiles.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    {uploadedFiles.map((file, index) => (
+                      <div
+                        key={index}
+                        className="flex items-center justify-between bg-gray-50 p-2 rounded border"
+                      >
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm text-gray-700">
+                            📄 {file.name}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFile(index)}
+                          className="text-red-500 hover:text-red-700 text-sm"
+                        >
+                          <ICONS.Remove size={17} className="cursor-pointer" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           />
