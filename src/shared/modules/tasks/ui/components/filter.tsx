@@ -78,7 +78,7 @@ export const Filter = () => {
   };
 
   return (
-    <div className="w-full max-w-lg flex items-center justify-end">
+    <div className="w-full max-w-lg flex items-center justify-end scale-75 sm:scale-100 -translate-x-4  sm:-translate-x-0">
       <div className="flex items-center gap-1.5 w-full max-w-50">
         <Select
           disabled={isLoading}
