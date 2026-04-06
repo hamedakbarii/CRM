@@ -4,7 +4,7 @@ interface IGetTicketsParams {
   Q?: string;
   PageNumber?: number;
   PageSize?: number;
-  Status?: string;
+  TicketStatus?: number;
   CustomerName?: string;
   FromCreateDate?: string;
   UpToCreateDate?: string;

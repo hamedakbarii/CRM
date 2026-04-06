@@ -298,7 +298,7 @@ function EmployeeLayout() {
         }
 
         const result: ApiResponse = await response.json();
-        console.log(result.data);
+        // console.log(result.data);
 
         setNotifications(result.data.list || []);
         setCurrentPage(result.data.pagination.pageNumber);

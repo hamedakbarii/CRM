@@ -9,16 +9,16 @@ import { useEffect, useState } from "react";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 
 const statusOptions = [
-  { label: "همه", value: "" },
-  { label: "باز", value: "open" },
-  { label: "بسته", value: "closed" },
-  { label: "در حال بررسی", value: "pending" },
+  { label: "باز", value: 0 },
+  { label: "در حال بررسی", value: 1 },
+  { label: "حل شده", value: 2 },
+  { label: "بسته", value: 3 },
 ];
 
 export const Sidebar = () => {
   const {
-    states: { isLoading, name, status, customer, createDateRange },
-    actions: { setName, setStatus, setCustomer, setCreateDateRange },
+    states: { isLoading, name, ticketStatus, customer, createDateRange },
+    actions: { setName, setTicketStatus, setCustomer, setCreateDateRange },
     handlers: { getTicketsList, handlePersistParams },
   } = useTicketsCtx();
 
@@ -34,10 +34,6 @@ export const Sidebar = () => {
   useEffect(() => {
     getCustomersList({});
   }, []);
-
-  useEffect(() => {
-    console.log('--customerList:', customersList);
-  }, [customersList])
 
   useEffect(() => {
     if (customersList) {
@@ -57,6 +53,15 @@ export const Sidebar = () => {
         getTicketsList({});
       }}
     >
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        mode="range"
+        label="بازه تاریخ ایجاد"
+        value={createDateRange}
+        onChange={(v) => setCreateDateRange(v as DayRange)}
+      />
+
       <TextFieldUI
         disabled={isLoading}
         label="عنوان"
@@ -76,17 +81,8 @@ export const Sidebar = () => {
         disabled={isLoading}
         label="وضعیت"
         selectOption={statusOptions}
-        value={statusOptions.find((o) => o.value === status) || null}
-        onChange={(o) => setStatus(o ? o.value : "")}
-      />
-
-      <DatePickerUI
-        fullWidth
-        disabled={isLoading}
-        mode="range"
-        label="تاریخ ایجاد"
-        value={createDateRange}
-        onChange={(v) => setCreateDateRange(v as DayRange)}
+        value={statusOptions.find((o) => o.value === ticketStatus) || null}
+        onChange={(o) => setTicketStatus(o ? o.value : null)}
       />
     </SidebarFilter>
   );

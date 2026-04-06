@@ -31,7 +31,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState(storedParams?.pageNumber ?? 1);
   const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 25);
   const [name, setName] = useState(storedParams?.name ?? "");
-  const [status, setStatus] = useState(storedParams?.status ?? "");
+  const [ticketStatus, setTicketStatus] = useState(storedParams?.status ?? "");
   const [customer, setCustomer] = useState<IAutoCompleteUIOptions<string, number, never, string | null> | null>(
     storedParams?.customer ?? null,
   );
@@ -51,7 +51,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
 
         if (reset) {
           setName("");
-          setStatus("");
+          setTicketStatus("");
           setCustomer(null);
           setCreateDateRange({
             from: null,
@@ -85,7 +85,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
         const { data } = await getTickets(
           {
             Q: !reset ? (name ? name : undefined) : undefined,
-            Status: !reset ? (status ? status : undefined) : undefined,
+            TicketStatus: !reset ? (ticketStatus ? ticketStatus : undefined) : undefined,
             CustomerId: !reset
               ? customer
                 ? customer.value
@@ -144,7 +144,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize,
       name,
       ticket,
-      status,
+      ticketStatus,
       customer,
       createDateRange,
     },
@@ -154,7 +154,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       setPageNumber,
       setPageSize,
       setName,
-      setStatus,
+      setTicketStatus,
       setCustomer,
       setCreateDateRange,
     },

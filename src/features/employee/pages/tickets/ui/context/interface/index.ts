@@ -16,7 +16,7 @@ interface IStates {
   pageNumber: number;
   pageSize: number;
   name: string;
-  status: string
+  ticketStatus: number;
   customer: any;
   createDateRange: any;
 }
@@ -28,7 +28,7 @@ interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
   setPageSize: Dispatch<SetStateAction<number>>;
   setName: Dispatch<SetStateAction<string>>;
-  setStatus: Dispatch<SetStateAction<string>>;
+  setTicketStatus: Dispatch<SetStateAction<number | null>>;
   setCreateDateRange: Dispatch<SetStateAction<any>>;
   setCustomer: Dispatch<SetStateAction<any>>;
 }

@@ -134,12 +134,12 @@ export const Table = () => {
 
   ];
 
-  useEffect(() => {
-    console.log('Original ticketsList ==>', ticketsList?.list);
-  }, [ticketsList]);
+  // useEffect(() => {
+  //   console.log('Original ticketsList ==>', ticketsList?.list);
+  // }, [ticketsList]);
 
   useEffect(() => {
-    console.log('Reversed ticketsList ==>', reversedTicketsList?.list);
+    console.log('--tickets:', reversedTicketsList?.list);
   }, [reversedTicketsList]);
 
 
