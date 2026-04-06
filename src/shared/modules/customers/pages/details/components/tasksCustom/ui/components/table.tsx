@@ -148,7 +148,7 @@ export const Table = () => {
     {
       key: "creatorName",
       dataIndex: "creatorName",
-      title: "ایحاد کننده",
+      title: "ایجاد کننده",
       width: 120,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },

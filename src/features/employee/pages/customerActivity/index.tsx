@@ -24,7 +24,7 @@ const CustomerActivitiesPage = () => {
   // }, [userInfo])
 
   return (
-    <Container>
+    <Container className="h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           {

@@ -32,9 +32,8 @@ export const Shortcuts = () => {
     const exist = tabItems.find((t) => t.path === path);
     if (!exist) {
       return {
-        title: `${EmployeeRoutesLabel[EmployeeRoutes.NewTask]} ${
-          newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-        }`,
+        title: `${EmployeeRoutesLabel[EmployeeRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+          }`,
         path,
       };
     }
@@ -62,6 +61,10 @@ export const Shortcuts = () => {
     {
       label: EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes],
       path: EmployeeRoutes.CustomerNotes,
+    },
+    {
+      label: EmployeeRoutesLabel[EmployeeRoutes.Tickets],
+      path: EmployeeRoutes.Tickets,
     },
   ];
 

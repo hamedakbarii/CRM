@@ -43,7 +43,7 @@ const TicketsPage = () => {
 
 
   return (
-    <Container>
+    <Container className="h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           {
@@ -113,7 +113,7 @@ const TicketsPage = () => {
                 <Table />
               </div>
             </Stack>
-            <Table />
+            {/* <Table /> */}
           </Grid>
         </Grid>
       </TicketsProvider>

@@ -48,7 +48,7 @@ enum AdminRoutes {
    */
   Tasks = "/tasks",
   /**
-   * ایحاد تسک‌
+   * ایجاد تسک‌
    */
   NewTask = "/tasks/new",
   /**
@@ -82,7 +82,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.TaskBoards]: "بورد تسک‌",
   [AdminRoutes.TaskBoardContributers]: "اعضای بورد تسک‌",
   [AdminRoutes.Tasks]: "تسک‌",
-  [AdminRoutes.NewTask]: "ایحاد تسک‌",
+  [AdminRoutes.NewTask]: "ایجاد تسک‌",
   [AdminRoutes.EditTask]: "ویرایش تسک‌",
   [AdminRoutes.TaskLabels]: "برچسب تسک",
   [AdminRoutes.Groups]: "گروه",

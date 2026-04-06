@@ -24,7 +24,7 @@ enum EmployeeRoutes {
    */
   Tasks = "/tasks",
   /**
-   * ایحاد تسک‌
+   * ایجاد تسک‌
    */
   NewTask = "/tasks/new",
   /**
@@ -60,7 +60,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.NewCustomer]: "ایجاد مشتری",
   [EmployeeRoutes.EditCustomer]: "ویرایش مشتری",
   [EmployeeRoutes.Tasks]: "تسک‌",
-  [EmployeeRoutes.NewTask]: "ایحاد تسک‌",
+  [EmployeeRoutes.NewTask]: "ایجاد تسک‌",
   [EmployeeRoutes.EditTask]: "ویرایش تسک‌",
   [EmployeeRoutes.CustomerNotes]: "یادداشت مشتری",
   [EmployeeRoutes.CustomerActivities]: "فعالیت مشتری",

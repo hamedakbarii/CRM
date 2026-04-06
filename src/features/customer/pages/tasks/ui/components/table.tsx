@@ -351,7 +351,7 @@ export const Table = () => {
     {
       key: "creatorName",
       dataIndex: "creatorName",
-      title: "ایحاد کننده",
+      title: "ایجاد کننده",
       disabled: isLoading,
       width: 170,
       queryDisplayText: users.length,

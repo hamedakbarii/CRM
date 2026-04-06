@@ -13,7 +13,7 @@ import {
 const CustomerNotesPage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
   return (
-    <Container>
+    <Container className="h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           {
