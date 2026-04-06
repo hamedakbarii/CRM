@@ -3,27 +3,30 @@ import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
+
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createCustomer } from "../../../services";
+
 import toast from "@/shared/ui/toast";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TabUI } from "@/shared/ui/tab";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
 import { ATMInfo } from "../../shared/ui/atmInfo";
+// import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
+
 import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
-import {
-  ISoftwareStatusLabel,
-  SoftwareStatus,
-  SoftwareStatusLabel,
-} from "@/shared/constants/enums/softwareStatus";
+import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+
+let init = true;
 
 enum TabKind {
   /**
@@ -55,21 +58,14 @@ const TabKindLabel = {
   [TabKind.SmsInfo]: "اطلاعات پیامک",
   [TabKind.UserInfo]: "اطلاعات کاربر",
 } as const;
-
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
-
 const today = utils("fa").getToday();
-
 export const CreateCustomerForm = () => {
   const {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
-
-  // ✅ متغیر init را به state تبدیل کردیم
-  const [init, setInit] = useState(true);
-
   const form = useForm<IForm>({
     defaultValues: {
       centerName: "",
@@ -83,12 +79,7 @@ export const CreateCustomerForm = () => {
       deploymentType: null,
       serverType: null,
       serviceType: null,
-      sofwareStatus: [
-        {
-          value: SoftwareStatus.StartupServer,
-          label: SoftwareStatusLabel[SoftwareStatus.StartupServer],
-        },
-      ],
+      softwareStatus: [],
       posDeviceIPAddress: null,
       province: null,
       city: null,
@@ -110,8 +101,9 @@ export const CreateCustomerForm = () => {
       smsNumberNotification: null,
       website: null,
       payments: null,
-      parsizLicenseId: null,
-      parsiztebId: null,
+      parsizLicenseId : null , 
+      parsiztebId : null
+
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -134,6 +126,7 @@ export const CreateCustomerForm = () => {
           logo.path.split(".").pop() || "png"
         ).toLocaleLowerCase()}`;
       }
+
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
@@ -141,6 +134,7 @@ export const CreateCustomerForm = () => {
             "jYYYY/jMM/jDD"
           ).toISOString()
         : undefined;
+
       const { message } = await createCustomer(
         {
           centerName: values.centerName,
@@ -176,7 +170,7 @@ export const CreateCustomerForm = () => {
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          softwareStatus: values.sofwareStatus.map((item) => ({
+          softwareStatus: values.softwareStatus.map((item) => ({
             softwareStatus: item.value,
           })),
           terminalNumber: values.terminalNumber ?? undefined,
@@ -207,19 +201,21 @@ export const CreateCustomerForm = () => {
                 }))
               : undefined
             : undefined,
-          parsizLicenseId: values.parsizLicenseId
-            ? Number(values.parsizLicenseId)
-            : 0,
+
+
+          parsizLicenseId : values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
           parsiztebId: values.parsiztebId ?? "",
         },
         {
           signal,
         }
       );
+
       return message;
     },
     (message) => {
       if (message) toast.success(message);
+
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
       resetForm();
@@ -227,60 +223,49 @@ export const CreateCustomerForm = () => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
+
   const [isSyncing, setIsSyncing] = useState(true);
+
   const centerNameValue = form.watch("centerName");
   const displayNameValue = form.watch("displayName");
 
   useEffect(() => {
+  
     if (isSyncing && centerNameValue) {
       form.setValue("displayName", centerNameValue);
     }
   }, [centerNameValue, form, isSyncing]);
 
   useEffect(() => {
-    if (
-      displayNameValue &&
-      centerNameValue &&
-      displayNameValue !== centerNameValue
-    ) {
+   
+    if (displayNameValue && centerNameValue && displayNameValue !== centerNameValue) {
       setIsSyncing(false);
     } else if (displayNameValue === centerNameValue) {
+     
       setIsSyncing(true);
     }
   }, [displayNameValue, centerNameValue]);
 
-  useEffect(() => {
-    const sofwareStatus = form.watch("sofwareStatus");
+
+   useEffect(() => {
+    const sofwareStatus = form.watch("softwareStatus");
+    
     if (sofwareStatus && sofwareStatus.length > 0) {
-      const maxStatusValue = Math.max(
-        ...sofwareStatus.map((item) => item.value)
-      );
-      const newStatusList: {
-        label: ISoftwareStatusLabel;
-        value: SoftwareStatus;
-      }[] = [];
+      
+      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
+
+      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
       for (let i = 0; i <= maxStatusValue; i++) {
         if (SoftwareStatusLabel[i as SoftwareStatus]) {
           newStatusList.push({
-            label: SoftwareStatusLabel[i as SoftwareStatus],
+            label: SoftwareStatusLabel[i as SoftwareStatus], 
             value: i as SoftwareStatus,
           });
         }
       }
-      form.setValue("sofwareStatus", newStatusList);
+      form.setValue("softwareStatus", newStatusList);
     }
-  }, [form.watch("sofwareStatus"), form]);
-
-  useEffect(() => {
-    if (init) {
-      resetForm();
-      setInit(false);
-    }
-    const path = `${location.pathname}${location.search}`;
-    const exist = Boolean(tabItems.find((t) => t.path === path));
-    if (!exist) resetForm();
-  }, [location.pathname, tabItems, init]);
-
+  }, [form.watch("softwareStatus"), form]);
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:
@@ -329,6 +314,16 @@ export const CreateCustomerForm = () => {
     },
   ];
 
+  useEffect(() => {
+    if (init) {
+      resetForm();
+      init = false;
+    }
+    const path = `${location.pathname}${location.search}`;
+    const exist = Boolean(tabItems.find((t) => t.path === path));
+    if (!exist) resetForm();
+  }, [location.pathname]);
+
   return (
     <FormProvider {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10">
@@ -339,10 +334,13 @@ export const CreateCustomerForm = () => {
           sx={{
             ".material-ui-rtl-hzcega-MuiTabs-list": {
               justifyContent: "center",
+              
             },
           }}
         />
+
         {renderContent()}
+
         <div className="fixed bottom-0 right-1/2 translate-x-1/2 z-10 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

@@ -404,7 +404,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       <div className="col-span-2 sm:col-span-1 col-span-2">
         <FormField
           control={control}
-          name="sofwareStatus"
+          name="softwareStatus"
           errors={errors}
           renderField={(field) => (
             <AutocompleteMultipleUI
