@@ -81,6 +81,7 @@ interface Notification {
   createDate: string;
   isSeen: boolean;
   customId: number;
+  type: number;
 }
 
 interface ApiResponse {
@@ -298,7 +299,7 @@ function EmployeeLayout() {
         }
 
         const result: ApiResponse = await response.json();
-        // console.log(result.data);
+        console.log(result.data);
 
         setNotifications(result.data.list || []);
         setCurrentPage(result.data.pagination.pageNumber);
@@ -460,9 +461,11 @@ function EmployeeLayout() {
         `}
                     >
                       <div className="flex items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
-                        <span className="font-medium">{notif.title}</span>
+                        <div className="flex items-center gap-1">
+                          {notif.type === 0 ? <ICONS.Admin size={17} color="blue" /> : <ICONS.Call size={15} color="green" />}
+                          <span className="font-medium">{notif.title}</span>
+                        </div>
                         <span className="text-xs text-gray-400">
-                          {" "}
                           ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
                         </span>
                       </div>
