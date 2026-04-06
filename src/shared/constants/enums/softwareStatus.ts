@@ -27,11 +27,11 @@ enum SoftwareStatus {
    * در حال بهره برداری
    */
   InProduction,
-  
+
   /**
    * نیاز به پیگیری مدیریت
    */
-  ManagementFollowUp,
+  // ManagementFollowUp,
 }
 
 const SoftwareStatusLabel = {
@@ -42,7 +42,7 @@ const SoftwareStatusLabel = {
   [SoftwareStatus.TrainingCompleted]: "آموزش داده شده",
   [SoftwareStatus.TestingStarted]: "شروع تستی",
   [SoftwareStatus.InProduction]: "در حال بهره برداری",
-  [SoftwareStatus.ManagementFollowUp]: "نیاز به پیگیری مدیریت",
+  // [SoftwareStatus.ManagementFollowUp]: "نیاز به پیگیری مدیریت",
 } as const;
 
 type ISoftwareStatusLabel = (typeof SoftwareStatusLabel)[SoftwareStatus];

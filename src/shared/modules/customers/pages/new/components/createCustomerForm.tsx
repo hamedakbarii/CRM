@@ -24,6 +24,7 @@ import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
 import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 let init = true;
 
@@ -60,6 +61,7 @@ const TabKindLabel = {
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
 
+const today = utils("fa").getToday();
 export const CreateCustomerForm = () => {
   const {
     states: { tabItems },
@@ -78,7 +80,7 @@ export const CreateCustomerForm = () => {
       deploymentType: null,
       serverType: null,
       serviceType: null,
-      sofwareStatus: [],
+      softwareStatus: [],
       posDeviceIPAddress: null,
       province: null,
       city: null,
@@ -86,7 +88,7 @@ export const CreateCustomerForm = () => {
       address: null,
       centerDetailsType: null,
       psbCompanyName: null,
-      purchaseDate: null,
+      purchaseDate: today,
       smsPassword: null,
       smsPrivateLineNumber: null,
       smsUserName: null,
@@ -169,7 +171,7 @@ export const CreateCustomerForm = () => {
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          softwareStatus: values.sofwareStatus.map((item) => ({
+          softwareStatus: values.softwareStatus.map((item) => ({
             softwareStatus: item.value,
           })),
           terminalNumber: values.terminalNumber ?? undefined,
@@ -245,7 +247,8 @@ export const CreateCustomerForm = () => {
 
 
   useEffect(() => {
-    const sofwareStatus = form.watch("sofwareStatus");
+    const sofwareStatus = form.watch("softwareStatus");
+
     if (sofwareStatus && sofwareStatus.length > 0) {
       const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
       const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
@@ -257,10 +260,9 @@ export const CreateCustomerForm = () => {
           });
         }
       }
-      form.setValue("sofwareStatus", newStatusList);
+      form.setValue("softwareStatus", newStatusList);
     }
-  }, [form.watch("sofwareStatus"), form]);
-
+  }, [form.watch("softwareStatus"), form]);
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:

@@ -102,7 +102,7 @@ const AddCustomerSchema = z.object({
       })
     )
     .nullable(),
-  sofwareStatus: z
+  softwareStatus: z
     .array(
       z.object({
         label: z.custom<ISoftwareStatusLabel>(),
