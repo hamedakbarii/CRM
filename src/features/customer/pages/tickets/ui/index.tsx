@@ -111,7 +111,7 @@ const TicketsPage = () => {
                 <Table />
               </div>
             </Stack>
-            <Table />
+            {/* <Table /> */}
           </Grid>
         </Grid>
       </TicketsProvider>

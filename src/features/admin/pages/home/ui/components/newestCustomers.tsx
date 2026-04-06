@@ -121,7 +121,7 @@ export const NewestCustomers = () => {
             data={customersList?.list ?? []}
             showHeader={false}
             tableFooter={
-              <div className="flex justify-center  w-full my-auto">
+              <div className="flex justify-center w-full my-auto">
                 <button
                   onClick={() => {
                     const path = `${AdminRoutes.Customers}`;
@@ -135,7 +135,7 @@ export const NewestCustomers = () => {
                       navigate(path);
                     }
                   }}
-                  className="text-black text-sm font-medium transition-colors bg-gray-300 w-full h-14 "
+                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
                 >
                   نمایش همه
                 </button>

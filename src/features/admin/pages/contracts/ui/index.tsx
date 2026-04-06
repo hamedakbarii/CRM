@@ -40,8 +40,9 @@ const ContractsPage = () => {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
+
   return (
-    <Container>
+    <Container className="overflow-auto h-screen">
       <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
@@ -100,7 +101,7 @@ const ContractsPage = () => {
                 />
                 <Actions />
               </div>
-             
+
             </Stack>
             <Stack className="flex-1 !space-y-2 min-h-0">
               <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">

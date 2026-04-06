@@ -39,8 +39,9 @@ const TaskBoardsPage = () => {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
+
   return (
-    <Container>
+    <Container className="h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },

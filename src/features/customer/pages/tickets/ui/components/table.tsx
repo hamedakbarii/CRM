@@ -9,13 +9,34 @@ import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
 import moment from "jalali-moment";
 import { BadgeUI } from "@/shared/ui/badgeUI";
+import { CustomerRoutes, CustomerRoutesLabel } from "@/app/routes/privateRoutes/customer/types";
+// import { Navigate } from "react-router-dom";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { useNavigate } from "react-router-dom";
 
 export const Table = () => {
+  const { userInfo } = useAppSelector(state => state.user)
+  // const [customerId, setCustomerId] = useState<number | null>()
+
+  const Navigate = useNavigate()
+
+  useEffect(() => {
+    // setCustomerId(userInfo?.customerId)
+  }, [userInfo])
+
   const {
     states: { isLoading, ticketsList, selectedTicket, pageNumber, pageSize },
     actions: { setPageNumber, setPageSize, setSelectedTicket },
     handlers: { getTicketsList },
   } = useTicketsCtx();
+
+  const {
+    states: { tabItems },
+    handlers: {
+      //  onCloseTab,
+      onNavigate },
+  } = useTabCtx();
 
   useEffect(() => {
     getTicketsList({});
@@ -38,20 +59,20 @@ export const Table = () => {
       dataIndex: "title",
       title: "عنوان",
       width: 400,
-      // render: (v, r) => <div className="transition-all duration-300 hover:underline" onClick={() => {
-      //   const path = `${EmployeeRoutes.Tickets}/${r.id}`;
-      //   const exist = tabItems.find((t) => t.path === path);
-      //   if (!exist) {
-      //     onNavigate({
-      //       title: `${EmployeeRoutesLabel[EmployeeRoutes.TicketsAnswer]} ${v}`,
-      //       path,
-      //     });
-      //   } else {
-      //     navigate(path);
-      //   }
-      // }}>
-      //   <span>{v}</span>
-      // </div>
+      render: (v, r) => <div className="transition-all duration-300 hover:underline" onClick={() => {
+        const path = `${CustomerRoutes.Tickets}/${r.id}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${CustomerRoutesLabel[CustomerRoutes.TicketsAnswer]} ${v}`,
+            path,
+          });
+        } else {
+          Navigate(path);
+        }
+      }}>
+        <span>{v}</span>
+      </div>
     },
     {
       key: "customerName",

@@ -15,7 +15,7 @@ import {
 
 const GroupsPage = () => {
   return (
-    <Container>
+    <Container className="h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },

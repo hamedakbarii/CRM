@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
 import {
-  toPersianDigits,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
 import { toggleCustomer } from "../../services";

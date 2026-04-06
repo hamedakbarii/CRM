@@ -58,7 +58,6 @@ const priorityOptions = Object.entries(Priority)
   }));
 
 export const Table = () => {
-
   const { userInfo } = useAppSelector((state) => state.user);
   const [customerId, setCustomerId] = useState<number | null>()
 

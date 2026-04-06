@@ -40,7 +40,7 @@ const TaskLabelsPage = () => {
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
   return (
-    <Container>
+    <Container className="overflow-auto h-screen">
       <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },

@@ -5,6 +5,8 @@ import { IGetTicketsParams, IGetTicketsResponse } from "./models/getTickets";
 import { IGetTicketResponse } from "./models/getTicket";
 import { ICreateTicketBody } from "./models/createTicket";
 import { IEditTicketBody } from "./models/editTicket";
+import { ITicketMessage } from "./models/getTicketMessage";
+import { ISendTicketMessageBody } from "./models/ISendTicketMessageBody";
 
 const getTickets = async (
   params: IGetTicketsParams,
@@ -24,6 +26,29 @@ const getTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
     config
   );
 
+  return res.data;
+};
+
+const getTicketMessage = async (
+  params: { ticketId: number },
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.get<IResBase<ITicketMessage[]>>("/V1/TicketMessage", {
+    ...config,
+    params,
+  });
+  return res.data;
+};
+
+const sendTicketMessage = async (
+  body: ISendTicketMessageBody,
+  config?: AxiosRequestConfig<any>
+) => {
+  const res = await http.post<IResBase<null>>(
+    "/V1/TicketMessage",
+    body,
+    config
+  );
   return res.data;
 };
 
@@ -52,4 +77,4 @@ const deleteTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
-export { getTickets, getTicket, createTicket, editTicket, deleteTicket };
+export { getTickets, getTicket, createTicket, editTicket, deleteTicket, getTicketMessage, sendTicketMessage };

@@ -20,7 +20,7 @@ interface EmployeesPageProps {
 
 const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
   return (
-    <Container>
+    <Container className="h-screen overflow-auto">
       {!isModal && (
         <Breadcrumb
           prevRoutes={[
