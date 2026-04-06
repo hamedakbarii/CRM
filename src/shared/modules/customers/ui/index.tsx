@@ -40,7 +40,7 @@ const CustomersPage = () => {
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
   return (
-    <Container>
+    <Container className="!h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
@@ -49,7 +49,7 @@ const CustomersPage = () => {
       />
 
       <CustomersProvider>
-        <Grid container spacing={3} className="h-[calc(100vh-180px)]">
+        <Grid container spacing={3} className="!h-[calc(100vh-180px)]">
           <Grid
             size={{
               xs: 12,
@@ -105,7 +105,7 @@ const CustomersPage = () => {
                 <Table />
               </div>
             </Stack>
-            <Table />
+            {/* <Table /> */}
           </Grid>
         </Grid>
       </CustomersProvider>
