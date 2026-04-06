@@ -267,9 +267,10 @@ function EmployeeLayout() {
 
   const notifOnClickHandler = async (notif) => {
     setNotifId(notif.customId);
-    setIsEditModalOpen(true);
     try {
       const notificationDetails = await getUserNotificationById(notif.id);
+      setIsEditModalOpen(true);
+      loadNotifications(currentPage);
       console.log("Notification details:", notificationDetails);
     } catch (error) {
       console.error("Error fetching notification:", error);
