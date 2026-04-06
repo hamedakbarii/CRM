@@ -23,7 +23,7 @@ import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
-import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
+// import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 let init = true;
@@ -246,23 +246,24 @@ export const CreateCustomerForm = () => {
   }, [displayNameValue, centerNameValue]);
 
 
-  useEffect(() => {
-    const sofwareStatus = form.watch("softwareStatus");
+  // useEffect(() => {
+  //   const sofwareStatus = form.watch("softwareStatus");
 
-    if (sofwareStatus && sofwareStatus.length > 0) {
-      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
-      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
-      for (let i = 0; i <= maxStatusValue; i++) {
-        if (SoftwareStatusLabel[i as SoftwareStatus]) {
-          newStatusList.push({
-            label: SoftwareStatusLabel[i as SoftwareStatus],
-            value: i as SoftwareStatus,
-          });
-        }
-      }
-      form.setValue("softwareStatus", newStatusList);
-    }
-  }, [form.watch("softwareStatus"), form]);
+  //   if (sofwareStatus && sofwareStatus.length > 0) {
+  //     const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
+  //     const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
+  //     for (let i = 0; i <= maxStatusValue; i++) {
+  //       if (SoftwareStatusLabel[i as SoftwareStatus]) {
+  //         newStatusList.push({
+  //           label: SoftwareStatusLabel[i as SoftwareStatus],
+  //           value: i as SoftwareStatus,
+  //         });
+  //       }
+  //     }
+  //     form.setValue("softwareStatus", newStatusList);
+  //   }
+  // }, [form.watch("softwareStatus"), form]);
+
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:

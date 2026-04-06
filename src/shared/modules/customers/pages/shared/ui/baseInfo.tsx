@@ -146,6 +146,8 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     setCityOptions(options);
   };
 
+
+
   return (
     <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
       <div className="col-span-2  w-full ">
@@ -352,7 +354,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
-
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -401,7 +402,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-      <div className="col-span-2 sm:col-span-1 col-span-2">
+      <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="softwareStatus"
@@ -413,7 +414,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               label="وضعیت نرم افزار"
               selectOption={softwareStatusOptions}
               value={field.value ?? []}
-              limitTags={6}
+              limitTags={3}
               required
             />
           )}

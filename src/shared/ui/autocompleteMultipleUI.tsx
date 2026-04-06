@@ -41,7 +41,7 @@ const BASE_URL =
 
 export interface IAutoCompleteMultipleProps<TApi, TOption>
   extends BaseTextFieldProps,
-    IReactFormHookProps {
+  IReactFormHookProps {
   label?: string;
   textFieldRef?: React.Ref<any> | undefined;
   loading?: boolean;
@@ -61,8 +61,8 @@ export interface IAutoCompleteMultipleProps<TApi, TOption>
   pageSize?: number;
   onChange: (value: TOption[]) => void;
   filterOptions?:
-    | ((options: TOption[], state: FilterOptionsState<TOption>) => TOption[])
-    | undefined;
+  | ((options: TOption[], state: FilterOptionsState<TOption>) => TOption[])
+  | undefined;
   onLoadMore?: (
     params: ILoadMoreParams,
     signal?: AbortSignal
