@@ -397,13 +397,13 @@ export const AddCustomerActivity = ({
 
       const reminderDate = reminderDateObj
         ? moment(
-            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-            "jYYYY/jMM/jDD"
-          )
-            .hour(12)
-            .minute(0)
-            .second(0)
-            .toISOString()
+          `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+          "jYYYY/jMM/jDD"
+        )
+          .hour(12)
+          .minute(0)
+          .second(0)
+          .toISOString()
         : undefined;
 
       const supportContract = values.supportContract;
