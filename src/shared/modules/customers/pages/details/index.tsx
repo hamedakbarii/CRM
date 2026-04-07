@@ -30,6 +30,7 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import CustomerLicences from "./components/licenceCustom/index";
 import CustomerInvoices from "./components/customerInvioces";
+import CustomerSystemAccess from "./components/customerSystemAccess";
 
 const CustomerDetailsPage = () => {
   const { customerId } = useParams<{ customerId: string }>();
@@ -76,9 +77,8 @@ const CustomerDetailsPage = () => {
           },
         ]}
         isLoading={isLoading}
-        currentRoute={`${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
-          customer?.centerName
-        }`}
+        currentRoute={`${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${customer?.centerName
+          }`}
       />
       <Stack className="h-[calc(100vh-150px)]">
         {isLoading && (
@@ -124,9 +124,8 @@ const CustomerDetails = ({
   const handleEdit = () => {
     const path = `${AdminRoutes.Customers}/${customer.customerId}`;
     onNavigate({
-      title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
-        customer.centerName
-      }`,
+      title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer.centerName
+        }`,
       path,
     });
   };
@@ -155,9 +154,8 @@ const CustomerDetails = ({
           customer.isContractSupport ? "bg-green-600" : "bg-rose-600"
         )}
       >
-        {`استحقاق دریافت پشتیبانی: ${
-          customer.isContractSupport ? "دارد" : "ندارد"
-        }`}
+        {`استحقاق دریافت پشتیبانی: ${customer.isContractSupport ? "دارد" : "ندارد"
+          }`}
       </p>
       <Card title="وضعیت بهره برداری">
         <SoftwareStatusStage customer={customer} />
@@ -179,10 +177,10 @@ const CustomerDetails = ({
         customerInfo={
           customer
             ? {
-                id: Number(customer.customerId),
-                name: customer.centerName,
-                picture: customer.picture ?? null,
-              }
+              id: Number(customer.customerId),
+              name: customer.centerName,
+              picture: customer.picture ?? null,
+            }
             : undefined
         }
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
@@ -199,9 +197,8 @@ const CustomerDetails = ({
         />
         <CustomerActivitiesCustom
           key={`close-${refreshKey}`}
-          title={`فعالیت‌های ${
-            ActivityStatusLabel[ActivityStatus.Close]
-          } مشتری`}
+          title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Close]
+            } مشتری`}
           customerId={Number(customer.customerId)}
           status={ActivityStatus.Close}
           className="w-full lg:w-1/2 h-[450px]"
@@ -228,6 +225,12 @@ const CustomerDetails = ({
           name: customer.centerName,
         }}
       />
+
+      <CustomerSystemAccess title="دسترسی سیستم مشتری"
+        customer={{
+          id: customer.customerId,
+          name: customer.centerName,
+        }} />
     </Stack>
   );
 };
