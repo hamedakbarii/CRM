@@ -25,6 +25,7 @@ import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
 // import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 
 let init = true;
 
@@ -61,6 +62,13 @@ const TabKindLabel = {
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 type IForm = z.infer<typeof AddCustomerSchema>;
 
+const softwareStatusOptions = Object.entries(SoftwareStatus)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: SoftwareStatusLabel[v as SoftwareStatus],
+    value: v as SoftwareStatus,
+  }));
+
 const today = utils("fa").getToday();
 export const CreateCustomerForm = () => {
   const {
@@ -80,7 +88,7 @@ export const CreateCustomerForm = () => {
       deploymentType: null,
       serverType: null,
       serviceType: null,
-      softwareStatus: [],
+      softwareStatus: [softwareStatusOptions[0]],
       posDeviceIPAddress: null,
       province: null,
       city: null,
@@ -246,23 +254,23 @@ export const CreateCustomerForm = () => {
   }, [displayNameValue, centerNameValue]);
 
 
-  // useEffect(() => {
-  //   const sofwareStatus = form.watch("softwareStatus");
+  useEffect(() => {
+    const sofwareStatus = form.watch("softwareStatus");
 
-  //   if (sofwareStatus && sofwareStatus.length > 0) {
-  //     const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
-  //     const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
-  //     for (let i = 0; i <= maxStatusValue; i++) {
-  //       if (SoftwareStatusLabel[i as SoftwareStatus]) {
-  //         newStatusList.push({
-  //           label: SoftwareStatusLabel[i as SoftwareStatus],
-  //           value: i as SoftwareStatus,
-  //         });
-  //       }
-  //     }
-  //     form.setValue("softwareStatus", newStatusList);
-  //   }
-  // }, [form.watch("softwareStatus"), form]);
+    if (sofwareStatus && sofwareStatus.length > 0) {
+      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
+      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
+      for (let i = 0; i <= maxStatusValue; i++) {
+        if (SoftwareStatusLabel[i as SoftwareStatus]) {
+          newStatusList.push({
+            label: SoftwareStatusLabel[i as SoftwareStatus],
+            value: i as SoftwareStatus,
+          });
+        }
+      }
+      form.setValue("softwareStatus", newStatusList);
+    }
+  }, [form.watch("softwareStatus"), form]);
 
   const renderContent = () => {
     switch (tab) {
