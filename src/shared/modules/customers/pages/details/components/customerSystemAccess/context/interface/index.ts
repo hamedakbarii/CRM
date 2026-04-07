@@ -53,6 +53,6 @@ interface IHandlers {
         password: string;
         priority: number;
         type: number;
-        isActive: boolean;
+        createdAt: string;
     }) => void;
 }

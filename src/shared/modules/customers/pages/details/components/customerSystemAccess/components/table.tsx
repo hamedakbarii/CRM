@@ -72,7 +72,7 @@ export default function Table() {
         <div>
             <MuiTable
                 loading={isLoading}
-                rowKey="customerSystemAccessId"
+                rowKey={'customerId'}
                 columns={columns}
                 selectedRow={selectedCustomerSystemAcess}
                 data={customerSystemAccessList?.list ?? []}
