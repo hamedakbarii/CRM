@@ -143,10 +143,10 @@ const todoStagesAttrs: Record<number, IStageAttr> = {
 };
 
 const defaultStages = softwareStatusEnumArray
-  .slice(0, softwareStatusEnumArray.length - 2)
+  .slice(0, softwareStatusEnumArray.length)
   .map(([, v]) => ({ ...todoStagesAttrs[v], stage: v })) as (IStageAttr & {
-  stage: SoftwareStatus;
-})[];
+    stage: SoftwareStatus;
+  })[];
 
 export const SoftwareStatusStage = ({ customer }: SoftwareStatusStageProps) => {
   const stages = useMemo(() => {
@@ -220,17 +220,17 @@ const StageCard = ({
 
       <div
         className={cn(
-          "p-3 min-h-21 md:min-h-44 rounded-sm space-y-3 min-w-[210px] max-w-3xs",
+          "p-2 rounded-sm space-y-3 min-w-[180px] max-w-3xs h-[120px]",
           themeColor
         )}
       >
-        <p className="text-xs font-semibold mr-2 mt-1">
+        <p className="text-[10px] font-semibold mr-2 mt-1">
           {updatedAt
             ? `تاریخ انجام: ${ToShamsiDate(updatedAt, "fullDate")}`
             : "در دست اقدام..."}
         </p>
-        <div className="h-2/3 flex flex-col items-center gap-2 bg-gray-50 rounded-md p-2 py-3">
-          <p className="text-center text-sm font-semibold">{label}</p>
+        <div className="h-[50%] flex flex-col items-center justify-center gap-2 bg-gray-50 rounded-md p-2 py-3">
+          <p className="text-center text-xs font-normal">{label}</p>
 
           <PopoverCol title={description} className="text-xs text-slate-500" />
         </div>

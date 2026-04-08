@@ -25,22 +25,33 @@ interface InfoProps {
   customer: IGetCustomerResponse | null;
 }
 
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+// const BASE_URL =
+//   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Info = ({ customer }: InfoProps) => {
   const [showMore, setShowMore] = useState(false);
 
+  console.log('--customer:', customer);
+
+
+  const getImageSrc = (src: string) => {
+    if (!src) return '';
+    if (src.startsWith('data:image')) return src;
+    return `data:image/jpeg;base64,${src}`;
+  };
+
   if (!customer)
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
+
 
   return (
     <div className="relative flex flex-col md:flex-row justify-evenly gap-5 p-2.5 pb-16 text-[14px] lg:text-[16px]">
       <div className="flex justify-center">
-        {customer.logo ? (
+        {customer.picture ? (
           <div className="relative size-32 rounded-full overflow-hidden">
             <img
-              src={BASE_URL + customer.logo}
+              // src={BASE_URL + customer.logo}
+              src={getImageSrc(customer.picture)}
               alt={customer.centerName}
               className="object-fill"
             />
@@ -149,8 +160,8 @@ export const Info = ({ customer }: InfoProps) => {
                 title={
                   customer.centerDetailsType
                     ? customer.centerDetailsType
-                        .map((t) => CenterDetailsTypesLabel[t])
-                        .join(", ")
+                      .map((t) => CenterDetailsTypesLabel[t])
+                      .join(", ")
                     : "ثبت نشده"
                 }
                 maxLengthValue={20}
@@ -178,8 +189,8 @@ export const Info = ({ customer }: InfoProps) => {
                 title={
                   customer.departmentType
                     ? customer.departmentType
-                        .map((t) => DepartmentTypesLabel[t])
-                        .join(", ")
+                      .map((t) => DepartmentTypesLabel[t])
+                      .join(", ")
                     : "ثبت نشده"
                 }
                 maxLengthValue={20}
