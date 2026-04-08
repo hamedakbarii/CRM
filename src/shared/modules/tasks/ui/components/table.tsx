@@ -404,7 +404,7 @@ export const Table = () => {
   ];
 
   return (
-    <div className="h-full w-full">
+    <div className="h-full">
       <MuiTable
         loading={isLoading}
         rowKey="id"

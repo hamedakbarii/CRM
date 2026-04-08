@@ -65,20 +65,29 @@ const TabKindLabel = {
 } as const;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
 // TODO: Find a better solution for making optional the password property
-AddCustomerSchema.omit({
+// AddCustomerSchema.omit({
+//   password: true,
+// });
+// const EditCustomerFormSchema = AddCustomerSchema.extend({
+//   password: z.string().nullable().optional(),
+// });
+const EditCustomerFormSchema = AddCustomerSchema.omit({
   password: true,
-});
-const EditCustomerFormSchema = AddCustomerSchema.extend({
+}).extend({
   password: z.string().nullable().optional(),
 });
 
-// type IForm = z.infer<typeof EditCustomerFormSchema>;
 
 export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
+  const [tab, setTab] = useState(TabKind.BaseInfo);
+
+  // console.log('--customer:', customer);
+
   const {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+
   const form = useForm<any>({
     defaultValues: {
       centerName: customer?.centerName ?? "",
@@ -153,8 +162,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     resolver: zodResolver(EditCustomerFormSchema),
   });
 
-  const [tab, setTab] = useState(TabKind.BaseInfo);
-
   const resetForm = () => {
     form.reset();
     form.clearErrors();
@@ -162,7 +169,9 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
+
       if (!customer) return;
+      console.log("Form values:", values);
 
       let logoFile: string | undefined;
       let logoFileExtension: string | undefined;
@@ -269,7 +278,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     },
     (message) => {
       if (message) toast.success(message);
-
       const path = location.pathname;
       onCloseTab(path);
       resetForm();
@@ -335,7 +343,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10 overflow-auto">
         <TabUI
           tabs={tabs}
           value={tab}
@@ -354,9 +362,26 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
             loading={isPending}
             disabled={isPending}
             cancelLabel="لغو"
+            onSubmit={() => {
+              const values = form.getValues();
+              console.log("Manual submit values:", values);
+              onSubmit(values);
+            }}
             onCancel={() => onCloseTab(location.pathname)}
           />
+          {/* <button
+            type="button"
+            onClick={() => {
+              const values = form.getValues();
+              console.log("Manual submit values:", values);
+              onSubmit(values);
+            }}
+            className="bg-red-500 w-32 cursor-pointer"
+          >
+            ثبت دستی
+          </button> */}
         </div>
+
       </form>
     </FormProvider>
   );

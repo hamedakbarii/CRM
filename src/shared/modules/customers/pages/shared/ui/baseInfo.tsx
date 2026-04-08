@@ -149,7 +149,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 h-full">
       <div className="col-span-2  w-full ">
         <FormField
           control={control}
@@ -165,7 +165,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                   value={field.value ?? null}
                   className="size-36 min-h-fit rounded-full"
                   imageClassName="size-[118px]"
-                  // fileWrapperClassName="mx-auto w-fit"
                   inputLabel={<ICONS.Image />}
                 />
               </div>

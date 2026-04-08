@@ -65,13 +65,13 @@ interface IHandlers {
     getCustomerSystemAccessById: (id: number) => void;
 
     editCustomerSystemAccess: (values: {
-        id?: number | undefined;
-        customerId?: number | null;
+        id: number;
+        customerId: number;
         username: string;
         password: string;
         priority: number;
         type: number;
-        createdAt?: string;
+        createdAt: string;
     }) => void;
 
     deleteCustomerSystemAccess: (id: number) => void;

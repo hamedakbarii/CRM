@@ -18,7 +18,7 @@ interface IGetCustomerSystemAccessResponse {
 }
 
 export interface ICustomerSystemAccess {
-    id: number | undefined;
+    id: any;
     customerId: number;
     username: string;
     password: string;

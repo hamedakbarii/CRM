@@ -4,12 +4,12 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ICONS } from "@/shared/constants/icons";
 import { useCustomerSystemAccessCtx } from "../context/hooks";
 import AddCustomerSystemAccess from "./addCustomerSystemAccess";
-import EditCustomerSystemAccess from "./editCustomerSystemAccess";
-import DeleteCustomerSystemAccess from "./deleteCustomerSystemAccess";
+// import EditCustomerSystemAccess from "./editCustomerSystemAccess";
+// import DeleteCustomerSystemAccess from "./deleteCustomerSystemAccess";
 
 export const Actions = () => {
     const {
-        states: { isLoading, actions, customerId, selectedCustomerSystemAcess },
+        states: { isLoading, actions, customerId },
         actions: { setActions },
         handlers: { getCustomerSystemAccess }
     } = useCustomerSystemAccessCtx();
@@ -27,22 +27,22 @@ export const Actions = () => {
             onClick: () => setActions((prev) => ({ ...prev, add: true })),
             disabled: isLoading,
         },
-        {
-            label: "ویرایش",
-            icon: (
-                <ICONS.Edit className={cn("size-5", !isLoading && "text-green-600")} />
-            ),
-            onClick: () => setActions((prev) => ({ ...prev, edit: true })),
-            disabled: isLoading || !selectedCustomerSystemAcess,
-        },
-        {
-            label: "حذف",
-            icon: (
-                <ICONS.Remove className={cn("size-5", !isLoading && "text-red-600")} />
-            ),
-            onClick: () => setActions((prev) => ({ ...prev, delete: true })),
-            disabled: isLoading || !selectedCustomerSystemAcess,
-        },
+        // {
+        //     label: "ویرایش",
+        //     icon: (
+        //         <ICONS.Edit className={cn("size-5", !isLoading && "text-green-600")} />
+        //     ),
+        //     onClick: () => setActions((prev) => ({ ...prev, edit: true })),
+        //     disabled: isLoading || !selectedCustomerSystemAcess,
+        // },
+        // {
+        //     label: "حذف",
+        //     icon: (
+        //         <ICONS.Remove className={cn("size-5", !isLoading && "text-red-600")} />
+        //     ),
+        //     onClick: () => setActions((prev) => ({ ...prev, delete: true })),
+        //     disabled: isLoading || !selectedCustomerSystemAcess,
+        // },
         {
             label: "بازنشانی",
             icon: (
@@ -75,7 +75,7 @@ export const Actions = () => {
                     }))}
                 />
             )}
-            {actions.edit && customerId && (
+            {/* {actions.edit && customerId && (
                 <EditCustomerSystemAccess
                     customerId={customerId}
                     onClose={() => setActions((prev) => ({
@@ -89,7 +89,7 @@ export const Actions = () => {
                         ...prev,
                         delete: false,
                     }))} />
-            )}
+            )} */}
         </div>
     );
 };

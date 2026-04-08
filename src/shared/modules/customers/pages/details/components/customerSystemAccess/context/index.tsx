@@ -140,6 +140,7 @@ const CustomerSystemAccessProvider = ({
             password: string;
             priority: number;
             type: number;
+            createdAt: string;
         }, { signal }) => {
             const { message } = await editCustomerSystemAccess(values, { signal });
             return message;

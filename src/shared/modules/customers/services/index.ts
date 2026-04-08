@@ -86,8 +86,8 @@ const getLicenses = async (
   );
   return res.data;
 };
-const getInvoices = async(params : IGetInvoicesParams , config?:AxiosRequestConfig<any>)=>{
-  const res = await http.get<IResBase<IGetInvoiceResponse>>(`V1/Invoice/` , {...config , params})
+const getInvoices = async (params: IGetInvoicesParams, config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IGetInvoiceResponse>>(`V1/Invoice/`, { ...config, params })
   return res.data
 }
 

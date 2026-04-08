@@ -45,8 +45,9 @@ const EditCustomerPage = () => {
     }
   }, []);
 
+
   return (
-    <Container className="overflow-y-auto">
+    <Container>
       <Breadcrumb
         prevRoutes={[
           {
@@ -59,9 +60,8 @@ const EditCustomerPage = () => {
           },
         ]}
         isLoading={isLoading}
-        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
-          customer?.centerName
-        }`}
+        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer?.centerName
+          }`}
       />
       <Stack className="h-[calc(100vh-150px)]">
         {isLoading && (
@@ -70,7 +70,9 @@ const EditCustomerPage = () => {
             در حال دریافت اطلاعات مشتری...
           </div>
         )}
+
         {customer && <EditCustomerForm customer={customer} />}
+
         {isError && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.ServerCrash className="size-5 text-rose-600" />
