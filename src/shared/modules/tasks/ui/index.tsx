@@ -41,7 +41,7 @@ const TasksPage = () => {
   }, []);
 
   return (
-    <Container className="!h-screen overflow-auto">
+    <Container className="h-screen overflow-auto">
       <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
@@ -62,7 +62,7 @@ const TasksPage = () => {
               isSidebarOpen ? "block" : "hidden md:hidden lg:hidden"
             )}
           >
-            <div className="flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
+            <div className="w-full flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
               <div
                 className={cn(
                   "flex justify-end mb-2",

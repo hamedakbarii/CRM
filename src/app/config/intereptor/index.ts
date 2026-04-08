@@ -42,7 +42,7 @@ http.interceptors.response.use(
         const index = urls.findIndex((x) => x === "api");
 
         toast.warning(
-          `403 : دسترسی به " ${urls[index + 1]?.split("?")[0]} " محدود شده است`
+          `403 : دسترسی به " ${urls[index + 1]?.split("?")} " محدود شده است`
         );
 
         return Promise.reject(error);

@@ -160,6 +160,7 @@ const CustomerDetails = ({
       <Card title="وضعیت بهره برداری">
         <SoftwareStatusStage customer={customer} />
       </Card>
+
       <Stack className="!flex-col lg:!flex-row gap-3">
         <CustomerContactsCustom
           customerId={customer.customerId}
@@ -171,7 +172,16 @@ const CustomerDetails = ({
           className="w-full lg:w-1/2"
           customerId={customer.customerId}
         />
+        <CustomerSystemAccess title="دسترسی سیستم مشتری"
+          customer={{
+            id: customer.customerId,
+            name: customer.centerName,
+          }}
+          className="w-full lg:w-1/2"
+        />
+
       </Stack>
+
       <CustomerNotesCustom
         title="یادداشت‌ها"
         customerInfo={
@@ -225,12 +235,6 @@ const CustomerDetails = ({
           name: customer.centerName,
         }}
       />
-
-      <CustomerSystemAccess title="دسترسی سیستم مشتری"
-        customer={{
-          id: customer.customerId,
-          name: customer.centerName,
-        }} />
     </Stack>
   );
 };

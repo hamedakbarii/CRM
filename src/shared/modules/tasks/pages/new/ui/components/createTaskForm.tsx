@@ -38,7 +38,7 @@ import {
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+// import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
 import {
@@ -281,11 +281,11 @@ const CreateTaskForm = () => {
             ? values.customers.map((c) => c.value)
             : undefined,
           description: values.description ?? undefined,
-          files: values.files
+          file: values.files
             ? values.files.map((f) => ({
-              picture: f.file,
-              pictureExtension: f.fileExtension,
-              type: FolderFileTypes.Task,
+              file: f.file,
+              fileName: f.fileName,
+              fileExtension: f.fileExtension
             }))
             : undefined,
         },

@@ -61,9 +61,8 @@ const EditTaskPage = () => {
           },
         ]}
         isLoading={isLoading}
-        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditTask]} ${
-          task?.title
-        }`}
+        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditTask]} ${task?.title
+          }`}
         copy
       />
       {isLoading && (

@@ -81,7 +81,7 @@ export default function RichTextEditor({
 
   const editorConfiguration = {
     language: "fa",
-     height: "100px",
+    height: "100px",
     contentsLangDirection: "rtl",
     font_names:
       "B Nazanin;B Zar;B Lotus;B Titr;B Jadid;B Traffic;Mitra;Bodoni;Times New Roman;Tahoma;Arial",
@@ -91,7 +91,9 @@ export default function RichTextEditor({
     fontSize_sizes: "12/12px;14/14px;16/16px;18/18px;24/24px;36/36px",
 
     removePlugins:
-      "elementspath,resize,magicline,uploadimage,uploadwidget,cloudservices,tableselection",
+      "elementspath,resize,magicline,cloudservices,tableselection",
+
+    extraPlugins: "uploadimage",
 
     extraAllowedContent: "*(*);*{*}",
 
@@ -167,7 +169,7 @@ export default function RichTextEditor({
         disabled={disabled}
         initData={value}
         config={editorConfiguration}
-        style={{minHeight: height}}
+        style={{ minHeight: height }}
         onInstanceReady={(evt: any) => {
           const editor = evt.editor;
           editorRef.current = editor;

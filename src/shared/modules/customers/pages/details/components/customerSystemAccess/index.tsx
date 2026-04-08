@@ -5,12 +5,13 @@ import { CustomerSystemAccessProvider } from './context'
 interface propsType {
     title: string
     customer: { id: number | undefined; name: string };
+    className: string;
 }
 
-export default function CustomerSystemAccess({ title, customer }: propsType) {
+export default function CustomerSystemAccess({ title, customer, className }: propsType) {
     return (
         <CustomerSystemAccessProvider customerId={customer.id}>
-            <div className={"border border-gray-200 rounded-sm"}>
+            <div className={`border border-gray-200 rounded-sm ${className}`}>
                 <div className="flex items-center gap-2">
                     <h1 className="p-3">{title}</h1>
                     <Actions />

@@ -25,7 +25,10 @@ interface IGetTaskResponse {
     name: string;
   }[];
   files: {
-    picture: string;
+    createDate: string;
+    file: string;
+    fileName: string;
+    id: number;
   }[];
   taskHistories: {
     text: string[];

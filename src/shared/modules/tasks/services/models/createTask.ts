@@ -1,4 +1,4 @@
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+// import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { Priority } from "@/shared/constants/enums/priority";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import { TaskTypes } from "@/shared/constants/enums/taskType";
@@ -14,9 +14,9 @@ export interface ICreateTaskBody {
   customerIds?: number[];
   employeeId: number;
   description?: string;
-  files?: {
-    picture: string;
-    pictureExtension: string;
-    type: FolderFileTypes;
+  file?: {
+    file: string;
+    fileName: string;
+    fileExtension: string;
   }[];
 }

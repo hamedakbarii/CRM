@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { file, z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
@@ -36,7 +36,7 @@ import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+// import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
 import {
@@ -79,24 +79,6 @@ const BASE_URL =
 
 type IForm = z.infer<typeof AddTaskSchema>;
 
-// ✅ تابع کمکی برای استخراج نام فایل
-const extractFileName = (filePath: string | undefined | null): string => {
-  if (!filePath) return "";
-  const fileNameWithExtension = filePath.split("/").pop() ?? "";
-  return fileNameWithExtension.substring(
-    0,
-    fileNameWithExtension.indexOf(".")
-  );
-};
-
-// ✅ تابع کمکی برای استخراج پسوند فایل
-const extractFileExtension = (
-  filePath: string | undefined | null
-): string => {
-  if (!filePath) return "";
-  return filePath.substring(filePath.lastIndexOf("."));
-};
-
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const {
     states: { tabItems },
@@ -104,6 +86,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   } = useTabCtx();
 
   const location = useLocation();
+
+  console.log('task==>', task);
+
 
   const {
     control,
@@ -139,15 +124,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
-      // ✅ اصلاح: اضافه کردن چک برای undefined/null
       files: task?.files
         ? task.files
-          .filter((f) => f.picture) // فیلتر کردن فایل‌های بدون picture
+          .filter((f) => f.file)
           .map((f, index) => ({
             id: index,
-            file: f.picture,
-            fileName: extractFileName(f.picture), // ✅ استفاده از تابع کمکی
-            fileExtension: extractFileExtension(f.picture), // ✅ استفاده از تابع کمکی
+            file: f.fileName,
+            fileName: f.fileName,
           }))
         : null,
       isReviewed: task ? task.isReviewed : false,
@@ -283,11 +266,11 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const files =
         values.files
-          ?.filter((f) => f.file && !f.file.startsWith("/")) // ✅ چک اضافه شد
+          ?.filter((f) => f.file && !f.file.startsWith("/"))
           .map((f) => ({
-            picture: f.file,
-            pictureExtension: f.fileExtension,
-            type: FolderFileTypes.Task,
+            file: f.file,
+            fileName: f.fileName,
+            fileExtension: f.fileExtension,
           })) ?? [];
 
       const { message } = await editTask(
@@ -306,7 +289,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
-          files: files.length > 0 ? files : undefined,
+          file: files.length > 0 ? files : undefined,
         },
         { signal }
       );
@@ -502,7 +485,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                 disabled={isPending}
                 fullWidth
                 label="مشتری"
-                placeholder="Front-End"
+                placeholder="مشتری"
                 value={field.value ?? []}
                 selectOption={customerOptions}
                 onLoadMore={loadCustomerOptions}
@@ -512,7 +495,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         </div>
       </div>
 
-      <div className="space-y-2 h-[400px]">
+      <div className="space-y-2 h-[350px]">
         <p className="font-semibold">توضیحات:</p>
         <div className="space-y-2 w-full h-11/12">
           <FormField
@@ -526,65 +509,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row md:items-center gap-3">
-        <div className="!space-y-1 w-full max-w-xs">
-          <FormField
-            control={control}
-            name="dueDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="تاریخ سر رسید"
-                mode="single"
-                minimummDate={today}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1 flex items-center">
-          <FormField
-            control={control}
-            name="isTested"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="تست شده"
-                control={
-                  <Checkbox
-                    {...field}
-                    size="small"
-                    checked={field.value}
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-          <FormField
-            control={control}
-            name="isReviewed"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="نیاز به بررسی"
-                control={
-                  <Checkbox
-                    {...field}
-                    checked={field.value}
-                    size="small"
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-        </div>
-        <div className="space-y-1 flex items-center gap-2">
+      <div className="flex flex-col justify-center items-start gap-3">
+        <div className="space-y-1 flex items-center gap-2 mt-5">
           <p className="font-semibold">پیوست:</p>
           <FormField
             control={control}
@@ -597,7 +523,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                     key={file.id}
                     className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
                   >
-                    {file.file?.startsWith("/") ? ( // ✅ چک اضافه شد
+                    {file.file?.startsWith("/") ? (
                       <a href={BASE_URL + file.file} target="_blank">
                         <PopoverCol
                           title={file.fileName}
@@ -677,6 +603,67 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               </div>
             )}
           />
+        </div>
+
+        <div className="flex w-full gap-2">
+          <div className="!space-y-1 w-full max-w-xs">
+            <FormField
+              control={control}
+              name="dueDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="تاریخ سر رسید"
+                  mode="single"
+                  minimummDate={today}
+                />
+              )}
+            />
+          </div>
+
+          <div className="!space-y-1 flex items-center">
+            <FormField
+              control={control}
+              name="isTested"
+              errors={errors}
+              renderField={(field) => (
+                <FormControlLabel
+                  disabled={isPending}
+                  label="تست شده"
+                  control={
+                    <Checkbox
+                      {...field}
+                      size="small"
+                      checked={field.value}
+                      onChange={(_, c) => field.onChange(c)}
+                    />
+                  }
+                />
+              )}
+            />
+            <FormField
+              control={control}
+              name="isReviewed"
+              errors={errors}
+              renderField={(field) => (
+                <FormControlLabel
+                  disabled={isPending}
+                  label="نیاز به بررسی"
+                  control={
+                    <Checkbox
+                      {...field}
+                      checked={field.value}
+                      size="small"
+                      onChange={(_, c) => field.onChange(c)}
+                    />
+                  }
+                />
+              )}
+            />
+          </div>
         </div>
       </div>
 
