@@ -3,7 +3,7 @@ import { Menu as MenuIcon } from "lucide-react";
 
 interface SidebarToggleButtonProps {
   onClick: () => void;
-  disabled: boolean;
+  disabled?: boolean;
 }
 
 export const SidebarToggleButton = ({
@@ -17,7 +17,7 @@ export const SidebarToggleButton = ({
   return (
     <button
       onClick={onClick}
-      className="p-2 rounded-md hover:bg-gray-100 focus:outline-none mb-2 self-start transition-colors translate-y-1 flex lg:hidden"
+      className="p-2 rounded-md hover:bg-gray-100 focus:outline-none mb-2 self-start transition-colors translate-y-1 flex"
       aria-label="Toggle Menu"
     >
       <MenuIcon className="w-6 h-6 text-gray-700" />
