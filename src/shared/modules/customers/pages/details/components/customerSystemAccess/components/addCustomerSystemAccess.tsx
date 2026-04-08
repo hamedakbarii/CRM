@@ -45,7 +45,7 @@ export default function AddCustomerSystemAccess({
 }: AddCustomerSystemAccessProps) {
     const {
         states: { isLoading, actions },
-        actions: { },
+        handlers: { getCustomerSystemAccess }
     } = useCustomerSystemAccessCtx();
 
     const {
@@ -55,6 +55,7 @@ export default function AddCustomerSystemAccess({
         reset,
     } = useForm<IForm>({
         defaultValues: {
+            id: undefined,
             customerId: customerId,
             username: "",
             password: "",
@@ -69,6 +70,7 @@ export default function AddCustomerSystemAccess({
         async (values: IForm, { signal }) => {
             const { message } = await createCustomerSystemAccess(
                 {
+                    id: values.id,
                     customerId: values.customerId,
                     username: values.username,
                     password: values.password,
@@ -85,6 +87,7 @@ export default function AddCustomerSystemAccess({
             if (message) toast.success(message);
             if (revalidateFn) revalidateFn();
             handleClose();
+            getCustomerSystemAccess({ reset: true });
         },
         (error) => console.error("ERROR_IN_ADDING_CUSTOMER_SYSTEM_ACCESS", error)
     );

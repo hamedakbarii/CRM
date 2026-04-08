@@ -21,7 +21,11 @@ interface IStates {
     customerSystemAccessList: IGetCustomerSystemAccessResponse | null;
     customerSystemAcess: IGetCustomerSystemAccessResponse | null;
     selectedCustomerSystemAcess: IGetCustomerSystemAccessResponse["list"][number] | null;
-    actions: any,
+    actions: {
+        add: any;
+        edit: any;
+        delete: any;
+    },
 }
 
 // ============================================
@@ -39,7 +43,7 @@ interface IActions {
     setSelectedCustomerSystemAcess: Dispatch<
         SetStateAction<IGetCustomerSystemAccessResponse["list"][number] | null>
     >;
-    setActions: any;
+    setActions: Dispatch<SetStateAction<any>>
 }
 
 // ============================================
@@ -47,7 +51,9 @@ interface IActions {
 // ============================================
 interface IHandlers {
     getCustomerSystemAccess: (values: { reset?: boolean }) => void;
+
     createCustomerSystemAccess: (values: {
+        id: number;
         customerId: number;
         username: string;
         password: string;
@@ -55,4 +61,18 @@ interface IHandlers {
         type: number;
         createdAt: string;
     }) => void;
+
+    getCustomerSystemAccessById: (id: number) => void;
+
+    editCustomerSystemAccess: (values: {
+        id?: number | undefined;
+        customerId?: number | null;
+        username: string;
+        password: string;
+        priority: number;
+        type: number;
+        createdAt?: string;
+    }) => void;
+
+    deleteCustomerSystemAccess: (id: number) => void;
 }

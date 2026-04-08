@@ -13,11 +13,13 @@ export default function Table() {
             customerSystemAccessList,
             selectedCustomerSystemAcess,
             customerId,
+            // customerSystemAcess
         },
         actions: {
             setPageNumber,
             setPageSize,
             setSelectedCustomerSystemAcess,
+            // setCustomerSystemAcess
         },
         handlers: { getCustomerSystemAccess },
     } = useCustomerSystemAccessCtx();
@@ -66,13 +68,19 @@ export default function Table() {
         },
     ];
 
+    const handleRowClick = (record: IGetCustomerSystemAccessResponse["list"][number]) => {
+        setSelectedCustomerSystemAcess(record);
+        console.log(record);
+    };
+
+
     console.log("📊 customerSystemAccessList:", customerSystemAccessList);
 
     return (
         <div>
             <MuiTable
                 loading={isLoading}
-                rowKey={'customerId'}
+                rowKey={'id'}
                 columns={columns}
                 selectedRow={selectedCustomerSystemAcess}
                 data={customerSystemAccessList?.list ?? []}
@@ -80,7 +88,7 @@ export default function Table() {
                 totalPages={customerSystemAccessList?.pagination.totalPages}
                 totalCount={customerSystemAccessList?.pagination.totalCount}
                 pageSize={pageSize}
-                onClick={setSelectedCustomerSystemAcess}
+                onClick={handleRowClick}
                 onPaginationLoad={handlePaginationChange}
             />
         </div>

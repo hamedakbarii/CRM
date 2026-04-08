@@ -1,4 +1,5 @@
 export interface IGetTicketResponse {
+  customerPicture: any;
   id: number;
   title: string;
   description: string;

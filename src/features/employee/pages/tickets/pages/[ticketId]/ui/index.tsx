@@ -108,6 +108,12 @@ export default function AnswerTicketPage() {
     console.log('--messages:', messages);
   }, [messages])
 
+  const getImageSrc = (src: string) => {
+    if (!src) return '';
+    if (src.startsWith('data:image')) return src;
+    return `data:image/jpeg;base64,${src}`;
+  };
+
   return (
     <TicketsProvider>
       <div className="w-full h-screen flex flex-col p-4 overflow-auto">
@@ -119,7 +125,8 @@ export default function AnswerTicketPage() {
         <div className="bg-gray-100 p-4 rounded-sm w-full mt-10 flex flex-col">
           <span className="text-center">{ticket?.title}</span>
           <div className="flex justify-start gap-2">
-            <img src="/images/noProfile.png" alt={ticket?.customerName} />
+            <img src={getImageSrc(ticket?.customerPicture)} alt={ticket?.customerName} className="w-10 h-10 rounded-full" />
+
             <p>{ticket?.customerName}</p>
           </div>
 

@@ -5,12 +5,20 @@ interface IGetCustomerSystemAccessParams {
 }
 
 interface IGetCustomerSystemAccessResponse {
+    id: number;
+    customerId: number;
+    username: string;
+    password: string;
+    type: number;
+    createdAt: string;
+    priority: number;
     list: ICustomerSystemAccess[];
     pagination: IPagination;
     extraData: any;
 }
 
 export interface ICustomerSystemAccess {
+    id: number | undefined;
     customerId: number;
     username: string;
     password: string;
@@ -19,4 +27,15 @@ export interface ICustomerSystemAccess {
     createdAt: string;
 }
 
-export { IGetCustomerSystemAccessParams, IGetCustomerSystemAccessResponse }
+interface IEditCustomerSystemAccessParams {
+    id: number;
+    customerId: number;
+    username: string;
+    password: string;
+    priority: number;
+    type: number;
+    createdAt: string;
+}
+
+
+export { IGetCustomerSystemAccessParams, IGetCustomerSystemAccessResponse, IEditCustomerSystemAccessParams }

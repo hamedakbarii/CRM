@@ -1,7 +1,7 @@
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { ICtxValue } from "./interface";
 import { createContext, useEffect, useState } from "react";
-import { getCustomerSystemAccess, createCustomerSystemAccess } from "../service";
+import { getCustomerSystemAccess, createCustomerSystemAccess, deleteCustomerSystemAccess, editCustomerSystemAccess, getCustomerSystemAccessById } from "../service";
 import { IGetCustomerSystemAccessResponse } from "../service/models/getSystemAccess";
 import toast from "@/shared/ui/toast";
 
@@ -34,13 +34,16 @@ const CustomerSystemAccessProvider = ({
     const [actions, setActions] = useState({
         add: false,
         edit: false,
+        delete: false,
     });
 
+    // Create
     const {
         isPending: isCreateLoading,
         onSubmit: createCustomerSystemAccessHandler,
     } = useAbortableCall(
         async (values: {
+            id: number;
             customerId: number;
             username: string;
             password: string;
@@ -50,6 +53,7 @@ const CustomerSystemAccessProvider = ({
         }, { signal }) => {
             const { message } = await createCustomerSystemAccess(
                 {
+                    id: values.id,
                     customerId: values.customerId,
                     username: values.username,
                     password: values.password,
@@ -70,6 +74,7 @@ const CustomerSystemAccessProvider = ({
         (error) => console.error("ERROR_IN_CREATING_CUSTOMER_SYSTEM_ACCESS", error)
     );
 
+    // Get All
     const {
         isPending: isGetLoading,
         onSubmit: getCustomerSystemAccessHandler,
@@ -107,13 +112,73 @@ const CustomerSystemAccessProvider = ({
             )
     );
 
+    // Get By Id
+    const {
+        isPending: isGetByIdLoading,
+        onSubmit: getCustomerSystemAccessByIdHandler,
+    } = useAbortableCall(
+        async (id: number, { signal }) => {
+            const response = await getCustomerSystemAccessById(id, { signal });
+            if (!response?.data) return null;
+            return response.data;
+        },
+        (data) => {
+            setCustomerSystemAcess(data);
+        },
+        (error) => console.log("ERROR_IN_GETTING_CUSTOMER_SYSTEM_ACCESS_BY_ID", error)
+    );
+
+    // Edit
+    const {
+        isPending: isEditLoading,
+        onSubmit: editCustomerSystemAccessHandler,
+    } = useAbortableCall(
+        async (values: {
+            id: number;
+            customerId: number;
+            username: string;
+            password: string;
+            priority: number;
+            type: number;
+        }, { signal }) => {
+            const { message } = await editCustomerSystemAccess(values, { signal });
+            return message;
+        },
+        (message) => {
+            if (message) toast.success(message);
+            getCustomerSystemAccessHandler({});
+            setActions((prev) => ({ ...prev, edit: false }));
+            setSelectedCustomerSystemAcess(null);
+            setCustomerSystemAcess(null);
+        },
+        (error) => console.error("ERROR_IN_EDITING_CUSTOMER_SYSTEM_ACCESS", error)
+    );
+
+
+    // Remove 
+    const {
+        isPending: isDeleteLoading,
+        onSubmit: deleteCustomerSystemAccessHandler,
+    } = useAbortableCall(
+        async (id: number, { signal }) => {
+            const { message } = await deleteCustomerSystemAccess(id, { signal });
+            return message;
+        },
+        (message) => {
+            if (message) toast.success(message);
+            getCustomerSystemAccessHandler({});
+            setSelectedCustomerSystemAcess(null);
+        },
+        (error) => console.error("ERROR_IN_DELETING_CUSTOMER_SYSTEM_ACCESS", error)
+    );
+
     useEffect(() => {
         if (customerId) {
             getCustomerSystemAccessHandler({});
         }
     }, [customerId]);
 
-    const isLoading = isGetLoading || isCreateLoading;
+    const isLoading = isGetLoading || isCreateLoading || isEditLoading || isDeleteLoading || isGetByIdLoading;
 
     const values: ICtxValue = {
         states: {
@@ -136,7 +201,10 @@ const CustomerSystemAccessProvider = ({
         },
         handlers: {
             getCustomerSystemAccess: getCustomerSystemAccessHandler,
+            getCustomerSystemAccessById: getCustomerSystemAccessByIdHandler,
             createCustomerSystemAccess: createCustomerSystemAccessHandler,
+            editCustomerSystemAccess: editCustomerSystemAccessHandler,
+            deleteCustomerSystemAccess: deleteCustomerSystemAccessHandler,
         },
     };
 

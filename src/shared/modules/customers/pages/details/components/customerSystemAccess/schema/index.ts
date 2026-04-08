@@ -2,6 +2,7 @@ import { z } from "zod";
 import { SystemAccessType, SystemAccessPriority } from "../enum/index";
 
 const AddCustomerSystemAccessSchema = z.object({
+    id: z.number().optional(),
     customerId: z.number("شناسه مشتری الزامی است"),
     username: z
         .string("نام کاربری را وارد کنید")
