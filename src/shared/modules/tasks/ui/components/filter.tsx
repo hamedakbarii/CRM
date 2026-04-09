@@ -1,10 +1,7 @@
 import { useState } from "react";
 import { MenuItem, Select } from "@mui/material";
-
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-
 import { useTasksCtx } from "../context/hooks";
-
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { localStoragesName } from "@/shared/constants/enums";
@@ -34,6 +31,15 @@ export const Filter = () => {
     handlers: { getTasksList },
   } = useTasksCtx();
 
+  const isAdmin = userInfo?.userRoles?.includes(2);
+
+  const filteredTaskFilterOptions = taskFilterOptions.filter((option) => {
+    if (isAdmin && option.value === TaskFilterType.Mine) {
+      return false;
+    }
+    return true;
+  });
+
   const [taskFilter, setTaskFilter] = useState(
     storedParams?.taskFilter ?? TaskFilterType.All,
   );
@@ -46,7 +52,6 @@ export const Filter = () => {
       }
       case TaskFilterType.Mine: {
         if (!userInfo?.employeeId) return;
-
         const staleParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
@@ -73,7 +78,6 @@ export const Filter = () => {
         break;
       }
     }
-
     setTaskFilter(taskFilter);
   };
 
@@ -88,7 +92,7 @@ export const Filter = () => {
           value={taskFilter}
           onChange={(e) => onChange(e.target.value)}
         >
-          {taskFilterOptions.map((o) => (
+          {filteredTaskFilterOptions.map((o) => (
             <MenuItem key={o.label} value={o.value}>
               <div className="flex items-center gap-2">
                 <p>{o.label}</p>
