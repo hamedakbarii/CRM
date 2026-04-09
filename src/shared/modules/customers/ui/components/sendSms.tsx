@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useForm, useController } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox, FormControlLabel, Stack } from "@mui/material";
@@ -30,24 +30,7 @@ interface SendSmsProps {
 type IForm = z.infer<typeof SendSmsSchema>;
 
 export const SendSms = ({ onClose }: SendSmsProps) => {
-  const {
-    formState: { errors },
-    control,
-    handleSubmit,
-    reset,
-  } = useForm<IForm>({
-    defaultValues: {
-      customers: [],
-      message: "",
-    },
-    resolver: zodResolver(SendSmsSchema),
-  });
-  const {
-    field: { value: sendAll },
-  } = useController({
-    control,
-    name: "sendAll",
-  });
+ 
   const {
     states: {
       name,
@@ -64,8 +47,52 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       centerDetailsTypes,
       departmentTypes,
       pageSize,
+      selectedCustomer,
+      customersList
     },
   } = useCustomersCtx();
+
+   const allCustomersOptions = useMemo(() => {
+    if (!customersList?.list) return [];
+    return customersList.list.map((customer) => ({
+      label: customer.displayName,
+      value: customer.customerId,
+      picture: customer.picture?.startsWith("/") ? customer.picture : null,
+    }));
+  }, [customersList]);
+
+
+
+
+ const {
+    formState: { errors },
+    control,
+    handleSubmit,
+    reset,
+  } = useForm<IForm>({
+    defaultValues: {
+      customers: selectedCustomer 
+        ? [{ 
+            value: selectedCustomer.customerId, 
+            label: selectedCustomer.displayName 
+          }] 
+        : allCustomersOptions,
+      message: "",
+    },
+    resolver: zodResolver(SendSmsSchema),
+  });
+  const {
+    field: { value: sendAll },
+  } = useController({
+    control,
+    name: "sendAll",
+  });
+
+
+
+
+
+
 
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
