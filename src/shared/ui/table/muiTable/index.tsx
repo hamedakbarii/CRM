@@ -401,6 +401,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
               { value: 10, label: (10).toLocaleString("fa-IR") },
               { value: 25, label: (25).toLocaleString("fa-IR") },
               { value: 50, label: (50).toLocaleString("fa-IR") },
+              { value: 100, label: (100).toLocaleString("fa-IR") },
             ]}
             sx={{
               direction: "ltr",

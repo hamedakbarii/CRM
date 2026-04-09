@@ -35,7 +35,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   >(null);
   // TODO: use the useReducer hook
   const [pageNumber, setPageNumber] = useState(storedParams?.pageNumber ?? 1);
-  const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 25);
+  const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 100);
   const [updateDate, setUpdateDate] = useState<DayValue>(
     storedParams?.updateDate ?? null,
   );
@@ -228,7 +228,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             PageNumber: !reset ? pageNumber : 1,
-            PageSize: !reset ? pageSize : 25,
+            PageSize: !reset ? pageSize : 100,
           },
           { signal },
         );
