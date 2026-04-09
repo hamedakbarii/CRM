@@ -24,6 +24,7 @@ import { useSupportContractsCtx } from "../context/hooks";
 import { AddSupportContractSchema } from "@/shared/modules/supportContracts/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface AddSupportContractProps {
   onClose: () => void;
@@ -36,6 +37,9 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     states: { customerId },
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
+  const today = utils("fa").getToday()
+  const oneYearLater = { ...today, year: today.year + 1 };
+  console.log("today" , today)
   const {
     control,
     formState: { errors },
@@ -43,8 +47,8 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      fromDate: null,
-      upToDate: null,
+      fromDate: today,
+      upToDate: oneYearLater,
       contract: {
         label: "",
         value: 0,
@@ -135,24 +139,24 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
 
      const startDate = moment(
   `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-  "jYYYY/jM/jD"  // ← بدون صفر اضافی
+  "jYYYY/jM/jD"  
 )
   .hour(12)
   .minute(0)
   .second(0)
-  .utcOffset(4, false)  // ← timezone ایران
+  .utcOffset(4, false)  
   .toISOString();
 
 const endDate = moment(
   `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-  "jYYYY/jM/jD"  // ← بدون صفر اضافی
+  "jYYYY/jM/jD"  
 )
   .hour(12)
   .minute(0)
   .second(0)
-  .utcOffset(4, false)  // ← timezone ایران
+  .utcOffset(4, false)  
   .toISOString();
-      console.log(startDate , endDate)
+      
       const { message } = await createSupportContract(
         {
           contractId: values.contract.value,
