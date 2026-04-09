@@ -25,6 +25,7 @@ interface IGetTaskResponse {
     name: string;
   }[];
   files: {
+    fileExtension: any;
     createDate: string;
     file: string;
     fileName: string;

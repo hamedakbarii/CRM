@@ -127,10 +127,11 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       files: task?.files
         ? task.files
           .filter((f) => f.file)
-          .map((f, index) => ({
-            id: index,
-            file: f.fileName,
+          .map((f) => ({
+            id : f.id,
+            file: f.file,
             fileName: f.fileName,
+            fileExtension : f.fileExtension
           }))
         : null,
       isReviewed: task ? task.isReviewed : false,
@@ -255,6 +256,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      console.log("123123132" , values)
       if (!task) return;
 
       const dueDate = values.dueDate
@@ -273,7 +275,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             fileExtension: f.fileExtension,
           })) ?? [];
 
-      const { message } = await editTask(
+      const { message , data } = await editTask(
         {
           id: task.id,
           title: values.title,
@@ -293,7 +295,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         },
         { signal }
       );
-
+      console.log("message" , message , "data" , data)
       return message;
     },
     (message) => {
@@ -311,6 +313,11 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     if (!exist) resetForm();
   }, [location.pathname]);
 
+// const onerror = (errors: any) => {
+//   const values = getValues(); // دریافت داده‌های فعلی فرم
+//   console.log("❌ داده‌ها (با خطا):", values);
+//   console.log("❌ خطاها:", errors);
+// };
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="h-full p-1.5 space-y-3">
       <div className="flex flex-col md:flex-row gap-4">

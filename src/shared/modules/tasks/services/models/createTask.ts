@@ -15,8 +15,8 @@ export interface ICreateTaskBody {
   employeeId: number;
   description?: string;
   file?: {
-    file: string;
-    fileName: string;
-    fileExtension: string;
+    file?: string;
+    fileName?: string;
+    fileExtension?: string;
   }[];
 }
