@@ -53,7 +53,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
                         <div className="relative size-8 rounded-full overflow-hidden">
                           <img
-                            src={getImageSrc(h.employee.picture)}
+                            src={getImageSrc(h.employee.picture ?? "")}
                             alt={h.employee.fullname}
                           />
                         </div>
