@@ -24,7 +24,6 @@ import { useSupportContractsCtx } from "../context/hooks";
 import { AddSupportContractSchema } from "@/shared/modules/supportContracts/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { Day, utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface AddSupportContractProps {
   onClose: () => void;
@@ -33,15 +32,6 @@ interface AddSupportContractProps {
 type IForm = z.infer<typeof AddSupportContractSchema>;
 
 export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
-  
-  const today = utils("fa").getToday();
-const oneYearLater: Day = {
-    year: today.year + 1,
-    month: today.month,
-    day: today.day,
-  };
-
-
   const {
     states: { customerId },
     handlers: { getSupportContractsList },
@@ -53,8 +43,8 @@ const oneYearLater: Day = {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      fromDate: today,
-      upToDate: oneYearLater,
+      fromDate: null,
+      upToDate: null,
       contract: {
         label: "",
         value: 0,
@@ -143,15 +133,26 @@ const oneYearLater: Day = {
       const { fromDate, upToDate } = values;
       if (!fromDate || !upToDate) return null;
 
-      const startDate = moment(
-        `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
-      const endDate = moment(
-        `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
+     const startDate = moment(
+  `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
+  "jYYYY/jM/jD"  // ← بدون صفر اضافی
+)
+  .hour(12)
+  .minute(0)
+  .second(0)
+  .utcOffset(4, false)  // ← timezone ایران
+  .toISOString();
 
+const endDate = moment(
+  `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
+  "jYYYY/jM/jD"  // ← بدون صفر اضافی
+)
+  .hour(12)
+  .minute(0)
+  .second(0)
+  .utcOffset(4, false)  // ← timezone ایران
+  .toISOString();
+      console.log(startDate , endDate)
       const { message } = await createSupportContract(
         {
           contractId: values.contract.value,
