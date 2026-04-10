@@ -64,7 +64,7 @@ interface Iprops<T> {
   caption?: ReactNode;
   tableFooter?: ReactNode;
   selectedRow?: T | null;
-  showHeader? : boolean;
+  showHeader?: boolean;
   onClick?: (record: T) => void;
   onDoubleClick?: (record: T) => void;
   onPaginationLoad?: (page: number, size: number) => void;
@@ -129,7 +129,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     const revCol = [...columns];
 
     const result = _(revCol.splice(0, index).filter((x) => x.sticky)).sumBy(
-      (x) => x.width ?? 50,
+      (x) => x.width ?? 50
     );
 
     return result;
@@ -211,56 +211,58 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
           {...tableProps}
         >
           {caption && <caption className="!mx-0 !px-0">{caption}</caption>}
-          {showHeader &&    <TableHead {...headProps}>
-            {loading ? (
-              <TableRow {...headRowProps} className="!w-full">
-                {Array.from({ length: 5 }).map((_, index) => (
-                  <TableCell
-                    key={index}
-                    align={"center"}
-                    variant="head"
-                    className="!px-1"
-                    style={{
-                      backgroundColor: theme.palette.primary.light,
-                    }}
-                  >
-                    <Skeleton
-                      variant="rectangular"
-                      className="w-1/3 !h-6 !rounded-sm !mx-auto"
-                    />
-                  </TableCell>
-                ))}
-              </TableRow>
-            ) : (
-              <TableRow {...headRowProps}>
-                {columns.map((x) => (
-                  <TableCell
-                    key={x.key}
-                    width={x.width}
-                    align={x.align || "center"}
-                    sx={{
-                      width: x.width,
-                      position: x.sticky ? "sticky" : undefined,
-                      left: x.sticky ? calcRightValue(x.key) : undefined,
-                      top: 0,
-                      zIndex: x.sticky ? 10 : 2,
-                      backgroundColor: theme.palette.primary.light,
-                    }}
-                    variant="head"
-                    className={"!px-1 group"}
-                    {...x.headprops}
-                  >
-                    <ColumnItem
-                      column={x}
-                      order={order}
-                      handleOrder={handleOrder}
-                    />
-                  </TableCell>
-                ))}
-              </TableRow>
-            )}
-          </TableHead>}
-       
+          {showHeader && (
+            <TableHead {...headProps}>
+              {loading ? (
+                <TableRow {...headRowProps} className="!w-full">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <TableCell
+                      key={index}
+                      align={"center"}
+                      variant="head"
+                      className="!px-1"
+                      style={{
+                        backgroundColor: theme.palette.primary.light,
+                      }}
+                    >
+                      <Skeleton
+                        variant="rectangular"
+                        className="w-1/3 !h-6 !rounded-sm !mx-auto"
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ) : (
+                <TableRow {...headRowProps}>
+                  {columns.map((x) => (
+                    <TableCell
+                      key={x.key}
+                      width={x.width}
+                      align={x.align || "center"}
+                      sx={{
+                        width: x.width,
+                        position: x.sticky ? "sticky" : undefined,
+                        left: x.sticky ? calcRightValue(x.key) : undefined,
+                        top: 0,
+                        zIndex: x.sticky ? 10 : 2,
+                        backgroundColor: theme.palette.primary.light,
+                      }}
+                      variant="head"
+                      className={"!px-1 group"}
+                      {...x.headprops}
+                    >
+                      <ColumnItem
+                        column={x}
+                        order={order}
+                        handleOrder={handleOrder}
+                      />
+                    </TableCell>
+                  ))}
+                </TableRow>
+              )}
+            </TableHead>
+          )}
+
           <TableBody {...bodyProps}>
             {loading ? (
               Array.from({ length: 5 }).map((_, index) => (
@@ -314,7 +316,6 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                           : undefined,
                         position: cell.sticky ? "sticky" : undefined,
                         backgroundColor: "inherit",
-                         
                       }}
                       {...cell.bodyprops}
                     >
@@ -322,7 +323,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                         ? cell.render(
                             row[cell.dataIndex ?? ""],
                             row,
-                            searchedData?.indexOf(row),
+                            searchedData?.indexOf(row)
                           )
                         : row[cell.dataIndex ?? ""]}
                     </TableCell>
@@ -351,15 +352,14 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
               </TableRow>
             )}
           </TableBody>
-          
-           
-          
         </Table>
       </TableContainer>
-      {tableFooter && <div className="absolute bottom-1 z-10 !py-0 bg-gray-50 border-t border-t-gray-200  w-full flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-6 translate-y-2">
+      {tableFooter && (
+        <div className="absolute bottom-1 z-10 !py-0 bg-gray-50 border-t border-t-gray-200  w-full flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-6 translate-y-2">
           {tableFooter}
-        </div>}
-      
+        </div>
+      )}
+
       {loading ? (
         <div className="absolute bottom-1 z-10 bg-gray-50 border-t border-t-gray-200 py-3 pt-3.5 w-full flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-6">
           <div className="flex flex-col sm:flex-row gap-2 mr-6">
@@ -405,6 +405,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
             ]}
             sx={{
               direction: "ltr",
+              marginTop: "-15px",
             }}
           />
         </div>
