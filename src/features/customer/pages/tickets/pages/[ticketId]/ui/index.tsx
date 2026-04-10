@@ -19,6 +19,7 @@ import { z } from "zod";
 import { AnswerTicketSchema } from "../../../schema";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ITicketMessage } from "../../../services/models/getTicketMessage";
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
 type AnswerTicketFormData = z.infer<typeof AnswerTicketSchema>;
 
@@ -66,7 +67,7 @@ export default function AnswerTicketPage() {
       },
       () => {
         if (ticketId) {
-          fetchTicketMessages(Number(ticketId))
+          fetchTicketMessages(Number(ticketId));
         }
         setIsShowEditor(false);
         reset();
@@ -102,11 +103,11 @@ export default function AnswerTicketPage() {
   }, [ticketId]);
 
   useEffect(() => {
-    console.log('--ticket:', ticket);
-  }, [ticket])
+    console.log("--ticket:", ticket);
+  }, [ticket]);
   useEffect(() => {
-    console.log('--messages:', messages);
-  }, [messages])
+    console.log("--messages:", messages);
+  }, [messages]);
 
   return (
     <TicketsProvider>
@@ -160,11 +161,17 @@ export default function AnswerTicketPage() {
           {messages.map((message) => (
             <div
               key={message.id}
-              className={`p-3 rounded ${message.isFromSupport ? "bg-blue-100 ml-10" : "bg-gray-100 mr-10"
-                }`}
+              className={`p-3 rounded ${
+                message.isFromSupport
+                  ? "bg-blue-100 ml-10"
+                  : "bg-gray-100 mr-10"
+              }`}
             >
               <div className="flex items-center gap-2">
-                <img src="" alt="تصویر فرستنده" />
+                <img
+                  src={getImageSrc(message.senderPicture ?? "")}
+                  alt="تصویر فرستنده"
+                />
                 <span className="text-gray-500 text-sm">نام فرستنده</span>
                 <span className="text-sm text-gray-500">
                   {ToShamsiDate(message.sentAt)}
@@ -173,14 +180,13 @@ export default function AnswerTicketPage() {
 
               <div className="p-2">
                 <PopoverCol
-                  title={message.message}
+                  title={message.senderPicture}
                   maxLengthValue={100}
                   dangerouslySetInnerHTML={{
                     __html: message.message,
                   }}
                 />
               </div>
-
             </div>
           ))}
         </div>

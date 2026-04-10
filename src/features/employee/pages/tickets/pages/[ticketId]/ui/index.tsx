@@ -66,7 +66,7 @@ export default function AnswerTicketPage() {
       },
       () => {
         if (ticketId) {
-          fetchTicketMessages(Number(ticketId))
+          fetchTicketMessages(Number(ticketId));
         }
         setIsShowEditor(false);
         reset();
@@ -102,15 +102,15 @@ export default function AnswerTicketPage() {
   }, [ticketId]);
 
   useEffect(() => {
-    console.log('--ticket:', ticket);
-  }, [ticket])
+    console.log("--ticket:", ticket);
+  }, [ticket]);
   useEffect(() => {
-    console.log('--messages:', messages);
-  }, [messages])
+    console.log("--messages:", messages);
+  }, [messages]);
 
   const getImageSrc = (src: string) => {
-    if (!src) return '';
-    if (src.startsWith('data:image')) return src;
+    if (!src) return "";
+    if (src.startsWith("data:image")) return src;
     return `data:image/jpeg;base64,${src}`;
   };
 
@@ -125,7 +125,11 @@ export default function AnswerTicketPage() {
         <div className="bg-gray-100 p-4 rounded-sm w-full mt-10 flex flex-col">
           <span className="text-center">{ticket?.title}</span>
           <div className="flex justify-start gap-2">
-            <img src={getImageSrc(ticket?.customerPicture)} alt={ticket?.customerName} className="w-10 h-10 rounded-full" />
+            <img
+              src={getImageSrc(ticket?.customerPicture)}
+              alt={ticket?.customerName}
+              className="w-10 h-10 rounded-full"
+            />
 
             <p>{ticket?.customerName}</p>
           </div>
@@ -167,11 +171,18 @@ export default function AnswerTicketPage() {
           {messages.map((message) => (
             <div
               key={message.id}
-              className={`p-3 rounded ${message.isFromSupport ? "bg-blue-100 ml-10" : "bg-gray-100 mr-10"
-                }`}
+              className={`p-3 rounded ${
+                message.isFromSupport
+                  ? "bg-blue-100 ml-10"
+                  : "bg-gray-100 mr-10"
+              }`}
             >
               <div className="flex items-center gap-2">
-                <img src="" alt="تصویر فرستنده" />
+                <img
+                  src={getImageSrc(message.senderPicture ?? "")}
+                  alt="تصویر فرستنده"
+                  className="w-10 h-10"
+                />
                 <span className="text-gray-500 text-sm">نام فرستنده</span>
                 <span className="text-sm text-gray-500">
                   {ToShamsiDate(message.sentAt)}
@@ -187,7 +198,6 @@ export default function AnswerTicketPage() {
                   }}
                 />
               </div>
-
             </div>
           ))}
         </div>
