@@ -63,37 +63,37 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerContactsResponse["list"][number]>[] = [
     {
-      key: "fullName",
-      dataIndex: "fullName",
-      title: "نام",
-      width: 250,
-    },
-    {
       key: "phone",
       dataIndex: "phone",
       title: "شماره تلفن",
       render: (v) => toPersianDigits(v),
-      width: 160,
+      width: 100,
+    },
+    {
+      key: "fullName",
+      dataIndex: "fullName",
+      title: "نام",
+      width: 90,
     },
     {
       key: "email",
       dataIndex: "email",
       title: "ایمیل",
-      width: 160,
+      width: 100,
       render: (v: string | null) => (v ? v : "-"),
     },
     {
       key: "position",
       dataIndex: "position",
       title: "نقش",
-      width: 130,
+      width: 70,
       render: (v: JobPosition) => JobPositionLabels[v],
     },
     {
       key: "isPrimaryForSoftware",
       dataIndex: "isPrimaryForSoftware",
       title: "راهبر سیستم",
-      width: 120,
+      width: 90,
       render: (v: boolean) => (
         <div className="flex justify-center">
           <BadgeUI
@@ -107,7 +107,7 @@ export const Table = () => {
       key: "id",
       dataIndex: "id",
       title: "عملیات",
-      width: 120,
+      width: 100,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">
