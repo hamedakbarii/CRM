@@ -262,9 +262,9 @@ const CreateTaskForm = () => {
 
       const dueDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -283,10 +283,10 @@ const CreateTaskForm = () => {
           description: values.description ?? undefined,
           file: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileName: f.fileName,
-              fileExtension: f.fileExtension
-            }))
+                file: f.file,
+                fileName: f.fileName,
+                fileExtension: f.fileExtension,
+              }))
             : undefined,
         },
         { signal }
@@ -531,7 +531,6 @@ const CreateTaskForm = () => {
             control={control}
             name="description"
             errors={errors}
-
             renderField={(field) => (
               <RichTextEditor height="500px" {...field} disabled={isPending} />
             )}
@@ -692,7 +691,10 @@ const CreateTaskForm = () => {
           loading={isPending}
           disabled={isPending}
           cancelLabel="برگشت"
-          onCancel={() => navigate("/tasks")}
+          onCancel={() => {
+            const path = `${location.pathname}${location.search}`;
+            onCloseTab(path);
+          }}
           submitColor="black"
         />
       </div>
