@@ -15,6 +15,7 @@ import {
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
@@ -24,17 +25,21 @@ export const Searchbar = () => {
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const [name, setName] = useState("");
+  const [name, setName] = useState<string | null>("");
   const [customers, setCustomers] =
     useState<IGetCustomersSelectListResponse | null>(null);
   const [showList, setShowList] = useState(false);
 
   const handleNavigate = (
-    customer: IGetCustomersSelectListResponse["list"][number],
+    customer: IGetCustomersSelectListResponse["list"][number]
   ) => {
+    setName("");
+    setCustomers(null);
+    setShowList(false);
     onNavigate({
-      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${customer.name
-        }`,
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
+        customer.name
+      }`,
       path: `${EmployeeRoutes.Customers}/details/${customer.id}`,
     });
   };
@@ -51,7 +56,7 @@ export const Searchbar = () => {
           PageNumber: 1,
           PageSize: 5,
         },
-        { signal },
+        { signal }
       );
 
       return data;
@@ -64,7 +69,7 @@ export const Searchbar = () => {
 
       setCustomers(data);
       setShowList(true);
-    },
+    }
   );
 
   return (
@@ -90,7 +95,8 @@ export const Searchbar = () => {
           setTimeout(() => setShowList(false), 150);
         }}
         InputProps={{
-          className: "bg-primary-darker !border-none !text-white focous:!border-none",
+          className:
+            "bg-primary-darker !border-none !text-white focous:!border-none",
         }}
       />
 
@@ -103,10 +109,12 @@ export const Searchbar = () => {
         جستجو
       </ButtonUI> */}
 
-      <button type="submit" className="bg-primary-darker p-3 rounded-sm cursor-pointer text-white" >
+      <button
+        type="submit"
+        className="bg-primary-darker p-3 rounded-sm cursor-pointer text-white"
+      >
         <ICONS.Search className="size-4.5" />
       </button>
-
 
       {showList ? (
         isPending ? (
@@ -119,7 +127,7 @@ export const Searchbar = () => {
             <div
               className={cn(
                 "w-full max-w-lg min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2",
-                customers.list.length > 0 && "items-start",
+                customers.list.length > 0 && "items-start"
               )}
             >
               {customers.list.length > 0 ? (
@@ -133,7 +141,7 @@ export const Searchbar = () => {
                     >
                       <div className="size-10 rounded-full overflow-hidden">
                         <img
-                          src={BASE_URL + c.picture}
+                          src={getImageSrc(c.picture ?? "")}
                           alt={c.name}
                           className="object-fill"
                         />
