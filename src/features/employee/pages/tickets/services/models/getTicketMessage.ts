@@ -1,4 +1,5 @@
 export interface ITicketMessage {
+  senderPicture: string;
   id: number;
   ticketId: number;
   message: string;
