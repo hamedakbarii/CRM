@@ -84,7 +84,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-2 !m-0"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full  !m-0"
         >
           {toPersianDigits(v)}
         </ButtonUI>
