@@ -52,7 +52,6 @@ const TasksPage = () => {
           spacing={2}
           className="min-h-[calc(100vh-180px)] relative"
         >
-         
           <SidebarFilterContainer
             isOpen={isSidebarOpen}
             isMobile={isMobile}
