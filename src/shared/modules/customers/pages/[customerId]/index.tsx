@@ -63,7 +63,7 @@ const EditCustomerPage = () => {
         currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer?.centerName
           }`}
       /> */}
-      <Stack className="min-h-[calc(100vh-150px)] bg-red-500">
+      <Stack className="min-h-[calc(100vh-150px)]">
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.Loader className="size-5 animate-spin" />

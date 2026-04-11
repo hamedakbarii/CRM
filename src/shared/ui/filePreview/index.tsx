@@ -1,0 +1,281 @@
+// components/filePreview.tsx
+import { useState } from "react";
+import { ICONS } from "@/shared/constants/icons";
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+
+interface FilePreviewProps {
+  file: {
+    id: number;
+    file?: string | null;
+    fileName?: string;
+    fileExtension?: string;
+  };
+  isServerFile: boolean;
+  baseUrl: string;
+  onRemove: () => void;
+}
+
+// تشخیص نوع فایل
+const getFileType = (fileName?: string, fileExtension?: string): 'image' | 'pdf' | 'word' | 'excel' | 'video' | 'audio' | 'archive' | 'other' => {
+  const ext = (fileName?.split('.').pop() || fileExtension?.replace('.', '') || '').toLowerCase();
+  
+  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) return 'image';
+  if (['pdf'].includes(ext)) return 'pdf';
+  if (['doc', 'docx', 'dot', 'dotx'].includes(ext)) return 'word';
+  if (['xls', 'xlsx', 'csv'].includes(ext)) return 'excel';
+  if (['mp4', 'avi', 'mov', 'mkv', 'webm'].includes(ext)) return 'video';
+  if (['mp3', 'wav', 'ogg', 'flac', 'aac'].includes(ext)) return 'audio';
+  if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
+  
+  return 'other';
+};
+
+// تابع تبدیل base64 به data URL با mime type صحیح
+const getDataUrl = (base64String: string, fileType: string): string => {
+  if (!base64String) return '';
+  if (base64String.startsWith('data:')) return base64String;
+  
+  const mimeTypes: Record<string, string> = {
+    image: 'image/jpeg',
+    pdf: 'application/pdf',
+    word: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    excel: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    video: 'video/mp4',
+    audio: 'audio/mpeg',
+  };
+  
+  const mimeType = mimeTypes[fileType] || 'application/octet-stream';
+  return `data:${mimeType};base64,${base64String}`;
+};
+
+// تابع ساخت URL پیش‌نمایش
+const getPreviewUrl = (url: string | null, fileType: string, isServerFile: boolean): string => {
+  if (!url) return '';
+  
+  // اگر فایل سروری است
+  if (isServerFile) {
+    return getImageSrc(url);
+  }
+  
+  // اگر base64 است
+  return getDataUrl(url, fileType);
+};
+
+// تابع Google Viewer برای Word/Excel
+const getGoogleViewerUrl = (url: string): string => {
+  const encodedUrl = encodeURIComponent(url);
+  return `https://docs.google.com/viewer?url=${encodedUrl}&embedded=true`;
+};
+
+const FileTypeIcon = ({ type }: { type: ReturnType<typeof getFileType> }) => {
+  const iconClass = "size-8 w-3 h-3";
+  
+  switch (type) {
+    case 'image':
+      return <ICONS.Image className={`${iconClass} text-green-500`} />;
+    case 'pdf':
+      return <ICONS.FileArchiveIcon className={`${iconClass} text-red-500`} />;
+    case 'word':
+      return <ICONS.FileArchiveIcon className={`${iconClass} text-blue-500`} />;
+    case 'excel':
+      return <ICONS.FileArchiveIcon className={`${iconClass} text-green-600`} />;
+    case 'video':
+      return <ICONS.Video className={`${iconClass} text-purple-500`} />;
+    case 'audio':
+      return <ICONS.FileArchiveIcon className={`${iconClass} text-pink-500`} />;
+    case 'archive':
+      return <ICONS.FileArchiveIcon className={`${iconClass} text-yellow-600`} />;
+    default:
+      return <ICONS.File className={`${iconClass} text-gray-500`} />;
+  }
+};
+
+const getFileTypeBgColor = (type: ReturnType<typeof getFileType>): string => {
+  switch (type) {
+    case 'image': return 'bg-green-50';
+    case 'pdf': return 'bg-red-50';
+    case 'word': return 'bg-blue-50';
+    case 'excel': return 'bg-green-50';
+    case 'video': return 'bg-purple-50';
+    case 'audio': return 'bg-pink-50';
+    case 'archive': return 'bg-yellow-50';
+    default: return 'bg-gray-50';
+  }
+};
+
+const getFileTypeLabel = (type: ReturnType<typeof getFileType>): string => {
+  switch (type) {
+    case 'image': return 'تصویر';
+    case 'pdf': return 'PDF';
+    case 'word': return 'Word';
+    case 'excel': return 'Excel';
+    case 'video': return 'ویدیو';
+    case 'audio': return 'صوتی';
+    case 'archive': return 'فشرده';
+    default: return 'فایل';
+  }
+};
+
+export const FilePreview: React.FC<FilePreviewProps> = ({
+  file,
+  isServerFile,
+  onRemove,
+}) => {
+  const [showPreview, setShowPreview] = useState(false);
+  
+  const fileUrl = file.file || null;
+  const fileType = getFileType(file.fileName, file.fileExtension);
+  
+  // فایل‌های قابل پیش‌نمایش
+  const canPreview = ['image', 'pdf', 'word', 'excel', 'video', 'audio'].includes(fileType);
+  
+  // ساخت URL پیش‌نمایش
+  const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
+  
+  // دانلود URL
+  const downloadUrl = isServerFile ? getImageSrc(fileUrl ?? "") : previewUrl;
+
+  console.log("📁 FilePreview Debug:", {
+    file,
+    isServerFile,
+    fileUrl,
+    fileType,
+    previewUrl,
+    canPreview,
+  });
+
+  // رندر محتوای پیش‌نمایش
+  const renderPreviewContent = () => {
+    if (!previewUrl) {
+      return (
+        <div className="flex items-center justify-center h-full text-gray-500">
+          فایل یافت نشد
+        </div>
+      );
+    }
+
+    // Word و Excel - استفاده از Google Viewer (فقط برای فایل‌های سروری)
+    if ((fileType === 'word' || fileType === 'excel') && isServerFile) {
+      return (
+        <iframe
+          src={getGoogleViewerUrl(previewUrl)}
+          title={file.fileName}
+          className="w-full h-full border-0"
+          sandbox="allow-scripts allow-same-origin"
+        />
+      );
+    }
+
+    // همه فایل‌ها با iframe
+    return (
+      <iframe
+        src={previewUrl}
+        title={file.fileName}
+        className="w-full h-full border-0"
+      />
+    );
+  };
+
+  return (
+    <div className="relative group flex items-center gap-2 px-2 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors min-w-[200px] max-w-[250px]">
+      {/* پیش‌نمایش فایل - کلیک برای باز کردن modal */}
+      <div 
+        className={`w-12 h-6 flex-shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? 'cursor-pointer hover:opacity-80' : ''}`}
+        onClick={() => {
+          console.log("🖱️ Clicked, canPreview:", canPreview);
+          if (canPreview) setShowPreview(true);
+        }}
+      >
+        {fileUrl && (fileType === 'image') ? (
+          <img
+            src={previewUrl}
+            alt={file.fileName}
+            className="w-full h-full object-cover rounded-lg"
+            onError={(e) => {
+              const target = e.currentTarget;
+              target.style.display = 'none';
+              target.nextElementSibling?.classList.remove('hidden');
+            }}
+          />
+        ) : (
+          <FileTypeIcon type={fileType}  />
+        )}
+        {fileUrl && fileType === 'image' && (
+          <div className="hidden absolute inset-0 items-center justify-center">
+            <FileTypeIcon type={fileType} />
+          </div>
+        )}
+      </div>
+
+      {/* اطلاعات فایل */}
+      <div className="flex flex-row gap-3 min-w-0 flex-1">
+        {fileUrl ? (
+          <a
+            href={downloadUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs text-blue-600 hover:text-blue-800 hover:underline truncate block"
+            title={`${file.fileName} - کلیک برای دانلود`}
+          >
+            {file.fileName}
+          </a>
+        ) : (
+          <span className="text-xs text-gray-700 truncate block">
+            {file.fileName}
+          </span>
+        )}
+        <span className="text-[10px] text-gray-400">
+          {getFileTypeLabel(fileType)}
+        </span>
+      </div>
+
+      <button
+        onClick={onRemove}
+        className="p-1.5 hover:bg-red-100 rounded-full transition-colors opacity-0 group-hover:opacity-100"
+        title="حذف فایل"
+      >
+        <ICONS.Close className="size-4 text-red-500" />
+      </button>
+     
+      {showPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 z-[100000]">
+          <div className="bg-white rounded-lg shadow-xl w-[90vw] h-[90vh] max-w-5xl flex flex-col">
+            {/* هدر */}
+            <div className="flex items-center justify-between p-3 border-b">
+              <span className="font-semibold text-sm truncate">{file.fileName}</span>
+              <button
+                onClick={() => setShowPreview(false)}
+                className="p-1 hover:bg-gray-100 rounded-full"
+              >
+                <ICONS.Close className="size-5" />
+              </button>
+            </div>
+            
+            {/* محتوای پیش‌نمایش */}
+            <div className="flex-1 bg-gray-100 overflow-auto">
+              {renderPreviewContent()}
+            </div>
+
+            {/* فوتر */}
+            <div className="flex justify-end gap-2 p-3 border-t bg-white">
+              <a
+                href={downloadUrl}
+                download={file.fileName}
+                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
+              >
+                <ICONS.Download className="size-4" />
+                دانلود فایل
+              </a>
+              <button
+                onClick={() => setShowPreview(false)}
+                className="px-4 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+              >
+                بستن
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
