@@ -61,8 +61,8 @@ body {
 }
 
 .MuiTableCell-root {
-  height: 40px !important;
-  max-height: 40px !important;
+  height: 44px !important;
+  max-height: 44px !important;
 }
 
 /* calendar.css */
@@ -130,3 +130,5 @@ body {
   top: 100px;
   z-index: 10000 !important;
 } */
+
+
