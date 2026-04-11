@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Checkbox, FormControlLabel } from "@mui/material";
 
@@ -41,6 +41,8 @@ import {
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+import { LogoUpload } from "../../[customerId]/components/LogoUpload";
 
 interface BaseInfoProps {
   disabled?: boolean;
@@ -146,11 +148,27 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     setCityOptions(options);
   };
 
+  const logoValue = (field) => {
+    const val = field?.value;
+    if (!val) return undefined;
 
+    if (typeof val === "string") {
+      return [{
+        name: "logo",
+        type: "image/jpeg",
+        base64: val,
+        path: "logo.jpg"
+      }];
+    }
+
+    if (Array.isArray(val)) return val;
+
+    return [val];
+  }
 
   return (
     <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 h-full">
-      <div className="col-span-2  w-full ">
+      <div className="col-span-2 w-full">
         <FormField
           control={control}
           name="logo"
@@ -159,13 +177,21 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             <div className="border border-gray-200 rounded-sm space-y-3 py-2 flex items-center justify-center">
               <div className="flex flex-col gap-3">
                 <p className="text-gray-700 text-center">لوگو مرکز</p>
-                <FileUploadUI
+                {/* <img src={getImageSrc(field?.value)} alt="alt" /> */}
+                {/* <FileUploadUI
                   {...field}
                   disabled={disabled}
-                  value={field.value ?? null}
+                  // value={field.value ?? null}
+                  value={logoValue(field)}
                   className="size-36 min-h-fit rounded-full"
                   imageClassName="size-[118px]"
                   inputLabel={<ICONS.Image />}
+                /> */}
+                <LogoUpload
+                  value={field.value as string | null}
+                  onChange={field.onChange}
+                  disabled={disabled}
+                  imageClassName="size-28"
                 />
               </div>
             </div>

@@ -38,12 +38,13 @@ http.interceptors.response.use(
       }
 
       if (status === 403 && request?.responseURL) {
-        const urls: string[] = request.responseURL.toString().split("/");
-        const index = urls.findIndex((x) => x === "api");
+        // const urls: string[] = request.responseURL.toString().split("/");
+        // const index = urls.findIndex((x) => x === "api");
 
-        toast.warning(
-          `403 : دسترسی به " ${urls[index + 1]?.split("?")} " محدود شده است`
-        );
+        // toast.warning(
+        //   `403 : دسترسی به " ${urls[index + 1]?.split("?")} " محدود شده است`
+        // );
+        toast.warning('متاسفانه دسترسی شما به این بخش محدود شده است')
 
         return Promise.reject(error);
       }

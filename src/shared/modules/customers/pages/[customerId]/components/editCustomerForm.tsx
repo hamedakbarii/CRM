@@ -29,6 +29,7 @@ import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { SmsInfo } from "../../shared/ui/smsInfo";
+import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
 interface EditCustomerFormProps {
   customer: IGetCustomerResponse | null;
@@ -80,35 +81,37 @@ const EditCustomerFormSchema = AddCustomerSchema.omit({
 export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
   const [tab, setTab] = useState(TabKind.BaseInfo);
 
-  // console.log('--customer:', customer);
+  console.log('--customer:', customer);
 
   const {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
 
+
   const form = useForm<any>({
     defaultValues: {
       centerName: customer?.centerName ?? "",
       userName: customer?.userName ?? "",
       displayName: customer?.displayName ?? "",
-      logo: customer?.logo ?? null,
+      // logo: customer?.logo ?? null,
+      logo: getImageSrc(customer?.picture!),
       accountType: customer?.accountType ?? AccountType.Real,
       centerType: customer?.centerType ?? null,
       departmentType: customer?.departmentType
         ? customer.departmentType.map((t) => ({
-            label: DepartmentTypesLabel[t],
-            value: t,
-          }))
+          label: DepartmentTypesLabel[t],
+          value: t,
+        }))
         : null,
       deploymentType: customer?.deploymentType ?? null,
       serverType: customer?.serverType ?? null,
       serviceType: customer?.serviceType ?? null,
       sofwareStatus: customer?.softwareStatus
         ? customer.softwareStatus.map((item) => ({
-            label: SoftwareStatusLabel[item.softwareStatus],
-            value: item.softwareStatus,
-          }))
+          label: SoftwareStatusLabel[item.softwareStatus],
+          value: item.softwareStatus,
+        }))
         : [],
       posDeviceIPAddress: customer?.posDeviceIPAddress ?? null,
       province:
@@ -123,9 +126,9 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       address: customer?.address ?? null,
       centerDetailsType: customer?.centerDetailsType
         ? customer.centerDetailsType.map((t) => ({
-            label: CenterDetailsTypesLabel[t],
-            value: t,
-          }))
+          label: CenterDetailsTypesLabel[t],
+          value: t,
+        }))
         : null,
       psbCompanyName: customer?.psbCompanyName ?? null,
       purchaseDate: customer?.purchaseDate
@@ -143,11 +146,11 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       files:
         customer?.files && Array.isArray(customer.files)
           ? customer.files.map((f, index) => ({
-              id: index,
-              file: f.filePath ?? "",
-              fileName: f.fileName ?? "",
-              fileExtension: f.filePath?.split(".").pop()?.toLowerCase() ?? "",
-            }))
+            id: index,
+            file: f.filePath ?? "",
+            fileName: f.fileName ?? "",
+            fileExtension: f.filePath?.split(".").pop()?.toLowerCase() ?? "",
+          }))
           : null,
       password: null,
       smsNumberNotification: customer ? customer.smsNumberNotification : null,
@@ -184,9 +187,9 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
-            `${date.year}/${date.month}/${date.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${date.year}/${date.month}/${date.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : undefined;
 
       const { message } = await editCustomer(
@@ -199,16 +202,16 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           logo:
             logo && logoFile && logoFileExtension
               ? {
-                  picture: logoFile,
-                  pictureExtension: logoFileExtension,
-                  type: FolderFileTypes.User,
-                }
+                picture: logoFile,
+                pictureExtension: logoFileExtension,
+                type: FolderFileTypes.User,
+              }
               : undefined,
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
             ? values.centerDetailsType.map((o) => ({
-                centerDetailsType: o.value,
-              }))
+              centerDetailsType: o.value,
+            }))
             : undefined,
           displayName: values.displayName,
           centerType: values.centerType ?? undefined,
@@ -242,11 +245,11 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           files: values.files
             ? values.files.length > 0
               ? values.files.map((f) => ({
-                  picture: f.file,
-                  pictureExtension: f.fileExtension,
-                  type: FolderFileTypes.User,
-                  pictureType: FolderFileTypes.User,
-                }))
+                picture: f.file,
+                pictureExtension: f.fileExtension,
+                type: FolderFileTypes.User,
+                pictureType: FolderFileTypes.User,
+              }))
               : undefined
             : undefined,
           password: values.password ?? undefined,
@@ -254,12 +257,12 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           payments: values.payments
             ? values.payments.length > 0
               ? values.payments.map((p) => ({
-                  psbName: p.psbName ?? undefined,
-                  description: p.description ?? undefined,
-                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
-                  terminalNumber: p.terminalNumber ?? undefined,
-                  paymentMethod: p.paymentMethod,
-                }))
+                psbName: p.psbName ?? undefined,
+                description: p.description ?? undefined,
+                posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                terminalNumber: p.terminalNumber ?? undefined,
+                paymentMethod: p.paymentMethod,
+              }))
               : undefined
             : undefined,
           parsizLicenseId: values.parsizLicenseId
@@ -341,7 +344,8 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10">
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
+        {/* <img src={getImageSrc(customer?.picture)} alt="alt" /> */}
         <TabUI
           tabs={tabs}
           value={tab}
@@ -362,22 +366,10 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
             cancelLabel="لغو"
             onSubmit={() => {
               const values = form.getValues();
-              console.log("Manual submit values:", values);
               onSubmit(values);
             }}
             onCancel={() => onCloseTab(location.pathname)}
           />
-          {/* <button
-            type="button"
-            onClick={() => {
-              const values = form.getValues();
-              console.log("Manual submit values:", values);
-              onSubmit(values);
-            }}
-            className="bg-red-500 w-32 cursor-pointer"
-          >
-            ثبت دستی
-          </button> */}
         </div>
       </form>
     </FormProvider>

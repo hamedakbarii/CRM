@@ -63,7 +63,7 @@ const EditCustomerPage = () => {
         currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer?.centerName
           }`}
       />
-      <Stack className="h-[calc(100vh-150px)]">
+      <Stack className="h-full pb-10">
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.Loader className="size-5 animate-spin" />
@@ -71,7 +71,10 @@ const EditCustomerPage = () => {
           </div>
         )}
 
-        {customer && <EditCustomerForm customer={customer} />}
+        <div className="h-[calc(100vh-150px)] overflow-y-auto relative">
+
+          {customer && <EditCustomerForm customer={customer} />}
+        </div>
 
         {isError && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
