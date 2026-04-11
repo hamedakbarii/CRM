@@ -27,7 +27,7 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
-import { PopoverCol } from "@/shared/ui/popoverCol";
+
 
 import { AddTaskSchema } from "../../../shared/schema";
 import {
@@ -40,7 +40,7 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 // import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
-import { ICONS } from "@/shared/constants/icons";
+
 import {
   TaskTypes,
   TaskTypesLabel,
