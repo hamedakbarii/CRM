@@ -69,6 +69,13 @@ export default function Table() {
 
   const columns: IColumn<IGetCustomerSystemAccessResponse["list"][number]>[] = [
     {
+      key: "type",
+      dataIndex: "type",
+      title: "نوع",
+      width: 100,
+      render: (value: number) => getTypeLabel(value as SystemAccessType),
+    },
+    {
       key: "username",
       dataIndex: "username",
       title: "نام کاربری",
@@ -78,7 +85,7 @@ export default function Table() {
       key: "password",
       dataIndex: "password",
       title: "رمز عبور",
-      width: 200,
+      width: 90,
       render: (text) => (
         <ICONS.Eye
           className="justify-self-center cursor-pointer"
@@ -93,22 +100,16 @@ export default function Table() {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
-      width: 150,
+      width: 100,
       render: (value: number) =>
         getPriorityLabel(value as SystemAccessPriority),
     },
-    {
-      key: "type",
-      dataIndex: "type",
-      title: "نوع",
-      width: 100,
-      render: (value: number) => getTypeLabel(value as SystemAccessType),
-    },
+
     {
       key: "id",
       dataIndex: "id",
       title: "عملیات",
-      width: 120,
+      width: 100,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">

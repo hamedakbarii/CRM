@@ -38,7 +38,6 @@ import {
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
-// import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
 import {
@@ -79,7 +78,6 @@ const CreateTaskForm = () => {
   const storedTaskType = storedFields?.taskType;
   const storedTaskLabels = storedFields?.taskLabels;
 
-  // const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const {

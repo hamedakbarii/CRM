@@ -55,10 +55,21 @@ export const Table = () => {
   };
 
   useEffect(() => {
+    console.log('--supportContractsList:', supportContractsList);
+  }, [supportContractsList])
+
+  useEffect(() => {
     getSupportContractsList({});
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetSupportContractsResponse["list"][number]>[] = [
+    // {
+    //   key: "contractName",
+    //   dataIndex: "contractName",
+    //   title: "نام قرارداد",
+    //   width: 125,
+    //   render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
+    // },
     {
       key: "productName",
       dataIndex: "productName",
