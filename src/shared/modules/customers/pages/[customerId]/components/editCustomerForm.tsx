@@ -29,7 +29,6 @@ import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { SmsInfo } from "../../shared/ui/smsInfo";
-import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
 interface EditCustomerFormProps {
   customer: IGetCustomerResponse | null;
@@ -95,7 +94,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       userName: customer?.userName ?? "",
       displayName: customer?.displayName ?? "",
       // logo: customer?.logo ?? null,
-      logo: getImageSrc(customer?.picture!),
+      logo: customer?.picture,
       accountType: customer?.accountType ?? AccountType.Real,
       centerType: customer?.centerType ?? null,
       departmentType: customer?.departmentType
@@ -107,7 +106,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       deploymentType: customer?.deploymentType ?? null,
       serverType: customer?.serverType ?? null,
       serviceType: customer?.serviceType ?? null,
-      sofwareStatus: customer?.softwareStatus
+      softwareStatus: customer?.softwareStatus
         ? customer.softwareStatus.map((item) => ({
           label: SoftwareStatusLabel[item.softwareStatus],
           value: item.softwareStatus,

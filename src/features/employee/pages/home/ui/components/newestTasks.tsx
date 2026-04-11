@@ -144,7 +144,7 @@ export const NewestTasks = () => {
                     const exist = tabItems.find((t) => t.path === path);
                     if (!exist) {
                       onNavigate({
-                        title: `${AdminRoutesLabel[AdminRoutes.EditTask]}`,
+                        title: `${AdminRoutesLabel[AdminRoutes.Tasks]}`,
                         path,
                       });
                     } else {

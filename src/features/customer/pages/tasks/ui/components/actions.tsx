@@ -1,23 +1,15 @@
 import { cn } from "@/shared/lib";
-
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-
 import { useTasksCtx } from "../context/hooks";
-
 import { ICONS } from "@/shared/constants/icons";
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+
 
 export const Actions = () => {
   const {
-    states: { tabItems },
-    handlers: { onNavigate },
+    states: { },
+    handlers: { },
   } = useTabCtx();
   const {
     states: { isLoading },
@@ -25,30 +17,30 @@ export const Actions = () => {
   } = useTasksCtx();
 
   const actionButtons = [
-    {
-      label: "افزودن",
-      icon: (
-        <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
-      ),
-      onClick: () => {
-        // TODO: Write more advanced algorithm
-        const newTabsLength =
-          tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewTask}?n=`))
-            .length + 1;
+    // {
+    //   label: "افزودن",
+    //   icon: (
+    //     <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
+    //   ),
+    //   onClick: () => {
+    //     // TODO: Write more advanced algorithm
+    //     const newTabsLength =
+    //       tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewTask}?n=`))
+    //         .length + 1;
 
-        const path = `${AdminRoutes.NewTask}?n=${newTabsLength}`;
-        const exist = tabItems.find((t) => t.path === path);
-        if (!exist) {
-          onNavigate({
-            title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
-              newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-            }`,
-            path,
-          });
-        }
-      },
-      disabled: isLoading,
-    },
+    //     const path = `${AdminRoutes.NewTask}?n=${newTabsLength}`;
+    //     const exist = tabItems.find((t) => t.path === path);
+    //     if (!exist) {
+    //       onNavigate({
+    //         title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
+    //           newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+    //         }`,
+    //         path,
+    //       });
+    //     }
+    //   },
+    //   disabled: isLoading,
+    // },
     {
       label: "بازنشانی",
       icon: (

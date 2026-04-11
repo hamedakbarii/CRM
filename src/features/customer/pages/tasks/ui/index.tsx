@@ -35,7 +35,6 @@ const TasksPage = () => {
 
     checkScreenSize();
 
-    // شنونده تغییر سایز صفحه
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);

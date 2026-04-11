@@ -72,7 +72,6 @@ const EditCustomerPage = () => {
         )}
 
         <div className="h-[calc(100vh-150px)] overflow-y-auto relative">
-
           {customer && <EditCustomerForm customer={customer} />}
         </div>
 
