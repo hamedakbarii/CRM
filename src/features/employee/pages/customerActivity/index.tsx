@@ -16,8 +16,9 @@ import {
 const CustomerActivitiesPage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
   const [searchParams] = useSearchParams();
-
+  console.log(userInfo);
   const completionTime = searchParams.get("completionTime");
+  const employeeId = Number(searchParams.get("EmployeeId"));
 
   // useEffect(() => {
   //   console.log('userInfo==>', userInfo);
@@ -38,11 +39,11 @@ const CustomerActivitiesPage = () => {
       <Stack className="h-[calc(100vh-150px)]">
         <CustomerActivities
           employee={
-            userInfo?.employeeId
+            employeeId
               ? {
-                id: userInfo.employeeId,
-                name: userInfo.name,
-              }
+                  id: employeeId,
+                  name: userInfo?.name ?? "",
+                }
               : undefined
           }
           completionTime={
