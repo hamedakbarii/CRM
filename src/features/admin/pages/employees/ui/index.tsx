@@ -1,4 +1,4 @@
-import { Grid } from "@mui/material";
+import { Grid, Stack } from "@mui/material";
 
 import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
@@ -13,12 +13,34 @@ import {
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
 import { cn } from "@/shared/lib";
+import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
+import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
+import { useEffect, useState } from "react";
 
 interface EmployeesPageProps {
   isModal?: boolean;
 }
 
 const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
+   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+    const [isMobile, setIsMobile] = useState(false);
+  
+    useEffect(() => {
+      const checkScreenSize = () => {
+        const mobileView = window.innerWidth < 768;
+        setIsMobile(mobileView);
+        if (!mobileView) {
+          setIsSidebarOpen(false);
+        }
+      };
+  
+      checkScreenSize();
+      window.addEventListener("resize", checkScreenSize);
+      return () => window.removeEventListener("resize", checkScreenSize);
+    }, []);
+  
+    const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+    const closeSidebar = () => setIsSidebarOpen(false);
   return (
     <Container className="h-screen overflow-auto">
       {!isModal && (
@@ -34,32 +56,38 @@ const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
       )}
 
       <EmployeesProvider>
-        <Grid
+         <Grid
           container
-          spacing={3}
-          className={cn(
-            "h-[calc(100vh-150px)]",
-            isModal && "h-[calc(100vh-70px)]"
-          )}
+          spacing={2}
+          className="min-h-[calc(100vh-180px)] relative"
         >
-          <Grid
-            size={{
-              xs: 12,
-              sm: 2.5,
-            }}
-            className="overflow-y-auto h-full relative !pt-1.5"
+         
+          <SidebarFilterContainer
+            isOpen={isSidebarOpen}
+            isMobile={isMobile}
+            onClose={closeSidebar}
           >
             <Sidebar />
-          </Grid>
+          </SidebarFilterContainer>
           <Grid
-            size={{
-              xs: 12,
-              sm: 9.5,
-            }}
-            className="!space-y-2 h-11/12 !pt-0.5"
+            size={12}
+            className={cn(
+              "flex flex-col !space-y-1 transition-all duration-300",
+              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
+            )}
           >
-            <Actions />
-            <Table />
+            <Stack className="!flex !flex-row justify-between pl-2">
+              <div className="flex gap-1 items-center justify-center">
+                <SidebarToggleButton onClick={toggleSidebar} />
+                <Actions />
+              </div>
+             
+            </Stack>
+            <Stack className="flex-1 !space-y-2 min-h-0">
+              <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
+                <Table />
+              </div>       
+            </Stack>
           </Grid>
         </Grid>
       </EmployeesProvider>

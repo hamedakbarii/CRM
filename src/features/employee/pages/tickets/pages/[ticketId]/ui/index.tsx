@@ -93,7 +93,7 @@ export default function AnswerTicketPage() {
     });
   };
 
-  // load data
+
   useEffect(() => {
     if (ticketId) {
       getTicketById(Number(ticketId));
