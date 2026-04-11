@@ -1,6 +1,6 @@
 import { Grid, Stack } from "@mui/material";
 
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 
 import { EmployeesProvider } from "./context";
@@ -8,20 +8,20 @@ import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 import { Sidebar } from "./components/sidebar";
 
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import { cn } from "@/shared/lib";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { useEffect, useState } from "react";
 
-interface EmployeesPageProps {
-  isModal?: boolean;
-}
+// interface EmployeesPageProps {
+//   isModal?: boolean;
+// }
 
-const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
+const EmployeesPage = () => {
    const [isSidebarOpen, setIsSidebarOpen] = useState(false);
     const [isMobile, setIsMobile] = useState(false);
   
@@ -43,7 +43,7 @@ const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
     const closeSidebar = () => setIsSidebarOpen(false);
   return (
     <Container className="h-screen overflow-auto">
-      {!isModal && (
+      {/* {!isModal && (
         <Breadcrumb
           prevRoutes={[
             {
@@ -53,7 +53,7 @@ const EmployeesPage = ({ isModal }: EmployeesPageProps) => {
           ]}
           currentRoute={AdminRoutesLabel[AdminRoutes.Employees]}
         />
-      )}
+      )} */}
 
       <EmployeesProvider>
          <Grid

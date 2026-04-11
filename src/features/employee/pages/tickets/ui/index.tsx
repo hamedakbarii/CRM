@@ -1,6 +1,6 @@
 import { Grid, Stack } from "@mui/material";
 
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 
 import { TicketsProvider } from "./context";
@@ -8,10 +8,10 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-import {
-  CustomerRoutes,
-  CustomerRoutesLabel,
-} from "@/app/routes/privateRoutes/customer/types";
+// import {
+//   CustomerRoutes,
+//   CustomerRoutesLabel,
+// } from "@/app/routes/privateRoutes/customer/types";
 import { useEffect, useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
@@ -41,7 +41,7 @@ const TicketsPage = () => {
   const closeSidebar = () => setIsSidebarOpen(false);
   return (
     <Container className="h-screen overflow-auto">
-      <Breadcrumb
+      {/* <Breadcrumb
         prevRoutes={[
           {
             title: CustomerRoutesLabel[CustomerRoutes.Home],
@@ -49,7 +49,7 @@ const TicketsPage = () => {
           },
         ]}
         currentRoute={CustomerRoutesLabel[CustomerRoutes.Tickets]}
-      />
+      /> */}
 
       <TicketsProvider>
        <Grid

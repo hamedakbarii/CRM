@@ -1,6 +1,6 @@
 // pages/tasks/tasksPage.tsx
 import { Grid, Stack } from "@mui/material";
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 import { TasksProvider } from "./context";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
@@ -11,10 +11,10 @@ import { Table } from "./components/table";
 import { Filter } from "./components/filter";
 import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import { useState, useEffect } from "react";
 
 const TasksPage = () => {
@@ -40,12 +40,12 @@ const TasksPage = () => {
 
   return (
     <Container className="h-screen overflow-auto">
-      <Breadcrumb
+      {/* <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
         ]}
         currentRoute={AdminRoutesLabel[AdminRoutes.Tasks]}
-      />
+      /> */}
       <TasksProvider>
         <Grid
           container

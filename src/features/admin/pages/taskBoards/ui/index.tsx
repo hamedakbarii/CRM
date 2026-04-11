@@ -1,6 +1,6 @@
 import { Grid, Stack } from "@mui/material";
 
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 
 import { TaskBoardsProvider } from "./context";
@@ -8,10 +8,10 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import { useEffect, useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
@@ -40,12 +40,12 @@ const TaskBoardsPage = () => {
 
   return (
     <Container className="h-screen overflow-auto">
-      <Breadcrumb
+      {/* <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
         ]}
         currentRoute={AdminRoutesLabel[AdminRoutes.TaskBoards]}
-      />
+      /> */}
 
       <TaskBoardsProvider>
         <Grid
