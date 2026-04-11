@@ -74,8 +74,7 @@ const taskTypeOptions = Object.entries(TaskTypes)
     picture: TaskTypesIcons[v as TaskTypes],
   }));
 const today = utils("fa").getToday();
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
@@ -616,7 +615,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                     key={file.id}
                     file={file}
                     isServerFile={isServerFile}
-                    baseUrl={BASE_URL}
                     onRemove={() => {
                       if (!field.value) return;
                       const newFiles = [...field.value].filter((f) => f.id !== file.id);

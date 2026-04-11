@@ -27,7 +27,7 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
-import { PopoverCol } from "@/shared/ui/popoverCol";
+
 
 import { AddTaskSchema } from "../../../shared/schema";
 import {
@@ -40,7 +40,7 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
-import { ICONS } from "@/shared/constants/icons";
+
 import {
   TaskTypes,
   TaskTypesLabel,
@@ -48,6 +48,7 @@ import {
 } from "@/shared/constants/enums/taskType";
 import { localStoragesName } from "@/shared/constants/enums";
 import { ITaskFields } from "../../../shared/types";
+import { FilePreview } from "@/shared/ui/filePreview";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -604,34 +605,23 @@ const CreateTaskForm = () => {
             errors={errors}
             renderField={(field) => (
               <div className="flex items-center gap-2">
-                {field.value?.map((file) => (
-                  <div
-                    key={file.id}
-                    className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
-                  >
-                    <PopoverCol
-                      title={file.fileName}
-                      className="w-fit"
-                      maxLengthValue={30}
-                    />
-                    <button
-                      onClick={() => {
-                        if (!field.value) return;
-
-                        const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
-                        );
-
-                        if (newFiles.length === 0) return field.onChange(null);
-
-                        field.onChange(newFiles);
-                      }}
-                      className="hover:text-rose-400 cursor-pointer"
-                    >
-                      <ICONS.Close className="size-4" />
-                    </button>
-                  </div>
-                ))}
+                {field.value?.map((file) => {
+                              const isServerFile = file.file?.startsWith("/");
+                              
+                              return (
+                                <FilePreview
+                                  key={file.id}
+                                  file={file}
+                                  isServerFile={isServerFile}
+                                  onRemove={() => {
+                                    if (!field.value) return;
+                                    const newFiles = [...field.value].filter((f) => f.id !== file.id);
+                                    if (newFiles.length === 0) return field.onChange(null);
+                                    field.onChange(newFiles);
+                                  }}
+                                />
+                              );
+                            })}
                 <div>
                   <input
                     type="file"

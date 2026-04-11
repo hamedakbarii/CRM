@@ -11,7 +11,6 @@ interface FilePreviewProps {
     fileExtension?: string;
   };
   isServerFile: boolean;
-  baseUrl: string;
   onRemove: () => void;
 }
 
