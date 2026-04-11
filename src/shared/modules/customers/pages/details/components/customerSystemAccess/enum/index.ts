@@ -9,7 +9,7 @@ export enum SystemAccessPriority {
 }
 
 export enum SystemAccessType {
-    Unknown = 0,
+    // Unknown = 0,
     Anydesk = 1,
     Dorsandesk = 2,
     Server = 3,
@@ -28,8 +28,8 @@ export const getPriorityLabel = (priority: SystemAccessPriority): string => {
             return "متوسط";
         case SystemAccessPriority.High:
             return "بالا";
-        default:
-            return "نامشخص";
+        // default:
+        // return "نامشخص";
     }
 };
 
@@ -43,7 +43,7 @@ export const getTypeLabel = (type: SystemAccessType): string => {
             return "سرور";
         case SystemAccessType.Other:
             return "سایر";
-        case SystemAccessType.Unknown:
+        // case SystemAccessType.Unknown:
         default:
             return "نامشخص";
     }

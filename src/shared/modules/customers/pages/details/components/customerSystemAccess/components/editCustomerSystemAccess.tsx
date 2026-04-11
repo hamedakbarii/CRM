@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
+import { useForm, FormProvider } from "react-hook-form";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
@@ -49,6 +49,9 @@ export default function EditCustomerSystemAccess({
     onClose,
     revalidateFn,
 }: EditCustomerSystemAccessProps) {
+
+    console.log('--customerId:', customerId);
+
     const {
         states: {
             isLoading,
@@ -59,16 +62,10 @@ export default function EditCustomerSystemAccess({
         handlers: { getCustomerSystemAccess },
     } = useCustomerSystemAccessCtx();
 
-    const {
-        control,
-        formState: { errors },
-        handleSubmit,
-        reset,
-        setValue,
-    } = useForm<IForm>({
+    const methods = useForm<IForm>({
         defaultValues: {
             id: undefined,
-            customerId: customerId,
+            customerId: customerId ?? 0,
             username: "",
             password: "",
             priority: SystemAccessPriority.Medium,
@@ -78,35 +75,41 @@ export default function EditCustomerSystemAccess({
         resolver: zodResolver(AddCustomerSystemAccessSchema),
     });
 
-    // 📌 دریافت داده تکی
+    const {
+        control,
+        formState: { errors },
+        reset,
+        setValue,
+    } = methods;
+
     const { onSubmit: fetchById } = useAbortableCall(
         async (id: number) => {
             const response = await getCustomerSystemAccessById(id);
             console.log('response==>', response);
-
             return response?.data;
         },
         (data) => {
             if (data) {
                 setValue("id", data.id);
-                setValue("customerId", data.customerId);
+                setValue("customerId", customerId!);
                 setValue("username", data.username);
                 setValue("password", data.password);
                 setValue("priority", data.priority);
                 setValue("type", data.type);
-                setValue("createdAt", data.createdAt);
+                setValue("createdAt", '');
             }
         },
         (error) => console.error("ERROR_IN_GETTING_CUSTOMER_SYSTEM_ACCESS_BY_ID", error)
     );
 
-    // 📌 ویرایش
-    const { onSubmit: submitForm } = useAbortableCall(
+    const { isPending, onSubmit } = useAbortableCall(
         async (values: IForm, { signal }) => {
+            console.log('here');
             const { message } = await editCustomerSystemAccess(
+                values.id!,
                 {
                     id: values.id!,
-                    customerId: values.customerId!,
+                    customerId: customerId!,
                     username: values.username,
                     password: values.password,
                     priority: values.priority,
@@ -126,7 +129,6 @@ export default function EditCustomerSystemAccess({
         (error) => console.error("ERROR_IN_EDITING_CUSTOMER_SYSTEM_ACCESS", error)
     );
 
-    // 📌 دریافت داده اولیه
     useEffect(() => {
         if (actions.edit && selectedCustomerSystemAcess?.id) {
             fetchById(selectedCustomerSystemAcess.id);
@@ -140,10 +142,6 @@ export default function EditCustomerSystemAccess({
         onClose();
     };
 
-    const handleFormSubmit = (data: IForm) => {
-        submitForm(data);
-    };
-
     return (
         <DialogUI
             open={actions.edit}
@@ -151,102 +149,109 @@ export default function EditCustomerSystemAccess({
             onClose={handleClose}
             maxWidth="sm"
         >
-            <form
-                onSubmit={handleSubmit(handleFormSubmit)}
-                className="grid grid-cols-1 sm:grid-cols-2 gap-3"
-            >
-                {/* Username */}
-                <div className="col-span-2 sm:col-span-1">
-                    <FormField
-                        control={control}
-                        name="username"
-                        errors={errors}
-                        renderField={(field) => (
-                            <TextFieldUI
-                                {...field}
-                                disabled={isLoading}
-                                label="نام کاربری"
-                                required
-                                fullWidth
-                            />
-                        )}
-                    />
-                </div>
+            <FormProvider {...methods}>
+                <form
+                    onSubmit={methods.handleSubmit(onSubmit)}
+                    className="grid grid-cols-1 sm:grid-cols-2 gap-3"
+                >
+                    {/* Username */}
+                    <div className="col-span-2 sm:col-span-1">
+                        <FormField
+                            control={control}
+                            name="username"
+                            errors={errors}
+                            renderField={(field) => (
+                                <TextFieldUI
+                                    {...field}
+                                    disabled={isLoading}
+                                    label="نام کاربری"
+                                    required
+                                    fullWidth
+                                />
+                            )}
+                        />
+                    </div>
 
-                {/* Password */}
-                <div className="col-span-2 sm:col-span-1">
-                    <FormField
-                        control={control}
-                        name="password"
-                        errors={errors}
-                        renderField={(field) => (
-                            <TextFieldUI
-                                {...field}
-                                disabled={isLoading}
-                                label="رمز عبور"
-                                required
-                                fullWidth
-                                type="password"
-                            />
-                        )}
-                    />
-                </div>
+                    {/* Password */}
+                    <div className="col-span-2 sm:col-span-1">
+                        <FormField
+                            control={control}
+                            name="password"
+                            errors={errors}
+                            renderField={(field) => (
+                                <TextFieldUI
+                                    {...field}
+                                    disabled={isLoading}
+                                    label="رمز عبور"
+                                    required
+                                    fullWidth
+                                    type="password"
+                                />
+                            )}
+                        />
+                    </div>
 
-                {/* Priority */}
-                <div className="col-span-2 sm:col-span-1">
-                    <FormField
-                        control={control}
-                        name="priority"
-                        errors={errors}
-                        renderField={(field) => (
-                            <AutocompleteUI
-                                {...field}
-                                disabled={isLoading}
-                                label="اولویت"
-                                selectOption={priorityOptions}
-                                value={
-                                    priorityOptions.find((o) => o.value === field.value) ||
-                                    null
-                                }
-                                onChange={(o) => field.onChange(o ? o.value : null)}
-                                required
-                            />
-                        )}
-                    />
-                </div>
+                    {/* Priority */}
+                    <div className="col-span-2 sm:col-span-1">
+                        <FormField
+                            control={control}
+                            name="priority"
+                            errors={errors}
+                            renderField={(field) => (
+                                <AutocompleteUI
+                                    {...field}
+                                    disabled={isLoading}
+                                    label="اولویت"
+                                    selectOption={priorityOptions}
+                                    value={
+                                        priorityOptions.find((o) => o.value === field.value) ||
+                                        null
+                                    }
+                                    onChange={(o) => field.onChange(o ? o.value : null)}
+                                    required
+                                />
+                            )}
+                        />
+                    </div>
 
-                {/* Type */}
-                <div className="col-span-2 sm:col-span-1">
-                    <FormField
-                        control={control}
-                        name="type"
-                        errors={errors}
-                        renderField={(field) => (
-                            <AutocompleteUI
-                                {...field}
-                                disabled={isLoading}
-                                label="نوع سیستم"
-                                selectOption={typeOptions}
-                                value={
-                                    typeOptions.find((o) => o.value === field.value) || null
-                                }
-                                onChange={(o) => field.onChange(o ? o.value : null)}
-                                required
-                            />
-                        )}
-                    />
-                </div>
+                    {/* Type */}
+                    <div className="col-span-2 sm:col-span-1">
+                        <FormField
+                            control={control}
+                            name="type"
+                            errors={errors}
+                            renderField={(field) => (
+                                <AutocompleteUI
+                                    {...field}
+                                    disabled={isLoading}
+                                    label="نوع سیستم"
+                                    selectOption={typeOptions}
+                                    value={
+                                        typeOptions.find((o) => o.value === field.value) || null
+                                    }
+                                    onChange={(o) => field.onChange(o ? o.value : null)}
+                                    required
+                                />
+                            )}
+                        />
+                    </div>
 
-                {/* Submit Buttons */}
-                <div className="col-span-2">
-                    <SubmitButtons
-                        loading={isLoading}
-                        disabled={isLoading}
-                        cancelLabel="لغو"
-                        onCancel={handleClose}
-                    />
-                </div>
-            </form>
+                    {/* Submit Buttons */}
+                    <div className="col-span-2">
+                        <SubmitButtons
+                            loading={isPending}
+                            disabled={isPending}
+                            cancelLabel="لغو"
+                            onCancel={handleClose}
+                            onSubmit={() => {
+                                const values = methods.getValues();
+                                console.log("Submit values:", values);
+                                onSubmit(values);
+                            }}
+                        />
+                    </div>
+                </form>
+            </FormProvider>
         </DialogUI>
     );
 }

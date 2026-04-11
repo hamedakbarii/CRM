@@ -4,6 +4,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ICONS } from "@/shared/constants/icons";
 import { useCustomerSystemAccessCtx } from "../context/hooks";
 import AddCustomerSystemAccess from "./addCustomerSystemAccess";
+import EditCustomerSystemAccess from "./editCustomerSystemAccess";
 // import EditCustomerSystemAccess from "./editCustomerSystemAccess";
 // import DeleteCustomerSystemAccess from "./deleteCustomerSystemAccess";
 
@@ -75,7 +76,7 @@ export const Actions = () => {
                     }))}
                 />
             )}
-            {/* {actions.edit && customerId && (
+            {actions.edit && customerId && (
                 <EditCustomerSystemAccess
                     customerId={customerId}
                     onClose={() => setActions((prev) => ({
@@ -83,7 +84,7 @@ export const Actions = () => {
                         edit: false,
                     }))} />
             )}
-            {actions.delete && customerId && (
+            {/* {actions.delete && customerId && (
                 <DeleteCustomerSystemAccess
                     onClose={() => setActions((prev) => ({
                         ...prev,

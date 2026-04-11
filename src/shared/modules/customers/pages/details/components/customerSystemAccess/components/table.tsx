@@ -143,7 +143,7 @@ export default function Table() {
     console.log("📊 customerSystemAccessList:", customerSystemAccessList);
 
     return (
-        <div>
+        <div className="w-full overflow-x-scroll">
             <MuiTable
                 loading={isLoading}
                 rowKey={'id'}

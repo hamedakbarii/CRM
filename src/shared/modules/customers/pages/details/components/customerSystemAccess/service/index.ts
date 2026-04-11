@@ -42,11 +42,12 @@ const createCustomerSystemAccess = async (
 };
 
 const editCustomerSystemAccess = async (
+    id: number,
     data: IEditCustomerSystemAccessParams,
     config?: AxiosRequestConfig<any>
 ) => {
     const res = await http.put<IResBase<IGetCustomerSystemAccessResponse>>(
-        "V1/CustomerSystemAccess",
+        `V1/CustomerSystemAccess/${id}`,
         data,
         config
     );
