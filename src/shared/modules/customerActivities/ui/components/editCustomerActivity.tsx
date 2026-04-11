@@ -35,9 +35,11 @@ import {
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 import { Checkbox, MenuItem, Select } from "@mui/material";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 
 interface EditCustomerActivityProps {
+  employeeId? : number;
   onClose: () => void;
 }
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
@@ -60,8 +62,10 @@ type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
 export const EditCustomerActivity = ({
   onClose,
+  employeeId
 }: EditCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
+  const { userInfo } = useAppSelector((s) => s.user);
   const {
     states: { customerId, type, customerActivity, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
@@ -75,7 +79,14 @@ export const EditCustomerActivity = ({
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      employeeOrGroup: { label: "", value: 0 },
+     employeeOrGroup: { 
+  label: selectedCustomerActivity?.employeeFullName 
+    ? selectedCustomerActivity.employeeFullName 
+    : employeeId 
+      ? userInfo?.name ?? "کارمند" 
+      : "کارمند", 
+  value: (selectedCustomerActivity?.employeeId ?? employeeId) ?? 0 
+},
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       completionHour: moment(new Date()).format("HH:mm"),
@@ -89,52 +100,87 @@ export const EditCustomerActivity = ({
     resolver: zodResolver(AddCustomerActivitySchema),
   });
 
-  useEffect(() => {
-    if (customerActivity) {
-      let employeeOrGroupValue = { label: "", value: 0 };
-
-      if (customerActivity.employeeId) {
-        employeeOrGroupValue = {
-          label: selectedCustomerActivity?.employeeFullName ?? "",
-          value: customerActivity.employeeId,
-        };
-      } else if (customerActivity.groupId) {
-        employeeOrGroupValue = {
-          label: customerActivity.groupName ?? "",
-          value: -customerActivity.groupId,
-        };
-      }
-
-      reset({
-        title: customerActivity.title ?? "",
-        employeeOrGroup: employeeOrGroupValue,
-        activityStatus: customerActivity.activityStatus ?? ActivityStatus.Open,
-        priorityLevel:
-          customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
-        completionHour: customerActivity.completionHour
-          ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
-          : "",
-        reminderHour: customerActivity.reminderHour
-          ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
-          : "",
-        activityType: customerActivity.type ?? ActivityType.Call,
-        supportContract: customerActivity.contractSupport
-          ? {
-            label: customerActivity.contractSupport.contractName,
-            value: customerActivity.contractSupport.contractSupportId,
-          }
-          : undefined,
-        completionTime: customerActivity.completionTime
-          ? convertISOToDayValue(customerActivity.completionTime)
-          : null,
-        reminderDate: customerActivity.reminderDate
-          ? convertISOToDayValue(customerActivity.reminderDate)
-          : null,
-        description: customerActivity.description ?? "",
+useEffect(() => {
+  // فقط زمانی reset کن که customerActivity معتبر داریم
+  if (customerActivity && (customerActivity.employeeId || customerActivity.groupId || employeeId)) {
+    let employeeOrGroupValue = { label: "", value: 0 };
+    
+    if (customerActivity.employeeId && selectedCustomerActivity) {
+      // وقتی employeeId از customerActivity می‌آید
+      employeeOrGroupValue = {
+        label: selectedCustomerActivity?.employeeFullName ?? "",
+        value: customerActivity.employeeId,
+      };
+      console.log("📌 حالت 1: employeeId از customerActivity", {
+        label: employeeOrGroupValue.label,
+        value: employeeOrGroupValue.value,
+        employeeFullName: selectedCustomerActivity?.employeeFullName,
+        employeeId: customerActivity.employeeId,
+      });
+    } else if (employeeId) {
+      // وقتی فقط employeeId از props می‌آید
+      employeeOrGroupValue = {
+        label: userInfo?.name ?? "کارمند",
+        value: employeeId,
+      };
+      console.log("📌 حالت 2: employeeId از props", {
+        label: employeeOrGroupValue.label,
+        value: employeeOrGroupValue.value,
+        userInfoName: userInfo?.name,
+        employeeId: employeeId,
+      });
+    } else if (customerActivity.groupId) {
+      // وقتی groupId از customerActivity می‌آید
+      employeeOrGroupValue = {
+        label: customerActivity.groupName ?? "",
+        value: -customerActivity.groupId,
+      };
+      console.log("📌 حالت 3: groupId از customerActivity", {
+        label: employeeOrGroupValue.label,
+        value: employeeOrGroupValue.value,
+        groupName: customerActivity.groupName,
+        groupId: customerActivity.groupId,
       });
     }
-  }, [customerActivity, selectedCustomerActivity, reset]);
-
+    
+    console.log("✅ مقدار نهایی employeeOrGroup:", employeeOrGroupValue);
+    
+    reset({
+      title: customerActivity.title ?? "",
+      employeeOrGroup: employeeOrGroupValue,
+      activityStatus: customerActivity.activityStatus ?? ActivityStatus.Open,
+      priorityLevel:
+        customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
+      completionHour: customerActivity.completionHour
+        ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
+        : "",
+      reminderHour: customerActivity.reminderHour
+        ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
+        : "",
+      activityType: customerActivity.type ?? ActivityType.Call,
+      supportContract: customerActivity.contractSupport
+        ? {
+          label: customerActivity.contractSupport.contractName,
+          value: customerActivity.contractSupport.contractSupportId,
+        }
+        : undefined,
+      completionTime: customerActivity.completionTime
+        ? convertISOToDayValue(customerActivity.completionTime)
+        : null,
+      reminderDate: customerActivity.reminderDate
+        ? convertISOToDayValue(customerActivity.reminderDate)
+        : null,
+      description: customerActivity.description ?? "",
+    });
+  } else {
+    console.log("⏭️ شرط برقرار نیست - reset انجام نمی‌شود", {
+      customerActivity: !!customerActivity,
+      customerActivityEmployeeId: customerActivity?.employeeId,
+      customerActivityGroupId: customerActivity?.groupId,
+      employeeId: employeeId,
+    });
+  }
+}, [customerActivity, selectedCustomerActivity, reset, employeeId, userInfo]);
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);

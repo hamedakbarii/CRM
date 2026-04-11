@@ -146,8 +146,8 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
   };
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 h-full">
-      <div className="col-span-2 w-full">
+    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 ">
+      <div className="col-span-2  w-full ">
         <FormField
           control={control}
           name="logo"

@@ -25,7 +25,6 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
@@ -38,12 +37,13 @@ import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
 // import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
-import { ICONS } from "@/shared/constants/icons";
+
 import {
   TaskTypes,
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
+import { FilePreview } from "@/shared/ui/filePreview";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -74,8 +74,7 @@ const taskTypeOptions = Object.entries(TaskTypes)
 
 const today = utils("fa").getToday();
 
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 
 type IForm = z.infer<typeof AddTaskSchema>;
 
@@ -525,41 +524,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             errors={errors}
             renderField={(field) => (
               <div className="flex items-center gap-2">
-                {field.value?.map((file) => (
-                  <div
-                    key={file.id}
-                    className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex items-center gap-2"
-                  >
-                    {file.file?.startsWith("/") ? (
-                      <a href={BASE_URL + file.file} target="_blank">
-                        <PopoverCol
-                          title={file.fileName}
-                          className="w-fit"
-                          maxLengthValue={30}
-                        />
-                      </a>
-                    ) : (
-                      <PopoverCol
-                        title={file.fileName}
-                        className="w-fit"
-                        maxLengthValue={30}
-                      />
-                    )}
-                    <button
-                      onClick={() => {
-                        if (!field.value) return;
-                        const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
-                        );
-                        if (newFiles.length === 0) return field.onChange(null);
-                        field.onChange(newFiles);
-                      }}
-                      className="hover:text-rose-400 cursor-pointer"
-                    >
-                      <ICONS.Close className="size-4" />
-                    </button>
-                  </div>
-                ))}
+                   {field.value?.map((file) => {
+              const isServerFile = file.file?.startsWith("/");
+              
+              return (
+                <FilePreview
+                  key={file.id}
+                  file={file}
+                  isServerFile={isServerFile}
+                  onRemove={() => {
+                      if (!field.value) return;
+                      const newFiles = [...field.value].filter((f) => f.id !== file.id);
+                      if (newFiles.length === 0) return field.onChange(null);
+                      field.onChange(newFiles);
+                  }}
+                />
+              );
+            })}
                 <div>
                   <input
                     type="file"

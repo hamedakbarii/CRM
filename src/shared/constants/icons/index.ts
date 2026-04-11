@@ -128,9 +128,13 @@ import {
   Server,
   FileClockIcon,
   Ticket,
+  FileArchiveIcon,
+  Download
 } from "lucide-react";
 
 export const ICONS = {
+  Download,
+  FileArchiveIcon,
   Loader: Loader2,
   ChevronRight,
   Search,

@@ -682,7 +682,9 @@ function EmployeeLayout() {
             setIsEditModalOpen(false);
             setNotifId(undefined);
           }}
+          employeeId={userInfo?.employeeId ?? undefined}
         />
+        
       )}
     </Box>
   );
