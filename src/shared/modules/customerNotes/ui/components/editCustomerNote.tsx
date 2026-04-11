@@ -48,26 +48,27 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.customerFullName,
-            value: customerNote.customerId,
-          }
+              label: selectedCustomerNote.customerFullName,
+              value: customerNote.customerId,
+            }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.employeeFullName,
-            value: customerNote.employeeId,
-          }
+              label: selectedCustomerNote.employeeFullName,
+              value: customerNote.employeeId,
+            }
           : undefined,
       content: customerNote?.content ?? "",
-      files: customerNote
-        ? customerNote.files?.map((f, index) => ({
+      files:
+        customerNote?.files?.map((f, index) => ({
           id: index,
           file: f.filePath,
           fileName: f.fileName,
-          fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
-        }))
-        : null,
+          fileExtension: f.filePath
+            ? f.filePath.substring(f.filePath.lastIndexOf("."))
+            : "",
+        })) ?? null,
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
@@ -149,10 +150,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           content: values.content,
           file: values.files
             ? values.files.map((f) => ({
-              picture: f.file,
-              pictureExtension: f.fileExtension,
-              type: FolderFileTypes.CustomerNote,
-            }))
+                picture: f.file,
+                pictureExtension: f.fileExtension,
+                type: FolderFileTypes.CustomerNote,
+              }))
             : undefined,
         },
         {

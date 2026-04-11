@@ -32,8 +32,9 @@ export const Shortcuts = () => {
     const exist = tabItems.find((t) => t.path === path);
     if (!exist) {
       return {
-        title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-          }`,
+        title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
+          newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+        }`,
         path,
       };
     }
@@ -56,7 +57,7 @@ export const Shortcuts = () => {
     },
     {
       label: AdminRoutesLabel[AdminRoutes.Tasks],
-      title: AdminRoutesLabel[AdminRoutes.Tasks],
+      title: "نمایش تسک ها",
       path: AdminRoutes.Tasks,
     },
     {

@@ -1,6 +1,6 @@
 import { Grid, Stack } from "@mui/material";
 
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 
 import { ContractsProvider } from "./context";
@@ -8,109 +8,85 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import { useEffect, useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
-import { ButtonUI } from "@/shared/ui/buttonUI";
-import { ICONS } from "@/shared/constants/icons";
+
+import { StatusHelper } from "@/shared/modules/tasks/ui/components/statusHelper";
+import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
+
 
 
 const ContractsPage = () => {
-  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+ const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const checkScreenSize = () => {
       const mobileView = window.innerWidth < 768;
       setIsMobile(mobileView);
-
       if (!mobileView) {
-        setIsSidebarOpen(true);
-      } else {
         setIsSidebarOpen(false);
       }
     };
 
     checkScreenSize();
-
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const closeSidebar = () => setIsSidebarOpen(false);
+
+
   return (
     <Container className="overflow-auto h-screen">
-      <Breadcrumb
+      {/* <Breadcrumb
         prevRoutes={[
           { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
         ]}
         currentRoute={AdminRoutesLabel[AdminRoutes.Contracts]}
-      />
+      /> */}
 
       <ContractsProvider>
-        <Grid container spacing={3} className="h-[calc(100vh-180px)]">
-          <Grid
-            size={{
-              xs: 12,
-              md: isSidebarOpen ? 3 : 0,
-              lg: isSidebarOpen ? 2.5 : 0,
-            }}
-            className={cn(
-              "relative transition-all duration-300",
-
-              isSidebarOpen ? "block" : "hidden md:hidden lg:hidden"
-            )}
-          >
-            <div className="flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
-              <div
-                className={cn(
-                  "flex justify-end mb-2",
-                  isMobile ? "flex" : "hidden"
-                )}
-              >
-                <ButtonUI
-                  className="w-8 h-8 flex items-center justify-center"
-                  color="inherit"
-                  onClick={() => setIsSidebarOpen(false)}
+         <Grid
+                  container
+                  spacing={2}
+                  className="min-h-[calc(100vh-180px)] relative"
                 >
-                  <ICONS.Close className="w-5 h-5" />
-                </ButtonUI>
-              </div>
-
-              <Sidebar />
-            </div>
+                 
+                  <SidebarFilterContainer
+                    isOpen={isSidebarOpen}
+                    isMobile={isMobile}
+                    onClose={closeSidebar}
+                  >
+                    <Sidebar />
+                  </SidebarFilterContainer>
+                  <Grid
+                    size={12}
+                    className={cn(
+                      "flex flex-col !space-y-1 transition-all duration-300",
+                      isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
+                    )}
+                  >
+                    <Stack className="!flex !flex-row justify-between pl-2">
+                      <div className="flex gap-1 items-center justify-center">
+                        <SidebarToggleButton onClick={toggleSidebar} />
+                        <Actions />
+                      </div>
+                    </Stack>
+                    <Stack className="flex-1 !space-y-2 min-h-0">
+                      <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
+                        <Table />
+                      </div>
+                      <StatusHelper />
+                    </Stack>
+                  </Grid>
           </Grid>
-          <Grid
-            size={{
-              xs: 12,
-              md: isSidebarOpen ? 9 : 12,
-              lg: isSidebarOpen ? 9.5 : 12,
-            }}
-            className="flex flex-col !space-y-1"
-          >
-            <Stack className="!flex !flex-row justify-between pl-2">
-              <div className="flex gap-1 items-center justify-center">
-                <SidebarToggleButton
-                  disabled={!isMobile}
-                  onClick={() => {
-                    setIsSidebarOpen(!isSidebarOpen);
-                  }}
-                />
-                <Actions />
-              </div>
-
-            </Stack>
-            <Stack className="flex-1 !space-y-2 min-h-0">
-              <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
-                <Table />
-              </div>
-            </Stack>
-            <Table />
-          </Grid>
-        </Grid>
       </ContractsProvider>
     </Container>
   );

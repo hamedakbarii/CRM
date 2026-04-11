@@ -96,7 +96,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                   <div className="relative size-10 rounded-full overflow-hidden">
                     <img
                       // ✅ اصلاح شد: استفاده از تابع getImageSrc
-                      src={getImageSrc(item.employee.picture)}
+                      src={getImageSrc(item.employee.picture ?? "")}
                       alt={item.employee.fullname}
                       className="object-cover"
                     />

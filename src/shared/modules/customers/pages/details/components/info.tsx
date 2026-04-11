@@ -21,12 +21,11 @@ import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsT
 import { ICONS } from "@/shared/constants/icons";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 
+
 interface InfoProps {
   customer: IGetCustomerResponse | null;
 }
 
-// const BASE_URL =
-//   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export const Info = ({ customer }: InfoProps) => {
   const [showMore, setShowMore] = useState(false);
@@ -50,8 +49,7 @@ export const Info = ({ customer }: InfoProps) => {
         {customer.picture ? (
           <div className="relative size-32 rounded-full overflow-hidden">
             <img
-              // src={BASE_URL + customer.logo}
-              src={getImageSrc(customer.picture)}
+              src={getImageSrc(customer.picture ?? "")}
               alt={customer.centerName}
               className="object-fill"
             />

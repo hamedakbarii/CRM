@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createTask } from "../../../../services";
@@ -79,7 +79,7 @@ const CreateTaskForm = () => {
   const storedTaskType = storedFields?.taskType;
   const storedTaskLabels = storedFields?.taskLabels;
 
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const {
@@ -285,7 +285,7 @@ const CreateTaskForm = () => {
             ? values.files.map((f) => ({
               file: f.file,
               fileName: f.fileName,
-              fileExtension: f.fileExtension
+              fileExtension: f.fileExtension,
             }))
             : undefined,
         },
@@ -531,7 +531,6 @@ const CreateTaskForm = () => {
             control={control}
             name="description"
             errors={errors}
-
             renderField={(field) => (
               <RichTextEditor height="500px" {...field} disabled={isPending} />
             )}
@@ -692,7 +691,10 @@ const CreateTaskForm = () => {
           loading={isPending}
           disabled={isPending}
           cancelLabel="برگشت"
-          onCancel={() => navigate("/tasks")}
+          onCancel={() => {
+            const path = `${location.pathname}${location.search}`;
+            onCloseTab(path);
+          }}
           submitColor="black"
         />
       </div>

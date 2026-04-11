@@ -2,7 +2,7 @@ import moment from "jalali-moment";
 import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createCustomer } from "../../../services";
@@ -25,7 +25,11 @@ import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
 // import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
+import {
+  ISoftwareStatusLabel,
+  SoftwareStatus,
+  SoftwareStatusLabel,
+} from "@/shared/constants/enums/softwareStatus";
 
 let init = true;
 
@@ -111,8 +115,7 @@ export const CreateCustomerForm = () => {
       website: null,
       payments: null,
       parsizLicenseId: null,
-      parsiztebId: null
-
+      parsiztebId: null,
     },
     resolver: zodResolver(AddCustomerSchema),
   });
@@ -139,9 +142,9 @@ export const CreateCustomerForm = () => {
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
         : undefined;
 
       const { message } = await createCustomer(
@@ -152,16 +155,16 @@ export const CreateCustomerForm = () => {
           logo:
             logo && logoFile && logoFileExtension
               ? {
-                picture: logoFile,
-                pictureExtension: logoFileExtension,
-                type: FolderFileTypes.User,
-              }
+                  picture: logoFile,
+                  pictureExtension: logoFileExtension,
+                  type: FolderFileTypes.User,
+                }
               : undefined,
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
             ? values.centerDetailsType.map((o) => ({
-              centerDetailsType: o.value,
-            }))
+                centerDetailsType: o.value,
+              }))
             : undefined,
           displayName: values.displayName,
           centerType: values.centerType ?? undefined,
@@ -190,11 +193,11 @@ export const CreateCustomerForm = () => {
           registrationNumber: values.registrationNumber ?? undefined,
           files: values.files
             ? values.files.map((f) => ({
-              picture: f.file,
-              pictureExtension: f.fileExtension,
-              type: FolderFileTypes.User,
-              pictureType: FolderFileTypes.User,
-            }))
+                picture: f.file,
+                pictureExtension: f.fileExtension,
+                type: FolderFileTypes.User,
+                pictureType: FolderFileTypes.User,
+              }))
             : undefined,
           password: values.password,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
@@ -202,17 +205,18 @@ export const CreateCustomerForm = () => {
           payments: values.payments
             ? values.payments.length > 0
               ? values.payments.map((p) => ({
-                psbName: p.psbName ?? undefined,
-                description: p.description ?? undefined,
-                posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
-                terminalNumber: p.terminalNumber ?? undefined,
-                paymentMethod: p.paymentMethod,
-              }))
+                  psbName: p.psbName ?? undefined,
+                  description: p.description ?? undefined,
+                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                  terminalNumber: p.terminalNumber ?? undefined,
+                  paymentMethod: p.paymentMethod,
+                }))
               : undefined
             : undefined,
 
-
-          parsizLicenseId: values.parsizLicenseId ? Number(values.parsizLicenseId) : 0,
+          parsizLicenseId: values.parsizLicenseId
+            ? Number(values.parsizLicenseId)
+            : 0,
           parsiztebId: values.parsiztebId ?? "",
         },
         {
@@ -232,7 +236,6 @@ export const CreateCustomerForm = () => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
 
-
   const [isSyncing, setIsSyncing] = useState(true);
 
   const centerNameValue = form.watch("centerName");
@@ -245,33 +248,53 @@ export const CreateCustomerForm = () => {
   }, [centerNameValue, form, isSyncing]);
 
   useEffect(() => {
-    if (displayNameValue && centerNameValue && displayNameValue !== centerNameValue) {
+    if (
+      displayNameValue &&
+      centerNameValue &&
+      displayNameValue !== centerNameValue
+    ) {
       setIsSyncing(false);
     } else if (displayNameValue === centerNameValue) {
-
       setIsSyncing(true);
     }
   }, [displayNameValue, centerNameValue]);
 
+  const isFirstRun = useRef(true);
+  const formValues = form.watch("softwareStatus");
 
   useEffect(() => {
-    const sofwareStatus = form.watch("softwareStatus");
-
-    if (sofwareStatus && sofwareStatus.length > 0) {
-      const maxStatusValue = Math.max(...sofwareStatus.map((item) => item.value));
-      const newStatusList: { label: ISoftwareStatusLabel; value: SoftwareStatus }[] = [];
-      for (let i = 0; i <= maxStatusValue; i++) {
-        if (SoftwareStatusLabel[i as SoftwareStatus]) {
-          newStatusList.push({
-            label: SoftwareStatusLabel[i as SoftwareStatus],
-            value: i as SoftwareStatus,
-          });
-        }
-      }
-      form.setValue("softwareStatus", newStatusList);
+    if (isFirstRun.current) {
+      isFirstRun.current = false;
+      return;
     }
-  }, [form.watch("softwareStatus"), form]);
 
+    if (!formValues || formValues.length === 0) return;
+
+    const maxStatusValue = Math.max(...formValues.map((item) => item.value));
+
+    // بررسی تغییر
+    const hasChanged = formValues.some((item, index) => item.value !== index);
+    if (!hasChanged) return;
+
+    // ✅ استفاده از ISoftwareStatusLabel به جای string
+    const newStatusList: {
+      label: ISoftwareStatusLabel;
+      value: SoftwareStatus;
+    }[] = [];
+
+    for (let i = 0; i <= maxStatusValue; i++) {
+      if (SoftwareStatusLabel[i as SoftwareStatus]) {
+        newStatusList.push({
+          label: SoftwareStatusLabel[
+            i as SoftwareStatus
+          ] as ISoftwareStatusLabel,
+          value: i as SoftwareStatus,
+        });
+      }
+    }
+
+    form.setValue("softwareStatus", newStatusList, { shouldValidate: false });
+  }, [formValues, form]);
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:
@@ -340,7 +363,6 @@ export const CreateCustomerForm = () => {
           sx={{
             ".material-ui-rtl-hzcega-MuiTabs-list": {
               justifyContent: "center",
-
             },
           }}
         />

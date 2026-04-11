@@ -39,7 +39,7 @@ export const NewestTasks = () => {
           {
             OrderBy: OrderBy.Newest,
             PageNumber: 1,
-            PageSize: 5,
+            PageSize: 6,
           },
           { signal }
         );

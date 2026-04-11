@@ -38,7 +38,7 @@ export const NewestCustomers = () => {
         const { data } = await getCustomers(
           {
             PageNumber: 1,
-            PageSize: 5,
+            PageSize: 6,
           },
           { signal }
         );

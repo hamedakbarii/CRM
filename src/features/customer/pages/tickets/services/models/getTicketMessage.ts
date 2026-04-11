@@ -5,6 +5,7 @@ export interface ITicketMessage {
   createdAt: string;
   isFromSupport: boolean;
   sentAt: string;
+  senderPicture: string
 }
 
 export interface ITicketMessageResponse {

@@ -63,7 +63,7 @@ export const Table = () => {
       key: "productName",
       dataIndex: "productName",
       title: "محصول",
-      width: 250,
+      width: 125,
       render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
     },
     {
@@ -71,7 +71,7 @@ export const Table = () => {
       dataIndex: "startDate",
       title: "بازه قرارداد",
       render: (v, r) => ` ${ToShamsiDate(v)} - ${ToShamsiDate(r.endDate)}`,
-      width: 250,
+      width: 175,
     },
     {
       key: "isActive",

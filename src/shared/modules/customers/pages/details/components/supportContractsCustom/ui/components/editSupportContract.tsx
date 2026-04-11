@@ -11,7 +11,7 @@ import {
   getContractSelectList,
   getProductsSelectList,
 } from "@/shared/services";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -33,7 +33,7 @@ interface EditSupportContractProps {
 
 type IForm = z.infer<typeof AddSupportContractSchema>;
 
-const toady = utils("fa").getToday();
+
 
 export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
   const {
@@ -197,7 +197,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                   disabled={isPending}
                   label="تاریخ شروع"
                   mode="single"
-                  minimummDate={toady}
+                 
                   required
                 />
               )}
@@ -215,7 +215,7 @@ export const EditSupportContract = ({ onClose }: EditSupportContractProps) => {
                   disabled={isPending}
                   label="تاریخ پایان"
                   mode="single"
-                  minimummDate={toady}
+                 
                   required
                 />
               )}

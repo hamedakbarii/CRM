@@ -293,7 +293,7 @@ function AdminLayout() {
       <Stack
         ref={wrapperRef}
         justifyContent={"center"}
-        className="relative align-middle h-[calc(100dvh-94px)] !w-[60px] mt-[94px] bg-[#343d46] transition-all ease-linear duration-300"
+        className="relative align-middle h-[calc(100dvh-94px)] !w-[60px] mt-[94px] bg-[#343d46] transition-all ease-linear duration-300 z-[10000000000]"
       >
         {menuItems
           .filter((x) => x.show)

@@ -47,8 +47,8 @@ export const Table = () => {
   } = useCustomerActivitiesCtx();
 
   useEffect(() => {
-    console.log('customerActivity==>', customerActivitiesList);
-  }, [customerActivitiesList])
+    console.log("customerActivity==>", customerActivitiesList);
+  }, [customerActivitiesList]);
 
   const confirm = useConfirm();
 
@@ -71,12 +71,6 @@ export const Table = () => {
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
-    {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-      width: 350,
-    },
     {
       key: "type",
       dataIndex: "type",
@@ -157,6 +151,12 @@ export const Table = () => {
       title: "زمان انجام",
       width: 200,
       render: (v) => (v ? toPersianTimes(v) : "-"),
+    },
+    {
+      key: "employeeFullName",
+      dataIndex: "employeeFullName",
+      title: "نام کارمند",
+      width: 350,
     },
     {
       key: "description",
