@@ -20,24 +20,33 @@ import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { ICONS } from "@/shared/constants/icons";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
-import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+
 
 interface InfoProps {
   customer: IGetCustomerResponse | null;
 }
 
 
-
 export const Info = ({ customer }: InfoProps) => {
   const [showMore, setShowMore] = useState(false);
+
+  console.log('--customer:', customer);
+
+
+  const getImageSrc = (src: string) => {
+    if (!src) return '';
+    if (src.startsWith('data:image')) return src;
+    return `data:image/jpeg;base64,${src}`;
+  };
 
   if (!customer)
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
 
+
   return (
     <div className="relative flex flex-col md:flex-row justify-evenly gap-5 p-2.5 pb-16 text-[14px] lg:text-[16px]">
       <div className="flex justify-center">
-        {customer.logo ? (
+        {customer.picture ? (
           <div className="relative size-32 rounded-full overflow-hidden">
             <img
               src={getImageSrc(customer.picture ?? "")}
@@ -149,8 +158,8 @@ export const Info = ({ customer }: InfoProps) => {
                 title={
                   customer.centerDetailsType
                     ? customer.centerDetailsType
-                        .map((t) => CenterDetailsTypesLabel[t])
-                        .join(", ")
+                      .map((t) => CenterDetailsTypesLabel[t])
+                      .join(", ")
                     : "ثبت نشده"
                 }
                 maxLengthValue={20}
@@ -178,8 +187,8 @@ export const Info = ({ customer }: InfoProps) => {
                 title={
                   customer.departmentType
                     ? customer.departmentType
-                        .map((t) => DepartmentTypesLabel[t])
-                        .join(", ")
+                      .map((t) => DepartmentTypesLabel[t])
+                      .join(", ")
                     : "ثبت نشده"
                 }
                 maxLengthValue={20}
