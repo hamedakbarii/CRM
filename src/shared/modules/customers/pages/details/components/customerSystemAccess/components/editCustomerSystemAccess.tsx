@@ -72,7 +72,7 @@ export default function EditCustomerSystemAccess({
             username: "",
             password: "",
             priority: SystemAccessPriority.Medium,
-            type: SystemAccessType.Unknown,
+            type: SystemAccessType.Anydesk,
             createdAt: "",
         },
         resolver: zodResolver(AddCustomerSystemAccessSchema),

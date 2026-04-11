@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
-import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { useLocation,  useSearchParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createTask } from "../../../../services";
@@ -79,7 +79,7 @@ const CreateTaskForm = () => {
   const storedTaskType = storedFields?.taskType;
   const storedTaskLabels = storedFields?.taskLabels;
 
-  const navigate = useNavigate();
+
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const {

@@ -17,8 +17,7 @@ import {
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 
 export const Searchbar = () => {
   const {
