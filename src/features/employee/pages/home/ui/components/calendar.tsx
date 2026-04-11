@@ -16,6 +16,7 @@ import "./styles/calendar.css";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { CalendarActions } from "./actions/calendarAction";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface IActivityDateData {
   date: string;
@@ -51,21 +52,26 @@ const EventContent: React.FC<{
     return (
       <div className="flex items-center justify-center gap-1 w-full h-full">
         {countOpen >= 0 && (
-          <div className="" title={`فعالیت باز: ${countOpen}`}>
+          <div className="" title={`فعالیت باز: ${toPersianDigits(countOpen)}`}>
             <div className="w-6 h-6 bg-red-500 flex items-center justify-center text-[10px] text-white font-bold">
-              {countOpen}
+              {toPersianDigits(countOpen)}
             </div>
           </div>
         )}
         {countClose >= 0 && (
-          <div className="" title={`فعالیت بسته: ${countClose}`}>
+          <div
+            className=""
+            title={`فعالیت بسته: ${toPersianDigits(countClose)}`}
+          >
             <div className="w-6 h-6 bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">
-              {countClose}
+              {toPersianDigits(countClose)}
             </div>
           </div>
         )}
         {countOpen === 0 && countClose === 0 && (
-          <span className="text-[10px] text-gray-400">0</span>
+          <span className="text-[10px] text-gray-400">
+            {toPersianDigits(0)}
+          </span>
         )}
       </div>
     );
@@ -74,10 +80,10 @@ const EventContent: React.FC<{
     return (
       <div className="flex items-center justify-center gap-2 w-full h-full">
         <div className="w-6 h-6 bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
-          {countOpen}
+          {toPersianDigits(countOpen)}
         </div>
         <div className="w-6 h-6 bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
-          {countClose}
+          {toPersianDigits(countClose)}
         </div>
       </div>
     );
