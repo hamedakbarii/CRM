@@ -6,15 +6,15 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomer } from "../../services";
 
 import Container from "@/shared/modules/container";
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 
 import { EditCustomerForm } from "./components/editCustomerForm";
 
 import { IGetCustomerResponse } from "../../services/models/getCustomer";
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
 
 const EditCustomerPage = () => {
@@ -48,7 +48,7 @@ const EditCustomerPage = () => {
 
   return (
     <Container>
-      <Breadcrumb
+      {/* <Breadcrumb
         prevRoutes={[
           {
             title: AdminRoutesLabel[AdminRoutes.Home],
@@ -62,7 +62,7 @@ const EditCustomerPage = () => {
         isLoading={isLoading}
         currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer?.centerName
           }`}
-      />
+      /> */}
       <Stack className="h-[calc(100vh-150px)]">
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
