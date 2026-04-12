@@ -591,7 +591,7 @@ function EmployeeLayout() {
       <Stack
         ref={wrapperRef}
         justifyContent={"center"}
-        className="relative align-middle h-[calc(100dvh-94px)] w-15! mt-23.5 bg-[#343d46] transition-all ease-linear duration-300"
+        className="relative align-middle h-[calc(100dvh-94px)] w-14.75 mt-23.5 bg-[#343d46] transition-all ease-linear duration-300"
       >
         {menuItems
           .filter((x) => x.show)
