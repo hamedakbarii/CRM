@@ -26,7 +26,7 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
+// import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { AddTaskSchema } from "../../../shared/schema";
@@ -47,6 +47,7 @@ import {
 } from "@/shared/constants/enums/taskType";
 import { localStoragesName } from "@/shared/constants/enums";
 import { ITaskFields } from "../../../shared/types";
+import ImageTextEditor from "./imageTextEditor";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -245,6 +246,7 @@ const CreateTaskForm = () => {
     const newObj = { label: customerName, value: Number(customerId) };
     setValue("customers", [newObj]);
   };
+
   useEffect(() => {
     if (storedFields?.taskBoard) {
       loadTaskLabelOptions({
@@ -254,6 +256,7 @@ const CreateTaskForm = () => {
       });
     }
   }, []);
+
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       const date = values.dueDate;
@@ -522,15 +525,19 @@ const CreateTaskForm = () => {
           />
         </div>
       </div>
+
       <div className="space-y-2">
         <p className="font-semibold">توضیحات:</p>
-        <div className="space-y-2 w-full">
+        <div className="space-y-2 w-full h-[350px]">
           <FormField
             control={control}
             name="description"
             errors={errors}
             renderField={(field) => (
-              <RichTextEditor height="500px" {...field} disabled={isPending} />
+              <ImageTextEditor
+                field={field}
+                onImagesChange={(images) => setValue('files', images)}
+              />
             )}
           />
         </div>
