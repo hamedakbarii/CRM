@@ -23,7 +23,7 @@ const AddCustomerNoteSchema = z.object({
   files: z
     .array(
       z.object({
-        id: z.number(),
+        id: z.number().optional(),
         file: z.string(),
         fileName: z.string(),
         fileExtension: z.string(),

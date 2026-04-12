@@ -5,8 +5,9 @@ interface IGetCustomerNoteResponse {
   employeeId: number;
   customerId: number;
   files?: {
+    fileExtenction: any;
+    file: any;
     id: number;
-    filePath: string;
     fileName: string;
     createDate: string;
   }[];

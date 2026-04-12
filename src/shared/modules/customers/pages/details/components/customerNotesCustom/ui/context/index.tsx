@@ -87,8 +87,9 @@ const CustomerNotesProvider = ({
         { signal }
       );
       if (!data) return null;
-
+console.log("data in the context", data)
       return data;
+      
     },
     (data) => {
       setCustomerNotesList(data);

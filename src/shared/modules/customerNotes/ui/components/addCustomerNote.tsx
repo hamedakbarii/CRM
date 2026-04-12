@@ -25,7 +25,7 @@ import { useCustomerNotesCtx } from "../context/hooks";
 import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
+
 import { ICONS } from "@/shared/constants/icons";
 
 interface AddCustomerNoteProps {
@@ -137,11 +137,11 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
           employeeId: values.employee.value,
           customerId: values.customer.value,
           content: values.content,
-          file: values.files
+          files: values.files
             ? values.files.map((f) => ({
-              picture: f.file,
-              pictureExtension: f.fileExtension,
-              type: FolderFileTypes.CustomerNote,
+              file: f.file,
+              fileExtension: f.fileExtension,
+              fileName : f.fileName
             }))
             : undefined,
         },
@@ -270,7 +270,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id + 1 : 1,
+                        id: lastItem ? lastItem.id ?? 1000 + 1 : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(

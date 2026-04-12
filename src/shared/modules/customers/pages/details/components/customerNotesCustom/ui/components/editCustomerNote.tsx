@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { z } from "zod";
-import { useForm } from "react-hook-form";
+import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { editCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
@@ -10,7 +9,6 @@ import {
   getEmployeeSelectList,
 } from "@/shared/services";
 import fileHelper from "@/shared/lib/helper/fileHelper";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -18,9 +16,7 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-
 import { useCustomerNotesCtx } from "../context/hooks";
-
 import {
   AddCustomerNoteSchema,
   MAX_CONTENT_LENGTH,
@@ -28,13 +24,21 @@ import {
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 
 interface EditCustomerNoteProps {
   onClose: () => void;
 }
+
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
+// ✅ تابع کمکی برای گرفتن پسوند فایل
+const getFileExtension = (file: string | undefined | null): string => {
+  if (!file) return "";
+  const lastDotIndex = file.lastIndexOf(".");
+  return lastDotIndex !== -1 ? file.substring(lastDotIndex) : "";
+};
+
 type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
@@ -42,6 +46,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     states: { customerNote, customerInfo, selectedCustomerNote },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
+
   const {
     control,
     formState: { errors },
@@ -52,33 +57,47 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.customerFullName,
-            value: customerNote.customerId,
-          }
+              label: selectedCustomerNote.customerFullName,
+              value: customerNote.customerId,
+            }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.employeeFullName,
-            value: customerNote.employeeId,
-          }
+              label: selectedCustomerNote.employeeFullName,
+              value: customerNote.employeeId,
+            }
           : undefined,
       content: customerNote?.content ?? "",
-      files: customerNote
-        ? customerNote.files?.map((f, index) => ({
-          id: index,
-          file: f.filePath,
-          fileName: f.fileName,
-          fileExtension: f.filePath.substring(f.filePath.lastIndexOf(".")),
-        }))
-        : null,
+      files: [], // ✅ آرایه خالی به عنوان پیش‌فرض
     },
     resolver: zodResolver(AddCustomerNoteSchema),
+  });
+
+  // ✅ useFieldArray برای مدیریت فایل‌ها
+  const { fields, append, remove, replace } = useFieldArray({
+    control,
+    name: "files",
+    // key: "id", // کلید یکتا برای هر آیتم
+  });
+
+  // ✅ مقداردهدی اولیه فایل‌ها از customerNote
+  useState(() => {
+    if (customerNote?.files && customerNote.files.length > 0) {
+      const initialFiles = customerNote.files.map((f, index) => ({
+        id: index,
+        file: f.file ?? "",
+        fileName: f.fileName ?? "unknown",
+        fileExtension: getFileExtension(f.file),
+      }));
+      replace(initialFiles);
+    }
   });
 
   const [customerOptions, setCustomOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
+
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -96,17 +115,14 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.name,
       value: d.id,
       picture: d.picture?.startsWith("/") ? d.picture : null,
     }));
-
     setCustomOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -123,16 +139,13 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       { signal }
     );
     if (!data) return;
-
     const newOptions = data.list.map((d) => ({
       label: d.employeeName,
       value: d.employeeId,
     }));
-
     setEmployeeOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
-
     return data;
   };
 
@@ -145,19 +158,24 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     async (values: IForm, { signal }) => {
       if (!customerNote) return;
 
+      // ✅ استفاده از values.files به جای customerNote.files
+      const filesToSend = values.files?.length
+        ? values.files
+            .filter((f) => f.file) // فیلتر فایل‌های خالی
+            .map((f) => ({
+              file: f.file,
+              fileExtension: f.fileExtension,
+              fileName : f.fileName
+            }))
+        : undefined;
+
       const { message } = await editCustomerNote(
         {
           id: customerNote.id,
           employeeId: values.employee.value,
           customerId: values.customer.value,
           content: values.content,
-          file: values.files
-            ? values.files.map((f) => ({
-              picture: f.file,
-              pictureExtension: f.fileExtension,
-              type: FolderFileTypes.CustomerNote,
-            }))
-            : undefined,
+          files: filesToSend,
         },
         {
           signal,
@@ -168,7 +186,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     },
     (message) => {
       if (message) toast.success(message);
-
       getCustomerNotesList({});
       handleClose();
     },
@@ -225,11 +242,16 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             control={control}
             name="files"
             errors={errors}
-            renderField={(field) => (
+            renderField={() => (
               <div className="flex flex-wrap items-center gap-2">
-                {field.value?.map((file) => (
-                  <div className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2">
-                    {file.file.startsWith("/") ? (
+                {/* ✅ استفاده از fields به جای field.value */}
+                {fields.map((file, index) => (
+                  <div
+                    key={file.id}
+                    className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
+                  >
+                    {/* ✅ اضافه کردن بررسی برای file.file */}
+                    {file.file?.startsWith("/") ? (
                       <a href={BASE_URL + file.file} target="_blank">
                         <PopoverCol
                           title={file.fileName}
@@ -247,14 +269,8 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                     <button
                       type="button"
                       onClick={() => {
-                        if (!field.value) return;
-
-                        const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
-                        );
-
-                        if (newFiles.length === 0) return field.onChange(null);
-                        field.onChange(newFiles);
+                        // ✅ استفاده از remove برای حذف
+                        remove(index);
                       }}
                       className="hover:text-rose-400 cursor-pointer"
                     >
@@ -286,21 +302,17 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         path: acceptedFile.name,
                       };
 
-                      const lastItem = field.value
-                        ? field.value.at(-1)
-                        : undefined;
-
-                      const fileArray = field.value ? [...field.value] : [];
-                      const newFile = {
-                        id: lastItem ? lastItem.id + 1 : 1,
+                      // ✅ استفاده از append برای افزودن
+                      append({
+                        id: Date.now(),
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(
                           result.path.split(".").pop() || "png"
-                        ).toLocaleLowerCase()}`,
-                      };
-                      fileArray.push(newFile);
-                      field.onChange(fileArray);
+                        ).toLowerCase()}`,
+                      });
+
+                      e.target.value = "";
                     }}
                   />
                   <label
@@ -333,7 +345,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             )}
           />
         </div>
-
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

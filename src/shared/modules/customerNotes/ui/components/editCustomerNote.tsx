@@ -25,7 +25,6 @@ import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 
 interface EditCustomerNoteProps {
   onClose: () => void;
@@ -63,10 +62,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       files:
         customerNote?.files?.map((f, index) => ({
           id: index,
-          file: f.filePath,
+          file: f.file,
           fileName: f.fileName,
-          fileExtension: f.filePath
-            ? f.filePath.substring(f.filePath.lastIndexOf("."))
+          fileExtension: f.file
+            ? f.file.substring(f.file.lastIndexOf("."))
             : "",
         })) ?? null,
     },
@@ -148,11 +147,11 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           employeeId: values.employee.value,
           customerId: values.customer.value,
           content: values.content,
-          file: values.files
+          files: values.files
             ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.CustomerNote,
+                file: f.file,
+                fileExtension: f.fileExtension,
+                fileName : f.fileName
               }))
             : undefined,
         },
@@ -278,7 +277,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id + 1 : 1,
+                        id: lastItem ? lastItem.id ??1000 + 1 : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(
