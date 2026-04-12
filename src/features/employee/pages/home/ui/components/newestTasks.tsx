@@ -84,7 +84,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-2 !m-0"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !m-0"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -129,7 +129,7 @@ export const NewestTasks = () => {
         className="w-full md:w-1/2"
         actions={<NewestTasksActions />}
       >
-        <div className="h-full">
+        <div className="h-full overflow-auto">
           <MuiTable
             loading={isLoading}
             rowKey="id"
@@ -137,7 +137,7 @@ export const NewestTasks = () => {
             data={tasksList?.list ?? []}
             showHeader={false}
             tableFooter={
-              <div className="flex justify-center  w-full my-auto">
+              <div className="flex justify-center w-full my-auto">
                 <button
                   onClick={() => {
                     const path = `${AdminRoutes.Tasks}`;
