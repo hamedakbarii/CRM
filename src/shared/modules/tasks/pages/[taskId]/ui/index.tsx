@@ -6,16 +6,16 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTask } from "../../../services";
 
 import Container from "@/shared/modules/container";
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
+// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 
 import EditTaskForm from "./components/editTaskForm";
 import TaskCommnets from "./components/commnets";
 import TaskHistory from "./components/taskHistory";
 
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import { IGetTaskResponse } from "../../../services/models/getTask";
 import { ICONS } from "@/shared/constants/icons";
 
@@ -49,11 +49,11 @@ const EditTaskPage = () => {
 
   return (
     <Container className="overflow-y-auto">
-      <Breadcrumb
+      {/* <Breadcrumb
         
         isLoading={isLoading}
         currentRoute={`${AdminRoutesLabel[AdminRoutes.EditTask]} ${task?.title}`}
-        copy prevRoutes={[]}      />
+        copy prevRoutes={[]}      /> */}
       {isLoading && (
         <div className="flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
           <ICONS.Loader className="size-5 animate-spin" />
@@ -63,7 +63,7 @@ const EditTaskPage = () => {
       {task && (
         <Stack className="relative space-y-10 pb-20">
           <Stack className="pb-20">
-            <EditTaskForm task={task} key={task?.id || taskId}  />
+            <EditTaskForm task={task} key={task?.id || taskId} />
           </Stack>
           <Stack className="!flex-col lg:!flex-row gap-25 lg:gap-5 lg:h-[720px]">
             <TaskCommnets
