@@ -21,6 +21,7 @@ import { EmployeeFilter } from "./filters/filterEmployees";
 import { IGetEmployeesResponse } from "../../../employees/services/models/employees";
 import sessionStorageUtils from "@/shared/lib/utils/sessionStorage";
 import { STORAGE_KEYS } from "@/shared/constants/enums/keys";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface IActivityDateData {
   date: string;
@@ -36,7 +37,9 @@ interface IHighlightedDay {
 }
 
 // ✅ کامپوننت سفارشی با منطق تاریخ
-const EventContent: React.FC<{ event: { extendedProps: IHighlightedDay; start: Date } }> = ({ event }) => {
+const EventContent: React.FC<{
+  event: { extendedProps: IHighlightedDay; start: Date };
+}> = ({ event }) => {
   const { countOpen, countClose } = event.extendedProps;
   const eventDate = event.start;
 
@@ -57,21 +60,26 @@ const EventContent: React.FC<{ event: { extendedProps: IHighlightedDay; start: D
         {countOpen >= 0 && (
           <div className="" title={`فعالیت باز: ${countOpen}`}>
             <div className="w-6 h-6  bg-red-500 flex items-center justify-center text-[10px] text-white font-bold">
-              {countOpen}
+              {toPersianDigits(countOpen)}
             </div>
           </div>
         )}
 
         {countClose >= 0 && (
-          <div className="" title={`فعالیت بسته: ${countClose}`}>
+          <div
+            className=""
+            title={`فعالیت بسته: ${toPersianDigits(countClose)}`}
+          >
             <div className="w-6 h-6  bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">
-              {countClose}
+              {toPersianDigits(countClose)}
             </div>
           </div>
         )}
 
         {countOpen === 0 && countClose === 0 && (
-          <span className="text-[10px] text-gray-400">0</span>
+          <span className="text-[10px] text-gray-400">
+            {toPersianDigits(0)}
+          </span>
         )}
       </div>
     );
@@ -80,10 +88,10 @@ const EventContent: React.FC<{ event: { extendedProps: IHighlightedDay; start: D
     return (
       <div className="flex items-center justify-center gap-2 w-full h-full">
         <div className="w-6 h-6  bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
-          {countOpen}
+          {toPersianDigits(countOpen)}
         </div>
         <div className="w-6 h-6  bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
-          {countClose}
+          {toPersianDigits(countClose)}
         </div>
       </div>
     );
@@ -97,20 +105,28 @@ const Calendar = () => {
   } = useTabCtx();
   const [highlightedDays, setHighlightedDays] = useState<IHighlightedDay[]>([]);
 
-  const [selectedEmployeeId, setSelectedEmployeeId] = useState<number | undefined>(() => {
-    const savedEmployeeId = sessionStorageUtils.getItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID);
+  const [selectedEmployeeId, setSelectedEmployeeId] = useState<
+    number | undefined
+  >(() => {
+    const savedEmployeeId = sessionStorageUtils.getItem(
+      STORAGE_KEYS.SELECTED_EMPLOYEE_ID
+    );
     return savedEmployeeId ?? undefined;
   });
 
-  const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(null);
+  const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(
+    null
+  );
 
   // ✅ استفاده از overload صحیح - فقط یک generic برای نوع خروجی
-  const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<IActivityDateData[]>(
+  const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<
+    IActivityDateData[]
+  >(
     async () => {
       const employeeId = selectedEmployeeId ?? userInfo?.employeeId;
-      const { data } = await getCustomerActivitiesDate(
-        { EmployeeId: employeeId }
-      );
+      const { data } = await getCustomerActivitiesDate({
+        EmployeeId: employeeId,
+      });
       if (!data || !Array.isArray(data)) {
         return [];
       }
@@ -133,23 +149,27 @@ const Calendar = () => {
   );
 
   // ✅ این هم درست شد - بدون پارامتر ورودی
-  const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } = useAbortableCall(
-    async () => {
-      const { data } = await getEmployees({});
-      if (!data) {
-        setEmployees(null);
-        return;
-      }
-      setEmployees(data);
-      return data;
-    },
-    (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error)
-  );
+  const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } =
+    useAbortableCall(
+      async () => {
+        const { data } = await getEmployees({});
+        if (!data) {
+          setEmployees(null);
+          return;
+        }
+        setEmployees(data);
+        return data;
+      },
+      (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error)
+    );
 
   const handleEmployeeSelect = useCallback((employeeId: number | undefined) => {
     setSelectedEmployeeId(employeeId);
     if (employeeId !== undefined) {
-      sessionStorageUtils.setItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID, employeeId);
+      sessionStorageUtils.setItem(
+        STORAGE_KEYS.SELECTED_EMPLOYEE_ID,
+        employeeId
+      );
     } else {
       sessionStorageUtils.removeItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID);
     }
@@ -168,7 +188,9 @@ const Calendar = () => {
     const mDate = moment(date);
     const isoDate = mDate.format("YYYY-MM-DD");
     const employeeId = selectedEmployeeId ?? userInfo?.employeeId;
-    const path = `${EmployeeRoutes.CustomerActivities}?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
+    const path = `${
+      EmployeeRoutes.CustomerActivities
+    }?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
     onNavigate({
       title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path,
@@ -217,7 +239,8 @@ const Calendar = () => {
               eventClick={(e) => {
                 const selectedDate = e.event._instance?.range.start;
                 if (!selectedDate) return;
-                const normalizedDate = moment(selectedDate).format("YYYY-MM-DD");
+                const normalizedDate =
+                  moment(selectedDate).format("YYYY-MM-DD");
                 handleClick(normalizedDate);
               }}
               dateClick={(e) => {

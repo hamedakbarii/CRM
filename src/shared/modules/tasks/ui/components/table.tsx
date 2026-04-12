@@ -56,7 +56,7 @@ const priorityOptions = Object.entries(Priority)
 
 export const Table = () => {
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey,
+    localStoragesName.taskParamsKey
   ) as ITaskParams | undefined;
   const {
     states: { tabItems },
@@ -102,7 +102,7 @@ export const Table = () => {
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getUsersSelectList(
       {
@@ -110,7 +110,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -120,7 +120,7 @@ export const Table = () => {
     }));
 
     setUserOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -128,7 +128,7 @@ export const Table = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -136,7 +136,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -146,7 +146,7 @@ export const Table = () => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -154,7 +154,7 @@ export const Table = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal,
+    signal?: AbortSignal
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -162,7 +162,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal },
+      { signal }
     );
     if (!data) return;
 
@@ -173,7 +173,7 @@ export const Table = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
     return data;
@@ -181,7 +181,7 @@ export const Table = () => {
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number],
+    task: IGetTasksResponse["list"][number]
   ) => {
     e.stopPropagation();
 
@@ -394,6 +394,20 @@ export const Table = () => {
       dataIndex: "lables",
       title: "برچسب",
       width: 150,
+      queryDisplayText: employees.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="کارمند"
+          selectOption={employeeOptions}
+          value={employees}
+          onChange={setEmployees}
+          onLoadMore={loadEmployeeOptions}
+        />
+      ),
+      onSearch: handleSearch,
+
       render: (v: { id: number; name: string }[]) => (
         <PopoverCol
           title={v ? v.map((v) => v.name).join(", ") : "-"}

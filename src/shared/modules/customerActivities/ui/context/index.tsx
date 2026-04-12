@@ -116,13 +116,12 @@ const CustomerActivitiesProvider = ({
             "jYYYY/jMM/jDD"
           ).format("YYYY-MM-DD")
         : undefined;
-
       const { data } = await getCustomerActivities(
         {
           CustomerId,
           EmployeeId: employee?.id,
           Type,
-          StatusActivity : Status,
+          StatusActivity: Status,
           CompletionTime,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
