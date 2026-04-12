@@ -129,7 +129,7 @@ export const NewestTasks = () => {
         className="w-full md:w-1/2"
         actions={<NewestTasksActions />}
       >
-        <div className="h-full">
+        <div className="h-full overflow-auto">
           <MuiTable
             loading={isLoading}
             rowKey="id"
@@ -137,7 +137,7 @@ export const NewestTasks = () => {
             data={tasksList?.list ?? []}
             showHeader={false}
             tableFooter={
-              <div className="flex justify-center  w-full my-auto">
+              <div className="flex justify-center w-full my-auto">
                 <button
                   onClick={() => {
                     const path = `${AdminRoutes.Tasks}`;
