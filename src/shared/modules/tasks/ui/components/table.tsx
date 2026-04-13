@@ -417,6 +417,10 @@ export const Table = () => {
     },
   ];
 
+  useEffect(() => {
+    console.log('--tasksList', tasksList);
+  }, [tasksList])
+
   return (
     <div className="h-full">
       <MuiTable

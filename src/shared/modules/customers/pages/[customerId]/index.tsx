@@ -48,21 +48,6 @@ const EditCustomerPage = () => {
 
   return (
     <Container>
-      {/* <Breadcrumb
-        prevRoutes={[
-          {
-            title: AdminRoutesLabel[AdminRoutes.Home],
-            path: AdminRoutes.Home,
-          },
-          {
-            title: AdminRoutesLabel[AdminRoutes.Customers],
-            path: AdminRoutes.Customers,
-          },
-        ]}
-        isLoading={isLoading}
-        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer?.centerName
-          }`}
-      /> */}
       <Stack className="min-h-[calc(100vh-150px)]">
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">

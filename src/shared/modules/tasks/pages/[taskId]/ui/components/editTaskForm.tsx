@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
-import { useLocation, useNavigate } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editTask } from "../../../../services";
 import {
@@ -24,7 +24,6 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
@@ -35,7 +34,6 @@ import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
-// import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
 import {
@@ -138,8 +136,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     },
     resolver: zodResolver(AddTaskSchema),
   });
-
-  const navigate = useNavigate();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]

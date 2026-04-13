@@ -5,7 +5,6 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { getCustomer } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import Container from "@/shared/modules/container";
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import { cn } from "@/shared/lib";
 import CustomerActivitiesCustom from "./components/customerActivitiesCustom/ui";
 import CustomerContactsCustom from "./components/customerContactsCustom/ui";
