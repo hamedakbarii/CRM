@@ -146,9 +146,9 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         customer?.files && Array.isArray(customer.files)
           ? customer.files.map((f, index) => ({
             id: index,
-            file: f.filePath ?? "",
+            file: f.file ?? "",
             fileName: f.fileName ?? "",
-            fileExtension: f.filePath?.split(".").pop()?.toLowerCase() ?? "",
+            fileExtension: f.file?.split(".").pop()?.toLowerCase() ?? "",
           }))
           : null,
       password: null,
@@ -228,7 +228,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           smsPassword: values.smsPassword ?? undefined,
           smsPrivateLineNumber: values.smsPrivateLineNumber ?? undefined,
           smsUserName: values.smsUserName ?? undefined,
-          softwareStatusList: values.sofwareStatus.map((item) => ({
+          softwareStatusList: values.softwareStatus.map((item) => ({
             softwareStatus: item.value,
             id:
               customer.softwareStatus?.find(
@@ -244,26 +244,24 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           files: values.files
             ? values.files.length > 0
               ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.User,
+                file: f.file,
+                fileExtension: f.fileExtension,
                 pictureType: FolderFileTypes.User,
+                fileName: f.fileName,
               }))
               : undefined
             : undefined,
           password: values.password ?? undefined,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
-          payments: values.payments
-            ? values.payments.length > 0
-              ? values.payments.map((p) => ({
-                psbName: p.psbName ?? undefined,
-                description: p.description ?? undefined,
-                posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
-                terminalNumber: p.terminalNumber ?? undefined,
-                paymentMethod: p.paymentMethod,
-              }))
-              : undefined
-            : undefined,
+          payments: values.payments?.length > 0
+          ? values.payments.map((p) => ({
+              psbName: p.psbName ?? undefined,
+              description: p.description ?? undefined,
+              posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+              terminalNumber: p.terminalNumber ?? undefined,
+              paymentMethod: p.paymentMethod,
+            }))
+          : undefined,
           parsizLicenseId: values.parsizLicenseId
             ? Number(values.parsizLicenseId)
             : 0,
