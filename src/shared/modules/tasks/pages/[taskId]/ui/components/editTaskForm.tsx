@@ -308,12 +308,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     if (!exist) resetForm();
   }, [location.pathname]);
 
-  // const onerror = (errors: any) => {
-  //   const values = getValues(); // دریافت داده‌های فعلی فرم
-  //   console.log("❌ داده‌ها (با خطا):", values);
-  //   console.log("❌ خطاها:", errors);
-  // };
-
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
@@ -349,6 +343,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       toast.error("خطا در کپی کردن");
     }
   };
+
+
   return (
     <div className="flex flex-col pt-4">
       <div
@@ -589,26 +585,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               errors={errors}
               renderField={(field) => (
                 <div className="flex items-center gap-2">
-                  {field.value?.map((file) => {
-                    const isServerFile = file.file?.startsWith("/");
-
-                    return (
-                      <FilePreview
-                        key={file.id}
-                        file={file}
-                        isServerFile={isServerFile}
-                        onRemove={() => {
-                          if (!field.value) return;
-                          const newFiles = [...field.value].filter(
-                            (f) => f.id !== file.id
-                          );
-                          if (newFiles.length === 0)
-                            return field.onChange(null);
-                          field.onChange(newFiles);
-                        }}
-                      />
-                    );
-                  })}
                   <div>
                     <input
                       type="file"
@@ -656,6 +632,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                       <span>انتخاب فایل</span>
                     </label>
                   </div>
+                  {field.value?.map((file) => {
+                    const isServerFile = file.file?.startsWith("/");
+
+                    return (
+                      <FilePreview
+                        key={file.id}
+                        file={file}
+                        isServerFile={isServerFile}
+                        onRemove={() => {
+                          if (!field.value) return;
+                          const newFiles = [...field.value].filter(
+                            (f) => f.id !== file.id
+                          );
+                          if (newFiles.length === 0)
+                            return field.onChange(null);
+                          field.onChange(newFiles);
+                        }}
+                      />
+                    );
+                  })}
+
                 </div>
               )}
             />

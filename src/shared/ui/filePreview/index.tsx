@@ -17,7 +17,7 @@ interface FilePreviewProps {
 // تشخیص نوع فایل
 const getFileType = (fileName?: string, fileExtension?: string): 'image' | 'pdf' | 'word' | 'excel' | 'video' | 'audio' | 'archive' | 'other' => {
   const ext = (fileName?.split('.').pop() || fileExtension?.replace('.', '') || '').toLowerCase();
-  
+
   if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) return 'image';
   if (['pdf'].includes(ext)) return 'pdf';
   if (['doc', 'docx', 'dot', 'dotx'].includes(ext)) return 'word';
@@ -25,7 +25,7 @@ const getFileType = (fileName?: string, fileExtension?: string): 'image' | 'pdf'
   if (['mp4', 'avi', 'mov', 'mkv', 'webm'].includes(ext)) return 'video';
   if (['mp3', 'wav', 'ogg', 'flac', 'aac'].includes(ext)) return 'audio';
   if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
-  
+
   return 'other';
 };
 
@@ -33,7 +33,7 @@ const getFileType = (fileName?: string, fileExtension?: string): 'image' | 'pdf'
 const getDataUrl = (base64String: string, fileType: string): string => {
   if (!base64String) return '';
   if (base64String.startsWith('data:')) return base64String;
-  
+
   const mimeTypes: Record<string, string> = {
     image: 'image/jpeg',
     pdf: 'application/pdf',
@@ -42,7 +42,7 @@ const getDataUrl = (base64String: string, fileType: string): string => {
     video: 'video/mp4',
     audio: 'audio/mpeg',
   };
-  
+
   const mimeType = mimeTypes[fileType] || 'application/octet-stream';
   return `data:${mimeType};base64,${base64String}`;
 };
@@ -50,17 +50,17 @@ const getDataUrl = (base64String: string, fileType: string): string => {
 // تابع ساخت URL پیش‌نمایش
 const getPreviewUrl = (url: string | null, fileType: string, isServerFile: boolean): string => {
   if (!url) return '';
-  
+
   // اگر فایل سروری است
   if (isServerFile) {
     return getImageSrc(url);
   }
-  
-  // اگر base64 است
+
+  // if base64
   return getDataUrl(url, fileType);
 };
 
-// تابع Google Viewer برای Word/Excel
+// Google Viewer for Word/Excel
 const getGoogleViewerUrl = (url: string): string => {
   const encodedUrl = encodeURIComponent(url);
   return `https://docs.google.com/viewer?url=${encodedUrl}&embedded=true`;
@@ -68,7 +68,7 @@ const getGoogleViewerUrl = (url: string): string => {
 
 const FileTypeIcon = ({ type }: { type: ReturnType<typeof getFileType> }) => {
   const iconClass = "size-8 w-3 h-3";
-  
+
   switch (type) {
     case 'image':
       return <ICONS.Image className={`${iconClass} text-green-500`} />;
@@ -121,34 +121,38 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   onRemove,
 }) => {
   const [showPreview, setShowPreview] = useState(false);
-  
+
   const fileUrl = file.file || null;
   const fileType = getFileType(file.fileName, file.fileExtension);
-  
-  // فایل‌های قابل پیش‌نمایش
+
   const canPreview = ['image', 'pdf', 'word', 'excel', 'video', 'audio'].includes(fileType);
-  
-  // ساخت URL پیش‌نمایش
+
   const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
-  
-  // دانلود URL
+
   const downloadUrl = isServerFile ? getImageSrc(fileUrl ?? "") : previewUrl;
 
-  console.log("📁 FilePreview Debug:", {
-    file,
-    isServerFile,
-    fileUrl,
-    fileType,
-    previewUrl,
-    canPreview,
-  });
-
-  // رندر محتوای پیش‌نمایش
   const renderPreviewContent = () => {
     if (!previewUrl) {
       return (
         <div className="flex items-center justify-center h-full text-gray-500">
           فایل یافت نشد
+        </div>
+      );
+    }
+
+    if (fileType === 'image') {
+      return (
+        <div className="flex items-center justify-center h-full p-4 bg-gray-100">
+          <img
+            src={previewUrl}
+            alt={file.fileName}
+            className="max-w-full max-h-full object-contain rounded-lg shadow-lg"
+            style={{
+              maxHeight: 'calc(90vh - 120px)',
+              width: 'auto',
+              height: 'auto',
+            }}
+          />
         </div>
       );
     }
@@ -165,7 +169,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       );
     }
 
-    // همه فایل‌ها با iframe
     return (
       <iframe
         src={previewUrl}
@@ -178,8 +181,8 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   return (
     <div className="relative group flex items-center gap-2 px-2 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors min-w-[200px] max-w-[250px]">
       {/* پیش‌نمایش فایل - کلیک برای باز کردن modal */}
-      <div 
-        className={`w-12 h-6 flex-shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? 'cursor-pointer hover:opacity-80' : ''}`}
+      <div
+        className={`w-12 h-6 shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? 'cursor-pointer hover:opacity-80' : ''}`}
         onClick={() => {
           console.log("🖱️ Clicked, canPreview:", canPreview);
           if (canPreview) setShowPreview(true);
@@ -197,7 +200,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
             }}
           />
         ) : (
-          <FileTypeIcon type={fileType}  />
+          <FileTypeIcon type={fileType} />
         )}
         {fileUrl && fileType === 'image' && (
           <div className="hidden absolute inset-0 items-center justify-center">
@@ -206,15 +209,14 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         )}
       </div>
 
-      {/* اطلاعات فایل */}
+      {/* File Data */}
       <div className="flex flex-row gap-3 min-w-0 flex-1">
         {fileUrl ? (
           <a
-            href={downloadUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-blue-600 hover:text-blue-800 hover:underline truncate block"
-            title={`${file.fileName} - کلیک برای دانلود`}
+            className="text-xs text-blue-600 hover:text-blue-800  truncate block"
+            title={`${file.fileName}`}
           >
             {file.fileName}
           </a>
@@ -235,11 +237,11 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       >
         <ICONS.Close className="size-4 text-red-500" />
       </button>
-     
+
       {showPreview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 z-[100000]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-lg shadow-xl w-[90vw] h-[90vh] max-w-5xl flex flex-col">
-            {/* هدر */}
+            {/* Header */}
             <div className="flex items-center justify-between p-3 border-b">
               <span className="font-semibold text-sm truncate">{file.fileName}</span>
               <button
@@ -249,28 +251,31 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
                 <ICONS.Close className="size-5" />
               </button>
             </div>
-            
-            {/* محتوای پیش‌نمایش */}
+
             <div className="flex-1 bg-gray-100 overflow-auto">
               {renderPreviewContent()}
             </div>
 
-            {/* فوتر */}
-            <div className="flex justify-end gap-2 p-3 border-t bg-white">
+            {/* Footer */}
+            <div className="flex items-center p-3">
               <a
                 href={downloadUrl}
                 download={file.fileName}
-                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-2"
+                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors"
               >
                 <ICONS.Download className="size-4" />
-                دانلود فایل
               </a>
+
+              <div className="grow" />
+
               <button
                 onClick={() => setShowPreview(false)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
+                className="px-4 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors cursor-pointer"
               >
                 بستن
               </button>
+
+              <div className="grow" />
             </div>
           </div>
         </div>

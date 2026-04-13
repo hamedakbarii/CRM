@@ -31,14 +31,14 @@ export const Filter = () => {
     handlers: { getTasksList },
   } = useTasksCtx();
 
-  const isAdmin = userInfo?.userRoles?.includes(2);
+  // const isAdmin = userInfo?.userRoles?.includes(2);
 
-  const filteredTaskFilterOptions = taskFilterOptions.filter((option) => {
-    if (isAdmin && option.value === TaskFilterType.Mine) {
-      return false;
-    }
-    return true;
-  });
+  // const filteredTaskFilterOptions = taskFilterOptions.filter((option) => {
+  //   if (isAdmin && option.value === TaskFilterType.Mine) {
+  //     return true;
+  //   }
+  //   return true;
+  // });
 
   const [taskFilter, setTaskFilter] = useState(
     storedParams?.taskFilter ?? TaskFilterType.All,
@@ -92,7 +92,7 @@ export const Filter = () => {
           value={taskFilter}
           onChange={(e) => onChange(e.target.value)}
         >
-          {filteredTaskFilterOptions.map((o) => (
+          {taskFilterOptions.map((o) => (
             <MenuItem key={o.label} value={o.value}>
               <div className="flex items-center gap-2">
                 <p>{o.label}</p>

@@ -61,6 +61,7 @@ const TasksPage = () => {
               </div>
               <Filter />
             </Stack>
+
             <Stack className="flex-1 !space-y-2 min-h-0">
               <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
                 <Table />

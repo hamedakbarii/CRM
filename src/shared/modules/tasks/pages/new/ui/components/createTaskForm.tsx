@@ -551,25 +551,6 @@ const CreateTaskForm = () => {
             errors={errors}
             renderField={(field) => (
               <div className="flex items-center gap-2">
-                {field.value?.map((file) => {
-                  const isServerFile = file.file?.startsWith("/");
-
-                  return (
-                    <FilePreview
-                      key={file.id}
-                      file={file}
-                      isServerFile={isServerFile}
-                      onRemove={() => {
-                        if (!field.value) return;
-                        const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
-                        );
-                        if (newFiles.length === 0) return field.onChange(null);
-                        field.onChange(newFiles);
-                      }}
-                    />
-                  );
-                })}
                 <div>
                   <input
                     type="file"
@@ -618,6 +599,26 @@ const CreateTaskForm = () => {
                     <span>انتخاب فایل</span>
                   </label>
                 </div>
+                {field.value?.map((file) => {
+                  const isServerFile = file.file?.startsWith("/");
+
+                  return (
+                    <FilePreview
+                      key={file.id}
+                      file={file}
+                      isServerFile={isServerFile}
+                      onRemove={() => {
+                        if (!field.value) return;
+                        const newFiles = [...field.value].filter(
+                          (f) => f.id !== file.id
+                        );
+                        if (newFiles.length === 0) return field.onChange(null);
+                        field.onChange(newFiles);
+                      }}
+                    />
+                  );
+                })}
+
               </div>
             )}
           />

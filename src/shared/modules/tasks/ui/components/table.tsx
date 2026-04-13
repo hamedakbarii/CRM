@@ -6,6 +6,7 @@ import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
+  getTaskLabelSelectList,
   getUsersSelectList,
 } from "@/shared/services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
@@ -76,6 +77,7 @@ export const Table = () => {
       users,
       employees,
       customers,
+      taskLabels
     },
     actions: {
       setPageNumber,
@@ -86,6 +88,7 @@ export const Table = () => {
       setUsers,
       setEmployees,
       setCustomers,
+      setTaskLabels
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
@@ -99,6 +102,7 @@ export const Table = () => {
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
+  const [taskLabelOptions, setTaskLabelOptions] = useState<any>([]);
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
@@ -173,6 +177,32 @@ export const Table = () => {
     }));
 
     setCustomerOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+    );
+
+    return data;
+  };
+
+  const loadTaskLabelOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal
+  ) => {
+    const { data } = await getTaskLabelSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal }
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.name,
+      value: d.id,
+    }));
+
+    setTaskLabelOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
 
@@ -394,16 +424,16 @@ export const Table = () => {
       dataIndex: "lables",
       title: "برچسب",
       width: 150,
-      queryDisplayText: employees.length,
+      queryDisplayText: taskLabels.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
           fullWidth
-          label="کارمند"
-          selectOption={employeeOptions}
-          value={employees}
-          onChange={setEmployees}
-          onLoadMore={loadEmployeeOptions}
+          label="برچسب"
+          selectOption={taskLabelOptions}
+          value={taskLabels}
+          onChange={setTaskLabels}
+          onLoadMore={loadTaskLabelOptions}
         />
       ),
       onSearch: handleSearch,

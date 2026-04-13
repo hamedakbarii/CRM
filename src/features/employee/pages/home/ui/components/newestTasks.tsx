@@ -129,7 +129,7 @@ export const NewestTasks = () => {
         className="w-full md:w-1/2"
         actions={<NewestTasksActions />}
       >
-        <div className="h-full overflow-auto">
+        <div className="h-full">
           <MuiTable
             loading={isLoading}
             rowKey="id"
