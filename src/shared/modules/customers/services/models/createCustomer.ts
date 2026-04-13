@@ -19,9 +19,9 @@ export interface ICreateCustomerBody {
     type: FolderFileTypes;
   };
   logo?: {
-    picture: string;
-    pictureExtension: string;
-    type: FolderFileTypes;
+    file: string;
+    fileName: string;
+    fileExtension: string;
   };
   iranCityId?: number;
   displayName: string;
@@ -68,6 +68,6 @@ export interface ICreateCustomerBody {
     terminalNumber?: string;
     paymentMethod: PaymentMethods;
   }[];
-  parsizLicenseId :  number , 
-  parsiztebId : string
+  parsizLicenseId: number,
+  parsiztebId: string
 }

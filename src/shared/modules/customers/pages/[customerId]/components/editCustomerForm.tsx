@@ -94,7 +94,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       userName: customer?.userName ?? "",
       displayName: customer?.displayName ?? "",
       // logo: customer?.logo ?? null,
-      logo: customer?.picture,
+      logo: customer?.logo,
       accountType: customer?.accountType ?? AccountType.Real,
       centerType: customer?.centerType ?? null,
       departmentType: customer?.departmentType

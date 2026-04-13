@@ -30,10 +30,9 @@ const AddCustomerSchema = z.object({
     .min(1, "نام خلاصه مرکز الزامیست"),
   logo: z
     .object({
-      name: z.string(),
-      type: z.string(),
-      base64: z.string(),
-      path: z.string(),
+      file: z.string(),
+      fileName: z.string(),
+      fileExtension: z.string(),
     })
     .or(z.string())
     .nullable(),
@@ -124,8 +123,8 @@ const AddCustomerSchema = z.object({
     )
     .nullable()
     .optional(),
-    parsizLicenseId : z.string("شناسه مشتری در سامانه لایسنس را وارد کنید").nullable() ,
-    parsiztebId : z.string("شناسه مرکز در پارسیز تب را وارد کنید").nullable()
+  parsizLicenseId: z.string("شناسه مشتری در سامانه لایسنس را وارد کنید").nullable(),
+  parsiztebId: z.string("شناسه مرکز در پارسیز تب را وارد کنید").nullable()
 });
 
 export { AddCustomerSchema };

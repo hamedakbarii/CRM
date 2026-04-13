@@ -129,22 +129,37 @@ export const CreateCustomerForm = () => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      let logoFile: string | undefined;
-      let logoFileExtension: string | undefined;
-      const logo = values.logo;
-      if (logo && typeof logo !== "string") {
-        logoFile = logo.base64;
-        logoFileExtension = `.${(
-          logo.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
+
+      let logoFile = "";
+      let logoFileName = "";
+      let logoFileExtension = "";
+
+      if (values.logo) {
+        if (typeof values.logo === 'object') {
+          logoFile = (values.logo as any).file || (values.logo as any).base64 || "";
+          logoFileName = (values.logo as any).fileName || (values.logo as any).name || "logo";
+          logoFileExtension = (values.logo as any).fileExtension ||
+            (values.logo as any).name?.split('.').pop() || "png";
+        }
+        else if (typeof values.logo === 'string') {
+          const parts = values.logo.split('/');
+          const fileNameWithExt = parts[parts.length - 1];
+          const nameParts = fileNameWithExt.split('.');
+
+          logoFile = values.logo;
+          logoFileName = nameParts[0] || "logo";
+          logoFileExtension = nameParts.length > 1
+            ? `.${nameParts.pop()?.toLowerCase()}`
+            : ".png";
+        }
       }
 
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
-            `${date.year}/${date.month}/${date.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${date.year}/${date.month}/${date.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : undefined;
 
       const { message } = await createCustomer(
@@ -153,18 +168,16 @@ export const CreateCustomerForm = () => {
           userName: values.userName,
           accountType: values.accountType,
           logo:
-            logo && logoFile && logoFileExtension
-              ? {
-                  picture: logoFile,
-                  pictureExtension: logoFileExtension,
-                  type: FolderFileTypes.User,
-                }
-              : undefined,
+          {
+            file: logoFile,
+            fileName: logoFileName,
+            fileExtension: logoFileExtension,
+          },
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
             ? values.centerDetailsType.map((o) => ({
-                centerDetailsType: o.value,
-              }))
+              centerDetailsType: o.value,
+            }))
             : undefined,
           displayName: values.displayName,
           centerType: values.centerType ?? undefined,
@@ -193,11 +206,11 @@ export const CreateCustomerForm = () => {
           registrationNumber: values.registrationNumber ?? undefined,
           files: values.files
             ? values.files.map((f) => ({
-                picture: f.file,
-                pictureExtension: f.fileExtension,
-                type: FolderFileTypes.User,
-                pictureType: FolderFileTypes.User,
-              }))
+              picture: f.file,
+              pictureExtension: f.fileExtension,
+              type: FolderFileTypes.User,
+              pictureType: FolderFileTypes.User,
+            }))
             : undefined,
           password: values.password,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
@@ -205,12 +218,12 @@ export const CreateCustomerForm = () => {
           payments: values.payments
             ? values.payments.length > 0
               ? values.payments.map((p) => ({
-                  psbName: p.psbName ?? undefined,
-                  description: p.description ?? undefined,
-                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
-                  terminalNumber: p.terminalNumber ?? undefined,
-                  paymentMethod: p.paymentMethod,
-                }))
+                psbName: p.psbName ?? undefined,
+                description: p.description ?? undefined,
+                posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                terminalNumber: p.terminalNumber ?? undefined,
+                paymentMethod: p.paymentMethod,
+              }))
               : undefined
             : undefined,
 
@@ -272,11 +285,9 @@ export const CreateCustomerForm = () => {
 
     const maxStatusValue = Math.max(...formValues.map((item) => item.value));
 
-    // بررسی تغییر
     const hasChanged = formValues.some((item, index) => item.value !== index);
     if (!hasChanged) return;
 
-    // ✅ استفاده از ISoftwareStatusLabel به جای string
     const newStatusList: {
       label: ISoftwareStatusLabel;
       value: SoftwareStatus;
@@ -295,6 +306,8 @@ export const CreateCustomerForm = () => {
 
     form.setValue("softwareStatus", newStatusList, { shouldValidate: false });
   }, [formValues, form]);
+
+
   const renderContent = () => {
     switch (tab) {
       case TabKind.BaseInfo:
