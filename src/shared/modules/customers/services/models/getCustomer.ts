@@ -45,10 +45,12 @@ interface IGetCustomerResponse {
   nationalId: string | null;
   registrationNumber: string | null;
   files: {
+    file: string;
     id: number;
-    filePath: string;
+    filePath?: string;
     fileName: string;
-    createDate: string;
+    fileExtenction?:string;
+    createDate?: string;
   }[];
   softwareStatus: {
     id: number;

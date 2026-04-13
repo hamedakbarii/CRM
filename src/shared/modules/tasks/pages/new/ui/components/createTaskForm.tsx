@@ -26,10 +26,6 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
-
-// import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { AddTaskSchema } from "../../../shared/schema";
 import {
