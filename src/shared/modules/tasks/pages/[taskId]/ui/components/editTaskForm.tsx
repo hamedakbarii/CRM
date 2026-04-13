@@ -44,6 +44,7 @@ import {
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
 import { FilePreview } from "@/shared/ui/filePreview";
+import { ICONS } from "@/shared/constants/icons";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -74,11 +75,10 @@ const taskTypeOptions = Object.entries(TaskTypes)
 
 const today = utils("fa").getToday();
 
-
-
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
+  const [copied, setCopied] = useState(false);
   const {
     states: { tabItems },
     handlers: { onCloseTab },
@@ -86,8 +86,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const location = useLocation();
 
-  console.log('task==>', task);
-
+  console.log("task==>", task);
 
   const {
     control,
@@ -111,27 +110,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
       files: task?.files
         ? task.files
-          .filter((f) => f.file)
-          .map((f) => ({
-            id : f.id,
-            file: f.file,
-            fileName: f.fileName,
-            fileExtension : f.fileExtension
-          }))
+            .filter((f) => f.file)
+            .map((f) => ({
+              id: f.id,
+              file: f.file,
+              fileName: f.fileName,
+              fileExtension: f.fileExtension,
+            }))
         : null,
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
@@ -255,14 +254,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      console.log("123123132" , values)
+      console.log("123123132", values);
       if (!task) return;
 
       const dueDate = values.dueDate
         ? moment(
-          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
         : null;
 
       const files =
@@ -274,7 +273,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             fileExtension: f.fileExtension,
           })) ?? [];
 
-      const { message , data } = await editTask(
+      const { message, data } = await editTask(
         {
           id: task.id,
           title: values.title,
@@ -294,7 +293,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         },
         { signal }
       );
-      console.log("message" , message , "data" , data)
+      console.log("message", message, "data", data);
       return message;
     },
     (message) => {
@@ -312,358 +311,427 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     if (!exist) resetForm();
   }, [location.pathname]);
 
-// const onerror = (errors: any) => {
-//   const values = getValues(); // دریافت داده‌های فعلی فرم
-//   console.log("❌ داده‌ها (با خطا):", values);
-//   console.log("❌ خطاها:", errors);
-// };
+  // const onerror = (errors: any) => {
+  //   const values = getValues(); // دریافت داده‌های فعلی فرم
+  //   console.log("❌ داده‌ها (با خطا):", values);
+  //   console.log("❌ خطاها:", errors);
+  // };
+
+  const handleCopyToClipboard = async () => {
+    const values = getValues();
+
+    const formatDate = (
+      date: { year: number; month: number; day: number } | undefined | null
+    ) => {
+      if (!date || !date.year || !date.month || !date.day) return "-";
+      return `${date.year}/${date.month}/${date.day}`;
+    };
+
+    const taskInfo = `
+          تسک شماره: ${task?.id}
+          عنوان: ${values.title}
+          نوع: ${TaskTypesLabel[values.taskType]}
+          وضعیت: ${TaskStatusLabel[values.taskStatus]}
+          اولویت: ${PriorityLabel[values.priority]}
+          بورد: ${values.taskBoard?.label || "-"}
+          کاربر: ${values.employee?.label || "-"}
+          مشتریان: ${values.customers?.map((c) => c.label).join(", ") || "-"}
+          برچسب‌ها: ${values.taskLabels?.map((l) => l.label).join(", ") || "-"}
+          تاریخ سررسید: ${formatDate(values.dueDate ?? undefined)}
+          تست شده: ${values.isTested ? "بله" : "خیر"}
+          نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
+              `.trim();
+
+    try {
+      await navigator.clipboard.writeText(taskInfo);
+      setCopied(true);
+      toast.success("اطلاعات تسک کپی شد");
+      setTimeout(() => setCopied(false), 2000);
+    } catch (err) {
+      console.error("Failed to copy:", err);
+      toast.error("خطا در کپی کردن");
+    }
+  };
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="h-full p-1.5 space-y-3">
-      <div className="flex flex-col md:flex-row gap-4">
-        <FormField
-          control={control}
-          name="taskType"
-          errors={errors}
-          renderField={(field) => (
-            <div className="!space-y-1 w-full md:max-w-50 flex items-center gap-1.5">
-              <span className="text-sm font-semibold">نوع:</span>
-              <Select {...field} disabled={isPending} fullWidth size="small" required>
-                {taskTypeOptions.map((o) => (
-                  <MenuItem key={o.label} value={o.value}>
-                    <div className="flex items-center gap-2">
-                      {o.picture}
-                      <p>{o.label}</p>
-                    </div>
-                  </MenuItem>
-                ))}
-              </Select>
-            </div>
-          )}
-        />
-        <div className="!space-y-1 w-full">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                label="عنوان"
-                placeholder="Task1"
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1 w-full md:max-w-xs">
-          <FormField
-            control={control}
-            name="employee"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                value={field.value ?? null}
-                fullWidth
-                disabled={isPending}
-                label="کاربر"
-                placeholder="user1.."
-                selectOption={employeeOptions}
-                required
-                onLoadMore={loadEmployeeOptions}
-              />
-            )}
-          />
-        </div>
+    <div className="flex flex-col pt-4">
+      <div
+        className="cursor-pointer hover:text-blue-600 transition-colors"
+        onClick={handleCopyToClipboard}
+        title="کپی اطلاعات تسک"
+      >
+        {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy />}
       </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
-        <div className="!space-y-1 w-full xl:max-w-2xs">
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="h-full p-1.5 space-y-3"
+      >
+        <div className="flex flex-col md:flex-row gap-4">
           <FormField
             control={control}
-            name="taskStatus"
+            name="taskType"
             errors={errors}
             renderField={(field) => (
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold">وضعیت:</span>
-                <Select {...field} disabled={isPending} fullWidth size="small" required>
-                  {taskStatusOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="inline-block size-3.5 rounded-full"
-                          style={{
-                            backgroundColor: o.color.startsWith("#")
-                              ? o.color
-                              : `#${o.color}`,
-                          }}
-                        />
-                        <p>{o.label}</p>
-                      </div>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </div>
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="priority"
-            errors={errors}
-            renderField={(field) => (
-              <div className="flex items-center gap-1.5">
-                <span className="text-sm font-semibold">اولویت:</span>
-                <Select {...field} disabled={isPending} fullWidth size="small" required>
-                  {priorityOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
-                      <div className="flex items-center gap-2">
-                        <p>{o.label}</p>
-                      </div>
-                    </MenuItem>
-                  ))}
-                </Select>
-              </div>
-            )}
-          />
-        </div>
-        <div className="!space-y-1 w-full xl:max-w-2xs">
-          <FormField
-            control={control}
-            name="taskBoard"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                value={field.value ?? null}
-                disabled={isPending}
-                required
-                fullWidth
-                label="بورد تسک"
-                placeholder="Front-End"
-                selectOption={taskBoardOptions}
-                onChange={(o) => {
-                  if (o) {
-                    loadTaskLabelOptions({
-                      PageNumber: 1,
-                      PageSize: 10,
-                      taskBoardId: o.value,
-                    });
-                  }
-                  field.onChange(o);
-                  setValue("taskLabels", []);
-                }}
-                onLoadMore={loadTaskBoardOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1 w-full xl:max-w-2xs">
-          <FormField
-            control={control}
-            name="taskLabels"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteMultipleUI
-                {...field}
-                value={field.value ?? null}
-                disabled={isPending}
-                fullWidth
-                label="برچسب"
-                placeholder="Front-End"
-                selectOption={taskLabelOptions}
-                onLoadMore={loadTaskLabelOptions}
-                required
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
-          <FormField
-            control={control}
-            name="customers"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteMultipleUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="مشتری"
-                placeholder="مشتری"
-                value={field.value ?? []}
-                selectOption={customerOptions}
-                onLoadMore={loadCustomerOptions}
-              />
-            )}
-          />
-        </div>
-      </div>
-
-      <div className="space-y-2 h-[350px]">
-        <p className="font-semibold">توضیحات:</p>
-        <div className="space-y-2 w-full h-11/12">
-          <FormField
-            control={control}
-            name="description"
-            errors={errors}
-            renderField={(field) => (
-              <RichTextEditor {...field} disabled={isPending} />
-            )}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col justify-center items-start gap-3">
-        <div className="space-y-1 flex items-center gap-2 mt-5">
-          <p className="font-semibold">پیوست:</p>
-          <FormField
-            control={control}
-            name="files"
-            errors={errors}
-            renderField={(field) => (
-              <div className="flex items-center gap-2">
-                   {field.value?.map((file) => {
-              const isServerFile = file.file?.startsWith("/");
-              
-              return (
-                <FilePreview
-                  key={file.id}
-                  file={file}
-                  isServerFile={isServerFile}
-                  onRemove={() => {
-                      if (!field.value) return;
-                      const newFiles = [...field.value].filter((f) => f.id !== file.id);
-                      if (newFiles.length === 0) return field.onChange(null);
-                      field.onChange(newFiles);
-                  }}
-                />
-              );
-            })}
-                <div>
-                  <input
-                    type="file"
-                    name="file-input"
-                    id="file-input"
-                    className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                    onChange={async (e) => {
-                      const acceptedFile = e.target.files?.[0];
-                      if (!acceptedFile) return;
-
-                      const base64 = (
-                        (await fileHelper().toBase64(acceptedFile)) as string
-                      )
-                        .replace("data:image/jpeg;base64,", "")
-                        .replace("data:image/png;base64,", "")
-                        .replace("data:application/pdf;base64,", "");
-
-                      const result: IFile = {
-                        name: acceptedFile.name,
-                        type: acceptedFile.type,
-                        base64,
-                        path: acceptedFile.name,
-                      };
-
-                      const lastItem = field.value
-                        ? field.value.at(-1)
-                        : undefined;
-                      const fileArray = field.value ? [...field.value] : [];
-                      const newFile = {
-                        id: lastItem ? lastItem.id + 1 : 1,
-                        fileName: result.name,
-                        file: result.base64,
-                        fileExtension: `.${(
-                          result.path.split(".").pop() || "png"
-                        ).toLocaleLowerCase()}`,
-                      };
-                      fileArray.push(newFile);
-                      field.onChange(fileArray);
-                    }}
-                  />
-                  <label
-                    className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                    htmlFor="file-input"
-                  >
-                    <span>انتخاب فایل</span>
-                  </label>
-                </div>
-              </div>
-            )}
-          />
-        </div>
-
-        <div className="flex w-full gap-2">
-          <div className="!space-y-1 w-full max-w-xs">
-            <FormField
-              control={control}
-              name="dueDate"
-              errors={errors}
-              renderField={(field) => (
-                <DatePickerUI
+              <div className="!space-y-1 w-full md:max-w-50 flex items-center gap-1.5">
+                <span className="text-sm font-semibold">نوع:</span>
+                <Select
                   {...field}
                   disabled={isPending}
                   fullWidth
-                  label="تاریخ سر رسید"
-                  mode="single"
-                  minimummDate={today}
+                  size="small"
+                  required
+                >
+                  {taskTypeOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        {o.picture}
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Select>
+              </div>
+            )}
+          />
+          <div className="!space-y-1 w-full">
+            <FormField
+              control={control}
+              name="title"
+              errors={errors}
+              renderField={(field) => (
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  label="عنوان"
+                  placeholder="Task1"
+                  required
                 />
               )}
             />
           </div>
-
-          <div className="!space-y-1 flex items-center">
+          <div className="!space-y-1 w-full md:max-w-xs">
             <FormField
               control={control}
-              name="isTested"
+              name="employee"
               errors={errors}
               renderField={(field) => (
-                <FormControlLabel
+                <AutocompleteUI
+                  {...field}
+                  value={field.value ?? null}
+                  fullWidth
                   disabled={isPending}
-                  label="تست شده"
-                  control={
-                    <Checkbox
-                      {...field}
-                      size="small"
-                      checked={field.value}
-                      onChange={(_, c) => field.onChange(c)}
-                    />
-                  }
-                />
-              )}
-            />
-            <FormField
-              control={control}
-              name="isReviewed"
-              errors={errors}
-              renderField={(field) => (
-                <FormControlLabel
-                  disabled={isPending}
-                  label="نیاز به بررسی"
-                  control={
-                    <Checkbox
-                      {...field}
-                      checked={field.value}
-                      size="small"
-                      onChange={(_, c) => field.onChange(c)}
-                    />
-                  }
+                  label="کاربر"
+                  placeholder="user1.."
+                  selectOption={employeeOptions}
+                  required
+                  onLoadMore={loadEmployeeOptions}
                 />
               )}
             />
           </div>
         </div>
-      </div>
 
-      <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 bg-white w-[calc(100%-80px)] flex justify-center">
-        <SubmitButtons
-          loading={isPending}
-          disabled={isPending}
-          cancelLabel="برگشت"
-          onCancel={() => navigate("/tasks")}
-        />
-      </div>
-    </form>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
+          <div className="!space-y-1 w-full xl:max-w-2xs">
+            <FormField
+              control={control}
+              name="taskStatus"
+              errors={errors}
+              renderField={(field) => (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-semibold">وضعیت:</span>
+                  <Select
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    size="small"
+                    required
+                  >
+                    {taskStatusOptions.map((o) => (
+                      <MenuItem key={o.label} value={o.value}>
+                        <div className="flex items-center gap-2">
+                          <span
+                            className="inline-block size-3.5 rounded-full"
+                            style={{
+                              backgroundColor: o.color.startsWith("#")
+                                ? o.color
+                                : `#${o.color}`,
+                            }}
+                          />
+                          <p>{o.label}</p>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </div>
+              )}
+            />
+          </div>
+          <div className="!space-y-1">
+            <FormField
+              control={control}
+              name="priority"
+              errors={errors}
+              renderField={(field) => (
+                <div className="flex items-center gap-1.5">
+                  <span className="text-sm font-semibold">اولویت:</span>
+                  <Select
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    size="small"
+                    required
+                  >
+                    {priorityOptions.map((o) => (
+                      <MenuItem key={o.label} value={o.value}>
+                        <div className="flex items-center gap-2">
+                          <p>{o.label}</p>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </div>
+              )}
+            />
+          </div>
+          <div className="!space-y-1 w-full xl:max-w-2xs">
+            <FormField
+              control={control}
+              name="taskBoard"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  value={field.value ?? null}
+                  disabled={isPending}
+                  required
+                  fullWidth
+                  label="بورد تسک"
+                  placeholder="Front-End"
+                  selectOption={taskBoardOptions}
+                  onChange={(o) => {
+                    if (o) {
+                      loadTaskLabelOptions({
+                        PageNumber: 1,
+                        PageSize: 10,
+                        taskBoardId: o.value,
+                      });
+                    }
+                    field.onChange(o);
+                    setValue("taskLabels", []);
+                  }}
+                  onLoadMore={loadTaskBoardOptions}
+                />
+              )}
+            />
+          </div>
+          <div className="!space-y-1 w-full xl:max-w-2xs">
+            <FormField
+              control={control}
+              name="taskLabels"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteMultipleUI
+                  {...field}
+                  value={field.value ?? null}
+                  disabled={isPending}
+                  fullWidth
+                  label="برچسب"
+                  placeholder="Front-End"
+                  selectOption={taskLabelOptions}
+                  onLoadMore={loadTaskLabelOptions}
+                  required
+                />
+              )}
+            />
+          </div>
+          <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
+            <FormField
+              control={control}
+              name="customers"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteMultipleUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="مشتری"
+                  placeholder="مشتری"
+                  value={field.value ?? []}
+                  selectOption={customerOptions}
+                  onLoadMore={loadCustomerOptions}
+                />
+              )}
+            />
+          </div>
+        </div>
+
+        <div className="space-y-2 h-[350px]">
+          <p className="font-semibold">توضیحات:</p>
+          <div className="space-y-2 w-full h-11/12">
+            <FormField
+              control={control}
+              name="description"
+              errors={errors}
+              renderField={(field) => (
+                <RichTextEditor {...field} disabled={isPending} />
+              )}
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col justify-center items-start gap-3">
+          <div className="space-y-1 flex items-center gap-2 mt-5">
+            <p className="font-semibold">پیوست:</p>
+            <FormField
+              control={control}
+              name="files"
+              errors={errors}
+              renderField={(field) => (
+                <div className="flex items-center gap-2">
+                  {field.value?.map((file) => {
+                    const isServerFile = file.file?.startsWith("/");
+
+                    return (
+                      <FilePreview
+                        key={file.id}
+                        file={file}
+                        isServerFile={isServerFile}
+                        onRemove={() => {
+                          if (!field.value) return;
+                          const newFiles = [...field.value].filter(
+                            (f) => f.id !== file.id
+                          );
+                          if (newFiles.length === 0)
+                            return field.onChange(null);
+                          field.onChange(newFiles);
+                        }}
+                      />
+                    );
+                  })}
+                  <div>
+                    <input
+                      type="file"
+                      name="file-input"
+                      id="file-input"
+                      className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
+                      onChange={async (e) => {
+                        const acceptedFile = e.target.files?.[0];
+                        if (!acceptedFile) return;
+
+                        const base64 = (
+                          (await fileHelper().toBase64(acceptedFile)) as string
+                        )
+                          .replace("data:image/jpeg;base64,", "")
+                          .replace("data:image/png;base64,", "")
+                          .replace("data:application/pdf;base64,", "");
+
+                        const result: IFile = {
+                          name: acceptedFile.name,
+                          type: acceptedFile.type,
+                          base64,
+                          path: acceptedFile.name,
+                        };
+
+                        const lastItem = field.value
+                          ? field.value.at(-1)
+                          : undefined;
+                        const fileArray = field.value ? [...field.value] : [];
+                        const newFile = {
+                          id: lastItem ? lastItem.id + 1 : 1,
+                          fileName: result.name,
+                          file: result.base64,
+                          fileExtension: `.${(
+                            result.path.split(".").pop() || "png"
+                          ).toLocaleLowerCase()}`,
+                        };
+                        fileArray.push(newFile);
+                        field.onChange(fileArray);
+                      }}
+                    />
+                    <label
+                      className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                      htmlFor="file-input"
+                    >
+                      <span>انتخاب فایل</span>
+                    </label>
+                  </div>
+                </div>
+              )}
+            />
+          </div>
+
+          <div className="flex w-full gap-2">
+            <div className="!space-y-1 w-full max-w-xs">
+              <FormField
+                control={control}
+                name="dueDate"
+                errors={errors}
+                renderField={(field) => (
+                  <DatePickerUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="تاریخ سر رسید"
+                    mode="single"
+                    minimummDate={today}
+                  />
+                )}
+              />
+            </div>
+
+            <div className="!space-y-1 flex items-center">
+              <FormField
+                control={control}
+                name="isTested"
+                errors={errors}
+                renderField={(field) => (
+                  <FormControlLabel
+                    disabled={isPending}
+                    label="تست شده"
+                    control={
+                      <Checkbox
+                        {...field}
+                        size="small"
+                        checked={field.value}
+                        onChange={(_, c) => field.onChange(c)}
+                      />
+                    }
+                  />
+                )}
+              />
+              <FormField
+                control={control}
+                name="isReviewed"
+                errors={errors}
+                renderField={(field) => (
+                  <FormControlLabel
+                    disabled={isPending}
+                    label="نیاز به بررسی"
+                    control={
+                      <Checkbox
+                        {...field}
+                        checked={field.value}
+                        size="small"
+                        onChange={(_, c) => field.onChange(c)}
+                      />
+                    }
+                  />
+                )}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 bg-white w-[calc(100%-80px)] flex justify-center">
+          <SubmitButtons
+            loading={isPending}
+            disabled={isPending}
+            cancelLabel="برگشت"
+            onCancel={() => navigate("/tasks")}
+          />
+        </div>
+      </form>
+    </div>
   );
 };
 

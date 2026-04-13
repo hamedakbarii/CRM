@@ -27,9 +27,6 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
-
-
-
 import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
@@ -265,9 +262,9 @@ const CreateTaskForm = () => {
 
       const dueDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -286,10 +283,10 @@ const CreateTaskForm = () => {
           description: values.description ?? undefined,
           file: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileName: f.fileName,
-              fileExtension: f.fileExtension,
-            }))
+                file: f.file,
+                fileName: f.fileName,
+                fileExtension: f.fileExtension,
+              }))
             : undefined,
         },
         { signal }
@@ -538,7 +535,7 @@ const CreateTaskForm = () => {
             renderField={(field) => (
               <ImageTextEditor
                 field={field}
-                onImagesChange={(images) => setValue('files', images)}
+                onImagesChange={(images) => setValue("files", images)}
               />
             )}
           />
@@ -621,7 +618,9 @@ const CreateTaskForm = () => {
                       isServerFile={isServerFile}
                       onRemove={() => {
                         if (!field.value) return;
-                        const newFiles = [...field.value].filter((f) => f.id !== file.id);
+                        const newFiles = [...field.value].filter(
+                          (f) => f.id !== file.id
+                        );
                         if (newFiles.length === 0) return field.onChange(null);
                         field.onChange(newFiles);
                       }}
