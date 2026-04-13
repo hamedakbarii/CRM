@@ -1,34 +1,35 @@
 import { cn } from "@/shared/lib/utils/cn";
 import { ButtonUI } from "./buttonUI";
 interface SubmitButtonsProps {
+  isShowCancelBtn?: Boolean;
   loading?: boolean;
   disabled?: boolean;
   submitButtonType?: "reset" | "button" | "submit" | undefined;
   submitLabel?: string;
   submitColor?:
-    | "primary"
-    | "secondary"
-    | "inherit"
-    | "primary"
-    | "success"
-    | "error"
-    | "info"
-    | "warning"
-    | "black";
+  | "primary"
+  | "secondary"
+  | "inherit"
+  | "primary"
+  | "success"
+  | "error"
+  | "info"
+  | "warning"
+  | "black";
   submitEndIcon?: React.ReactNode;
   submitStartIcon?: React.ReactNode;
   cancelEndIcon?: React.ReactNode;
   cancelStartIcon?: React.ReactNode;
   cancelLabel?: string;
   cancelColor?:
-    | "primary"
-    | "secondary"
-    | "inherit"
-    | "primary"
-    | "success"
-    | "error"
-    | "info"
-    | "warning";
+  | "primary"
+  | "secondary"
+  | "inherit"
+  | "primary"
+  | "success"
+  | "error"
+  | "info"
+  | "warning";
   className?: string;
   onSubmit?: () => Promise<void> | void;
   onCancel?: () => Promise<void> | void;
@@ -48,6 +49,7 @@ export const SubmitButtons = ({
   className,
   onCancel,
   onSubmit,
+  isShowCancelBtn = true,
 }: SubmitButtonsProps) => {
   return (
     <div
@@ -56,11 +58,11 @@ export const SubmitButtons = ({
         className
       )}
     >
-       <ButtonUI
+      <ButtonUI
         loading={loading}
         disabled={disabled}
         type={submitButtonType}
-         color={submitColor === 'black' ? undefined : submitColor}
+        color={submitColor === 'black' ? undefined : submitColor}
         endIcon={submitEndIcon}
         startIcon={submitStartIcon}
         className="!text-base !px-7 !py-1 !bg-gray-700 !min-w-25"
@@ -75,16 +77,18 @@ export const SubmitButtons = ({
       >
         {submitLabel}
       </ButtonUI>
-      <ButtonUI
-        disabled={disabled || loading}
-        color={cancelColor}
-        endIcon={cancelEndIcon}
-        startIcon={cancelStartIcon}
-        onClick={onCancel}
-        className="!text-base !px-7 !py-1 !min-w-25"
-      >
-        {cancelLabel}
-      </ButtonUI>
+      {isShowCancelBtn &&
+        <ButtonUI
+          disabled={disabled || loading}
+          color={cancelColor}
+          endIcon={cancelEndIcon}
+          startIcon={cancelStartIcon}
+          onClick={onCancel}
+          className="!text-base !px-7 !py-1 !min-w-25"
+        >
+          {cancelLabel}
+        </ButtonUI>
+      }
     </div>
   );
 };

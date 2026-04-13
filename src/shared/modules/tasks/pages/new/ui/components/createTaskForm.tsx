@@ -688,6 +688,7 @@ const CreateTaskForm = () => {
           loading={isPending}
           disabled={isPending}
           cancelLabel="برگشت"
+          isShowCancelBtn={false}
           onCancel={() => {
             const path = `${location.pathname}${location.search}`;
             onCloseTab(path);

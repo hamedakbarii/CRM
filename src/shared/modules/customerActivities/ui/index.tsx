@@ -48,7 +48,7 @@ const CustomerActivities = ({
 
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
   const closeSidebar = () => setIsSidebarOpen(false);
-  console.log("employee2", employee?.id);
+
   if (withFilter)
     return (
       <CustomerActivitiesProvider

@@ -113,12 +113,14 @@ const TablePaginationUI: FC<IProps> = ({
     }
 
     const start = (pn - 1) * ps + 1;
-    const end = Math.min(pn * ps, total);
+    // const end = Math.min(pn * ps, total);
 
-    return `نمایش ${start.toLocaleString("fa-IR")}-${end.toLocaleString(
-      "fa-IR"
-    )} از ${total.toLocaleString("fa-IR")} نتیجه`;
+    // return `نمایش ${start.toLocaleString("fa-IR")}-${end.toLocaleString(
+    //   "fa-IR"
+    // )} از ${total.toLocaleString("fa-IR")} نتیجه`;
+    return `نمایش ${start.toLocaleString("fa-IR")} از ${total.toLocaleString("fa-IR")} نتیجه`;
   };
+
   return (
     <TablePagination
       count={totalCount}

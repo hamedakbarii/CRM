@@ -82,7 +82,7 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 120,
+      width: 200,
       render: (v, r) => (
         <button
           type="button"
@@ -107,7 +107,7 @@ export const Table = () => {
       key: "contractSupport",
       dataIndex: "contractSupport",
       title: "نام مشتری",
-      width: 200,
+      width: 180,
       render: (v) =>
         v ? (
           <div className="flex items-center justify-center gap-1.5">
@@ -149,14 +149,21 @@ export const Table = () => {
       key: "completionHour",
       dataIndex: "completionHour",
       title: "زمان انجام",
-      width: 200,
+      width: 80,
       render: (v) => (v ? toPersianTimes(v) : "-"),
     },
+    // {
+    //   key: "completionHour",
+    //   dataIndex: "completionHour",
+    //   title: "وضعیت انجام",
+    //   width: 100,
+    //   render: (v) => (v ? toPersianTimes(v) : "-"),
+    // },
     {
       key: "employeeFullName",
       dataIndex: "employeeFullName",
       title: "نام کارمند",
-      width: 350,
+      width: 230,
     },
     {
       key: "description",

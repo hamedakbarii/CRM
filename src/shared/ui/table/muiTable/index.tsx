@@ -321,10 +321,10 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                     >
                       {cell.render
                         ? cell.render(
-                            row[cell.dataIndex ?? ""],
-                            row,
-                            searchedData?.indexOf(row)
-                          )
+                          row[cell.dataIndex ?? ""],
+                          row,
+                          searchedData?.indexOf(row)
+                        )
                         : row[cell.dataIndex ?? ""]}
                     </TableCell>
                   ))}

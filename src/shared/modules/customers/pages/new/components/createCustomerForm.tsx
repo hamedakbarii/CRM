@@ -167,8 +167,7 @@ export const CreateCustomerForm = () => {
           centerName: values.centerName,
           userName: values.userName,
           accountType: values.accountType,
-          logo:
-          {
+          logo: {
             file: logoFile,
             fileName: logoFileName,
             fileExtension: logoFileExtension,
@@ -386,10 +385,7 @@ export const CreateCustomerForm = () => {
           <SubmitButtons
             loading={isPending}
             disabled={isPending}
-            cancelLabel="لغو"
-            onCancel={() =>
-              onCloseTab(`${location.pathname}${location.search}`)
-            }
+            isShowCancelBtn={false}
           />
         </div>
       </form>

@@ -87,13 +87,11 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     handlers: { onCloseTab },
   } = useTabCtx();
 
-
   const form = useForm<any>({
     defaultValues: {
       centerName: customer?.centerName ?? "",
       userName: customer?.userName ?? "",
       displayName: customer?.displayName ?? "",
-      // logo: customer?.logo ?? null,
       logo: customer?.logo,
       accountType: customer?.accountType ?? AccountType.Real,
       centerType: customer?.centerType ?? null,
@@ -114,7 +112,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         : [],
       posDeviceIPAddress: customer?.posDeviceIPAddress ?? null,
       province:
-        customer?.iranProvinceName && customer?.iranProvinceId
+        customer?.iranProvinceName
           ? { label: customer.iranProvinceName, value: customer.iranProvinceId }
           : null,
       city:
@@ -171,16 +169,29 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
       if (!customer) return;
-      console.log("Form values:", values);
 
-      let logoFile: string | undefined;
-      let logoFileExtension: string | undefined;
-      const logo = values.logo;
-      if (logo && typeof logo !== "string") {
-        logoFile = logo.base64;
-        logoFileExtension = `.${(
-          logo.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
+      let logoFile = "";
+      let logoFileName = "";
+      let logoFileExtension = "";
+
+      if (values.logo) {
+        if (typeof values.logo === 'object') {
+          logoFile = (values.logo as any).file || (values.logo as any).base64 || "";
+          logoFileName = (values.logo as any).fileName || (values.logo as any).name || "logo";
+          logoFileExtension = (values.logo as any).fileExtension ||
+            (values.logo as any).name?.split('.').pop() || "png";
+        }
+        else if (typeof values.logo === 'string') {
+          const parts = values.logo.split('/');
+          const fileNameWithExt = parts[parts.length - 1];
+          const nameParts = fileNameWithExt.split('.');
+
+          logoFile = values.logo;
+          logoFileName = nameParts[0] || "logo";
+          logoFileExtension = nameParts.length > 1
+            ? `.${nameParts.pop()?.toLowerCase()}`
+            : ".png";
+        }
       }
 
       const date = values.purchaseDate;
@@ -198,14 +209,11 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           centerName: values.centerName,
           userName: values.userName,
           accountType: values.accountType,
-          logo:
-            logo && logoFile && logoFileExtension
-              ? {
-                picture: logoFile,
-                pictureExtension: logoFileExtension,
-                type: FolderFileTypes.User,
-              }
-              : undefined,
+          logo: {
+            file: logoFile,
+            fileName: logoFileName,
+            fileExtension: logoFileExtension,
+          },
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
             ? values.centerDetailsType.map((o) => ({
@@ -254,14 +262,14 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           password: values.password ?? undefined,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
           payments: values.payments?.length > 0
-          ? values.payments.map((p) => ({
+            ? values.payments.map((p) => ({
               psbName: p.psbName ?? undefined,
               description: p.description ?? undefined,
               posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
               terminalNumber: p.terminalNumber ?? undefined,
               paymentMethod: p.paymentMethod,
             }))
-          : undefined,
+            : undefined,
           parsizLicenseId: values.parsizLicenseId
             ? Number(values.parsizLicenseId)
             : 0,
@@ -341,8 +349,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3">
-        {/* <img src={getImageSrc(customer?.picture)} alt="alt" /> */}
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pt-4">
         <TabUI
           tabs={tabs}
           value={tab}

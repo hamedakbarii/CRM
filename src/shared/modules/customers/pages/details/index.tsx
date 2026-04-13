@@ -65,21 +65,6 @@ const CustomerDetailsPage = () => {
 
   return (
     <Container className="overflow-y-auto">
-      <Breadcrumb
-        prevRoutes={[
-          {
-            title: AdminRoutesLabel[AdminRoutes.Home],
-            path: AdminRoutes.Home,
-          },
-          {
-            title: AdminRoutesLabel[AdminRoutes.Customers],
-            path: AdminRoutes.Customers,
-          },
-        ]}
-        isLoading={isLoading}
-        currentRoute={`${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${customer?.centerName
-          }`}
-      />
       <Stack className="h-[calc(100vh-150px)]">
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">

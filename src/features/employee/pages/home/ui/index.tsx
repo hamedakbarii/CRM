@@ -6,13 +6,15 @@ import { NewestTasks } from "./components/newestTasks";
 import { NewestCustomers } from "./components/newestCustomers";
 const Calendar = lazy(() => import("./components/calendar"));
 
+// [calc(100vh-130px)]
+
 const EmployeeHomePage = () => {
   return (
     <Stack
       component="main"
-      className="w-full flex flex-col xl:!flex-row gap-4 h-[calc(100vh-95px)] overflow-y-auto p-3"
+      className="w-full flex flex-col xl:!flex-row gap-4 h-[96%] overflow-y-auto p-3"
     >
-      <Stack className="space-y-5 xl:w-1/2">
+      <Stack className="space-y-1 xl:w-1/2">
         <Stack className="min-h-[250px] border border-gray-300 rounded-sm flex justify-center items-center">
           Chart Section
         </Stack>

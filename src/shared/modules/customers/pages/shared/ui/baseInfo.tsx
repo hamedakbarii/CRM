@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Checkbox, FormControlLabel } from "@mui/material";
 
@@ -85,6 +85,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     control,
     formState: { errors },
     setValue,
+    watch
   } = useFormContext<IForm>();
 
   const [provinceOptions, setProvinceOptions] = useState<
@@ -126,16 +127,40 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     return data;
   };
 
+  // const loadCityOptions = (
+  //   province: IAutoCompleteUIOptions<string, number> | null
+  // ) => {
+  //   if (!province || !provinces) {
+  //     setValue("city", null);
+  //     return setCityOptions([]);
+  //   }
+
+  //   const targetProvince = provinces.list.find((p) => p.id === province.value);
+  //   if (!targetProvince) return [];
+
+  //   const options = targetProvince.cities.map((c) => ({
+  //     label: c.name,
+  //     value: c.id,
+  //   }));
+
+  //   setCityOptions(options);
+  // };
+
   const loadCityOptions = (
-    province: IAutoCompleteUIOptions<string, number> | null
+    province: IAutoCompleteUIOptions<string, number> | null,
+    autoSelectFirst: boolean = true
   ) => {
     if (!province || !provinces) {
       setValue("city", null);
-      return setCityOptions([]);
+      setCityOptions([]);
+      return;
     }
 
     const targetProvince = provinces.list.find((p) => p.id === province.value);
-    if (!targetProvince) return [];
+    if (!targetProvince) {
+      setCityOptions([]);
+      return;
+    }
 
     const options = targetProvince.cities.map((c) => ({
       label: c.name,
@@ -143,6 +168,18 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     }));
 
     setCityOptions(options);
+
+
+    if (autoSelectFirst && options.length > 0) {
+      const currentCity = watch("city");
+      const isCurrentCityInOptions = options.some(
+        (opt) => opt.value === currentCity?.value
+      );
+
+      if (!isCurrentCityInOptions) {
+        setValue("city", options[0]);
+      }
+    }
   };
 
   return (
@@ -156,15 +193,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             <div className="border border-gray-200 rounded-sm space-y-3 py-2 flex items-center justify-center">
               <div className="flex flex-col gap-3">
                 <p className="text-gray-700 text-center">لوگو مرکز</p>
-                {/* <FileUploadUI
-                  {...field}
-                  disabled={disabled}
-                  // value={field.value ?? null}
-                  value={logoValue(field)}
-                  className="size-36 min-h-fit rounded-full"
-                  imageClassName="size-[118px]"
-                  inputLabel={<ICONS.Image />}
-                /> */}
                 <LogoUpload
                   value={field.value as string | null}
                   onChange={field.onChange}
@@ -176,6 +204,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -191,6 +220,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -206,6 +236,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -226,6 +257,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -245,6 +277,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -262,6 +295,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -278,6 +312,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -291,13 +326,15 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               selectOption={provinceOptions}
               onChange={(o) => {
                 field.onChange(o);
-                loadCityOptions(o);
+                // loadCityOptions(o);
+                loadCityOptions(o, true); // true = auto select first city
               }}
               onLoadMore={loadProvinceOptions}
             />
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -313,6 +350,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -332,6 +370,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -347,6 +386,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -357,6 +397,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -373,6 +414,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -389,6 +431,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -464,6 +507,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           )}
         />
       </div>
+
       <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
         <p className="font-semibold">پیوست:</p>
         <FormField

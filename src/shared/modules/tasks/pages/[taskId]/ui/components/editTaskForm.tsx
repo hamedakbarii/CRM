@@ -731,8 +731,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           <SubmitButtons
             loading={isPending}
             disabled={isPending}
-            cancelLabel="برگشت"
-            onCancel={() => navigate("/tasks")}
+            isShowCancelBtn={false}
           />
         </div>
       </form>
