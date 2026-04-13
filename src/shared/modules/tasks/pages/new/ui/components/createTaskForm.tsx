@@ -266,9 +266,9 @@ const CreateTaskForm = () => {
 
       const dueDate = date
         ? moment(
-            `${date.year}/${date.month}/${date.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${date.year}/${date.month}/${date.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -287,10 +287,10 @@ const CreateTaskForm = () => {
           description: values.description ?? undefined,
           file: values.files
             ? values.files.map((f) => ({
-                file: f.file,
-                fileName: f.fileName,
-                fileExtension: f.fileExtension,
-              }))
+              file: f.file,
+              fileName: f.fileName,
+              fileExtension: f.fileExtension,
+            }))
             : undefined,
         },
         { signal }
@@ -531,7 +531,7 @@ const CreateTaskForm = () => {
 
       <div className="space-y-2">
         <p className="font-semibold">توضیحات:</p>
-        <div className="space-y-2 w-full h-[350px]">
+        <div className="space-y-2 w-full">
           <FormField
             control={control}
             name="description"
@@ -546,65 +546,8 @@ const CreateTaskForm = () => {
         </div>
       </div>
 
-      <div className="flex flex-col md:flex-row md:items-center gap-3">
-        <div className="!space-y-1 w-full max-w-xs">
-          <FormField
-            control={control}
-            name="dueDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="تاریخ سر رسید"
-                mode="single"
-                minimummDate={today}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1 flex items-center">
-          <FormField
-            control={control}
-            name="isTested"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="تست شده"
-                control={
-                  <Checkbox
-                    {...field}
-                    size="small"
-                    checked={field.value}
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-          <FormField
-            control={control}
-            name="isReviewed"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="نیاز به بررسی"
-                control={
-                  <Checkbox
-                    {...field}
-                    checked={field.value}
-                    size="small"
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-        </div>
-        <div className="space-y-1 flex items-center gap-2">
+      <div className="flex flex-col gap-3">
+        <div className="flex items-center gap-2">
           <p className="font-semibold">پیوست:</p>
           <FormField
             control={control}
@@ -683,9 +626,68 @@ const CreateTaskForm = () => {
             )}
           />
         </div>
+        <div className="flex items-center gap-2">
+          <div className="!space-y-1 w-full max-w-xs">
+            <FormField
+              control={control}
+              name="dueDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="تاریخ سر رسید"
+                  mode="single"
+                  minimummDate={today}
+                />
+              )}
+            />
+          </div>
+          <div className="!space-y-1 flex items-center">
+            <FormField
+              control={control}
+              name="isTested"
+              errors={errors}
+              renderField={(field) => (
+                <FormControlLabel
+                  disabled={isPending}
+                  label="تست شده"
+                  control={
+                    <Checkbox
+                      {...field}
+                      size="small"
+                      checked={field.value}
+                      onChange={(_, c) => field.onChange(c)}
+                    />
+                  }
+                />
+              )}
+            />
+            <FormField
+              control={control}
+              name="isReviewed"
+              errors={errors}
+              renderField={(field) => (
+                <FormControlLabel
+                  disabled={isPending}
+                  label="نیاز به بررسی"
+                  control={
+                    <Checkbox
+                      {...field}
+                      checked={field.value}
+                      size="small"
+                      onChange={(_, c) => field.onChange(c)}
+                    />
+                  }
+                />
+              )}
+            />
+          </div>
+        </div>
       </div>
 
-      <div className="sticky bottom-0 flex items-center justify-center gap-2">
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2 flex items-center justify-center gap-2">
         <SubmitButtons
           loading={isPending}
           disabled={isPending}

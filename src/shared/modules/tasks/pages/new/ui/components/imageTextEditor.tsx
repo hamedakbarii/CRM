@@ -18,6 +18,12 @@ interface ImageTextEditorProps {
     onImagesChange?: (images: ImageItem[]) => void;
 }
 
+const stripHtml = (html: string): string => {
+    const tmp = document.createElement('div');
+    tmp.innerHTML = html;
+    return tmp.textContent || tmp.innerText || '';
+};
+
 const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
     const [content, setContent] = useState(field?.value || '');
     const [images, setImages] = useState<ImageItem[]>([]);
@@ -28,7 +34,11 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
         return new Promise((resolve, reject) => {
             const reader = new FileReader();
             reader.readAsDataURL(file);
-            reader.onload = () => resolve(reader.result as string);
+            reader.onload = () => {
+                const result = reader.result as string;
+                const base64 = result.split(',')[1] || result;
+                resolve(base64);
+            };
             reader.onerror = (error) => reject(error);
         });
     };
@@ -108,11 +118,18 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
         field?.onChange(newContent);
     };
 
-    const removeImage = (id: number) => {
-        const updatedImages = images.filter(img => img.id !== id);
-        setImages(updatedImages);
-        onImagesChange?.(updatedImages);
+    // const removeImage = (id: number) => {
+    //     const updatedImages = images.filter(img => img.id !== id);
+    //     setImages(updatedImages);
+    //     onImagesChange?.(updatedImages);
+    // };
+
+    const hasHtmlContent = (text: string): boolean => {
+        return /<[^>]+>/g.test(text);
     };
+
+    const textareaValue = hasHtmlContent(content) ? stripHtml(content) : content;
+
 
     return (
         <div style={styles.container}>
@@ -127,14 +144,14 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
             >
                 <textarea
                     ref={textareaRef}
-                    value={content}
+                    value={textareaValue}
                     onChange={handleContentChange}
                     onPaste={handlePaste}
                     placeholder="متن خود را اینجا بنویسید... (می‌توانید تصویر پیست کنید یا درگ کنید)"
                     style={styles.textarea}
                     name={field?.name}
                 />
-                {images.length > 0 && (
+                {/* {images.length > 0 && (
                     <div style={styles.imagesContainer}>
                         <div style={styles.imagesGrid}>
                             {images.map((img) => (
@@ -155,7 +172,7 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
                             ))}
                         </div>
                     </div>
-                )}
+                )} */}
             </div>
         </div>
     );
@@ -166,13 +183,13 @@ export default ImageTextEditor;
 const styles = {
     container: {
         maxWidth: '100%',
-        margin: '0px auto',
+        margin: '0 auto',
         fontFamily: 'Vazir, Tahoma, sans-serif',
         direction: 'rtl' as const,
     },
     editorWrapper: {
         borderRadius: '8px',
-        padding: '5px',
+        padding: '',
         backgroundColor: '#fafafa',
         transition: 'all 0.3s ease',
     },

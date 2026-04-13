@@ -45,6 +45,7 @@ import {
 } from "@/shared/constants/enums/taskType";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { ICONS } from "@/shared/constants/icons";
+import ImageTextEditor from "../../../new/ui/components/imageTextEditor";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -110,27 +111,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
       files: task?.files
         ? task.files
-            .filter((f) => f.file)
-            .map((f) => ({
-              id: f.id,
-              file: f.file,
-              fileName: f.fileName,
-              fileExtension: f.fileExtension,
-            }))
+          .filter((f) => f.file)
+          .map((f) => ({
+            id: f.id,
+            file: f.file,
+            fileName: f.fileName,
+            fileExtension: f.fileExtension,
+          }))
         : null,
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
@@ -259,9 +260,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const dueDate = values.dueDate
         ? moment(
-            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : null;
 
       const files =
@@ -565,15 +566,19 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         </div>
 
-        <div className="space-y-2 h-[350px]">
+        <div className="space-y-2">
           <p className="font-semibold">توضیحات:</p>
-          <div className="space-y-2 w-full h-11/12">
+          <div className="space-y-2 w-full">
             <FormField
               control={control}
               name="description"
               errors={errors}
               renderField={(field) => (
-                <RichTextEditor {...field} disabled={isPending} />
+                // <RichTextEditor {...field} disabled={isPending} />
+                <ImageTextEditor
+                  field={field}
+                  onImagesChange={(images) => setValue("files", images)}
+                />
               )}
             />
           </div>
