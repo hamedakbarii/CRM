@@ -60,7 +60,7 @@ const CustomerActivities = ({
         <Grid
           container
           spacing={2}
-          className="min-h-[calc(100vh-180px)] relative"
+          className="min-h-[calc(100vh-130px)] relative"
         >
           <SidebarFilterContainer
             isOpen={isSidebarOpen}

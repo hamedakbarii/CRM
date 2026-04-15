@@ -184,6 +184,7 @@ export const Table = () => {
       key: "customerActivityId",
       dataIndex: "customerActivityId",
       title: "عملیات",
+      width: 120,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">
