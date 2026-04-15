@@ -28,6 +28,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const storedParams = localStorageUtils.getItem(
     localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
+
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
   const [task, setTask] = useState<IGetTaskResponse | null>(null);
   const [selectedTask, setSelectedTask] = useState<

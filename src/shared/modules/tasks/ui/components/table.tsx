@@ -7,7 +7,6 @@ import {
   getCustomersSelectList,
   getEmployeeSelectList,
   getTaskLabelSelectList,
-  getUsersSelectList,
 } from "@/shared/services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 
@@ -74,10 +73,10 @@ export const Table = () => {
       pageSize,
       taskStatus,
       priorities,
-      users,
       employees,
       customers,
-      taskLabels
+      taskLabels,
+      users
     },
     actions: {
       setPageNumber,
@@ -85,30 +84,34 @@ export const Table = () => {
       setSelectedTask,
       setTaskStatus,
       setPriorities,
-      setUsers,
       setEmployees,
       setCustomers,
-      setTaskLabels
+      setTaskLabels,
+      setUsers
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
 
-  const [userOptions, setUserOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
-  const [taskLabelOptions, setTaskLabelOptions] = useState<any>([]);
+  const [userOptions, setUserOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    const { data } = await getUsersSelectList(
+    const { data } = await getEmployeeSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -119,8 +122,8 @@ export const Table = () => {
     if (!data) return;
 
     const newOptions = data.list.map((u) => ({
-      label: u.name,
-      value: u.id,
+      label: u.employeeName,
+      value: u.employeeId,
     }));
 
     setUserOptions((prev) =>
@@ -357,16 +360,16 @@ export const Table = () => {
       title: "ایجاد کننده",
       disabled: isLoading,
       width: 170,
-      queryDisplayText: employees.length,
+      queryDisplayText: users.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
           fullWidth
           label="کاربر ایجاد کننده"
-          selectOption={employeeOptions}
-          value={employees}
-          onChange={setEmployees}
-          onLoadMore={loadEmployeeOptions}
+          selectOption={userOptions}
+          value={users}
+          onChange={setUsers}
+          onLoadMore={loadUserOptions}
         />
       ),
       onSearch: handleSearch,
