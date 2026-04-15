@@ -180,11 +180,10 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   return (
     <div className="relative group flex items-center gap-2 px-2 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors min-w-[200px] max-w-[250px]">
-      {/* پیش‌نمایش فایل - کلیک برای باز کردن modal */}
+      {/* Preview Modal */}
       <div
         className={`w-12 h-6 shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? 'cursor-pointer hover:opacity-80' : ''}`}
         onClick={() => {
-          console.log("🖱️ Clicked, canPreview:", canPreview);
           if (canPreview) setShowPreview(true);
         }}
       >

@@ -110,7 +110,7 @@ export const NewestCustomers = () => {
         className="w-full md:w-1/2"
         actions={<NewestCustomersActions />}
       >
-        <div className="h-11/12">
+        <div className="h-full">
           <MuiTable
             loading={isLoading}
             rowKey="customerId"

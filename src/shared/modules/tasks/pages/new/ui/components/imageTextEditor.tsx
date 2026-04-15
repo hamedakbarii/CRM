@@ -1,4 +1,4 @@
-import { useState, useRef, DragEvent, ClipboardEvent, ChangeEvent } from 'react';
+import { useState, useRef, DragEvent, ClipboardEvent, ChangeEvent, useEffect } from 'react';
 
 interface ImageItem {
     id: number;
@@ -29,6 +29,10 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
     const [images, setImages] = useState<ImageItem[]>([]);
     const [isDragging, setIsDragging] = useState(false);
     const textareaRef = useRef<HTMLTextAreaElement>(null);
+
+    useEffect(() => {
+        setContent(field?.value || '');
+    }, [field?.value]);
 
     const fileToBase64 = (file: File): Promise<string> => {
         return new Promise((resolve, reject) => {
@@ -118,18 +122,11 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
         field?.onChange(newContent);
     };
 
-    // const removeImage = (id: number) => {
-    //     const updatedImages = images.filter(img => img.id !== id);
-    //     setImages(updatedImages);
-    //     onImagesChange?.(updatedImages);
-    // };
-
     const hasHtmlContent = (text: string): boolean => {
         return /<[^>]+>/g.test(text);
     };
 
     const textareaValue = hasHtmlContent(content) ? stripHtml(content) : content;
-
 
     return (
         <div style={styles.container}>
@@ -151,28 +148,6 @@ const ImageTextEditor = ({ field, onImagesChange }: ImageTextEditorProps) => {
                     style={styles.textarea}
                     name={field?.name}
                 />
-                {/* {images.length > 0 && (
-                    <div style={styles.imagesContainer}>
-                        <div style={styles.imagesGrid}>
-                            {images.map((img) => (
-                                <div key={img.id} style={styles.imageWrapper}>
-                                    <img
-                                        src={img.src}
-                                        alt={img.name}
-                                        style={styles.image}
-                                    />
-                                    <button
-                                        onClick={() => removeImage(img.id)}
-                                        style={styles.deleteBtn}
-                                        type="button"
-                                    >
-                                        ×
-                                    </button>
-                                </div>
-                            ))}
-                        </div>
-                    </div>
-                )} */}
             </div>
         </div>
     );

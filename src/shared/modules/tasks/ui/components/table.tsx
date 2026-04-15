@@ -357,16 +357,16 @@ export const Table = () => {
       title: "ایجاد کننده",
       disabled: isLoading,
       width: 170,
-      queryDisplayText: users.length,
+      queryDisplayText: employees.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
           fullWidth
           label="کاربر ایجاد کننده"
-          selectOption={userOptions}
-          value={users}
-          onChange={setUsers}
-          onLoadMore={loadUserOptions}
+          selectOption={employeeOptions}
+          value={employees}
+          onChange={setEmployees}
+          onLoadMore={loadEmployeeOptions}
         />
       ),
       onSearch: handleSearch,

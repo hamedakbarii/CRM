@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+// import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
@@ -19,37 +19,39 @@ interface IShortcutItems {
 
 export const Shortcuts = () => {
   const {
-    states: { tabItems },
+    states: {
+      //  tabItems
+    },
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const calculateAddTaskTab = () => {
-    const newTabsLength =
-      tabItems.filter((t) => t.path.startsWith(`${EmployeeRoutes.NewTask}?n=`))
-        .length + 1;
+  // const calculateAddTaskTab = () => {
+  //   const newTabsLength =
+  //     tabItems.filter((t) => t.path.startsWith(`${EmployeeRoutes.NewTask}?n=`))
+  //       .length + 1;
 
-    const path = `${EmployeeRoutes.NewTask}?n=${newTabsLength}`;
-    const exist = tabItems.find((t) => t.path === path);
-    if (!exist) {
-      return {
-        title: `${EmployeeRoutesLabel[EmployeeRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-          }`,
-        path,
-      };
-    }
+  //   const path = `${EmployeeRoutes.NewTask}?n=${newTabsLength}`;
+  //   const exist = tabItems.find((t) => t.path === path);
+  //   if (!exist) {
+  //     return {
+  //       title: `${EmployeeRoutesLabel[EmployeeRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+  //         }`,
+  //       path,
+  //     };
+  //   }
 
-    return exist;
-  };
+  //   return exist;
+  // };
 
   const shortCutItems: IShortcutItems[] = [
     {
       label: EmployeeRoutesLabel[EmployeeRoutes.Tasks],
       path: EmployeeRoutes.Tasks,
     },
-    {
-      label: EmployeeRoutesLabel[EmployeeRoutes.NewTask],
-      ...calculateAddTaskTab(),
-    },
+    // {
+    //   label: EmployeeRoutesLabel[EmployeeRoutes.NewTask],
+    //   ...calculateAddTaskTab(),
+    // },
     {
       label: EmployeeRoutesLabel[EmployeeRoutes.Customers],
       path: EmployeeRoutes.Customers,
@@ -58,10 +60,10 @@ export const Shortcuts = () => {
       label: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path: EmployeeRoutes.CustomerActivities,
     },
-    {
-      label: EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes],
-      path: EmployeeRoutes.CustomerNotes,
-    },
+    // {
+    //   label: EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes],
+    //   path: EmployeeRoutes.CustomerNotes,
+    // },
     {
       label: EmployeeRoutesLabel[EmployeeRoutes.Tickets],
       path: EmployeeRoutes.Tickets,

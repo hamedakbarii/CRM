@@ -131,7 +131,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             fileName: f.fileName,
             fileExtension: f.fileExtension,
           }))
-        : null,
+        : [],
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
     },
@@ -287,7 +287,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
-          file: files.length > 0 ? files : undefined,
+          file: files,
         },
         { signal }
       );
@@ -349,12 +349,12 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   return (
     <div className="flex flex-col pt-4">
       <div
-        className="cursor-pointer hover:text-blue-600 transition-colors flex gap-1 items-center mb-2"
+        className="cursor-pointer hover:text-blue-600 transition-colors flex gap-2 items-center mb-2"
         onClick={handleCopyToClipboard}
         title="کپی اطلاعات تسک"
       >
-        <p>تسک شماره : {toPersianDigit( String(task?.id))}</p>
-        {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy />}
+        <p className="text-sm">تسک شماره : {toPersianDigit(String(task?.id))}</p>
+        {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy size={15} />}
       </div>
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -568,10 +568,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               name="description"
               errors={errors}
               renderField={(field) => (
-                // <RichTextEditor {...field} disabled={isPending} />
                 <ImageTextEditor
                   field={field}
-                  onImagesChange={(images) => setValue("files", images)}
+                  onImagesChange={(images) => {
+                    const currentFiles = getValues("files") || [];
+                    const merged = [...currentFiles, ...images];
+                    setValue("files", merged);
+                  }}
                 />
               )}
             />
@@ -585,78 +588,77 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               control={control}
               name="files"
               errors={errors}
-              renderField={(field) => (
-                <div className="flex items-center gap-2">
-                  <div>
-                    <input
-                      type="file"
-                      name="file-input"
-                      id="file-input"
-                      className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                      onChange={async (e) => {
-                        const acceptedFile = e.target.files?.[0];
-                        if (!acceptedFile) return;
+              renderField={(field) => {
+                const files = field.value ?? [];
 
-                        const base64 = (
-                          (await fileHelper().toBase64(acceptedFile)) as string
-                        )
-                          .replace("data:image/jpeg;base64,", "")
-                          .replace("data:image/png;base64,", "")
-                          .replace("data:application/pdf;base64,", "");
+                return (
+                  <div className="flex items-center gap-2">
+                    <div>
+                      <input
+                        type="file"
+                        name="file-input"
+                        id="file-input"
+                        className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
+                        onChange={async (e) => {
+                          const acceptedFile = e.target.files?.[0];
+                          if (!acceptedFile) return;
 
-                        const result: IFile = {
-                          name: acceptedFile.name,
-                          type: acceptedFile.type,
-                          base64,
-                          path: acceptedFile.name,
-                        };
+                          const base64 = (
+                            (await fileHelper().toBase64(acceptedFile)) as string
+                          )
+                            .replace("data:image/jpeg;base64,", "")
+                            .replace("data:image/png;base64,", "")
+                            .replace("data:application/pdf;base64,", "");
 
-                        const lastItem = field.value
-                          ? field.value.at(-1)
-                          : undefined;
-                        const fileArray = field.value ? [...field.value] : [];
-                        const newFile = {
-                          id: lastItem ? lastItem.id + 1 : 1,
-                          fileName: result.name,
-                          file: result.base64,
-                          fileExtension: `.${(
-                            result.path.split(".").pop() || "png"
-                          ).toLocaleLowerCase()}`,
-                        };
-                        fileArray.push(newFile);
-                        field.onChange(fileArray);
-                      }}
-                    />
-                    <label
-                      className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                      htmlFor="file-input"
-                    >
-                      <span>انتخاب فایل</span>
-                    </label>
-                  </div>
-                  {field.value?.map((file) => {
-                    const isServerFile = file.file?.startsWith("/");
+                          const result: IFile = {
+                            name: acceptedFile.name,
+                            type: acceptedFile.type,
+                            base64,
+                            path: acceptedFile.name,
+                          };
 
-                    return (
-                      <FilePreview
-                        key={file.id}
-                        file={file}
-                        isServerFile={isServerFile}
-                        onRemove={() => {
-                          if (!field.value) return;
-                          const newFiles = [...field.value].filter(
-                            (f) => f.id !== file.id
-                          );
-                          if (newFiles.length === 0)
-                            return field.onChange(null);
-                          field.onChange(newFiles);
+                          const lastId = files.at(-1)?.id ?? 0;
+
+                          const newFile = {
+                            id: lastId + 1,
+                            fileName: result.name,
+                            file: result.base64,
+                            fileExtension: `.${(
+                              result.path.split(".").pop() || "png"
+                            ).toLowerCase()}`,
+                          };
+
+                          field.onChange([...files, newFile]);
+                          e.target.value = "";
                         }}
                       />
-                    );
-                  })}
 
-                </div>
-              )}
+                      <label
+                        className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                        htmlFor="file-input"
+                      >
+                        <span>انتخاب فایل</span>
+                      </label>
+                    </div>
+
+                    {(files).map((file) => {
+                      const isServerFile = file.file?.startsWith("/");
+
+                      return (
+                        <FilePreview
+                          key={file.id}
+                          file={file}
+                          isServerFile={isServerFile}
+                          onRemove={() => {
+                            const newFiles = files.filter((f) => f.id !== file.id);
+                            field.onChange(newFiles);
+                          }}
+                        />
+                      );
+                    })}
+                  </div>
+                );
+              }}
             />
           </div>
 
@@ -720,6 +722,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               />
             </div>
           </div>
+
+          {/* <div className="text-red-500">buttons</div> */}
         </div>
 
         <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 bg-white w-[calc(100%-80px)] flex justify-center">

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
@@ -72,6 +72,8 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const CreateTaskForm = () => {
+
+  const draftKey = "create-task-draft";
   const storedFields = localStorageUtils.getItem(
     localStoragesName.taskFieldsKey
   ) as ITaskFields | undefined;
@@ -84,6 +86,7 @@ const CreateTaskForm = () => {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+
   const {
     control,
     formState: { errors },
@@ -92,6 +95,7 @@ const CreateTaskForm = () => {
     clearErrors,
     getValues,
     setValue,
+    watch
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -113,6 +117,32 @@ const CreateTaskForm = () => {
     resolver: zodResolver(AddTaskSchema),
   });
 
+  useEffect(() => {
+    const subscription = watch((values) => {
+      if (isSubmittedRef.current) return; // 🚨 جلوگیری از overwrite
+
+      const draft = {
+        title: values.title,
+        description: values.description,
+      };
+
+      localStorageUtils.setItem(draftKey, draft);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [watch]);
+
+  useEffect(() => {
+    const draft = localStorageUtils.getItem(draftKey) as Partial<IForm> | null;
+
+    if (draft) {
+      reset((prev) => ({
+        ...prev,
+        ...draft,
+      }));
+    }
+  }, []);
+
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -125,6 +155,8 @@ const CreateTaskForm = () => {
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+
+  const isSubmittedRef = useRef(false);
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
@@ -293,27 +325,32 @@ const CreateTaskForm = () => {
       );
 
       if (message) {
+        isSubmittedRef.current = true;
         localStorageUtils.setItem(localStoragesName.taskFieldsKey, {
           taskBoard: values.taskBoard,
           employee: values.employee,
           taskType: values.taskType,
           taskLabels: values.taskLabels,
         });
+        localStorageUtils.removeItem(draftKey);
+        localStorage.removeItem(draftKey)
+        localStorage.removeItem('create-task-draft')
       }
       return message;
     },
     (message) => {
       if (message) toast.success(message);
-
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
       resetForm();
+
     }
   );
 
   useEffect(() => {
     const exist = Boolean(tabItems.find((t) => t.path === AdminRoutes.NewTask));
     if (!exist) resetForm();
+    isSubmittedRef.current = false;
   }, [location.pathname]);
 
   useEffect(() => {
@@ -559,6 +596,8 @@ const CreateTaskForm = () => {
                     className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
                     onChange={async (e) => {
                       const acceptedFile = e.target.files?.[0];
+                      e.target.value = "";
+                      console.log("file selected", acceptedFile);
                       if (!acceptedFile) return;
 
                       const base64 = (
