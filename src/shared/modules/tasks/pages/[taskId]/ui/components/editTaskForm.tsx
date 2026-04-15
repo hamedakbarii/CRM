@@ -44,6 +44,7 @@ import {
 import { FilePreview } from "@/shared/ui/filePreview";
 import { ICONS } from "@/shared/constants/icons";
 import ImageTextEditor from "../../../new/ui/components/imageTextEditor";
+import { toPersianDigit } from "@/shared/lib/helper/stringHelper";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -348,10 +349,11 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   return (
     <div className="flex flex-col pt-4">
       <div
-        className="cursor-pointer hover:text-blue-600 transition-colors"
+        className="cursor-pointer hover:text-blue-600 transition-colors flex gap-1 items-center mb-2"
         onClick={handleCopyToClipboard}
         title="کپی اطلاعات تسک"
       >
+        <p>تسک شماره : {toPersianDigit( String(task?.id))}</p>
         {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy />}
       </div>
       <form
