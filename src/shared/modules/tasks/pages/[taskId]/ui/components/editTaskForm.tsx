@@ -7,7 +7,7 @@ import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { editTask } from "../../../../services";
+import { attachFile, deleteAttachedFile, editTask } from "../../../../services";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
@@ -78,6 +78,30 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
+
+  const uploadTaskFiles = async (taskId: number, files: any[]) => {
+    const uploadedIds: number[] = [];
+
+    for (const file of files) {
+      try {
+        const res = await attachFile({
+          taskId,
+          file: file.file,
+          fileName: file.fileName,
+          fileExtension: file.fileExtension,
+        });
+
+        console.log("uploaded:", res.data);
+        uploadedIds.push(res.data);
+      } catch (err) {
+        console.error("upload failed:", file.fileName, err);
+        toast.error(`خطا: ${file.fileName}`);
+      }
+    }
+
+    return uploadedIds;
+  };
+
   const [copied, setCopied] = useState(false);
   const {
     states: { tabItems },
@@ -252,8 +276,28 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      console.log("123123132", values);
       if (!task) return;
+
+      console.log('submit clicked');
+      console.log('Files count:', values.files?.length);
+      values.files?.forEach((f, i) => {
+        console.log(`File ${i}:`, {
+          id: f.id,
+          fileLength: f.file?.length,
+          fileName: f.fileName,
+          isServerFile: f.file?.startsWith('/')
+        });
+      });
+
+      console.log('File sizes:', values.files?.map(f => f.file?.length / 1000000 + 'MB'));
+
+      const clientFiles = values.files
+        ?.filter((f) => f.file && !f.file.startsWith("/")) ?? [];
+
+      let newFileIds: number[] = [];
+      if (clientFiles.length > 0) {
+        newFileIds = await uploadTaskFiles(task.id, clientFiles);
+      }
 
       const dueDate = values.dueDate
         ? moment(
@@ -261,15 +305,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           "jYYYY/jMM/jDD"
         ).toISOString()
         : null;
-
-      const files =
-        values.files
-          ?.filter((f) => f.file && !f.file.startsWith("/"))
-          .map((f) => ({
-            file: f.file,
-            fileName: f.fileName,
-            fileExtension: f.fileExtension,
-          })) ?? [];
 
       const { message, data } = await editTask(
         {
@@ -281,13 +316,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           type: values.taskType,
           dueDate: dueDate ?? undefined,
           employeeId: values.employee.value,
-          taskLabelId: values.taskLabels.map((l) => l.value),
+          taskLabelId: values.taskLabels?.map((l) => l.value) ?? [],
           customerIds:
             values.customers && values.customers.length > 0
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
-          file: files,
+          ...(newFileIds.length > 0 && { fileIds: newFileIds }),
         },
         { signal }
       );
@@ -312,39 +347,88 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
-    const formatDate = (
-      date: { year: number; month: number; day: number } | undefined | null
-    ) => {
-      if (!date || !date.year || !date.month || !date.day) return "-";
+    const formatDate = (date?: { year: number; month: number; day: number } | null) => {
+      if (!date) return "-";
       return `${date.year}/${date.month}/${date.day}`;
     };
 
     const taskInfo = `
-          تسک شماره: ${task?.id}
-          عنوان: ${values.title}
-          نوع: ${TaskTypesLabel[values.taskType]}
-          وضعیت: ${TaskStatusLabel[values.taskStatus]}
-          اولویت: ${PriorityLabel[values.priority]}
-          بورد: ${values.taskBoard?.label || "-"}
-          کاربر: ${values.employee?.label || "-"}
-          مشتریان: ${values.customers?.map((c) => c.label).join(", ") || "-"}
-          برچسب‌ها: ${values.taskLabels?.map((l) => l.label).join(", ") || "-"}
-          تاریخ سررسید: ${formatDate(values.dueDate ?? undefined)}
-          تست شده: ${values.isTested ? "بله" : "خیر"}
-          نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
-              `.trim();
+📌 تسک شماره: ${task?.id ?? "-"}
+📝 عنوان: ${values.title ?? "-"}
+🧩 نوع: ${TaskTypesLabel[values.taskType]}
+📊 وضعیت: ${TaskStatusLabel[values.taskStatus]}
+⚡ اولویت: ${PriorityLabel[values.priority]}
+📁 بورد: ${values.taskBoard?.label ?? "-"}
+👤 کاربر: ${values.employee?.label ?? "-"}
+👥 مشتریان: ${values.customers?.map(c => c.label).join(", ") ?? "-"}
+🏷 برچسب‌ها: ${values.taskLabels?.map(l => l.label).join(", ") ?? "-"}
+📅 تاریخ سررسید: ${formatDate(values.dueDate)}
+🧪 تست شده: ${values.isTested ? "بله" : "خیر"}
+🔍 نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
+  `.trim();
 
     try {
-      await navigator.clipboard.writeText(taskInfo);
+      // modern clipboard API
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(taskInfo);
+      } else {
+        // fallback for older browsers
+        const textarea = document.createElement("textarea");
+        textarea.value = taskInfo;
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+        document.execCommand("copy");
+        document.body.removeChild(textarea);
+      }
+
       setCopied(true);
       toast.success("اطلاعات تسک کپی شد");
+
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
-      console.error("Failed to copy:", err);
-      toast.error("خطا در کپی کردن");
+      console.error("Copy failed:", err);
+      toast.error("خطا در کپی کردن اطلاعات");
     }
   };
 
+  const onerror = (err: any) => {
+    console.log('❌ Form Error:', err);
+
+    if (err?.name === 'AbortError') {
+      toast.error('درخواست لغو شد');
+    } else {
+      toast.error('خطا در ویرایش تسک');
+    }
+  };
+
+  const handleRemoveFile = async (file: any) => {
+    try {
+      if (file.id && task?.id) {
+        await deleteAttachedFile({
+          taskId: task.id,
+          fileId: file.id,
+        });
+      }
+
+      const current = getValues("files") || [];
+
+      const updated = current.filter((f) => f.id !== file.id);
+
+      setValue("files", updated, {
+        shouldDirty: true,
+        shouldTouch: false,
+        shouldValidate: false,
+      });
+
+      toast.success("فایل حذف شد");
+    } catch (err) {
+      console.error(err);
+      toast.error("خطا در حذف فایل");
+    }
+  };
 
   return (
     <div className="flex flex-col pt-4">
@@ -357,7 +441,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy size={15} />}
       </div>
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={
+          handleSubmit(onSubmit, onerror)
+        }
         className="h-full p-1.5 space-y-3"
       >
         <div className="flex flex-col md:flex-row gap-4">
@@ -572,8 +658,17 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   field={field}
                   onImagesChange={(images) => {
                     const currentFiles = getValues("files") || [];
-                    const merged = [...currentFiles, ...images];
-                    setValue("files", merged);
+
+                    const serverFiles = currentFiles.filter(f => f.file?.startsWith("/"));
+
+                    const clientFiles = images;
+
+                    const merged = [...serverFiles, ...clientFiles];
+
+                    setValue("files", merged, {
+                      shouldDirty: true,
+                      shouldValidate: false,
+                    });
                   }}
                 />
               )}
@@ -603,12 +698,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                           const acceptedFile = e.target.files?.[0];
                           if (!acceptedFile) return;
 
-                          const base64 = (
-                            (await fileHelper().toBase64(acceptedFile)) as string
-                          )
-                            .replace("data:image/jpeg;base64,", "")
-                            .replace("data:image/png;base64,", "")
-                            .replace("data:application/pdf;base64,", "");
+                          const base64 = await (fileHelper().toBase64(acceptedFile)).split(",")[1];
 
                           const result: IFile = {
                             name: acceptedFile.name,
@@ -649,10 +739,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                           key={file.id}
                           file={file}
                           isServerFile={isServerFile}
-                          onRemove={() => {
-                            const newFiles = files.filter((f) => f.id !== file.id);
-                            field.onChange(newFiles);
-                          }}
+                          onRemove={() => handleRemoveFile(file)}
                         />
                       );
                     })}
@@ -734,7 +821,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           />
         </div>
       </form>
-    </div>
+    </div >
   );
 };
 

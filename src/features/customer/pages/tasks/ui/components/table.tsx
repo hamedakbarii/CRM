@@ -222,7 +222,6 @@ export const Table = () => {
   };
 
   useEffect(() => {
-    // if (location.pathname === AdminRoutes.Tasks) {
     const employeeIds = storedParams?.employeeIdFilter
       ? [storedParams.employeeIdFilter]
       : undefined;
@@ -230,13 +229,10 @@ export const Table = () => {
       ? [storedParams.taskStatusFilter]
       : undefined;
 
-    // اضافه کردن فیلتر مشتری
     getTasksList({
       employeeIds,
       taskStatus,
-      // getTasksList خودش CustomerIds را از customers state می‌گیرد
     });
-    // }
   }, [pageNumber, pageSize, location.pathname, customerId]);
 
   useEffect(() => {

@@ -295,6 +295,12 @@ export const Table = () => {
       ),
     },
     {
+      key: "taskBoardName",
+      dataIndex: "taskBoardName",
+      title: "نام محصول",
+      width: 170,
+    },
+    {
       key: "taskStatus",
       dataIndex: "taskStatus",
       title: "وضعیت",

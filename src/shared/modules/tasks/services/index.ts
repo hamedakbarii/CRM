@@ -69,8 +69,10 @@ const attachFile = async (
 ) => {
   const res = await http.post<IResBase<null>>(
     `V1/Task/${body.taskId}/File`,
+    body,
     config
   );
+
   return res.data;
 };
 
@@ -78,12 +80,14 @@ const deleteAttachedFile = async (
   body: IDeleteAttachedFileBody,
   config?: AxiosRequestConfig<any>
 ) => {
-  const res = await http.delete(
+  const res = await http.delete<IResBase<null>>(
     `V1/Task/${body.taskId}/${body.fileId}`,
     config
   );
+
   return res.data;
 };
+
 const getTaskComments = async (
   params: IGetTaskCommentsParams,
   config?: AxiosRequestConfig<any>

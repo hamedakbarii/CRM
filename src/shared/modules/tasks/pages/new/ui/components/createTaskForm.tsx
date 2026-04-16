@@ -119,7 +119,7 @@ const CreateTaskForm = () => {
 
   useEffect(() => {
     const subscription = watch((values) => {
-      if (isSubmittedRef.current) return; // 🚨 جلوگیری از overwrite
+      if (isSubmittedRef.current) return;
 
       const draft = {
         title: values.title,
@@ -290,6 +290,8 @@ const CreateTaskForm = () => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      console.log('--values:', values);
+
       const date = values.dueDate;
 
       const dueDate = date

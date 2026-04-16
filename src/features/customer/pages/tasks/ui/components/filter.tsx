@@ -2,7 +2,6 @@ import { useState } from "react";
 import { MenuItem, Select } from "@mui/material";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-
 import { useTasksCtx } from "../context/hooks";
 
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
@@ -25,56 +24,65 @@ const taskFilterOptions = Object.entries(TaskFilterType)
   }));
 
 export const Filter = () => {
-  const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey,
-  ) as ITaskParams | undefined;
   const { userInfo } = useAppSelector((s) => s.user);
+
   const {
     states: { isLoading },
     handlers: { getTasksList },
   } = useTasksCtx();
 
+  const getStoredParams = (): ITaskParams =>
+    (localStorageUtils.getItem(
+      localStoragesName.taskParamsKey,
+    ) as ITaskParams) || {};
+
+  const setStoredParams = (params: ITaskParams) => {
+    localStorageUtils.setItem(localStoragesName.taskParamsKey, params);
+  };
+
   const [taskFilter, setTaskFilter] = useState(
-    storedParams?.taskFilter ?? TaskFilterType.All,
+    getStoredParams().taskFilter ?? TaskFilterType.All,
   );
 
-  const onChange = (taskFilter: TaskFilterType) => {
-    switch (taskFilter) {
+  const applyFilter = (filter: TaskFilterType) => {
+    const prevParams = getStoredParams();
+
+    let newParams: ITaskParams = {
+      ...prevParams,
+      taskFilter: filter,
+    };
+
+    switch (filter) {
       case TaskFilterType.All: {
-        getTasksList({ reset: true });
+        newParams.employeeIdFilter = undefined;
         break;
       }
+
       case TaskFilterType.Mine: {
         if (!userInfo?.employeeId) return;
 
-        const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
-        ) as ITaskParams | undefined;
-        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
-          ...staleParams,
-          employeeIdFilter: userInfo.employeeId,
-          taskStatusFilter: undefined,
-          taskFilter,
-        });
-        getTasksList({ employeeIds: [userInfo.employeeId] });
+        newParams.employeeIdFilter = userInfo.employeeId;
         break;
       }
+
       case TaskFilterType.Done: {
-        const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
-        ) as ITaskParams | undefined;
-        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
-          ...staleParams,
-          taskStatusFilter: TaskStatus.Completed,
-          employeeIdFilter: undefined,
-          taskFilter,
-        });
-        getTasksList({ taskStatus: [TaskStatus.Completed] });
+        newParams.taskStatusFilter = TaskStatus.Completed;
         break;
       }
     }
 
-    setTaskFilter(taskFilter);
+    setStoredParams(newParams);
+
+    getTasksList({
+      employeeIds: newParams.employeeIdFilter
+        ? [newParams.employeeIdFilter]
+        : undefined,
+      taskStatus: newParams.taskStatusFilter
+        ? [newParams.taskStatusFilter]
+        : undefined,
+    });
+
+    setTaskFilter(filter);
   };
 
   return (
@@ -86,7 +94,7 @@ export const Filter = () => {
           size="small"
           required
           value={taskFilter}
-          onChange={(e) => onChange(e.target.value)}
+          onChange={(e) => applyFilter(e.target.value as TaskFilterType)}
         >
           {taskFilterOptions.map((o) => (
             <MenuItem key={o.label} value={o.value}>
