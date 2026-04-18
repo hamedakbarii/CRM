@@ -430,6 +430,31 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }
   };
 
+useEffect(() => {
+  if (!task) return;
+  reset({
+    title: task.title ?? "",
+    taskStatus: task.taskStatus ?? TaskStatus.Todo,
+    priority: task.priority ?? Priority.Unspecified,
+    dueDate: task.dueDate ? convertISOToDayValue(task.dueDate) : null,
+    taskBoard: task.taskBoardId ? { label: task.taskBoardName, value: task.taskBoardId } : undefined,
+    employee: task.employeeId ? { label: task.employeeName, value: task.employeeId } : undefined,
+    customers: task.customers?.map(c => ({ label: c.name, value: c.id })) ?? null,
+    taskLabels: task.lables?.map(l => ({ label: l.name, value: l.id })) ?? undefined,
+    taskType: task.type ?? TaskTypes.Bug,
+    description: task.description ?? "",
+    files: task.files?.filter(f => f.file).map(f => ({
+      id: f.id,
+      file: f.file,
+      fileName: f.fileName,
+      fileExtension: f.fileExtension,
+    })) ?? [],
+    isReviewed: task.isReviewed ?? false,
+    isTested: task.isTested ?? false,
+  });
+}, [task, reset]);
+
+
   return (
     <div className="flex flex-col pt-4">
       <div
@@ -683,57 +708,66 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               control={control}
               name="files"
               errors={errors}
-              renderField={(field) => {
+              renderField={({ ...field }) => {
                 const files = field.value ?? [];
 
+                const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
+                  const selectedFile = e.target.files?.[0];
+                  if (!selectedFile) return;
+
+                  try {
+                    // تبدیل فایل به Base64
+                    const base64String = await new Promise<string>((resolve, reject) => {
+                      const reader = new FileReader();
+                      reader.onload = () => {
+                        const result = reader.result as string;
+                        // حذف prefix "data:image/png;base64," و نگهداری فقط خود base64
+                        const rawBase64 = result.split(',')[1];
+                        resolve(rawBase64);
+                      };
+                      reader.onerror = reject;
+                      reader.readAsDataURL(selectedFile);
+                    });
+
+                    const fileExtension = selectedFile.name.split('.').pop()?.toLowerCase() || '';
+                    const newFile = {
+                      id: Date.now(), // استفاده از timestamp به عنوان ID موقت
+                      fileName: selectedFile.name,
+                      file: base64String, // فقط base64 بدون data:image/...
+                      fileExtension: `.${fileExtension}`,
+                    };
+
+                    // به‌روزرسانی state فرم با فایل جدید
+                    field.onChange([...files, newFile]);
+                    
+                    // پاک کردن اینپوت تا بتوان دوباره همان فایل را انتخاب کرد
+                    e.target.value = '';
+                  } catch (error) {
+                    console.error('خطا در خواندن فایل:', error);
+                    toast.error('خطا در بارگذاری فایل');
+                  }
+                };
+
                 return (
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <div>
                       <input
                         type="file"
-                        name="file-input"
                         id="file-input"
                         className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                        onChange={async (e) => {
-                          const acceptedFile = e.target.files?.[0];
-                          if (!acceptedFile) return;
-
-                          const base64 = await (fileHelper().toBase64(acceptedFile)).split(",")[1];
-
-                          const result: IFile = {
-                            name: acceptedFile.name,
-                            type: acceptedFile.type,
-                            base64,
-                            path: acceptedFile.name,
-                          };
-
-                          const lastId = files.at(-1)?.id ?? 0;
-
-                          const newFile = {
-                            id: lastId + 1,
-                            fileName: result.name,
-                            file: result.base64,
-                            fileExtension: `.${(
-                              result.path.split(".").pop() || "png"
-                            ).toLowerCase()}`,
-                          };
-
-                          field.onChange([...files, newFile]);
-                          e.target.value = "";
-                        }}
+                        onChange={handleFileSelect}
+                        disabled={isPending}
                       />
-
                       <label
-                        className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
                         htmlFor="file-input"
+                        className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
                       >
                         <span>انتخاب فایل</span>
                       </label>
                     </div>
 
-                    {(files).map((file) => {
-                      const isServerFile = file.file?.startsWith("/");
-
+                    {files.map((file) => {
+                      const isServerFile = file.file?.startsWith?.('/') ?? false;
                       return (
                         <FilePreview
                           key={file.id}
