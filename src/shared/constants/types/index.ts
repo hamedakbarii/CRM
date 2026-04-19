@@ -58,6 +58,7 @@ export interface ICustomFile {
   name: string;
   id: number;
   fileName: string;
+  fileExtension: string;
   type: string;
   file: string;
   base64: string;
@@ -65,11 +66,14 @@ export interface ICustomFile {
 }
 
 export interface IFile {
+  fileName: string;
+  file: string;
+  fileExtension: string;
   id: any;
-  name: string,
-  type: string,
-  base64: string,
-  path: string,
+  // name: string,
+  // type: string,
+  // base64: string,
+  // path: string,
 }
 
 export type ILoadMoreParams = {

@@ -4,7 +4,8 @@ import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
-import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
+import { Checkbox, FormControlLabel, MenuItem, Select, Button, Dialog, DialogTitle, DialogContent, DialogActions, List, ListItem, ListItemText, ListItemIcon } from "@mui/material";
+// import { AttachFile, InsertDriveFile, Close, Image } from "@mui/icons-material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { attachFile, deleteAttachedFile, editTask } from "../../../../services";
@@ -16,7 +17,6 @@ import {
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
-import fileHelper from "@/shared/lib/helper/fileHelper";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -35,16 +35,17 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
-
 import {
   TaskTypes,
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
-import { FilePreview } from "@/shared/ui/filePreview";
 import { ICONS } from "@/shared/constants/icons";
 import ImageTextEditor from "../../../new/ui/components/imageTextEditor";
 import { toPersianDigit } from "@/shared/lib/helper/stringHelper";
+import { Image } from "lucide-react";
+import { FilePreview } from "@/shared/ui/filePreview";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -78,12 +79,15 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
-  // --- دو استیت جداگانه برای فایل‌ها ---
-  const [serverFiles, setServerFiles] = useState<IFile[]>([]); // فایل‌های موجود روی سرور
-  const [newFiles, setNewFiles] = useState<IFile[]>([]); // فایل‌های جدید (آپلود نشده)
+  // --- state‌ها ---
+  const [serverFiles, setServerFiles] = useState<any[]>([]);
+  const [newFiles, setNewFiles] = useState<IFile[]>([]);
+  const [isFileUploading, setIsFileUploading] = useState(false);
+  const [openFileDialog, setOpenFileDialog] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
 
   const uploadTaskFiles = async (taskId: number, files: IFile[]) => {
-    const uploadedIds: number[] = [];
+    const uploadedIds: number | null[] = [];
 
     for (const file of files) {
       try {
@@ -111,9 +115,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const location = useLocation();
 
-  console.log("task==>", task);
+  console.log('--task:', task);
 
-  // --- حذف کامل فایل‌ها از react-hook-form ---
+
   const {
     control,
     formState: { errors },
@@ -136,19 +140,18 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
-      // files حذف شد
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
     },
@@ -276,17 +279,16 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       console.log("submit clicked");
       console.log("New files count:", newFiles.length);
 
-      // فقط فایل‌های جدید را آپلود کن
-      let newFileIds: number[] = [];
+      let newFileIds: number | null[] = [];
       if (newFiles.length > 0) {
         newFileIds = await uploadTaskFiles(task.id, newFiles);
       }
 
       const dueDate = values.dueDate
         ? moment(
-            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-            "jYYYY/jMM/jDD"
-          ).toISOString()
+          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+          "jYYYY/jMM/jDD"
+        ).toISOString()
         : null;
 
       const { message, data } = await editTask(
@@ -320,7 +322,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }
   );
 
-  // مقداردهی اولیه فایل‌های سرور هنگام تغییر task
+  // مقداردهی اولیه فایل‌های سرور
   useEffect(() => {
     if (!task) return;
     const initialServerFiles =
@@ -331,7 +333,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         fileExtension: f.fileExtension,
       })) ?? [];
     setServerFiles(initialServerFiles);
-    setNewFiles([]); // پاک کردن فایل‌های جدید هنگام تغییر تسک
+    setNewFiles([]);
   }, [task]);
 
   useEffect(() => {
@@ -403,7 +405,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const handleRemoveFile = async (file: IFile, isServerFile: boolean) => {
     try {
       if (isServerFile && task?.id) {
-        // حذف از سرور
         await deleteAttachedFile({
           taskId: task.id,
           fileId: file.id,
@@ -411,7 +412,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         setServerFiles((prev) => prev.filter((f) => f.id !== file.id));
         toast.success("فایل از سرور حذف شد");
       } else {
-        // حذف از فایل‌های جدید (محلی)
         setNewFiles((prev) => prev.filter((f) => f.id !== file.id));
         toast.success("فایل حذف شد");
       }
@@ -421,20 +421,57 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }
   };
 
-  // اضافه کردن فایل جدید (از طریق انتخاب فایل یا ImageTextEditor)
-  const addNewFile = (file: IFile) => {
-    setNewFiles((prev) => [...prev, file]);
-  };
-
-  // هماهنگی با ImageTextEditor (تصاویر جدید فقط در newFiles قرار می‌گیرند)
   const handleImagesChange = (images: IFile[]) => {
-    // images شامل فایل‌های base64 جدید است (نه فایل‌های سرور)
     setNewFiles((prev) => {
-      // جلوگیری از تکرار بر اساس id موقت
       const existingIds = new Set(prev.map((f) => f.id));
       const uniqueNew = images.filter((img) => !existingIds.has(img.id));
       return [...prev, ...uniqueNew];
     });
+  };
+
+  const handleOpenFileDialog = () => {
+    setOpenFileDialog(true);
+  };
+
+  const handleAddFiles = async () => {
+    if (selectedFiles.length === 0) return;
+
+    setIsFileUploading(true);
+
+    for (const file of selectedFiles) {
+      try {
+        const base64String = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = reader.result as string;
+            const rawBase64 = result.split(",")[1];
+            resolve(rawBase64);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+
+        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+
+        const newFile: IFile = {
+          id: Date.now() + Math.random(),
+          fileName: file.name,
+          file: base64String,
+          fileExtension: `.${fileExtension}`,
+        };
+
+        setNewFiles(prev => [...prev, newFile]);
+        toast.success(`${file.name} با موفقیت اضافه شد`);
+
+      } catch (error) {
+        console.error("خطا در خواندن فایل:", error);
+        toast.error(`خطا در بارگذاری ${file.name}`);
+      }
+    }
+
+    setIsFileUploading(false);
+    setSelectedFiles([]);
+    setOpenFileDialog(false);
   };
 
   return (
@@ -449,6 +486,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         </p>
         {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy size={15} />}
       </div>
+
       <form
         onSubmit={handleSubmit(onSubmit, onerror)}
         className="h-full p-1.5 space-y-3"
@@ -674,68 +712,41 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           <div className="space-y-1 flex items-center gap-2 mt-5">
             <p className="font-semibold">پیوست:</p>
             <div className="flex items-center gap-2 flex-wrap">
-              <div>
-                <input
-                  type="file"
-                  id="file-input"
-                  className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                  onChange={async (e) => {
-                    const selectedFile = e.target.files?.[0];
-                    if (!selectedFile) return;
-                    try {
-                      const base64String = await new Promise<string>(
-                        (resolve, reject) => {
-                          const reader = new FileReader();
-                          reader.onload = () => {
-                            const result = reader.result as string;
-                            const rawBase64 = result.split(",")[1];
-                            resolve(rawBase64);
-                          };
-                          reader.onerror = reject;
-                          reader.readAsDataURL(selectedFile);
-                        }
-                      );
-                      const fileExtension = selectedFile.name
-                        .split(".")
-                        .pop()
-                        ?.toLowerCase() || "";
-                      const newFile: IFile = {
-                        id: Date.now(), // id موقت
-                        fileName: selectedFile.name,
-                        file: base64String,
-                        fileExtension: `.${fileExtension}`,
-                      };
-                      addNewFile(newFile);
-                      e.target.value = "";
-                    } catch (error) {
-                      console.error("خطا در خواندن فایل:", error);
-                      toast.error("خطا در بارگذاری فایل");
-                    }
-                  }}
-                  disabled={isPending}
-                />
-                <label
-                  htmlFor="file-input"
-                  className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                >
-                  <span>انتخاب فایل</span>
-                </label>
-              </div>
+              <ButtonUI
+                variant="contained"
+                size="small"
+                className="bg-gray-600!"
+                onClick={handleOpenFileDialog}
+                disabled={isPending}
+              >
+                انتخاب فایل
+              </ButtonUI>
 
               {/* نمایش فایل‌های سرور */}
               {serverFiles.map((file) => (
                 <FilePreview
-                  key={file.id}
-                  file={file}
+                  key={`server-${file.id}`}
+                  file={{
+                    id: file.id,
+                    file: file.file,
+                    fileName: file.fileName,
+                    fileExtension: file.fileExtension,
+                  }}
                   isServerFile={true}
                   onRemove={() => handleRemoveFile(file, true)}
                 />
               ))}
+
               {/* نمایش فایل‌های جدید */}
               {newFiles.map((file) => (
                 <FilePreview
-                  key={file.id}
-                  file={file}
+                  key={`new-${file.id}`}
+                  file={{
+                    id: file.id,
+                    file: file.file,
+                    fileName: file.fileName,
+                    fileExtension: file.fileExtension,
+                  }}
                   isServerFile={false}
                   onRemove={() => handleRemoveFile(file, false)}
                 />
@@ -813,6 +824,54 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           />
         </div>
       </form>
+
+      {/* دیالوگ انتخاب فایل */}
+      <Dialog open={openFileDialog} onClose={() => setOpenFileDialog(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>انتخاب فایل‌</DialogTitle>
+        <DialogContent>
+          <input
+            type="file"
+            name="file"
+            id="file"
+            multiple
+            onChange={(e) => {
+              const files = Array.from(e.target.files || []);
+              setSelectedFiles(files);
+            }}
+            className="hidden"
+            accept="image/*,application/pdf,.doc,.docx,.xls,.xlsx,.txt"
+          />
+          <div className="w-full border p-0.5 rounded-sm">
+            <div className=" h-7 cursor-pointer flex justify-center items-center rounded-sm bg-gray-600 text-white!">
+              <label htmlFor="file" className="cursor-pointer">انتخاب فایل</label>
+            </div>
+          </div>
+          {selectedFiles.length > 0 && (
+            <List>
+              {selectedFiles.map((file, index) => (
+                <ListItem key={index}>
+                  <ListItemIcon>
+                    <Image fontSize="small" />
+                  </ListItemIcon>
+                  <ListItemText primary={file.name} secondary={`${(file.size / 1024).toFixed(2)} KB`} />
+                  <ICONS.Close
+                    fontSize="small"
+                    className="cursor-pointer"
+                    onClick={() => setSelectedFiles(prev => prev.filter((_, i) => i !== index))}
+                  />
+                </ListItem>
+              ))}
+            </List>
+          )}
+        </DialogContent>
+        <DialogActions className="flex! justify-center! mt-10!">
+          <Button onClick={() => setOpenFileDialog(false)} className="bg-red-500! text-white!">انصراف</Button>
+          <Button onClick={handleAddFiles} variant="contained" disabled={selectedFiles.length === 0 || isFileUploading}
+            className="bg-gray-600! text-white!">
+            {isFileUploading ? "در حال بارگذاری..." : "افزودن فایل‌"}
+          </Button>
+        </DialogActions>
+      </Dialog>
     </div>
   );
 };
