@@ -67,7 +67,7 @@ export interface ICustomFile {
 
 export interface IFile {
   fileName: string;
-  file: string;
+  file: any;
   fileExtension: string;
   id: any;
   // name: string,

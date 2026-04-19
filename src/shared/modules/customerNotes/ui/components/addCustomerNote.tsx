@@ -24,7 +24,10 @@ import { useCustomerNotesCtx } from "../context/hooks";
 
 import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import {
+  //  IFile,
+  ILoadMoreParams
+} from "@/shared/constants/types";
 
 import { ICONS } from "@/shared/constants/icons";
 
@@ -141,7 +144,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
             ? values.files.map((f) => ({
               file: f.file,
               fileExtension: f.fileExtension,
-              fileName : f.fileName
+              fileName: f.fileName
             }))
             : undefined,
         },
@@ -257,7 +260,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: IFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

@@ -49,39 +49,39 @@ const CustomersPage = () => {
 
       <CustomersProvider>
         <Grid
-                container
-                spacing={2}
-                className="min-h-[calc(100vh-180px)] relative"
-              >
-                
-                <SidebarFilterContainer
-                  isOpen={isSidebarOpen}
-                  isMobile={isMobile}
-                  onClose={closeSidebar}
-                >
-                  <Sidebar />
-                </SidebarFilterContainer>
-                <Grid
-                  size={12}
-                  className={cn(
-                    "flex flex-col !space-y-1 transition-all duration-300",
-                    isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
-                  )}
-                >
-                  <Stack className="!flex !flex-row justify-between pl-2">
-                    <div className="flex gap-1 items-center justify-center">
-                      <SidebarToggleButton onClick={toggleSidebar} />
-                      <Actions />
-                    </div>
-                  </Stack>
-                  <Stack className="flex-1 !space-y-2 min-h-0">
-                    <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
-                      <Table />
-                    </div>
-                    
-                  </Stack>
-                </Grid>
-              </Grid>
+          container
+          spacing={2}
+          className="min-h-[calc(100vh-180px)] relative"
+        >
+
+          <SidebarFilterContainer
+            isOpen={isSidebarOpen}
+            isMobile={isMobile}
+            onClose={closeSidebar}
+          >
+            <Sidebar />
+          </SidebarFilterContainer>
+          <Grid
+            size={12}
+            className={cn(
+              "flex flex-col !space-y-1 transition-all duration-300",
+              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
+            )}
+          >
+            <Stack className="!flex !flex-row justify-between pl-2">
+              <div className="flex gap-1 items-center justify-center">
+                <SidebarToggleButton onClick={toggleSidebar} />
+                <Actions />
+              </div>
+            </Stack>
+            <Stack className="flex-1 !space-y-2 min-h-0">
+              <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
+                <Table />
+              </div>
+
+            </Stack>
+          </Grid>
+        </Grid>
       </CustomersProvider>
     </Container>
   );

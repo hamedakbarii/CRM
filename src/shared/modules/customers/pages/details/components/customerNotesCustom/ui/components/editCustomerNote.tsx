@@ -22,7 +22,10 @@ import {
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import {
+  //  IFile,
+  ILoadMoreParams
+} from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
 interface EditCustomerNoteProps {
@@ -57,16 +60,16 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-              label: selectedCustomerNote.customerFullName,
-              value: customerNote.customerId,
-            }
+            label: selectedCustomerNote.customerFullName,
+            value: customerNote.customerId,
+          }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-              label: selectedCustomerNote.employeeFullName,
-              value: customerNote.employeeId,
-            }
+            label: selectedCustomerNote.employeeFullName,
+            value: customerNote.employeeId,
+          }
           : undefined,
       content: customerNote?.content ?? "",
       files: [], // ✅ آرایه خالی به عنوان پیش‌فرض
@@ -161,12 +164,12 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       // ✅ استفاده از values.files به جای customerNote.files
       const filesToSend = values.files?.length
         ? values.files
-            .filter((f) => f.file) // فیلتر فایل‌های خالی
-            .map((f) => ({
-              file: f.file,
-              fileExtension: f.fileExtension,
-              fileName : f.fileName
-            }))
+          .filter((f) => f.file) // فیلتر فایل‌های خالی
+          .map((f) => ({
+            file: f.file,
+            fileExtension: f.fileExtension,
+            fileName: f.fileName
+          }))
         : undefined;
 
       const { message } = await editCustomerNote(
@@ -295,7 +298,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: IFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

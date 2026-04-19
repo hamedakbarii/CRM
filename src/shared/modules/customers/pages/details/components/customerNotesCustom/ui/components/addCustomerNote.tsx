@@ -27,7 +27,10 @@ import {
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import {
+  // IFile,
+  ILoadMoreParams
+} from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
 interface AddCustomerNoteProps {
@@ -260,7 +263,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: IFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,
@@ -273,7 +276,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id??1000 + 1 : 1,
+                        id: lastItem ? lastItem.id ?? 1000 + 1 : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(

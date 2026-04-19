@@ -23,7 +23,10 @@ import { useCustomerNotesCtx } from "../context/hooks";
 
 import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import {
+  // IFile,
+  ILoadMoreParams
+} from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
 interface EditCustomerNoteProps {
@@ -47,16 +50,16 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-              label: selectedCustomerNote.customerFullName,
-              value: customerNote.customerId,
-            }
+            label: selectedCustomerNote.customerFullName,
+            value: customerNote.customerId,
+          }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-              label: selectedCustomerNote.employeeFullName,
-              value: customerNote.employeeId,
-            }
+            label: selectedCustomerNote.employeeFullName,
+            value: customerNote.employeeId,
+          }
           : undefined,
       content: customerNote?.content ?? "",
       files:
@@ -149,10 +152,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           content: values.content,
           files: values.files
             ? values.files.map((f) => ({
-                file: f.file,
-                fileExtension: f.fileExtension,
-                fileName : f.fileName
-              }))
+              file: f.file,
+              fileExtension: f.fileExtension,
+              fileName: f.fileName
+            }))
             : undefined,
         },
         {
@@ -264,7 +267,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: IFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,
@@ -277,7 +280,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id ??1000 + 1 : 1,
+                        id: lastItem ? lastItem.id ?? 1000 + 1 : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(

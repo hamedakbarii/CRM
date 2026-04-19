@@ -343,6 +343,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     if (!exist) resetForm();
   }, [location.pathname, task, tabItems]);
 
+  const BASE_URL =
+    import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
@@ -356,18 +359,19 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     };
 
     const taskInfo = `
-📌 تسک شماره: ${task?.id ?? "-"}
-📝 عنوان: ${values.title ?? "-"}
-🧩 نوع: ${TaskTypesLabel[values.taskType]}
-📊 وضعیت: ${TaskStatusLabel[values.taskStatus]}
-⚡ اولویت: ${PriorityLabel[values.priority]}
-📁 بورد: ${values.taskBoard?.label ?? "-"}
-👤 کاربر: ${values.employee?.label ?? "-"}
-👥 مشتریان: ${values.customers?.map((c) => c.label).join(", ") ?? "-"}
-🏷 برچسب‌ها: ${values.taskLabels?.map((l) => l.label).join(", ") ?? "-"}
-📅 تاریخ سررسید: ${formatDate(values.dueDate)}
-🧪 تست شده: ${values.isTested ? "بله" : "خیر"}
-🔍 نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
+ تسک شماره: ${task?.id ?? "-"}
+ عنوان: ${values.title ?? "-"}
+ نوع: ${TaskTypesLabel[values.taskType]}
+ وضعیت: ${TaskStatusLabel[values.taskStatus]}
+ اولویت: ${PriorityLabel[values.priority]}
+ بورد: ${values.taskBoard?.label ?? "-"}
+ کاربر: ${values.employee?.label ?? "-"}
+ مشتریان: ${values.customers?.map((c) => c.label).join(", ") ?? "-"}
+ برچسب‌ها: ${values.taskLabels?.map((l) => l.label).join(", ") ?? "-"}
+ تاریخ سررسید: ${formatDate(values.dueDate)}
+ تست شده: ${values.isTested ? "بله" : "خیر"}
+ نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
+ لینک: ${BASE_URL}/tasks/${task?.id}
   `.trim();
 
     try {
