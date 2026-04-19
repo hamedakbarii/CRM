@@ -37,7 +37,10 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import {
+  // IFile,
+  ILoadMoreParams
+} from "@/shared/constants/types";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
@@ -606,22 +609,22 @@ const CreateTaskForm = () => {
             renderField={(field) => (
               <div className="flex items-center gap-2">
                 {field.value?.map((file) => {
-                              const isServerFile = file.file?.startsWith("/");
-                              
-                              return (
-                                <FilePreview
-                                  key={file.id}
-                                  file={file}
-                                  isServerFile={isServerFile}
-                                  onRemove={() => {
-                                    if (!field.value) return;
-                                    const newFiles = [...field.value].filter((f) => f.id !== file.id);
-                                    if (newFiles.length === 0) return field.onChange(null);
-                                    field.onChange(newFiles);
-                                  }}
-                                />
-                              );
-                            })}
+                  const isServerFile = file.file?.startsWith("/");
+
+                  return (
+                    <FilePreview
+                      key={file.id}
+                      file={file}
+                      isServerFile={isServerFile}
+                      onRemove={() => {
+                        if (!field.value) return;
+                        const newFiles = [...field.value].filter((f) => f.id !== file.id);
+                        if (newFiles.length === 0) return field.onChange(null);
+                        field.onChange(newFiles);
+                      }}
+                    />
+                  );
+                })}
                 <div>
                   <input
                     type="file"
@@ -639,7 +642,7 @@ const CreateTaskForm = () => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: IFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,

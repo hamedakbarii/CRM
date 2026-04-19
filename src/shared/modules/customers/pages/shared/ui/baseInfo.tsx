@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Checkbox, FormControlLabel } from "@mui/material";
 
-import fileHelper from "@/shared/lib/helper/fileHelper";
+// import fileHelper from "@/shared/lib/helper/fileHelper";
 import { getProvinceSelectList } from "@/shared/services";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
@@ -37,7 +37,7 @@ import {
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 import { LogoUpload } from "../../[customerId]/components/LogoUpload";
 
@@ -564,16 +564,16 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                   onChange={async (e) => {
                     const acceptedFile = e.target.files?.[0];
                     if (!acceptedFile) return;
-                    const base64 = (
-                      (await fileHelper().toBase64(acceptedFile)) as string
-                    )
-                      .replace("data:image/jpeg;base64,", "")
-                      .replace("data:image/png;base64,", "")
-                      .replace("data:application/pdf;base64,", "");
-                    const result: IFile = {
-                      name: acceptedFile.name,
-                      type: acceptedFile.type,
-                      base64,
+                    // const base64 = (
+                    //   (await fileHelper().toBase64(acceptedFile)) as string
+                    // )
+                    //   .replace("data:image/jpeg;base64,", "")
+                    //   .replace("data:image/png;base64,", "")
+                    //   .replace("data:application/pdf;base64,", "");
+                    const result: any = {
+                      fileName: acceptedFile.name,
+                      fileExtension: acceptedFile.type,
+                      file: acceptedFile,
                       path: acceptedFile.name,
                     };
                     // ✅ بررسی اضافه شد
@@ -587,10 +587,10 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                         : [];
                     const newFile = {
                       id: lastItem ? lastItem.id + 1 : 1,
-                      fileName: result.name,
-                      file: result.base64,
+                      fileName: result.fileName,
+                      file: result.file,
                       fileExtension: `.${(
-                        result.path.split(".").pop() || "png"
+                        result.file.split(".").pop() || "png"
                       ).toLocaleLowerCase()}`,
                     };
                     fileArray.push(newFile);

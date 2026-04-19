@@ -35,7 +35,7 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { IFile, ILoadMoreParams } from "@/shared/constants/types";
+import { ILoadMoreParams } from "@/shared/constants/types";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
 import {
@@ -609,7 +609,7 @@ const CreateTaskForm = () => {
                         .replace("data:image/png;base64,", "")
                         .replace("data:application/pdf;base64,", "");
 
-                      const result: IFile = {
+                      const result: any = {
                         name: acceptedFile.name,
                         type: acceptedFile.type,
                         base64,
