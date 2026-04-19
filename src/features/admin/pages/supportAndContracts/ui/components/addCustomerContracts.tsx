@@ -3,7 +3,7 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import moment from "jalali-moment";
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { createSupportContract } from "@/shared/modules/supportContracts/services";
@@ -33,9 +33,11 @@ interface AddSupportContractProps {
 
 type IForm = z.infer<typeof AddSupportContractSchema>;
 
-export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) => {
+export const AddSupportContractModal = ({
+  onClose,
+}: AddSupportContractProps) => {
+  // فقط از تابع getSupportContractsList استفاده می‌کنیم، customerId در کانتکست وجود ندارد
   const {
-    states: { customerId: contextCustomerId },
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
 
@@ -44,15 +46,13 @@ export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) =>
     formState: { errors },
     handleSubmit,
     reset,
-    watch,
-    setValue,
   } = useForm<IForm>({
     defaultValues: {
       fromDate: null,
       upToDate: null,
       contract: undefined,
       product: undefined,
-      customer: contextCustomerId ? undefined : undefined,
+      customer: undefined,
       description: "",
     },
     resolver: zodResolver(AddSupportContractSchema),
@@ -67,7 +67,6 @@ export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) =>
   const [customerOptions, setCustomerOptions] = useState<
     { label: string; value: number }[]
   >([]);
-  const [selectedCustomerId, setSelectedCustomerId] = useState<number | undefined>(contextCustomerId);
 
   const handleClose = () => {
     reset();
@@ -174,61 +173,11 @@ export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) =>
     return data;
   };
 
-  // مقداردهی اولیه مشتری اگر از context آمده باشد
-  useEffect(() => {
-    if (contextCustomerId && !selectedCustomerId) {
-      const initializeDefaultCustomer = async () => {
-        try {
-          const { data } = await getCustomers(
-            {
-              CustomerId: contextCustomerId,
-              PageNumber: 1,
-              PageSize: 1,
-            },
-            {}
-          );
-
-          if (data?.list && data.list.length > 0) {
-            const customer = data.list[0];
-            const customerOption = {
-              label: customer.displayName,
-              value: customer.customerId,
-            };
-            setValue("customer", customerOption);
-            setSelectedCustomerId(contextCustomerId);
-          }
-        } catch (error) {
-          console.error("Error fetching default customer:", error);
-        }
-      };
-
-      initializeDefaultCustomer();
-    }
-  }, [contextCustomerId, selectedCustomerId, setValue]);
-
-  // نظارت بر تغییر مشتری انتخاب شده
-  const watchedCustomer = watch("customer");
-
-  useEffect(() => {
-    if (watchedCustomer && watchedCustomer.value) {
-      const id = typeof watchedCustomer.value === "number"
-        ? watchedCustomer.value
-        : parseInt(watchedCustomer.value);
-
-      if (id !== selectedCustomerId) {
-        setSelectedCustomerId(id);
-      }
-    } else if (!contextCustomerId) {
-      setSelectedCustomerId(undefined);
-    }
-  }, [watchedCustomer, contextCustomerId, selectedCustomerId]);
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      // بررسی وجود مشتری
-      const finalCustomerId = selectedCustomerId || contextCustomerId || values.customer?.value;
-      
-      if (!finalCustomerId) {
+      // مشتری باید از فرم گرفته شود
+      const customerId = values.customer?.value;
+      if (!customerId) {
         toast.error("لطفاً مشتری را انتخاب کنید");
         return null;
       }
@@ -274,7 +223,7 @@ export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) =>
 
       const createData = {
         contractId: values.contract.value,
-        customerId: finalCustomerId,
+        customerId: customerId,
         productId: values.product.value,
         startDate: startDate,
         endDate: endDate,
@@ -287,7 +236,7 @@ export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) =>
 
       const result = await createSupportContract(createData, { signal });
       if (!result) return null;
-      
+
       return result.message;
     },
     (message) => {
@@ -310,27 +259,25 @@ export const AddSupportContractModal = ({ onClose }: AddSupportContractProps) =>
       maxWidth="md"
     >
       <form onSubmit={handleSubmit(onSubmit)} className="min-h-110 space-y-3">
-        {/* انتخاب مشتری - فقط در صورتی که از context نیامده باشد نمایش داده شود */}
-        {!contextCustomerId && (
-          <div className="!space-y-1">
-            <FormField
-              control={control}
-              name="customer"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  disabled={isPending}
-                  value={field.value ?? null}
-                  label="انتخاب مشتری"
-                  selectOption={customerOptions}
-                  onLoadMore={loadCustomersOptions}
-                  required
-                />
-              )}
-            />
-          </div>
-        )}
+        {/* انتخاب مشتری - همیشه نمایش داده می‌شود */}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="customer"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                value={field.value ?? null}
+                label="انتخاب مشتری"
+                selectOption={customerOptions}
+                onLoadMore={loadCustomersOptions}
+                required
+              />
+            )}
+          />
+        </div>
 
         <div className="flex items-center gap-3 w-full">
           <div className="!space-y-1 w-1/2">

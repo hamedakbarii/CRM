@@ -8,7 +8,7 @@ export interface IContract {
   isActive: boolean;
   customerId: number;
   productId: number;
-  customerFullName: string;
+  // customerFullName: string;
   productName: string;
   contractName: string;
   status: boolean;

@@ -1,26 +1,27 @@
 import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
 import { AxiosRequestConfig } from "axios";
-import { IGetCustomerContactsResponse, IGetSupportAndContractsParams } from "./models/IGetSupportAndContracts";
+import { IGetSupportAndContractsParams } from "./models/IGetSupportAndContracts";
 import { ICreateCustomerContactBody } from "./models/ICreateCustomerContract";
 import { IEditCustomerContactBody } from "./models/IEditCustomerContract";
 
+const getSupportAndContracts = async (
+  params: IGetSupportAndContractsParams,
+  config: AxiosRequestConfig
+) => {
+  try {
+    const res = await http.get<IResBase<any>>("/V1/ContractSupport", {
+      ...config,
+      params,
+    });
 
-const getSupportAndContracts = async(params : IGetSupportAndContractsParams , config : AxiosRequestConfig)=>{
-    try{
-        const res = await http.get<IResBase<IGetCustomerContactsResponse>>("/V1/ContractSupport",  {
-            ...config , 
-            params
-        })
+    if (!res || !res.data) return;
 
-        if(!res || !res.data) return
-
-        return res.data.data
-
-    }catch(error){
-        console.log("an error accured during opeation" , error)
-    }
-}
+    return res.data.data;
+  } catch (error) {
+    console.log("an error accured during opeation", error);
+  }
+};
 
 const createSupportContract = async (
   body: ICreateCustomerContactBody,
@@ -58,9 +59,8 @@ const deleteSupportContract = async (
 };
 
 export {
-    getSupportAndContracts , 
-    createSupportContract ,
-    editSupportContract ,
-    deleteSupportContract , 
-   
-}
+  getSupportAndContracts,
+  createSupportContract,
+  editSupportContract,
+  deleteSupportContract,
+};
