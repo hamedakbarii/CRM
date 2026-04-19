@@ -24,6 +24,7 @@ const ProductsPage = lazy(() => import("@/features/admin/pages/products/ui"));
 const TaskBoardsPage = lazy(
   () => import("@/features/admin/pages/taskBoards/ui"),
 );
+const SupportAndContracts = lazy(()=>import("@/features/admin/pages/supportAndContracts/ui"))
 const TaskBoardContributersPage = lazy(
   () => import("@/features/admin/pages/taskBoards/pages/contributers/ui"),
 );
@@ -69,6 +70,14 @@ const adminRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <UsersPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.SupportAndContracts,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <SupportAndContracts  />
           </Suspense>
         ),
       },

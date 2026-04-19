@@ -1,6 +1,6 @@
 import { Stack } from "@mui/material";
 
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+// import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
@@ -10,6 +10,7 @@ import {
   AdminRoutesLabel,
   IAdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+// import { adminRoutes } from "@/app/routes/privateRoutes/admin";
 
 interface IShortcutItems {
   label: IAdminRoutesLabel;
@@ -19,27 +20,26 @@ interface IShortcutItems {
 
 export const Shortcuts = () => {
   const {
-    states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const calculateAddTaskTab = () => {
-    const newTabsLength =
-      tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewTask}?n=`))
-        .length + 1;
+  // const calculateAddTaskTab = () => {
+  //   const newTabsLength =
+  //     tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewTask}?n=`))
+  //       .length + 1;
 
-    const path = `${AdminRoutes.NewTask}?n=${newTabsLength}`;
-    const exist = tabItems.find((t) => t.path === path);
-    if (!exist) {
-      return {
-        title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-          }`,
-        path,
-      };
-    }
+  //   const path = `${AdminRoutes.NewTask}?n=${newTabsLength}`;
+  //   const exist = tabItems.find((t) => t.path === path);
+  //   if (!exist) {
+  //     return {
+  //       title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+  //         }`,
+  //       path,
+  //     };
+  //   }
 
-    return exist;
-  };
+  //   return exist;
+  // };
 
   const shortcutItems: IShortcutItems[] = [
     {
@@ -60,8 +60,8 @@ export const Shortcuts = () => {
       path: AdminRoutes.Tasks,
     },
     {
-      label: AdminRoutesLabel[AdminRoutes.NewTask],
-      ...calculateAddTaskTab(),
+      label: AdminRoutesLabel[AdminRoutes.SupportAndContracts],
+      path : AdminRoutes.SupportAndContracts
     },
     {
       label: AdminRoutesLabel[AdminRoutes.TaskLabels],
