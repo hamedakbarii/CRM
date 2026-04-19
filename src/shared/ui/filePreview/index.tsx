@@ -190,7 +190,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       <button
         type="button"
         onClick={onRemove}
-        className="p-1.5 hover:bg-red-100 rounded-full transition-colors opacity-0 group-hover:opacity-100"
+        className="p-1.5 hover:bg-red-100 rounded-full transition-colors opacity-0 group-hover:opacity-100 z-100000"
         title="حذف فایل"
       >
         <ICONS.Close className="size-4 text-red-500" />

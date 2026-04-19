@@ -65,6 +65,7 @@ export interface ICustomFile {
 }
 
 export interface IFile {
+  id: any;
   name: string,
   type: string,
   base64: string,

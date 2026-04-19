@@ -78,8 +78,11 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
+  // --- دو استیت جداگانه برای فایل‌ها ---
+  const [serverFiles, setServerFiles] = useState<IFile[]>([]); // فایل‌های موجود روی سرور
+  const [newFiles, setNewFiles] = useState<IFile[]>([]); // فایل‌های جدید (آپلود نشده)
 
-  const uploadTaskFiles = async (taskId: number, files: any[]) => {
+  const uploadTaskFiles = async (taskId: number, files: IFile[]) => {
     const uploadedIds: number[] = [];
 
     for (const file of files) {
@@ -90,7 +93,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           fileName: file.fileName,
           fileExtension: file.fileExtension,
         });
-
         console.log("uploaded:", res.data);
         uploadedIds.push(res.data);
       } catch (err) {
@@ -98,7 +100,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         toast.error(`خطا: ${file.fileName}`);
       }
     }
-
     return uploadedIds;
   };
 
@@ -112,6 +113,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   console.log("task==>", task);
 
+  // --- حذف کامل فایل‌ها از react-hook-form ---
   const {
     control,
     formState: { errors },
@@ -134,28 +136,19 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
-      files: task?.files
-        ? task.files
-          .filter((f) => f.file)
-          .map((f) => ({
-            id: f.id,
-            file: f.file,
-            fileName: f.fileName,
-            fileExtension: f.fileExtension,
-          }))
-        : [],
+      // files حذف شد
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
     },
@@ -272,38 +265,28 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const resetForm = () => {
     reset();
     clearErrors();
+    setServerFiles([]);
+    setNewFiles([]);
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (!task) return;
 
-      console.log('submit clicked');
-      console.log('Files count:', values.files?.length);
-      values.files?.forEach((f, i) => {
-        console.log(`File ${i}:`, {
-          id: f.id,
-          fileLength: f.file?.length,
-          fileName: f.fileName,
-          isServerFile: f.file?.startsWith('/')
-        });
-      });
+      console.log("submit clicked");
+      console.log("New files count:", newFiles.length);
 
-      console.log('File sizes:', values.files?.map(f => f.file?.length / 1000000 + 'MB'));
-
-      const clientFiles = values.files
-        ?.filter((f) => f.file && !f.file.startsWith("/")) ?? [];
-
+      // فقط فایل‌های جدید را آپلود کن
       let newFileIds: number[] = [];
-      if (clientFiles.length > 0) {
-        newFileIds = await uploadTaskFiles(task.id, clientFiles);
+      if (newFiles.length > 0) {
+        newFileIds = await uploadTaskFiles(task.id, newFiles);
       }
 
       const dueDate = values.dueDate
         ? moment(
-          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+            "jYYYY/jMM/jDD"
+          ).toISOString()
         : null;
 
       const { message, data } = await editTask(
@@ -337,17 +320,35 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }
   );
 
+  // مقداردهی اولیه فایل‌های سرور هنگام تغییر task
+  useEffect(() => {
+    if (!task) return;
+    const initialServerFiles =
+      task.files?.filter((f) => f.file).map((f) => ({
+        id: f.id,
+        file: f.file,
+        fileName: f.fileName,
+        fileExtension: f.fileExtension,
+      })) ?? [];
+    setServerFiles(initialServerFiles);
+    setNewFiles([]); // پاک کردن فایل‌های جدید هنگام تغییر تسک
+  }, [task]);
+
   useEffect(() => {
     if (!task) return;
     const path = `${AdminRoutes.Tasks}/${task.id}`;
     const exist = Boolean(tabItems.find((t) => t.path === path));
     if (!exist) resetForm();
-  }, [location.pathname]);
+  }, [location.pathname, task, tabItems]);
 
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
-    const formatDate = (date?: { year: number; month: number; day: number } | null) => {
+    const formatDate = (date?: {
+      year: number;
+      month: number;
+      day: number;
+    } | null) => {
       if (!date) return "-";
       return `${date.year}/${date.month}/${date.day}`;
     };
@@ -360,19 +361,17 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 ⚡ اولویت: ${PriorityLabel[values.priority]}
 📁 بورد: ${values.taskBoard?.label ?? "-"}
 👤 کاربر: ${values.employee?.label ?? "-"}
-👥 مشتریان: ${values.customers?.map(c => c.label).join(", ") ?? "-"}
-🏷 برچسب‌ها: ${values.taskLabels?.map(l => l.label).join(", ") ?? "-"}
+👥 مشتریان: ${values.customers?.map((c) => c.label).join(", ") ?? "-"}
+🏷 برچسب‌ها: ${values.taskLabels?.map((l) => l.label).join(", ") ?? "-"}
 📅 تاریخ سررسید: ${formatDate(values.dueDate)}
 🧪 تست شده: ${values.isTested ? "بله" : "خیر"}
 🔍 نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
   `.trim();
 
     try {
-      // modern clipboard API
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(taskInfo);
       } else {
-        // fallback for older browsers
         const textarea = document.createElement("textarea");
         textarea.value = taskInfo;
         textarea.style.position = "fixed";
@@ -383,10 +382,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         document.execCommand("copy");
         document.body.removeChild(textarea);
       }
-
       setCopied(true);
       toast.success("اطلاعات تسک کپی شد");
-
       setTimeout(() => setCopied(false), 2000);
     } catch (err) {
       console.error("Copy failed:", err);
@@ -395,65 +392,50 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   };
 
   const onerror = (err: any) => {
-    console.log('❌ Form Error:', err);
-
-    if (err?.name === 'AbortError') {
-      toast.error('درخواست لغو شد');
+    console.log("❌ Form Error:", err);
+    if (err?.name === "AbortError") {
+      toast.error("درخواست لغو شد");
     } else {
-      toast.error('خطا در ویرایش تسک');
+      toast.error("خطا در ویرایش تسک");
     }
   };
 
-  const handleRemoveFile = async (file: any) => {
+  const handleRemoveFile = async (file: IFile, isServerFile: boolean) => {
     try {
-      if (file.id && task?.id) {
+      if (isServerFile && task?.id) {
+        // حذف از سرور
         await deleteAttachedFile({
           taskId: task.id,
           fileId: file.id,
         });
+        setServerFiles((prev) => prev.filter((f) => f.id !== file.id));
+        toast.success("فایل از سرور حذف شد");
+      } else {
+        // حذف از فایل‌های جدید (محلی)
+        setNewFiles((prev) => prev.filter((f) => f.id !== file.id));
+        toast.success("فایل حذف شد");
       }
-
-      const current = getValues("files") || [];
-
-      const updated = current.filter((f) => f.id !== file.id);
-
-      setValue("files", updated, {
-        shouldDirty: true,
-        shouldTouch: false,
-        shouldValidate: false,
-      });
-
-      toast.success("فایل حذف شد");
     } catch (err) {
       console.error(err);
       toast.error("خطا در حذف فایل");
     }
   };
 
-useEffect(() => {
-  if (!task) return;
-  reset({
-    title: task.title ?? "",
-    taskStatus: task.taskStatus ?? TaskStatus.Todo,
-    priority: task.priority ?? Priority.Unspecified,
-    dueDate: task.dueDate ? convertISOToDayValue(task.dueDate) : null,
-    taskBoard: task.taskBoardId ? { label: task.taskBoardName, value: task.taskBoardId } : undefined,
-    employee: task.employeeId ? { label: task.employeeName, value: task.employeeId } : undefined,
-    customers: task.customers?.map(c => ({ label: c.name, value: c.id })) ?? null,
-    taskLabels: task.lables?.map(l => ({ label: l.name, value: l.id })) ?? undefined,
-    taskType: task.type ?? TaskTypes.Bug,
-    description: task.description ?? "",
-    files: task.files?.filter(f => f.file).map(f => ({
-      id: f.id,
-      file: f.file,
-      fileName: f.fileName,
-      fileExtension: f.fileExtension,
-    })) ?? [],
-    isReviewed: task.isReviewed ?? false,
-    isTested: task.isTested ?? false,
-  });
-}, [task, reset]);
+  // اضافه کردن فایل جدید (از طریق انتخاب فایل یا ImageTextEditor)
+  const addNewFile = (file: IFile) => {
+    setNewFiles((prev) => [...prev, file]);
+  };
 
+  // هماهنگی با ImageTextEditor (تصاویر جدید فقط در newFiles قرار می‌گیرند)
+  const handleImagesChange = (images: IFile[]) => {
+    // images شامل فایل‌های base64 جدید است (نه فایل‌های سرور)
+    setNewFiles((prev) => {
+      // جلوگیری از تکرار بر اساس id موقت
+      const existingIds = new Set(prev.map((f) => f.id));
+      const uniqueNew = images.filter((img) => !existingIds.has(img.id));
+      return [...prev, ...uniqueNew];
+    });
+  };
 
   return (
     <div className="flex flex-col pt-4">
@@ -462,13 +444,13 @@ useEffect(() => {
         onClick={handleCopyToClipboard}
         title="کپی اطلاعات تسک"
       >
-        <p className="text-sm">تسک شماره : {toPersianDigit(String(task?.id))}</p>
+        <p className="text-sm">
+          تسک شماره : {toPersianDigit(String(task?.id))}
+        </p>
         {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy size={15} />}
       </div>
       <form
-        onSubmit={
-          handleSubmit(onSubmit, onerror)
-        }
+        onSubmit={handleSubmit(onSubmit, onerror)}
         className="h-full p-1.5 space-y-3"
       >
         <div className="flex flex-col md:flex-row gap-4">
@@ -681,20 +663,7 @@ useEffect(() => {
               renderField={(field) => (
                 <ImageTextEditor
                   field={field}
-                  onImagesChange={(images) => {
-                    const currentFiles = getValues("files") || [];
-
-                    const serverFiles = currentFiles.filter(f => f.file?.startsWith("/"));
-
-                    const clientFiles = images;
-
-                    const merged = [...serverFiles, ...clientFiles];
-
-                    setValue("files", merged, {
-                      shouldDirty: true,
-                      shouldValidate: false,
-                    });
-                  }}
+                  onImagesChange={handleImagesChange}
                 />
               )}
             />
@@ -704,83 +673,74 @@ useEffect(() => {
         <div className="flex flex-col justify-center items-start gap-3">
           <div className="space-y-1 flex items-center gap-2 mt-5">
             <p className="font-semibold">پیوست:</p>
-            <FormField
-              control={control}
-              name="files"
-              errors={errors}
-              renderField={({ ...field }) => {
-                const files = field.value ?? [];
-
-                const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
-                  const selectedFile = e.target.files?.[0];
-                  if (!selectedFile) return;
-
-                  try {
-                    // تبدیل فایل به Base64
-                    const base64String = await new Promise<string>((resolve, reject) => {
-                      const reader = new FileReader();
-                      reader.onload = () => {
-                        const result = reader.result as string;
-                        // حذف prefix "data:image/png;base64," و نگهداری فقط خود base64
-                        const rawBase64 = result.split(',')[1];
-                        resolve(rawBase64);
-                      };
-                      reader.onerror = reject;
-                      reader.readAsDataURL(selectedFile);
-                    });
-
-                    const fileExtension = selectedFile.name.split('.').pop()?.toLowerCase() || '';
-                    const newFile = {
-                      id: Date.now(), // استفاده از timestamp به عنوان ID موقت
-                      fileName: selectedFile.name,
-                      file: base64String, // فقط base64 بدون data:image/...
-                      fileExtension: `.${fileExtension}`,
-                    };
-
-                    // به‌روزرسانی state فرم با فایل جدید
-                    field.onChange([...files, newFile]);
-                    
-                    // پاک کردن اینپوت تا بتوان دوباره همان فایل را انتخاب کرد
-                    e.target.value = '';
-                  } catch (error) {
-                    console.error('خطا در خواندن فایل:', error);
-                    toast.error('خطا در بارگذاری فایل');
-                  }
-                };
-
-                return (
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <div>
-                      <input
-                        type="file"
-                        id="file-input"
-                        className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                        onChange={handleFileSelect}
-                        disabled={isPending}
-                      />
-                      <label
-                        htmlFor="file-input"
-                        className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                      >
-                        <span>انتخاب فایل</span>
-                      </label>
-                    </div>
-
-                    {files.map((file) => {
-                      const isServerFile = file.file?.startsWith?.('/') ?? false;
-                      return (
-                        <FilePreview
-                          key={file.id}
-                          file={file}
-                          isServerFile={isServerFile}
-                          onRemove={() => handleRemoveFile(file)}
-                        />
+            <div className="flex items-center gap-2 flex-wrap">
+              <div>
+                <input
+                  type="file"
+                  id="file-input"
+                  className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
+                  onChange={async (e) => {
+                    const selectedFile = e.target.files?.[0];
+                    if (!selectedFile) return;
+                    try {
+                      const base64String = await new Promise<string>(
+                        (resolve, reject) => {
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            const result = reader.result as string;
+                            const rawBase64 = result.split(",")[1];
+                            resolve(rawBase64);
+                          };
+                          reader.onerror = reject;
+                          reader.readAsDataURL(selectedFile);
+                        }
                       );
-                    })}
-                  </div>
-                );
-              }}
-            />
+                      const fileExtension = selectedFile.name
+                        .split(".")
+                        .pop()
+                        ?.toLowerCase() || "";
+                      const newFile: IFile = {
+                        id: Date.now(), // id موقت
+                        fileName: selectedFile.name,
+                        file: base64String,
+                        fileExtension: `.${fileExtension}`,
+                      };
+                      addNewFile(newFile);
+                      e.target.value = "";
+                    } catch (error) {
+                      console.error("خطا در خواندن فایل:", error);
+                      toast.error("خطا در بارگذاری فایل");
+                    }
+                  }}
+                  disabled={isPending}
+                />
+                <label
+                  htmlFor="file-input"
+                  className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                >
+                  <span>انتخاب فایل</span>
+                </label>
+              </div>
+
+              {/* نمایش فایل‌های سرور */}
+              {serverFiles.map((file) => (
+                <FilePreview
+                  key={file.id}
+                  file={file}
+                  isServerFile={true}
+                  onRemove={() => handleRemoveFile(file, true)}
+                />
+              ))}
+              {/* نمایش فایل‌های جدید */}
+              {newFiles.map((file) => (
+                <FilePreview
+                  key={file.id}
+                  file={file}
+                  isServerFile={false}
+                  onRemove={() => handleRemoveFile(file, false)}
+                />
+              ))}
+            </div>
           </div>
 
           <div className="flex w-full gap-2">
@@ -843,8 +803,6 @@ useEffect(() => {
               />
             </div>
           </div>
-
-          {/* <div className="text-red-500">buttons</div> */}
         </div>
 
         <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 bg-white w-[calc(100%-80px)] flex justify-center">
@@ -855,7 +813,7 @@ useEffect(() => {
           />
         </div>
       </form>
-    </div >
+    </div>
   );
 };
 
