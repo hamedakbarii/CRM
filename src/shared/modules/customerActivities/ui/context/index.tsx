@@ -23,6 +23,7 @@ interface CustomerActivitiesProviderProps {
   status?: ActivityStatus;
   completionTime?: string;
   children: React.ReactNode;
+  onActivityChange?: () => void;
 }
 
 const CustomerActivitiesContext = createContext<ICtxValue | null>(null);
@@ -34,6 +35,7 @@ const CustomerActivitiesProvider = ({
   status,
   completionTime,
   children,
+  onActivityChange
 }: CustomerActivitiesProviderProps) => {
   const [customerActivitiesList, setCustomerActivitiesList] =
     useState<IGetCustomerActivitiesResponse | null>(null);
@@ -198,6 +200,7 @@ const CustomerActivitiesProvider = ({
       getCustomerActivitiesList,
       getCustomerActivityById,
     },
+    onActivityChange,
   };
 
   return (

@@ -10,6 +10,7 @@ export interface ICtxValue {
   states: IStates;
   actions: IActions;
   handlers: IHandlers;
+  onActivityChange?: () => void;
 }
 
 interface IStates {

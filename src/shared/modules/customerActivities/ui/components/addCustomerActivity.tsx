@@ -543,23 +543,8 @@ export const AddCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px] sm:min-h-[400px] "
       >
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                label="عنوان"
-                required
-              />
-            )}
-          />
-        </div>
 
-        <div className="col-span-2 sm:col-span-1">
+         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="activityType"
@@ -581,6 +566,23 @@ export const AddCustomerActivity = ({
           />
         </div>
 
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                required
+              />
+            )}
+          />
+        </div>
+
+       
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}

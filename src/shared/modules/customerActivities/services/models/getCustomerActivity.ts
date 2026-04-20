@@ -3,6 +3,7 @@ import { ActivityPriorityLevel } from "@/shared/constants/enums/activityPriority
 import { ActivityType } from "@/shared/constants/enums/activityType";
 
 interface IGetCustomerActivityResponse {
+  customerId: any;
   customerActivityId: number;
   description: string;
   type: ActivityType;
@@ -18,6 +19,7 @@ interface IGetCustomerActivityResponse {
     isActive: boolean;
     contractName: string;
     contractId: number;
+    customerName : string;
   } | null;
   title: string;
   completionTime: string;

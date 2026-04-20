@@ -34,6 +34,7 @@ interface IList {
     endDate: string;
     isActive: boolean;
     contractName: string;
+    customerName : string;
     contractId: number;
   } | null;
   title: string;
