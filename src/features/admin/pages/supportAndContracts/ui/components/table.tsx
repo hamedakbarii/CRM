@@ -1,12 +1,12 @@
 // features/admin/pages/supportAndContracts/ui/components/table.tsx
 import { useEffect } from "react";
-import moment from "jalali-moment";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+// import moment from "jalali-moment";
+import { toPersianDigits, ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 // import { deleteSupportContract } from "../../services";
 // import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-// import { useConfirm } from "@/app/providers/confirm/useConfirm";
+import { useConfirm } from "@/app/providers/confirm/useConfirm"; // آنکامنت کردن
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
@@ -16,6 +16,8 @@ import { IColumn } from "@/shared/ui/table/muiTable";
 import { useSupportContractsCtx } from "../context/hook";
 import { EditSupportContractModal } from "./editCustomerContracts";
 import { IContract } from "../../services/models/IContract";
+import { toggleSupportAndContractStatus } from "../../services";
+import toast from "@/shared/ui/toast"; // آنکامنت کردن
 
 export const Table = () => {
   const {
@@ -38,14 +40,35 @@ export const Table = () => {
     handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
   
-  // const confirm = useConfirm();
+  const confirm = useConfirm(); // آنکامنت کردن
 
-  const convertToPersianDate = (dateString: string) => {
-    if (!dateString) return "-";
-    const momentDate = moment(dateString);
-    if (!momentDate.isValid()) return "-";
-    return momentDate.locale("fa").format("jYYYY/jMM/jDD");
+  // تابع handleToggleStatus برای تغییر وضعیت تأیید
+  const handleToggleStatus = async (id: number, currentStatus: boolean) => {
+    const newStatus = !currentStatus;
+    const statusText = newStatus ? "تأیید شده" : "تأیید نشده";
+    
+    await confirm({
+      description: `آیا از تغییر وضعیت این قرارداد به "${statusText}" مطمئنید؟`,
+    }).then(async () => {
+      const res = await toggleSupportAndContractStatus(id);
+      if (!res) return;
+
+     
+      toast.success("وضعیت قرار داد پشتیبانی با موفقیت تغییر کرد");
+      // رفرش لیست بعد از تغییر وضعیت
+      getSupportContractsList({});
+      setSelectedSupportContract(null);
+    }).catch(() => {
+      // کاربر انصراف داده - کاری نمی‌کنیم
+    });
   };
+
+  // const convertToPersianDate = (dateString: string) => {
+  //   if (!dateString) return "-";
+  //   const momentDate = moment(dateString);
+  //   if (!momentDate.isValid()) return "-";
+  //   return momentDate.locale("fa").format("jYYYY/jMM/jDD");
+  // };
 
   // const handleRemove = async (id: number) => {
   //   await confirm({
@@ -97,14 +120,14 @@ export const Table = () => {
       dataIndex: "startDate",
       title: "تاریخ شروع",
       width: 100,
-      render: (v: string) => convertToPersianDate(v),
+      render: (v: string) => ToShamsiDate(v),
     },
     {
       key: "endDate",
       dataIndex: "endDate",
       title: "تاریخ پایان",
       width: 100,
-      render: (v: string) => convertToPersianDate(v),
+      render: (v: string) => ToShamsiDate(v),
     },
     {
       key: "isActive",
@@ -125,8 +148,15 @@ export const Table = () => {
       dataIndex: "status",
       title: "وضعیت",
       width: 80,
-      render: (v: boolean) => (
-        <div className="flex justify-center">
+      render: (v: boolean, record: IContract) => (
+        <div 
+          className="flex justify-center cursor-pointer"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            handleToggleStatus(record.id, v);
+          }}
+        >
           <BadgeUI
             label={v ? "تأیید شده" : "تأیید نشده"}
             varriant={v ? "success" : "warning"}
@@ -138,7 +168,7 @@ export const Table = () => {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-      width: 150,
+      maxLength : 30 , 
       render: (v: string | null) => {
         if (!v || v === "string") return "-";
         return v;

@@ -57,8 +57,8 @@ export const EditSupportContractModal = ({ onClose }: EditSupportContractProps) 
         : null,
       contract: contract
         ? {
-            label: contract.contractName,
-            value: contract.id,
+            label: supportContract?.contractName ,
+            value: supportContract?.contractId,
           }
         : undefined,
       product: contract

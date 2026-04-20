@@ -58,9 +58,24 @@ const deleteSupportContract = async (
   return res.data;
 };
 
+const toggleSupportAndContractStatus = async(id : number , config? : AxiosRequestConfig)=>{
+  try{
+    const res = await http.put(`V1/ContractSupport/${id}/toggle` , {...config})
+
+    if(!res) return
+
+    return res
+
+  }catch(error){
+    console.log("an error accured during opeation", error);
+    return null
+  }
+}
+
 export {
   getSupportAndContracts,
   createSupportContract,
   editSupportContract,
   deleteSupportContract,
+  toggleSupportAndContractStatus
 };

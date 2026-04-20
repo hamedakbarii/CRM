@@ -26,6 +26,7 @@ import { useSupportContractsCtx } from "../context/hook";
 import { AddSupportContractSchema } from "../../schema/addSupportContract";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface AddSupportContractProps {
   onClose: () => void;
@@ -41,6 +42,10 @@ export const AddSupportContractModal = ({
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
 
+
+
+  const today = utils("fa").getToday()
+  const oneYearLater = { ...today, year: today.year + 1 };
   const {
     control,
     formState: { errors },
@@ -48,8 +53,8 @@ export const AddSupportContractModal = ({
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      fromDate: null,
-      upToDate: null,
+      fromDate: today,
+      upToDate: oneYearLater,
       contract: undefined,
       product: undefined,
       customer: undefined,
@@ -218,8 +223,25 @@ export const AddSupportContractModal = ({
         return null;
       }
 
-      const startDate = startDateMoment.toISOString();
-      const endDate = endDateMoment.toISOString();
+      const startDate = moment(
+       `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
+       "jYYYY/jM/jD"  
+     )
+       .hour(12)
+       .minute(0)
+       .second(0)
+       .utcOffset(4, false)  
+       .toISOString();
+     
+     const endDate = moment(
+       `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
+       "jYYYY/jM/jD"  
+     )
+       .hour(12)
+       .minute(0)
+       .second(0)
+       .utcOffset(4, false)  
+       .toISOString();
 
       const createData = {
         contractId: values.contract.value,
