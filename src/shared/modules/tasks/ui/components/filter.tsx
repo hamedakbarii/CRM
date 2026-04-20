@@ -31,15 +31,6 @@ export const Filter = () => {
     handlers: { getTasksList },
   } = useTasksCtx();
 
-  // const isAdmin = userInfo?.userRoles?.includes(2);
-
-  // const filteredTaskFilterOptions = taskFilterOptions.filter((option) => {
-  //   if (isAdmin && option.value === TaskFilterType.Mine) {
-  //     return true;
-  //   }
-  //   return true;
-  // });
-
   const [taskFilter, setTaskFilter] = useState(
     storedParams?.taskFilter ?? TaskFilterType.All,
   );
@@ -47,7 +38,18 @@ export const Filter = () => {
   const onChange = (taskFilter: TaskFilterType) => {
     switch (taskFilter) {
       case TaskFilterType.All: {
-        getTasksList({ reset: true });
+        // فقط taskFilter رو آپدیت کن، هیچ فیلتر دیگه‌ای رو تغییر نده
+        const currentParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...currentParams,  // همه فیلترهای موجود حفظ بشن
+          taskFilter,        // فقط taskFilter عوض بشه
+        });
+
+        // با همین فیلترهای موجود دوباره درخواست بزن
+        getTasksList({});
         break;
       }
       case TaskFilterType.Mine: {

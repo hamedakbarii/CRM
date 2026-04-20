@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo } from "react";
 import { Stack } from "@mui/material";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
@@ -17,8 +17,6 @@ interface TaskHistoryProps {
   histories: IHistory[];
 }
 
-
-
 const TaskHistory = ({ histories }: TaskHistoryProps) => {
   const normalizedHistory = useMemo(() => {
     if (!histories) return [];
@@ -33,14 +31,19 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
     }, [] as INormalizedHistory[]);
   }, [histories]);
 
+  useEffect(() => {
+    console.log('--histories:', normalizedHistory);
+  }, [normalizedHistory])
+
   return (
-    <Stack className="space-y-4 w-full lg:w-1/3 max-h-[720px] lg:max-h-full">
+    <Stack className="space-y-4 w-full lg:w-1/3 max-h-180 lg:max-h-full">
       <div className="relative space-y-1">
         <p className="text-slate-700 font-semibold pr-2">تاریخچه تغییرات</p>
         <p className="text-sm text-gray-400 pr-2">
           از این قسمت میتونید تاریخچه تغییرات تسک را مشاهده کنید.
         </p>
       </div>
+
       <Stack className="space-y-3 h-11/12 overflow-y-auto">
         {normalizedHistory.length > 0 ? (
           normalizedHistory.map((h) => (
@@ -70,6 +73,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
 
                   <div className="!space-y-1">
                     <PopoverCol
+                      className="text-sm"
                       title={h.text}
                       maxLengthValue={70}
                       dangerouslySetInnerHTML={{

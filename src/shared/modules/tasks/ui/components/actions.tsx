@@ -40,9 +40,8 @@ export const Actions = () => {
         const exist = tabItems.find((t) => t.path === path);
         if (!exist) {
           onNavigate({
-            title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
-              newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-            }`,
+            title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+              }`,
             path,
           });
         }
@@ -56,7 +55,7 @@ export const Actions = () => {
           className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
         />
       ),
-      onClick: () => getTasksList({ reset: true }),
+      onClick: () => getTasksList({}),
       disabled: isLoading,
     },
   ];
