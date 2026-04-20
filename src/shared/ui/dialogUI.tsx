@@ -34,7 +34,17 @@ export const DialogUI = ({
       fullWidth
       fullScreen={rest.fullScreen || fullScreen}
       onClose={onClose}
-      // onClick={preventDefaultBehavior}
+      scroll="body"
+      PaperProps={{
+        ...rest.PaperProps,
+        sx: {
+          ...rest.PaperProps?.sx,
+          overflow: "visible",
+          maxHeight: "calc(100% - 40px)",
+          margin: "20px auto",
+          position: "relative",
+        },
+      }}
     >
       {title ? (
         <DialogTitle className="!flex !justify-between !items-center border-b border-b-gray-200 !py-2.5">
@@ -70,6 +80,11 @@ export const DialogUI = ({
       ) : null}
       <DialogContent
         className={cn("!py-2", contentClassName, fullScreen && "!h-full")}
+        sx={{
+          overflow: "visible",
+          height: "auto",
+          maxHeight: "none",
+        }}
       >
         {children}
       </DialogContent>
