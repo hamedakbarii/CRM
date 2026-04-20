@@ -1,5 +1,5 @@
 import moment from "jalali-moment";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -472,10 +472,18 @@ export const AddCustomerActivity = ({
   }, [completionHourValue, setValue]);
 
 
-  const completionTime = watch("completionTime")
-  useEffect(()=>{
-    setValue("reminderDate" , completionTime)
-  } , [completionTime , setValue])
+ const completionTime = watch("completionTime");
+ const prevCompletionTime = useRef(completionTime);
+ 
+ useEffect(() => {
+   // فقط وقتی completionTime تغییر کند
+   if (completionTime && prevCompletionTime.current !== completionTime) {
+     prevCompletionTime.current = completionTime;
+     setValue("reminderDate", completionTime);
+     console.log("ccc");
+   }
+   console.log("ddd")
+ }, [completionTime, setValue]);
 
   
   const watchedActivityType = watch("activityType");

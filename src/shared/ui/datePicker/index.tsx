@@ -53,6 +53,32 @@ export interface DateRangePickerUIProps {
   required?: boolean;
 }
 
+// تابع کمکی برای مقایسه عمقی دو مقدار تاریخ
+const isSameDayValue = (a: any, b: any): boolean => {
+  if (a === b) return true;
+  if (!a || !b) return false;
+  
+  // برای حالت single
+  if (a.year !== undefined && b.year !== undefined) {
+    return a.year === b.year && a.month === b.month && a.day === b.day;
+  }
+  
+  // برای حالت range
+  if (a.from !== undefined && b.from !== undefined) {
+    const fromSame = isSameDayValue(a.from, b.from);
+    const toSame = isSameDayValue(a.to, b.to);
+    return fromSame && toSame;
+  }
+  
+  // برای حالت multiple (array)
+  if (Array.isArray(a) && Array.isArray(b)) {
+    if (a.length !== b.length) return false;
+    return a.every((item, index) => isSameDayValue(item, b[index]));
+  }
+  
+  return false;
+};
+
 export const DatePickerUI = memo(
   ({
     value,
@@ -92,6 +118,7 @@ export const DatePickerUI = memo(
 
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const isMounted = useRef(false);
+    const prevValueRef = useRef(value); // ← ذخیره مقدار قبلی value
 
     const handleToday = useCallback(() => {
       const today = utils("fa").getToday();
@@ -111,7 +138,10 @@ export const DatePickerUI = memo(
 
     const onValueChange = useEffectEvent(
       (newValue: PickerValue[PickerMode]) => {
-        setSelectedValue(newValue);
+        // مقایسه مقدار قبلی و جدید قبل از به‌روزرسانی
+        if (!isSameDayValue(selectedValue, newValue)) {
+          setSelectedValue(newValue);
+        }
       }
     );
 
@@ -126,7 +156,11 @@ export const DatePickerUI = memo(
       }
 
       timerRef.current = setTimeout(() => {
-        if (onChange) onChange(selectedValue);
+        // مقایسه مقدار قبلی و جدید قبل از فراخوانی onChange
+        if (onChange && !isSameDayValue(prevValueRef.current, selectedValue)) {
+          onChange(selectedValue);
+          prevValueRef.current = selectedValue;
+        }
 
         if (updateUrl && queryKeys && mode === "range") {
           const params = new URLSearchParams(location.search);
@@ -174,7 +208,8 @@ export const DatePickerUI = memo(
     }, [selectedValue]);
 
     useEffect(() => {
-      if (value !== undefined) {
+      // فقط اگر value تغییر کرده باشد و با selectedValue متفاوت باشد
+      if (value !== undefined && !isSameDayValue(value, selectedValue)) {
         onValueChange(value);
       }
     }, [value]);
@@ -201,7 +236,12 @@ export const DatePickerUI = memo(
         {mode === "single" && (
           <DatePicker
             value={selectedValue as DayValue}
-            onChange={(val) => setSelectedValue(val)}
+            onChange={(val) => {
+              // فقط در صورت متفاوت بودن، به‌روزرسانی کن
+              if (!isSameDayValue(selectedValue, val)) {
+                setSelectedValue(val);
+              }
+            }}
             locale="fa"
             maximumDate={maximumDate}
             minimumDate={minimummDate}
@@ -250,7 +290,12 @@ export const DatePickerUI = memo(
         {mode === "range" && (
           <DatePicker
             value={selectedValue as DayRange}
-            onChange={(val) => setSelectedValue(val)}
+            onChange={(val) => {
+              // فقط در صورت متفاوت بودن، به‌روزرسانی کن
+              if (!isSameDayValue(selectedValue, val)) {
+                setSelectedValue(val);
+              }
+            }}
             locale="fa"
             maximumDate={maximumDate}
             minimumDate={minimummDate}
@@ -304,7 +349,12 @@ export const DatePickerUI = memo(
         {mode === "multiple" && (
           <DatePicker
             value={selectedValue as Day[]}
-            onChange={(val) => setSelectedValue(val)}
+            onChange={(val) => {
+              // فقط در صورت متفاوت بودن، به‌روزرسانی کن
+              if (!isSameDayValue(selectedValue, val)) {
+                setSelectedValue(val);
+              }
+            }}
             locale="fa"
             minimumDate={minimummDate}
             maximumDate={maximumDate}
