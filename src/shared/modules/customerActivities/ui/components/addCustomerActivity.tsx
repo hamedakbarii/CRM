@@ -471,6 +471,13 @@ export const AddCustomerActivity = ({
     }
   }, [completionHourValue, setValue]);
 
+
+  const completionTime = watch("completionTime")
+  useEffect(()=>{
+    setValue("reminderDate" , completionTime)
+  } , [completionTime , setValue])
+
+  
   const watchedActivityType = watch("activityType");
   const watchedTitle = watch("title");
 

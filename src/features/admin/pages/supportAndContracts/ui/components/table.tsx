@@ -1,7 +1,7 @@
 // features/admin/pages/supportAndContracts/ui/components/table.tsx
 import { useEffect } from "react";
 // import moment from "jalali-moment";
-import { toPersianDigits, ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 // import { deleteSupportContract } from "../../services";
 // import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
@@ -18,6 +18,7 @@ import { EditSupportContractModal } from "./editCustomerContracts";
 import { IContract } from "../../services/models/IContract";
 import { toggleSupportAndContractStatus } from "../../services";
 import toast from "@/shared/ui/toast"; // آنکامنت کردن
+import { truncate } from "lodash";
 
 export const Table = () => {
   const {
@@ -90,13 +91,13 @@ export const Table = () => {
 
   // تعریف ستون‌ها با استفاده از تایپ IContract
   const columns: IColumn<IContract>[] = [
-    {
-      key: "id",
-      dataIndex: "id",
-      title: "شناسه",
-      width: 70,
-      render: (v) => toPersianDigits(String(v)),
-    },
+    // {
+    //   key: "id",
+    //   dataIndex: "id",
+    //   title: "شناسه",
+    //   width: 70,
+    //   render: (v) => toPersianDigits(String(v)),
+    // },
     {
       key: "contractName",
       dataIndex: "contractName",
@@ -168,10 +169,10 @@ export const Table = () => {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-      maxLength : 30 , 
+      width : 50,
       render: (v: string | null) => {
         if (!v || v === "string") return "-";
-        return v;
+        return truncate(v, {length : 30}) ;
       },
     },
     {
