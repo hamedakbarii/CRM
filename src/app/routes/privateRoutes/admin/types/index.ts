@@ -67,6 +67,7 @@ enum AdminRoutes {
    * فعالیت مشتری
    */
   CustomerActivities = "/customer-activities",
+  SupportAndContracts = "/suppurt-and-contracts",
 }
 
 const AdminRoutesLabel = {
@@ -87,6 +88,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.TaskLabels]: "برچسب تسک",
   [AdminRoutes.Groups]: "گروه",
   [AdminRoutes.CustomerActivities]: "فعالیت مشتری",
+  [AdminRoutes.SupportAndContracts] : "قرارداد پشتیبانی"
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];
