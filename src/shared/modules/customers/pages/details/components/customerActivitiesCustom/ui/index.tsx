@@ -72,7 +72,7 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
   if (status === ActivityStatus.Close) {
     return (
       <p className="text-xs sm:md">
-         تعداد فعالیت انجام شده : {closeCount ?? 0}11111111111111
+         تعداد فعالیت انجام شده : {closeCount ?? 0}
       </p>
     );
   }
