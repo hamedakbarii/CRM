@@ -57,15 +57,18 @@ export const NewestTasks = () => {
     task: IGetTasksResponse["list"][number]
   ) => {
     e.stopPropagation();
+
+    const baseUrl = window.location.origin;
+    const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.id}`;
+
     let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
     if (task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
-    if (task.lables.length > 0) {
-      text += `\n برچسب: ${task.lables.map((l) => l.name).join("، ")}`;
-    }
+    text += `\n نام محصول: ${task.taskBoardName}`;
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
-    text += `\n لینک تسک: ${window.location.href}/${task.id}`;
+    text += `\n لینک تسک: ${taskLink}`;
+
     const { isSuccess } = await copyToClipboard(text);
     if (isSuccess) toast.success("اطلاعات تسک کپی شد");
     else toast.error("کپی اطلاعات با خطا مواجه شد");

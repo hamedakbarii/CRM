@@ -55,15 +55,33 @@ const priorityOptions = Object.entries(Priority)
   }));
 
 export const Table = () => {
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
+  >([]);
+  const [userOptions, setUserOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
   const storedParams = localStorageUtils.getItem(
     localStoragesName.taskParamsKey
   ) as ITaskParams | undefined;
+
+  const isCompletedTasksFilter = storedParams?.taskFilter === 2;
+
   const {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
+
   const location = useLocation();
   const navigate = useNavigate();
+
   const {
     states: {
       isLoading,
@@ -91,21 +109,6 @@ export const Table = () => {
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
-
-
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [customerOptions, setCustomerOptions] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >([]);
-  const [userOptions, setUserOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [taskLabelOptions, setTaskLabelOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
@@ -225,9 +228,7 @@ export const Table = () => {
     if (task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
-    if (task.lables.length > 0) {
-      text += `\n برچسب: ${task.lables.map((l) => l.name).join("، ")}`;
-    }
+    text += `\n نام محصول: ${task.taskBoardName}`;
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\n لینک تسک: ${taskLink}`;
 
@@ -253,7 +254,115 @@ export const Table = () => {
       });
   }, [pageNumber, pageSize, location.pathname]);
 
-  const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
+  const completedTasksColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
+    {
+      key: "id",
+      dataIndex: "id",
+      title: "کد",
+      width: 80,
+      render: (v, r) => (
+        <ButtonUI
+          onClick={(e) => handleCopy(e, r)}
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0"
+        >
+          {toPersianDigits(v)}
+        </ButtonUI>
+      ),
+    },
+    {
+      key: "title",
+      dataIndex: "title",
+      title: "عنوان",
+      width: 350,
+      render: (v, r) => (
+        <button
+          type="button"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
+          onClick={() => {
+            const path = `${AdminRoutes.Tasks}/${r.id}`;
+            const exist = tabItems.find((t) => t.path === path);
+            if (!exist) {
+              onNavigate({
+                title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${v}`,
+                path,
+              });
+            } else {
+              navigate(path);
+            }
+          }}
+        >
+          <TooltipUI title={TaskTypesLabel[r.type]}>
+            <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
+          </TooltipUI>
+          <PopoverCol title={v} maxLengthValue={70} className="w-full" />
+        </button>
+      ),
+    },
+    {
+      key: "taskStatus",
+      dataIndex: "taskStatus",
+      title: "وضعیت",
+      width: 120,
+      render: (v: TaskStatus) => {
+        const backgroundColor = TaskStatusColor[v];
+        if (!backgroundColor)
+          return (
+            <div className="flex items-center justify-center">
+              <p className="size-3.5 rounded-full bg-gray-400" />
+            </div>
+          );
+
+        return (
+          <div className="flex items-center justify-center gap-2">
+            <p
+              className="size-3.5 rounded-full"
+              style={{ backgroundColor }}
+            />
+            <span>{TaskStatusLabel[v]}</span>
+          </div>
+        );
+      },
+    },
+    {
+      key: "priority",
+      dataIndex: "priority",
+      title: "اولویت",
+      width: 100,
+      render: (v: Priority) => PriorityLabel[v],
+    },
+    {
+      key: "completionDate",
+      dataIndex: "completionDate",
+      title: "تاریخ انجام",
+      width: 120,
+      render: (v) => {
+        // فرض می‌کنیم completionDate در دیتا وجود دارد
+        // اگر ندارید، می‌توانید از فیلد دیگری استفاده کنید
+        return v ? toPersianDigits(v) : "-";
+      },
+    },
+    {
+      key: "employeeName",
+      dataIndex: "employeeName",
+      title: "انجام دهنده",
+      width: 150,
+      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+    },
+    {
+      key: "customerName",
+      dataIndex: "customerName",
+      title: "مشتری",
+      width: 150,
+      render: (v: string[]) => (
+        <PopoverCol
+          title={v.length > 0 ? v.join("، ") : "-"}
+          maxLengthValue={25}
+        />
+      ),
+    },
+  ];
+
+  const defaultColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
       key: "id",
       dataIndex: "id",
@@ -335,9 +444,7 @@ export const Table = () => {
           <div className="flex items-center justify-center">
             <p
               className="size-3.5 rounded-full"
-              style={{
-                backgroundColor,
-              }}
+              style={{ backgroundColor }}
             />
           </div>
         );
@@ -454,7 +561,6 @@ export const Table = () => {
         />
       ),
       onSearch: handleSearch,
-
       render: (v: { id: number; name: string }[]) => (
         <PopoverCol
           title={v ? v.map((v) => v.name).join(", ") : "-"}
@@ -466,14 +572,16 @@ export const Table = () => {
 
   useEffect(() => {
     console.log('--tasksList', tasksList);
-  }, [tasksList])
+  }, [tasksList]);
+
+  const currentColumns = isCompletedTasksFilter ? completedTasksColumns : defaultColumns;
 
   return (
     <div className="h-full">
       <MuiTable
         loading={isLoading}
         rowKey="id"
-        columns={columns}
+        columns={currentColumns}
         selectedRow={selectedTask}
         data={tasksList?.list ?? []}
         pageNumber={tasksList?.pagination.pageNumber}
