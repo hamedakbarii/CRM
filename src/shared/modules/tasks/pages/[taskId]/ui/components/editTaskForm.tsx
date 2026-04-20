@@ -79,7 +79,6 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
-  // --- state‌ها ---
   const [serverFiles, setServerFiles] = useState<any[]>([]);
   const [newFiles, setNewFiles] = useState<IFile[]>([]);
   const [isFileUploading, setIsFileUploading] = useState(false);
@@ -322,7 +321,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }
   );
 
-  // مقداردهی اولیه فایل‌های سرور
+  // server file default value init
   useEffect(() => {
     if (!task) return;
     const initialServerFiles =
@@ -829,7 +828,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         </div>
       </form>
 
-      {/* دیالوگ انتخاب فایل */}
+      {/* choose file dialog*/}
       <Dialog open={openFileDialog} onClose={() => setOpenFileDialog(false)} maxWidth="sm" fullWidth>
         <DialogTitle>انتخاب فایل‌</DialogTitle>
         <DialogContent>
