@@ -370,7 +370,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
  تاریخ سررسید: ${formatDate(values.dueDate)}
  تست شده: ${values.isTested ? "بله" : "خیر"}
  نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
- لینک: ${BASE_URL}/tasks/${task?.id}
+ لینک: ${window.location.href}
   `.trim();
 
     try {

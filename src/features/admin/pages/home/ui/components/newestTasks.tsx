@@ -80,7 +80,7 @@ export const NewestTasks = () => {
       key: "id",
       dataIndex: "id",
       title: "کد",
-      width: 60,
+      width: 40,
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}

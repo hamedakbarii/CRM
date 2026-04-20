@@ -218,6 +218,9 @@ export const Table = () => {
   ) => {
     e.stopPropagation();
 
+    const baseUrl = window.location.origin;
+    const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.id}`;
+
     let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
     if (task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
@@ -226,7 +229,7 @@ export const Table = () => {
       text += `\n برچسب: ${task.lables.map((l) => l.name).join("، ")}`;
     }
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
-    text += `\n لینک تسک: ${window.location.href}/${task.id}`;
+    text += `\n لینک تسک: ${taskLink}`;
 
     const { isSuccess } = await copyToClipboard(text);
     if (isSuccess) toast.success("اطلاعات تسک کپی شد");
@@ -315,6 +318,7 @@ export const Table = () => {
           selectOption={taskStatusOptions}
           value={taskStatus}
           onChange={setTaskStatus}
+          maxTagsToShow={1}
         />
       ),
       onSearch: handleSearch,
@@ -353,7 +357,7 @@ export const Table = () => {
           selectOption={priorityOptions}
           value={priorities}
           onChange={setPriorities}
-          limitTags={1}
+          maxTagsToShow={1}
         />
       ),
       width: 120,
@@ -376,6 +380,7 @@ export const Table = () => {
           value={users}
           onChange={setUsers}
           onLoadMore={loadUserOptions}
+          maxTagsToShow={1}
         />
       ),
       onSearch: handleSearch,
@@ -397,6 +402,7 @@ export const Table = () => {
           value={employees}
           onChange={setEmployees}
           onLoadMore={loadEmployeeOptions}
+          maxTagsToShow={1}
         />
       ),
       onSearch: handleSearch,
@@ -418,6 +424,7 @@ export const Table = () => {
           value={customers}
           onChange={setCustomers}
           onLoadMore={loadCustomerOptions}
+          maxTagsToShow={1}
         />
       ),
       onSearch: handleSearch,
@@ -443,6 +450,7 @@ export const Table = () => {
           value={taskLabels}
           onChange={setTaskLabels}
           onLoadMore={loadTaskLabelOptions}
+          maxTagsToShow={1}
         />
       ),
       onSearch: handleSearch,
