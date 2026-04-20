@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select, Button, Dialog, DialogTitle, DialogContent, DialogActions, List, ListItem, ListItemText, ListItemIcon } from "@mui/material";
-// import { AttachFile, InsertDriveFile, Close, Image } from "@mui/icons-material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { attachFile, deleteAttachedFile, editTask } from "../../../../services";
@@ -84,6 +83,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [isFileUploading, setIsFileUploading] = useState(false);
   const [openFileDialog, setOpenFileDialog] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  const [taskBoardOptions, setTaskBoardOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const {
+    states: { tabItems },
+    handlers: { onCloseTab },
+  } = useTabCtx();
+
+  const location = useLocation();
 
   const uploadTaskFiles = async (taskId: number, files: IFile[]) => {
     const uploadedIds: number | null[] = [];
@@ -105,17 +125,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }
     return uploadedIds;
   };
-
-  const [copied, setCopied] = useState(false);
-  const {
-    states: { tabItems },
-    handlers: { onCloseTab },
-  } = useTabCtx();
-
-  const location = useLocation();
-
-  console.log('--task:', task);
-
 
   const {
     control,
@@ -156,19 +165,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     },
     resolver: zodResolver(AddTaskSchema),
   });
-
-  const [taskBoardOptions, setTaskBoardOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [taskLabelOptions, setTaskLabelOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [customerOptions, setCustomerOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
@@ -342,35 +338,17 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     if (!exist) resetForm();
   }, [location.pathname, task, tabItems]);
 
-  const BASE_URL =
-    import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
-
   const handleCopyToClipboard = async () => {
     const values = getValues();
-
-    const formatDate = (date?: {
-      year: number;
-      month: number;
-      day: number;
-    } | null) => {
-      if (!date) return "-";
-      return `${date.year}/${date.month}/${date.day}`;
-    };
 
     const taskInfo = `
  تسک شماره: ${task?.id ?? "-"}
  عنوان: ${values.title ?? "-"}
- نوع: ${TaskTypesLabel[values.taskType]}
- وضعیت: ${TaskStatusLabel[values.taskStatus]}
- اولویت: ${PriorityLabel[values.priority]}
- بورد: ${values.taskBoard?.label ?? "-"}
- کاربر: ${values.employee?.label ?? "-"}
- مشتریان: ${values.customers?.map((c) => c.label).join(", ") ?? "-"}
- برچسب‌ها: ${values.taskLabels?.map((l) => l.label).join(", ") ?? "-"}
- تاریخ سررسید: ${formatDate(values.dueDate)}
- تست شده: ${values.isTested ? "بله" : "خیر"}
- نیاز به بررسی: ${values.isReviewed ? "بله" : "خیر"}
- لینک: ${BASE_URL}/tasks/${task?.id}
+ کاربر: مهندس ${values.employee?.label ?? "-"}
+${values.customers?.length
+        ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}`
+        : ""
+      } لینک: ${window.location.href}
   `.trim();
 
     try {
@@ -460,7 +438,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           id: Date.now() + Math.random(),
           fileName: file.name,
           file: base64String,
-          fileExtension: `.${fileExtension}`,
+          fileExtension: `.${fileExtension} `,
         };
 
         setNewFiles(prev => [...prev, newFile]);
@@ -468,7 +446,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       } catch (error) {
         console.error("خطا در خواندن فایل:", error);
-        toast.error(`خطا در بارگذاری ${file.name}`);
+        toast.error(`خطا در بارگذاری ${file.name} `);
       }
     }
 
@@ -476,6 +454,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     setSelectedFiles([]);
     setOpenFileDialog(false);
   };
+
+  console.log('--task:', task);
 
   return (
     <div className="flex flex-col pt-4">
@@ -583,7 +563,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                             style={{
                               backgroundColor: o.color.startsWith("#")
                                 ? o.color
-                                : `#${o.color}`,
+                                : `#${o.color} `,
                             }}
                           />
                           <p>{o.label}</p>
@@ -728,7 +708,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               {/* نمایش فایل‌های سرور */}
               {serverFiles.map((file) => (
                 <FilePreview
-                  key={`server-${file.id}`}
+                  key={`server - ${file.id} `}
                   file={{
                     id: file.id,
                     file: file.file,
@@ -743,7 +723,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               {/* نمایش فایل‌های جدید */}
               {newFiles.map((file) => (
                 <FilePreview
-                  key={`new-${file.id}`}
+                  key={`new- ${file.id} `}
                   file={{
                     id: file.id,
                     file: file.file,

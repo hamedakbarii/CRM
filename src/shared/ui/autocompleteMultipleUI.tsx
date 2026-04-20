@@ -13,7 +13,9 @@ import {
   AutocompleteClasses,
   BaseTextFieldProps,
   Checkbox,
+  Chip,
   FilterOptionsState,
+  Box,
 } from "@mui/material";
 
 import { useAbortableCall } from "../hooks/useAbortableCall";
@@ -68,6 +70,7 @@ export interface IAutoCompleteMultipleProps<TApi, TOption>
     signal?: AbortSignal
   ) => Promise<IApiResponse<TApi> | undefined>;
   onTextFieldKeyDown?: React.KeyboardEventHandler<HTMLDivElement> | undefined;
+  maxTagsToShow?: number;
 }
 
 const AutocompleteMultipleUI = <
@@ -86,7 +89,7 @@ const AutocompleteMultipleUI = <
     label,
     loading,
     selectOption,
-    value,
+    value = [],
     fullWidth,
     className,
     classes,
@@ -106,6 +109,7 @@ const AutocompleteMultipleUI = <
     filterOptions,
     onTextFieldKeyDown,
     onLoadMore,
+    maxTagsToShow = 2,
   } = props;
 
   const [inputValue, setInputValue] = useState("");
@@ -171,9 +175,6 @@ const AutocompleteMultipleUI = <
   };
 
   const debouncedValue = useDebounce(searchQuery, 700);
-  // const syncInputValue = useEffectEvent((val:TOption[]) => {
-  //   setInputValue(val);
-  // });
   const resetPageNumber = useEffectEvent(() => {
     setPageNumber(1);
   });
@@ -194,10 +195,6 @@ const AutocompleteMultipleUI = <
     });
   }, []);
 
-  // useEffect(() => {
-  //   syncInputValue(value ?? []);
-  // }, [value]);
-
   useEffect(() => {
     throttledScrollRef.current = throttle(
       (node: HTMLUListElement | null) => handleScroll(node),
@@ -211,6 +208,10 @@ const AutocompleteMultipleUI = <
 
   const isLoading = pageNumber === 1 ? isFetchingMore : loading;
   const memoizedOptions = useMemo(() => selectOption, [selectOption]);
+
+  // const handleDeleteTag = (optionToDelete: TOption) => {
+  //   onChange(value.filter((v) => v.value !== optionToDelete.value));
+  // };
 
   return (
     <Autocomplete
@@ -250,6 +251,33 @@ const AutocompleteMultipleUI = <
       isOptionEqualToValue={(option, value) => option.value === value.value}
       getOptionLabel={(option) => option?.label ?? ""}
       noOptionsText={noOptionsText}
+      renderTags={(tagValue, getTagProps) => {
+        const visibleTags = tagValue.slice(0, maxTagsToShow);
+        const remainingCount = tagValue.length - maxTagsToShow;
+
+        return (
+          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+            {visibleTags.map((option, index) => {
+              const { key, ...tagProps } = getTagProps({ index });
+              return (
+                <Chip
+                  key={key}
+                  label={option.label}
+                  size="small"
+                  // onDelete={() => handleDeleteTag(option)}
+                  {...tagProps}
+                />
+              );
+            })}
+            {remainingCount > 0 && (
+              <Chip
+                label={`+${remainingCount}`}
+                size="small"
+              />
+            )}
+          </Box>
+        );
+      }}
       slotProps={{
         listbox: {
           style: {
