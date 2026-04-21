@@ -2,12 +2,15 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useEffect, useRef, useState } from "react";
+import { useLocation, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
-import { useLocation, useSearchParams } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { useFormDraft } from "@/shared/hooks/useFormDraft";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+
 import { createTask } from "../../../../services";
 import {
   getCustomersSelectList,
@@ -25,7 +28,6 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
-import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { AddTaskSchema } from "../../../shared/schema";
 import {
@@ -72,8 +74,25 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const CreateTaskForm = () => {
+  const {
+    states: { tabItems },
+    handlers: { onCloseTab },
+  } = useTabCtx();
 
-  const draftKey = "create-task-draft";
+
+  const [taskBoardOptions, setTaskBoardOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [taskLabelOptions, setTaskLabelOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
   const storedFields = localStorageUtils.getItem(
     localStoragesName.taskFieldsKey
   ) as ITaskFields | undefined;
@@ -82,21 +101,8 @@ const CreateTaskForm = () => {
 
   const location = useLocation();
   const [searchParams] = useSearchParams();
-  const {
-    states: { tabItems },
-    handlers: { onCloseTab },
-  } = useTabCtx();
 
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    reset,
-    clearErrors,
-    getValues,
-    setValue,
-    watch
-  } = useForm<IForm>({
+  const form = useForm<IForm>({
     defaultValues: {
       title: "",
 
@@ -117,46 +123,25 @@ const CreateTaskForm = () => {
     resolver: zodResolver(AddTaskSchema),
   });
 
-  useEffect(() => {
-    const subscription = watch((values) => {
-      if (isSubmittedRef.current) return;
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    reset,
+    clearErrors,
+    getValues,
+    setValue,
+    watch
+  } = form;
 
-      const draft = {
-        title: values.title,
-        description: values.description,
-      };
-
-      localStorageUtils.setItem(draftKey, draft);
-    });
-
-    return () => subscription.unsubscribe();
-  }, [watch]);
-
-  useEffect(() => {
-    const draft = localStorageUtils.getItem(draftKey) as Partial<IForm> | null;
-
-    if (draft) {
-      reset((prev) => ({
-        ...prev,
-        ...draft,
-      }));
-    }
-  }, []);
-
-  const [taskBoardOptions, setTaskBoardOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [taskLabelOptions, setTaskLabelOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [customerOptions, setCustomerOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-
-  const isSubmittedRef = useRef(false);
+  const { clearDraft, markAsSubmitted, hasDraft } = useFormDraft<IForm>({
+    draftKey: "create-task-draft",
+    form,
+    excludeFields: ['files'],
+    onRestore: (draft) => {
+      console.log('Draft restored:', draft);
+    },
+  });
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
@@ -327,16 +312,16 @@ const CreateTaskForm = () => {
       );
 
       if (message) {
-        isSubmittedRef.current = true;
+        markAsSubmitted();
+        clearDraft();
+
         localStorageUtils.setItem(localStoragesName.taskFieldsKey, {
           taskBoard: values.taskBoard,
           employee: values.employee,
           taskType: values.taskType,
           taskLabels: values.taskLabels,
         });
-        localStorageUtils.removeItem(draftKey);
-        localStorage.removeItem(draftKey)
-        localStorage.removeItem('create-task-draft')
+
       }
       return message;
     },
@@ -352,7 +337,6 @@ const CreateTaskForm = () => {
   useEffect(() => {
     const exist = Boolean(tabItems.find((t) => t.path === AdminRoutes.NewTask));
     if (!exist) resetForm();
-    isSubmittedRef.current = false;
   }, [location.pathname]);
 
   useEffect(() => {

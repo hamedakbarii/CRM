@@ -45,6 +45,7 @@ import {
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
 import Notifications from "@/shared/ui/notification/ui/Notification";
+import ReminderPanel from "./components/reminderPanel";
 
 interface ICachedView {
   path: string;
@@ -199,10 +200,9 @@ function AdminLayout() {
             <Shortcuts />
             <Searchbar />
           </div>
-          
-          {/* ✅ اضافه شد: کامپوننت Notifications */}
+
           <div className="flex items-center gap-2">
-            <Notifications />
+            <ReminderPanel />
             <ProfileSection />
           </div>
         </Toolbar>
@@ -235,11 +235,10 @@ function AdminLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${
-                            location.pathname === "/"
-                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
-                          } `}
+                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
+                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                            } `}
                         >
                           <NavLink
                             to="/"
@@ -263,9 +262,8 @@ function AdminLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
-                      disabledNext ? "opacity-40 cursor-not-allowed" : ""
-                    }`}
+                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                      }`}
                     type="button"
                     aria-label="Scroll right"
                   >
@@ -274,9 +272,8 @@ function AdminLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
-                      disabledBack ? "opacity-40 cursor-not-allowed" : ""
-                    }`}
+                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                      }`}
                     type="button"
                     aria-label="Scroll left"
                   >
