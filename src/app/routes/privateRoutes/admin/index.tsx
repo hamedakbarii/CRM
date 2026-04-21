@@ -24,7 +24,7 @@ const ProductsPage = lazy(() => import("@/features/admin/pages/products/ui"));
 const TaskBoardsPage = lazy(
   () => import("@/features/admin/pages/taskBoards/ui"),
 );
-const SupportAndContracts = lazy(()=>import("@/features/admin/pages/supportAndContracts/ui"))
+const SupportAndContracts = lazy(() => import("@/features/admin/pages/supportAndContracts/ui"))
 const TaskBoardContributersPage = lazy(
   () => import("@/features/admin/pages/taskBoards/pages/contributers/ui"),
 );
@@ -42,6 +42,7 @@ const CustomerActivitiesPage = lazy(
 );
 
 import { AdminRoutes } from "./types";
+import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -50,9 +51,11 @@ const adminRoutes: RouteObject[] = [
     path: AdminRoutes.Home,
     element: (
       <TabProvider>
-        <Suspense fallback={loadingFallback}>
-          <AdminLayout />
-        </Suspense>
+        <CustomerActivitiesProvider>
+          <Suspense fallback={loadingFallback}>
+            <AdminLayout />
+          </Suspense>
+        </CustomerActivitiesProvider>
       </TabProvider>
     ),
     errorElement: <Error />,
@@ -77,7 +80,7 @@ const adminRoutes: RouteObject[] = [
         path: AdminRoutes.SupportAndContracts,
         element: (
           <Suspense fallback={loadingFallback}>
-            <SupportAndContracts  />
+            <SupportAndContracts />
           </Suspense>
         ),
       },
