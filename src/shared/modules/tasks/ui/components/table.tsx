@@ -40,9 +40,7 @@ import { ILoadMoreParams } from "@/shared/constants/types";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ITaskParams } from "../context/interface";
 import { localStoragesName } from "@/shared/constants/enums";
-// import { ICONS } from "@/shared/constants/icons";
-import { Chip } from "@mui/material";
-
+import { ICONS } from "@/shared/constants/icons";
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -414,6 +412,19 @@ export const Table = () => {
       title: "نام محصول",
       width: 170,
     },
+     {
+      key: "hasFileAttachment",
+      dataIndex: "hasFileAttachment",
+      title: "فایل پیوست",
+      width: 70,
+     render: (v: boolean) => (
+  v ? (
+   <ICONS.FileArchiveIcon className="mx-auto text-green-500" />
+  ) : (
+    <ICONS.Close className="mx-auto text-red-500" />
+  )
+)
+    },
     {
       key: "taskStatus",
       dataIndex: "taskStatus",
@@ -544,38 +555,7 @@ export const Table = () => {
         />
       ),
     },
-     {
-      key: "hasFileAttachment",
-      dataIndex: "hasFileAttachment",
-      title: "فایل پیوست",
-      width: 70,
-     render: (v: boolean) => (
-  v ? (
-    <Chip
-      // icon={<AttachFileIcon sx={{ fontSize: 16 }} />}
-      label="دارد"
-      size="small"
-      sx={{
-        backgroundColor: '#10b981',
-        color: '#000',
-        fontWeight: 500,
-        '& .MuiChip-icon': { color: '#2e7d32' }
-      }}
-    />
-  ) : (
-    <Chip
-      // icon={<DoNotDisturbIcon sx={{ fontSize: 16 }} />}
-      label="ندارد"
-      size="small"
-      sx={{
-        backgroundColor: '#f87171',
-        color: '#000',
-        fontWeight: 500,
-      }}
-    />
-  )
-)
-    },
+    
     {
       key: "lables",
       dataIndex: "lables",
