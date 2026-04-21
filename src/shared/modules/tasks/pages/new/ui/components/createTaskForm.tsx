@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
@@ -49,6 +49,7 @@ import { localStoragesName } from "@/shared/constants/enums";
 import { ITaskFields } from "../../../shared/types";
 import { FilePreview } from "@/shared/ui/filePreview";
 import ImageTextEditor from "./imageTextEditor";
+// import NewEditor from "./NewEditor";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -131,10 +132,9 @@ const CreateTaskForm = () => {
     clearErrors,
     getValues,
     setValue,
-    watch
   } = form;
 
-  const { clearDraft, markAsSubmitted, hasDraft } = useFormDraft<IForm>({
+  const { clearDraft, markAsSubmitted } = useFormDraft<IForm>({
     draftKey: "create-task-draft",
     form,
     excludeFields: ['files'],
@@ -413,6 +413,7 @@ const CreateTaskForm = () => {
           />
         </div>
       </div>
+
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
         <div className="!space-y-1 w-full xl:max-w-2xs">
           <FormField
@@ -556,10 +557,15 @@ const CreateTaskForm = () => {
             name="description"
             errors={errors}
             renderField={(field) => (
-              <ImageTextEditor
-                field={field}
-                onImagesChange={(images) => setValue("files", images)}
-              />
+              <>
+                {/* <NewEditor field={field}
+                  onImagesChange={(images) => setValue("files", images)} /> */}
+
+                <ImageTextEditor
+                  field={field}
+                  onImagesChange={(images) => setValue("files", images)}
+                />
+              </>
             )}
           />
         </div>

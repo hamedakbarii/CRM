@@ -44,7 +44,6 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
-import Notifications from "@/shared/ui/notification/ui/Notification";
 import ReminderPanel from "./components/reminderPanel";
 
 interface ICachedView {
