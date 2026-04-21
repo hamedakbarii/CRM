@@ -129,10 +129,12 @@ import {
   FileClockIcon,
   Ticket,
   FileArchiveIcon,
-  Download
+  Download , 
+  FileBox
 } from "lucide-react";
 
 export const ICONS = {
+  FileBox,
   Download,
   FileArchiveIcon,
   Loader: Loader2,

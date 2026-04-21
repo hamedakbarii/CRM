@@ -40,6 +40,8 @@ import { ILoadMoreParams } from "@/shared/constants/types";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ITaskParams } from "../context/interface";
 import { localStoragesName } from "@/shared/constants/enums";
+// import { ICONS } from "@/shared/constants/icons";
+import { Chip } from "@mui/material";
 
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
@@ -541,6 +543,38 @@ export const Table = () => {
           maxLengthValue={25}
         />
       ),
+    },
+     {
+      key: "hasFileAttachment",
+      dataIndex: "hasFileAttachment",
+      title: "فایل پیوست",
+      width: 70,
+     render: (v: boolean) => (
+  v ? (
+    <Chip
+      // icon={<AttachFileIcon sx={{ fontSize: 16 }} />}
+      label="دارد"
+      size="small"
+      sx={{
+        backgroundColor: '#10b981',
+        color: '#000',
+        fontWeight: 500,
+        '& .MuiChip-icon': { color: '#2e7d32' }
+      }}
+    />
+  ) : (
+    <Chip
+      // icon={<DoNotDisturbIcon sx={{ fontSize: 16 }} />}
+      label="ندارد"
+      size="small"
+      sx={{
+        backgroundColor: '#f87171',
+        color: '#000',
+        fontWeight: 500,
+      }}
+    />
+  )
+)
     },
     {
       key: "lables",
