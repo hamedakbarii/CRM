@@ -9,7 +9,7 @@ import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import { SupportContractsProvider } from "./context/index";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-// import { Sidebar } from "./components/sidebar";
+import { Sidebar } from "./components/sidebar";
 // import { AdminRoutes, AdminRoutesLabel } from "@/app/routes/privateRoutes/admin/types";
 
 const CustomerContactsCustom = () => {
@@ -46,7 +46,7 @@ const CustomerContactsCustom = () => {
             isMobile={isMobile}
             onClose={closeSidebar}
           >
-            {/* <Sidebar /> */}1
+            <Sidebar />
           </SidebarFilterContainer>
           
           <Grid
