@@ -40,11 +40,12 @@ import {
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
 import { ICONS } from "@/shared/constants/icons";
-import ImageTextEditor from "../../../new/ui/components/imageTextEditor";
+// import ImageTextEditor from "../../../new/ui/components/imageTextEditor";
 import { toPersianDigit } from "@/shared/lib/helper/stringHelper";
 import { Image } from "lucide-react";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import NewEditor from "../../../new/ui/components/NewEditor";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -682,10 +683,12 @@ ${values.customers?.length
               name="description"
               errors={errors}
               renderField={(field) => (
-                <ImageTextEditor
-                  field={field}
-                  onImagesChange={handleImagesChange}
-                />
+                // <ImageTextEditor
+                //   field={field}
+                //   onImagesChange={handleImagesChange}
+                // />
+                <NewEditor field={field}
+                  onImagesChange={handleImagesChange} />
               )}
             />
           </div>

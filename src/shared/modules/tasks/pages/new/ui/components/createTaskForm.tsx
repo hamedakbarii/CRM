@@ -48,8 +48,8 @@ import {
 import { localStoragesName } from "@/shared/constants/enums";
 import { ITaskFields } from "../../../shared/types";
 import { FilePreview } from "@/shared/ui/filePreview";
-import ImageTextEditor from "./imageTextEditor";
-// import NewEditor from "./NewEditor";
+// import ImageTextEditor from "./imageTextEditor";
+import NewEditor from "./NewEditor";
 
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -558,13 +558,13 @@ const CreateTaskForm = () => {
             errors={errors}
             renderField={(field) => (
               <>
-                {/* <NewEditor field={field}
-                  onImagesChange={(images) => setValue("files", images)} /> */}
+                <NewEditor field={field}
+                  onImagesChange={(images) => setValue("files", images)} />
 
-                <ImageTextEditor
+                {/* <ImageTextEditor
                   field={field}
                   onImagesChange={(images) => setValue("files", images)}
-                />
+                /> */}
               </>
             )}
           />

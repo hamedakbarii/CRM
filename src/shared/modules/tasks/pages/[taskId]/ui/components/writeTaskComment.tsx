@@ -4,10 +4,11 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { FormField } from "@/shared/ui/formField";
-import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
+// import RichTextEditor from "@/shared/ui/richTextEditor/richTextEditor";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { WriteTaskCommentSchema } from "../../../shared/schema";
+import NewEditor from "../../../new/ui/components/NewEditor";
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
 interface WriteTaskCommentProps {
@@ -36,7 +37,7 @@ export const WriteTaskComment = ({
     resolver: zodResolver(WriteTaskCommentSchema),
   });
 
-  const [showActionButton, setShowActionButton] = useState(false);
+  const [showActionButton, setShowActionButton] = useState(true);
 
   const handleReset = () => {
     reset();
@@ -57,12 +58,13 @@ export const WriteTaskComment = ({
           name="content"
           errors={errors}
           renderField={(field) => (
-            <RichTextEditor
-              {...field}
-              disabled={disabled}
-              onFocus={() => setShowActionButton(true)}
-              onBlur={() => setShowActionButton(false)}
-            />
+            // <RichTextEditor
+            //   {...field}
+            //   disabled={disabled}
+            //   onFocus={() => setShowActionButton(true)}
+            //   onBlur={() => setShowActionButton(false)}
+            // />
+            <NewEditor field={field} />
           )}
         />
       </div>
