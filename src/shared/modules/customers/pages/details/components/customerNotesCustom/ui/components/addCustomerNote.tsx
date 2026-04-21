@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,7 +7,6 @@ import { createCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getCustomersSelectList,
-  getEmployeeSelectList,
 } from "@/shared/services";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 
@@ -42,28 +41,34 @@ type IForm = z.infer<typeof AddCustomerNoteSchema>;
 export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { employeeId, customerInfo },
+    states: { customerInfo },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
+  
   const {
     control,
     formState: { errors },
     handleSubmit,
     reset,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
-      customer: {
-        label: customerInfo?.name ?? "",
-        value: customerInfo?.id ?? 0,
+      customer: customerInfo ? {
+        label: customerInfo.name,
+        value: customerInfo.id,
+      } : {
+        label: "",
+        value: 0,
       },
-      employee:
-        employeeId && userInfo
-          ? {
-            label: userInfo.name,
-            value: employeeId,
-          }
-          : undefined,
+      employee: userInfo ? {
+        label: userInfo.name ?? "کارمند",
+        value: userInfo.employeeId  ?? 0,
+      } : {
+        label: "",
+        value: 0,
+      },
       content: "",
+      files: null,
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
@@ -71,9 +76,26 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+  
+
+  useEffect(() => {
+    if (userInfo) {
+      setValue("employee", {
+        label: userInfo.name,
+        value: userInfo.employeeId || 0,
+      });
+    }
+  }, [userInfo, setValue]);
+
+  // تنظیم مقدار مشتری در صورت وجود
+  useEffect(() => {
+    if (customerInfo && customerInfo.id) {
+      setValue("customer", {
+        label: customerInfo.name,
+        value: customerInfo.id,
+      });
+    }
+  }, [customerInfo, setValue]);
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
@@ -104,38 +126,12 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     return data;
   };
 
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
-
-    const newOptions = data.list.map((d) => ({
-      label: d.employeeName,
-      value: d.employeeId,
-    }));
-
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
-
-    return data;
-  };
-
   const handleClose = () => {
     reset();
     onClose();
   };
 
-  const { isPending, onSubmit } = useAbortableCall(
+  const { isPending, onSubmit: submitRequest } = useAbortableCall(
     async (values: IForm, { signal }) => {
       const { message } = await createCustomerNote(
         {
@@ -165,6 +161,11 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
   );
+
+  // ایجاد تابع onSubmit برای handleSubmit
+  const onSubmit = (values: IForm) => {
+    submitRequest(values);
+  };
 
   return (
     <DialogUI
@@ -202,10 +203,10 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
-                disabled={isPending}
+                disabled={true}
                 label="کارمند"
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
+                selectOption={[]}
+                placeholder={userInfo?.name || "کارمند"}
               />
             )}
           />
@@ -276,7 +277,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id ?? 1000 + 1 : 1,
+                        id: lastItem ? (lastItem.id ?? 1000) + 1 : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(
