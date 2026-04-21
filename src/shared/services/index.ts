@@ -54,7 +54,22 @@ const getCustomersSelectList = async (
   );
   return res.data;
 };
-
+const getCustomersSelectListNotPagination = async (
+  params: IGetCustomersParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<IGetCustomersSelectListResponse>>(
+    "V1/Customer/SelectListNotPagination",
+    {
+      ...config,
+      params,
+      paramsSerializer: {
+        indexes: null,
+      },
+    },
+  );
+  return res.data;
+};
 const getUsersSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
@@ -235,6 +250,6 @@ export {
   getGroupSelectList,
   getUserNotification,
   getUserNotificationById,
-  //
+  getCustomersSelectListNotPagination,
   createUserNotification
 };

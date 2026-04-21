@@ -4,7 +4,7 @@ import { useForm, useController } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox, FormControlLabel, Stack } from "@mui/material";
 
-import { getCustomersSelectList } from "@/shared/services";
+import { getCustomersSelectListNotPagination } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { sendSmsToCustomers } from "../../services";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
@@ -102,7 +102,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
-    const { data } = await getCustomersSelectList(
+    const { data } = await getCustomersSelectListNotPagination(
       {
         Q: params.searchedValue
           ? params.searchedValue
