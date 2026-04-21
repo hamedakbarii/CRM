@@ -1,24 +1,43 @@
-import { JobPosition } from "@/shared/constants/enums/jobPosition";
+// shared/constants/types/supportContracts.ts
 import { IPagination } from "@/shared/constants/types";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
-interface IGetSupportAndContractsParams {
+export interface IGetSupportAndContractsParams {
   Q?: string;
   CustomerId?: number;
+  ProductId?: number;
+  ContractName?: string;
+   StartDateFrom? : string ; 
+   EndDateTo?:string;
+  IsActive?: boolean;
+  Status?: boolean;
   PageNumber?: number;
   PageSize?: number;
+  OrderBy?: string;
+  OrderType?: 'asc' | 'desc';
 }
-interface IGetCustomerContactsResponse {
+
+export interface IGetCustomerContactsResponse {
   list: IList[];
   pagination: IPagination;
 }
 
-interface IList {
+export interface IList {
+  contractId: number;
   id: number;
-  fullName: string;
-  email: string | null;
-  phone: string;
-  position: JobPosition;
+  description: string | null;
+  startDate: string;
+  endDate: string;
+  isActive: boolean;
   customerId: number;
-  isPrimaryForSoftware: boolean;
+  productId: number;
+  productName: string;
+  contractName: string;
+  status: boolean;
 }
-export {IGetSupportAndContractsParams , IGetCustomerContactsResponse}
+
+// اضافه کردن تایپ برای مقادیر تاریخ
+export type DateRangeValue = {
+  from: DayValue;
+  to: DayValue;
+} | null;

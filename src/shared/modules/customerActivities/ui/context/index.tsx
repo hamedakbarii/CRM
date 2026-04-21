@@ -123,7 +123,7 @@ const CustomerActivitiesProvider = ({
           CustomerId,
           EmployeeId: employee?.id,
           Type,
-          StatusActivity: Status,
+          ActivityStatus: Status,
           CompletionTime,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
