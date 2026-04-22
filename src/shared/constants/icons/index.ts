@@ -129,11 +129,13 @@ import {
   FileClockIcon,
   Ticket,
   FileArchiveIcon,
-  Download , 
-  FileBox
+  Download,
+  FileBox,
+  Pin
 } from "lucide-react";
 
 export const ICONS = {
+  Attach: Pin,
   FileBox,
   Download,
   FileArchiveIcon,

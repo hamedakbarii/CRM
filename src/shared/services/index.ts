@@ -58,7 +58,7 @@ const getCustomersSelectListNotPagination = async (
   params: IGetCustomersParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<IGetCustomersSelectListResponse>>(
+  const res = await http.get<IResBase<any>>(
     "V1/Customer/SelectListNotPagination",
     {
       ...config,

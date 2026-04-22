@@ -94,7 +94,7 @@ export const Table = () => {
       employees,
       customers,
       taskLabels,
-      users
+      users,
     },
     actions: {
       setPageNumber,
@@ -105,7 +105,7 @@ export const Table = () => {
       setEmployees,
       setCustomers,
       setTaskLabels,
-      setUsers
+      setUsers,
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
@@ -314,10 +314,7 @@ export const Table = () => {
 
         return (
           <div className="flex items-center justify-center gap-2">
-            <p
-              className="size-3.5 rounded-full"
-              style={{ backgroundColor }}
-            />
+            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
             <span>{TaskStatusLabel[v]}</span>
           </div>
         );
@@ -412,18 +409,25 @@ export const Table = () => {
       title: "نام محصول",
       width: 170,
     },
-     {
+    {
       key: "hasFileAttachment",
       dataIndex: "hasFileAttachment",
       title: "فایل پیوست",
       width: 70,
-     render: (v: boolean) => (
-  v ? (
-   <ICONS.FileArchiveIcon className="mx-auto text-green-500" />
-  ) : (
-    <ICONS.Close className="mx-auto text-red-500" />
-  )
-)
+      render: (v: boolean) =>
+        v ? (
+          <TooltipUI title="تسک پیوست ندارد">
+            <span>
+              <ICONS.Attach className="mx-auto text-green-500" />
+            </span>
+          </TooltipUI>
+        ) : (
+          <TooltipUI title="تسک پیوست ندارد">
+            <span>
+              <ICONS.Attach className="mx-auto text-gray-500" />
+            </span>
+          </TooltipUI>
+        ),
     },
     {
       key: "taskStatus",
@@ -455,10 +459,7 @@ export const Table = () => {
 
         return (
           <div className="flex items-center justify-center">
-            <p
-              className="size-3.5 rounded-full"
-              style={{ backgroundColor }}
-            />
+            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
           </div>
         );
       },
@@ -555,7 +556,7 @@ export const Table = () => {
         />
       ),
     },
-    
+
     {
       key: "lables",
       dataIndex: "lables",
@@ -585,10 +586,12 @@ export const Table = () => {
   ];
 
   useEffect(() => {
-    console.log('--tasksList', tasksList);
+    console.log("--tasksList", tasksList);
   }, [tasksList]);
 
-  const currentColumns = isCompletedTasksFilter ? completedTasksColumns : defaultColumns;
+  const currentColumns = isCompletedTasksFilter
+    ? completedTasksColumns
+    : defaultColumns;
 
   return (
     <div className="h-full">

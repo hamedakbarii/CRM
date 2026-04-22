@@ -25,7 +25,7 @@ export const DialogUI = ({
 
   if (!!title && !onClose)
     console.warn(
-      "The DialogUI is being used in the wrong order.(If you wanna pass title prop you have to pass the onClose prop either)",
+      "The DialogUI is being used in the wrong order.(If you wanna pass title prop you have to pass the onClose prop either)"
     );
 
   return (
@@ -38,11 +38,11 @@ export const DialogUI = ({
       PaperProps={{
         ...rest.PaperProps,
         sx: {
-          ...rest.PaperProps?.sx,
           overflow: "visible",
           maxHeight: "calc(100% - 40px)",
           margin: "20px auto",
           position: "relative",
+          ...rest.PaperProps?.sx,
         },
       }}
     >

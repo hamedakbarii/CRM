@@ -160,10 +160,17 @@ export const Table = () => {
     //   render: (v) => (v ? toPersianTimes(v) : "-"),
     // },
     {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-      width: 230,
+      key: "activityStatus",
+      dataIndex: "activityStatus",
+      title: "وضعیت فعالیت",
+      width: 120,
+      render: (v: boolean) => (
+        <BadgeUI
+          label={v ? "انجام شده" : "انجام نشده"}
+          varriant={v ? "success" : "error"}
+          className="mx-auto"
+        />
+      ),
     },
     {
       key: "description",

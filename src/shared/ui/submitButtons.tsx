@@ -7,29 +7,29 @@ interface SubmitButtonsProps {
   submitButtonType?: "reset" | "button" | "submit" | undefined;
   submitLabel?: string;
   submitColor?:
-  | "primary"
-  | "secondary"
-  | "inherit"
-  | "primary"
-  | "success"
-  | "error"
-  | "info"
-  | "warning"
-  | "black";
+    | "primary"
+    | "secondary"
+    | "inherit"
+    | "primary"
+    | "success"
+    | "error"
+    | "info"
+    | "warning"
+    | "black";
   submitEndIcon?: React.ReactNode;
   submitStartIcon?: React.ReactNode;
   cancelEndIcon?: React.ReactNode;
   cancelStartIcon?: React.ReactNode;
   cancelLabel?: string;
   cancelColor?:
-  | "primary"
-  | "secondary"
-  | "inherit"
-  | "primary"
-  | "success"
-  | "error"
-  | "info"
-  | "warning";
+    | "primary"
+    | "secondary"
+    | "inherit"
+    | "primary"
+    | "success"
+    | "error"
+    | "info"
+    | "warning";
   className?: string;
   onSubmit?: () => Promise<void> | void;
   onCancel?: () => Promise<void> | void;
@@ -62,22 +62,23 @@ export const SubmitButtons = ({
         loading={loading}
         disabled={disabled}
         type={submitButtonType}
-        color={submitColor === 'black' ? undefined : submitColor}
+        color={submitColor === "black" ? undefined : submitColor}
         endIcon={submitEndIcon}
         startIcon={submitStartIcon}
-        className="!text-base !px-7 !py-1 !bg-gray-700 !min-w-25"
+        className="text-base !px-7 !py-1 !bg-gray-700 !min-w-25"
         onClick={onSubmit}
         sx={{
-          ...(submitColor === 'black' && {
+          ...(submitColor === "black" && {
             backgroundColor: "#000",
             color: "#fff",
-            "&:hover": { backgroundColor: "#333" }
-          })
+            "&:hover": { backgroundColor: "#333" },
+            fontSize: { xs: "10px !important", md: "16px !important" },
+          }),
         }}
       >
         {submitLabel}
       </ButtonUI>
-      {isShowCancelBtn &&
+      {isShowCancelBtn && (
         <ButtonUI
           disabled={disabled || loading}
           color={cancelColor}
@@ -88,7 +89,7 @@ export const SubmitButtons = ({
         >
           {cancelLabel}
         </ButtonUI>
-      }
+      )}
     </div>
   );
 };
