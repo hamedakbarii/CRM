@@ -544,9 +544,9 @@ const CreateTaskForm = () => {
         </div>
       </div>
 
-      <div className="space-y-2">
+      <div className="">
         <p className="font-semibold">توضیحات:</p>
-        <div className="space-y-2 w-full">
+        <div className="w-full mt-[-30px]">
           <FormField
             control={control}
             name="description"

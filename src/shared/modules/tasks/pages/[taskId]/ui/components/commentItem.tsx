@@ -22,9 +22,6 @@ interface CommentItemProps {
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
 
-
-
-
 const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
   const confirm = useConfirm();
@@ -43,7 +40,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
       if (message) toast.success(message);
       revalidateFn();
     },
-    (error) => console.error("ERROR_IN_DELETING_TASK_COMMENT", error)
+    (error) => console.error("ERROR_IN_DELETING_TASK_COMMENT", error),
   );
 
   const { isPending: isEditing, onSubmit: onEdit } = useAbortableCall(
@@ -56,7 +53,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
           employeeId: userInfo?.employeeId,
           content: values.content,
         },
-        { signal }
+        { signal },
       );
       return message;
     },
@@ -64,7 +61,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
       if (message) toast.success(message);
       revalidateFn();
     },
-    (error) => console.error("ERROR_IN_EDIING_TASK_COMMENT", error)
+    (error) => console.error("ERROR_IN_EDIING_TASK_COMMENT", error),
   );
 
   const handleDelete = () => {
@@ -95,7 +92,6 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                 <div className="flex items-center gap-1.5">
                   <div className="relative size-10 rounded-full overflow-hidden">
                     <img
-                      // ✅ اصلاح شد: استفاده از تابع getImageSrc
                       src={getImageSrc(item.employee.picture ?? "")}
                       alt={item.employee.fullname}
                       className="object-cover"
@@ -137,13 +133,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
               </div>
             </div>
             <div className="!space-y-1">
-              <PopoverCol
-                title={item.content}
-                maxLengthValue={100}
-                dangerouslySetInnerHTML={{
-                  __html: item.content,
-                }}
-              />
+              <div dangerouslySetInnerHTML={{ __html: item.content }} />
             </div>
           </div>
         )}

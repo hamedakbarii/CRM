@@ -1,4 +1,3 @@
-/* محدود کردن سایز تصاویر در ادیتور */
 .custom-editor-wrapper img {
   max-width: 400px !important;
   max-height: 300px !important;
@@ -12,19 +11,16 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-/* افکت هاور روی تصاویر */
 .custom-editor-wrapper img:hover {
-  transform: scale(1.02);
+  transform: scale(1.01);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
-/* برای تصاویر در حالت read-only یا نمایش */
 .custom-editor-wrapper .ProseMirror img {
   max-width: 400px;
   max-height: 300px;
 }
 
-/* Responsive برای موبایل */
 @media (max-width: 640px) {
   .custom-editor-wrapper img {
     max-width: 100% !important;
@@ -32,13 +28,11 @@
   }
 }
 
-/* استایل wrapper تصاویر */
 .custom-editor-wrapper .media-wrapper {
   display: inline-block;
   max-width: 100%;
 }
 
-/* اگر می‌خواهید تصاویر به صورت گرید نمایش داده شوند */
 .custom-editor-wrapper .image-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
@@ -46,7 +40,7 @@
 }
 
 .tf-editor-area {
-  height: 400px;
+  height: 350px;
 }
 
 .tf-toolbar {
