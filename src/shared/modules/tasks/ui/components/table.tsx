@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
@@ -6,6 +6,7 @@ import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
+  getTaskBoardSelectList,
   getTaskLabelSelectList,
 } from "@/shared/services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
@@ -41,6 +42,7 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ITaskParams } from "../context/interface";
 import { localStoragesName } from "@/shared/constants/enums";
 import { ICONS } from "@/shared/constants/icons";
+
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -67,9 +69,12 @@ export const Table = () => {
   const [taskLabelOptions, setTaskLabelOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [taskBoardOptions, setTaskBoardOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey
+    localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
 
   const isCompletedTasksFilter = storedParams?.taskFilter === 2;
@@ -94,7 +99,8 @@ export const Table = () => {
       employees,
       customers,
       taskLabels,
-      users
+      users,
+      taskBoard,
     },
     actions: {
       setPageNumber,
@@ -105,14 +111,25 @@ export const Table = () => {
       setEmployees,
       setCustomers,
       setTaskLabels,
-      setUsers
+      setUsers,
+      setTaskBoard,
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
 
+  const localTaskBoard = useMemo(() => {
+    const tb = taskBoard as any;
+    if (tb && typeof tb === "object" && "value" in tb) {
+      return [tb];
+    } else if (Array.isArray(tb) && tb.length > 0) {
+      return tb;
+    }
+    return [];
+  }, [taskBoard]);
+
   const loadUserOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -120,7 +137,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -130,7 +147,7 @@ export const Table = () => {
     }));
 
     setUserOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -138,7 +155,7 @@ export const Table = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -146,7 +163,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -156,7 +173,7 @@ export const Table = () => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -164,7 +181,7 @@ export const Table = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -172,7 +189,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -183,7 +200,7 @@ export const Table = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -191,7 +208,7 @@ export const Table = () => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskLabelSelectList(
       {
@@ -199,7 +216,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -209,7 +226,33 @@ export const Table = () => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  const loadTaskBoardOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getTaskBoardSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setTaskBoardOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -217,7 +260,7 @@ export const Table = () => {
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
 
@@ -253,6 +296,10 @@ export const Table = () => {
           : undefined,
       });
   }, [pageNumber, pageSize, location.pathname]);
+
+  useEffect(() => {
+    console.log("--taskboard:", taskBoard);
+  }, [taskBoard]);
 
   const completedTasksColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
@@ -314,10 +361,7 @@ export const Table = () => {
 
         return (
           <div className="flex items-center justify-center gap-2">
-            <p
-              className="size-3.5 rounded-full"
-              style={{ backgroundColor }}
-            />
+            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
             <span>{TaskStatusLabel[v]}</span>
           </div>
         );
@@ -331,13 +375,11 @@ export const Table = () => {
       render: (v: Priority) => PriorityLabel[v],
     },
     {
-      key: "completionDate",
-      dataIndex: "completionDate",
+      key: "dueDate",
+      dataIndex: "dueDate",
       title: "تاریخ انجام",
       width: 120,
       render: (v) => {
-        // فرض می‌کنیم completionDate در دیتا وجود دارد
-        // اگر ندارید، می‌توانید از فیلد دیگری استفاده کنید
         return v ? toPersianDigits(v) : "-";
       },
     },
@@ -411,19 +453,37 @@ export const Table = () => {
       dataIndex: "taskBoardName",
       title: "نام محصول",
       width: 170,
+      queryDisplayText: localTaskBoard.length,
+      onSearch: handleSearch,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="نام محصول"
+          selectOption={taskBoardOptions}
+          value={localTaskBoard}
+          onChange={(newValue) => {
+            const safeValue = Array.isArray(newValue) ? newValue : [];
+            const taskBoardForContext =
+              safeValue.length > 0 ? safeValue[0] : null;
+            setTaskBoard(taskBoardForContext);
+          }}
+          maxTagsToShow={1}
+          onLoadMore={loadTaskBoardOptions}
+        />
+      ),
     },
-     {
+    {
       key: "hasFileAttachment",
       dataIndex: "hasFileAttachment",
-      title: "فایل پیوست",
+      title: "پیوست",
       width: 70,
-     render: (v: boolean) => (
-  v ? (
-   <ICONS.FileArchiveIcon className="mx-auto text-green-500" />
-  ) : (
-    <ICONS.Close className="mx-auto text-red-500" />
-  )
-)
+      render: (v: boolean) =>
+        v ? (
+          <ICONS.Paperclip className="mx-auto text-green-500" size={20} />
+        ) : (
+          <ICONS.Paperclip className="mx-auto text-gray-300" size={20} />
+        ),
     },
     {
       key: "taskStatus",
@@ -455,10 +515,7 @@ export const Table = () => {
 
         return (
           <div className="flex items-center justify-center">
-            <p
-              className="size-3.5 rounded-full"
-              style={{ backgroundColor }}
-            />
+            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
           </div>
         );
       },
@@ -555,7 +612,7 @@ export const Table = () => {
         />
       ),
     },
-    
+
     {
       key: "lables",
       dataIndex: "lables",
@@ -585,10 +642,12 @@ export const Table = () => {
   ];
 
   useEffect(() => {
-    console.log('--tasksList', tasksList);
+    console.log("--tasksList", tasksList);
   }, [tasksList]);
 
-  const currentColumns = isCompletedTasksFilter ? completedTasksColumns : defaultColumns;
+  const currentColumns = isCompletedTasksFilter
+    ? completedTasksColumns
+    : defaultColumns;
 
   return (
     <div className="h-full">
