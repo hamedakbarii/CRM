@@ -80,7 +80,6 @@ const CreateTaskForm = () => {
     handlers: { onCloseTab },
   } = useTabCtx();
 
-
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -95,27 +94,25 @@ const CreateTaskForm = () => {
   >([]);
 
   const storedFields = localStorageUtils.getItem(
-    localStoragesName.taskFieldsKey
+    localStoragesName.taskFieldsKey,
   ) as ITaskFields | undefined;
   const storedTaskType = storedFields?.taskType;
-  const storedTaskLabels = storedFields?.taskLabels;
+  // const storedTaskLabels = storedFields?.taskLabels;
 
   const location = useLocation();
   const [searchParams] = useSearchParams();
 
-  const form = useForm<IForm>({
+  const form = useForm<any>({
     defaultValues: {
       title: "",
-
       taskType: storedTaskType ?? TaskTypes.Bug,
       taskStatus: TaskStatus.Todo,
       priority: Priority.Medium,
       dueDate: null,
       customers: null,
-
-      taskLabels: storedTaskLabels ?? undefined,
-      employee: storedFields?.employee ?? undefined,
-      taskBoard: storedFields?.taskBoard ?? undefined,
+      taskLabels: "",
+      employee: "",
+      taskBoard: "",
       description: "",
       files: null,
       isReviewed: false,
@@ -137,15 +134,15 @@ const CreateTaskForm = () => {
   const { clearDraft, markAsSubmitted } = useFormDraft<IForm>({
     draftKey: "create-task-draft",
     form,
-    excludeFields: ['files'],
+    excludeFields: ["files"],
     onRestore: (draft) => {
-      console.log('Draft restored:', draft);
+      console.log("Draft restored:", draft);
     },
   });
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -153,7 +150,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -163,7 +160,7 @@ const CreateTaskForm = () => {
     }));
 
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -171,7 +168,7 @@ const CreateTaskForm = () => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams & { taskBoardId?: number },
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const taskBoardId = getValues("taskBoard.value");
     const { data } = await getTaskLabelSelectList(
@@ -181,7 +178,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -191,7 +188,7 @@ const CreateTaskForm = () => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -199,7 +196,7 @@ const CreateTaskForm = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -207,7 +204,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -217,7 +214,7 @@ const CreateTaskForm = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -225,7 +222,7 @@ const CreateTaskForm = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -233,7 +230,7 @@ const CreateTaskForm = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -243,7 +240,7 @@ const CreateTaskForm = () => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -275,15 +272,15 @@ const CreateTaskForm = () => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      console.log('--values:', values);
+      console.log("--values:", values);
 
       const date = values.dueDate;
 
       const dueDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -302,13 +299,13 @@ const CreateTaskForm = () => {
           description: values.description ?? undefined,
           file: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileName: f.fileName,
-              fileExtension: f.fileExtension,
-            }))
+                file: f.file,
+                fileName: f.fileName,
+                fileExtension: f.fileExtension,
+              }))
             : undefined,
         },
-        { signal }
+        { signal },
       );
 
       if (message) {
@@ -321,7 +318,6 @@ const CreateTaskForm = () => {
           taskType: values.taskType,
           taskLabels: values.taskLabels,
         });
-
       }
       return message;
     },
@@ -330,8 +326,7 @@ const CreateTaskForm = () => {
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
       resetForm();
-
-    }
+    },
   );
 
   useEffect(() => {
@@ -558,8 +553,10 @@ const CreateTaskForm = () => {
             errors={errors}
             renderField={(field) => (
               <>
-                <NewEditor field={field}
-                  onImagesChange={(images) => setValue("files", images)} />
+                <NewEditor
+                  field={field}
+                  onImagesChange={(images) => setValue("files", images)}
+                />
 
                 {/* <ImageTextEditor
                   field={field}
@@ -641,7 +638,7 @@ const CreateTaskForm = () => {
                       onRemove={() => {
                         if (!field.value) return;
                         const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
+                          (f) => f.id !== file.id,
                         );
                         if (newFiles.length === 0) return field.onChange(null);
                         field.onChange(newFiles);
@@ -649,7 +646,6 @@ const CreateTaskForm = () => {
                     />
                   );
                 })}
-
               </div>
             )}
           />

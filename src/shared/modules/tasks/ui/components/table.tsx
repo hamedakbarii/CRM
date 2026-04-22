@@ -480,9 +480,10 @@ export const Table = () => {
       width: 70,
       render: (v: boolean) =>
         v ? (
-          <ICONS.Paperclip className="mx-auto text-green-500" size={20} />
+          <ICONS.Paperclip className="mx-auto text-gray-400" size={16} />
         ) : (
-          <ICONS.Paperclip className="mx-auto text-gray-300" size={20} />
+          // <ICONS.Paperclip className="mx-auto text-gray-100" size={20} />
+          "-"
         ),
     },
     {
