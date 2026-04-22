@@ -31,7 +31,6 @@ interface IHighlightedDay {
   total: number;
 }
 
-// ✅ کامپوننت سفارشی با منطق تاریخ
 const EventContent: React.FC<{
   event: { extendedProps: IHighlightedDay; start: Date };
 }> = ({ event }) => {
@@ -98,7 +97,6 @@ const Calendar = () => {
 
   const [highlightedDays, setHighlightedDays] = useState<IHighlightedDay[]>([]);
 
-  // ✅ دریافت مستقیم از استور - بدون انتخاب کارمند
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<
     IActivityDateData[]
   >(
@@ -135,10 +133,9 @@ const Calendar = () => {
 
       setHighlightedDays(result);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
   );
 
-  // ✅ فراخوانی با تغییر employeeId
   useEffect(() => {
     if (userInfo?.employeeId) {
       getActivitiesDate();
@@ -225,7 +222,6 @@ const Calendar = () => {
               direction="rtl"
               dayMaxEvents={3}
             />
-            {/* ✅ راهنمای رنگ‌ها */}
             <div className="flex justify-center gap-6 mt-3 text-xs px-4 flex-wrap">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-full bg-red-500"></span>

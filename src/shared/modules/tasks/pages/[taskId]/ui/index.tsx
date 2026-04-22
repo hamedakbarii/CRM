@@ -33,7 +33,7 @@ const EditTaskPage = () => {
     (data) => {
       setTask(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_TASK", error)
+    (error) => console.log("ERROR_IN_GETTING_TASK", error),
   );
 
   useEffect(() => {

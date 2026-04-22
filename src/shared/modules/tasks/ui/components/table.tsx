@@ -423,7 +423,7 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 400,
+      width: 450,
       render: (v, r) => (
         <button
           type="button"
@@ -448,49 +448,12 @@ export const Table = () => {
         </button>
       ),
     },
-    {
-      key: "taskBoardName",
-      dataIndex: "taskBoardName",
-      title: "نام محصول",
-      width: 170,
-      queryDisplayText: localTaskBoard.length,
-      onSearch: handleSearch,
-      searchComponent: (
-        <AutocompleteMultipleUI
-          disabled={isLoading}
-          fullWidth
-          label="نام محصول"
-          selectOption={taskBoardOptions}
-          value={localTaskBoard}
-          onChange={(newValue) => {
-            const safeValue = Array.isArray(newValue) ? newValue : [];
-            const taskBoardForContext =
-              safeValue.length > 0 ? safeValue[0] : null;
-            setTaskBoard(taskBoardForContext);
-          }}
-          maxTagsToShow={1}
-          onLoadMore={loadTaskBoardOptions}
-        />
-      ),
-    },
-    {
-      key: "hasFileAttachment",
-      dataIndex: "hasFileAttachment",
-      title: "پیوست",
-      width: 70,
-      render: (v: boolean) =>
-        v ? (
-          <ICONS.Paperclip className="mx-auto text-gray-400" size={16} />
-        ) : (
-          // <ICONS.Paperclip className="mx-auto text-gray-100" size={20} />
-          "-"
-        ),
-    },
+
     {
       key: "taskStatus",
       dataIndex: "taskStatus",
       title: "وضعیت",
-      width: 120,
+      width: 70,
       disabled: isLoading,
       queryDisplayText: taskStatus.length,
       searchComponent: (
@@ -522,6 +485,18 @@ export const Table = () => {
       },
     },
     {
+      key: "hasFileAttachment",
+      dataIndex: "hasFileAttachment",
+      title: "پیوست",
+      width: 60,
+      render: (v: boolean) =>
+        v ? (
+          <ICONS.Paperclip className="mx-auto text-gray-400" size={16} />
+        ) : (
+          "-"
+        ),
+    },
+    {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
@@ -538,9 +513,34 @@ export const Table = () => {
           maxTagsToShow={1}
         />
       ),
-      width: 120,
+      width: 70,
       onSearch: handleSearch,
       render: (v: Priority) => PriorityLabel[v],
+    },
+    {
+      key: "taskBoardName",
+      dataIndex: "taskBoardName",
+      title: "نام محصول",
+      width: 170,
+      queryDisplayText: localTaskBoard.length,
+      onSearch: handleSearch,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="نام محصول"
+          selectOption={taskBoardOptions}
+          value={localTaskBoard}
+          onChange={(newValue) => {
+            const safeValue = Array.isArray(newValue) ? newValue : [];
+            const taskBoardForContext =
+              safeValue.length > 0 ? safeValue[0] : null;
+            setTaskBoard(taskBoardForContext);
+          }}
+          maxTagsToShow={1}
+          onLoadMore={loadTaskBoardOptions}
+        />
+      ),
     },
     {
       key: "creatorName",
