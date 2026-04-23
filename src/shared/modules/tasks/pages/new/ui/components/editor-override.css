@@ -41,6 +41,8 @@
 
 .tf-editor-area {
   height: 350px;
+  overflow: auto;
+  resize: none;
 }
 
 .tf-toolbar {

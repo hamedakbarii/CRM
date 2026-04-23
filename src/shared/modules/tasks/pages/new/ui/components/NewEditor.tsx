@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from "react";
+import React, { useCallback, useRef } from "react";
 import Editor from "react-textflux";
 import "react-textflux/dist/react-textflux.css";
 import { UseControllerReturn } from "react-hook-form";
@@ -15,22 +15,7 @@ const NewEditor: React.FC<INewEditorProps> = ({
   onImagesChange,
   initialValue,
 }) => {
-  const [content, setContent] = useState<string>(
-    field.value || initialValue || "",
-  );
   const editorRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (field.value !== content) {
-      field.onChange(content);
-    }
-  }, [content, field]);
-
-  useEffect(() => {
-    if (initialValue && !field.value) {
-      setContent(initialValue);
-    }
-  }, [initialValue, field.value]);
 
   const resizeImage = useCallback(
     (file: File, maxWidth: number, maxHeight: number): Promise<string> => {
@@ -96,8 +81,10 @@ const NewEditor: React.FC<INewEditorProps> = ({
 
   const handleChange = useCallback(
     (newContent: string) => {
-      setContent(newContent);
+      // مستقیماً به فرم بده
+      field.onChange(newContent);
 
+      // استخراج تصاویر برای آپلود
       if (onImagesChange) {
         const imgRegex = /<img[^>]+src="([^">]+)"/g;
         const matches = [...newContent.matchAll(imgRegex)];
@@ -110,8 +97,11 @@ const NewEditor: React.FC<INewEditorProps> = ({
         onImagesChange(images);
       }
     },
-    [onImagesChange],
+    [field, onImagesChange],
   );
+
+  // مقدار فعلی: اولویت با field.value، سپس initialValue، سپس رشته خالی
+  const currentValue = field.value || initialValue || "";
 
   return (
     <div
@@ -122,7 +112,7 @@ const NewEditor: React.FC<INewEditorProps> = ({
     >
       <Editor
         theme="light"
-        value={content}
+        value={currentValue}
         onChange={handleChange}
         onMediaUpload={handleMediaUpload}
         placeholder="توضیحات تسک را وارد کنید..."

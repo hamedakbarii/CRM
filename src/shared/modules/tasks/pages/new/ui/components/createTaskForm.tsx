@@ -260,16 +260,6 @@ const CreateTaskForm = () => {
     setValue("customers", [newObj]);
   };
 
-  useEffect(() => {
-    if (storedFields?.taskBoard) {
-      loadTaskLabelOptions({
-        PageNumber: 1,
-        PageSize: 100,
-        taskBoardId: storedFields.taskBoard.value,
-      });
-    }
-  }, []);
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       console.log("--values:", values);
