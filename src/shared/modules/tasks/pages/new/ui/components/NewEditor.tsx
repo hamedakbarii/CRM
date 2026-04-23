@@ -1,4 +1,4 @@
-import React, { useCallback, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Editor from "react-textflux";
 import "react-textflux/dist/react-textflux.css";
 import { UseControllerReturn } from "react-hook-form";
@@ -8,14 +8,17 @@ interface INewEditorProps {
   field: UseControllerReturn<any, any>["field"];
   onImagesChange?: (files: any[]) => void;
   initialValue?: string;
+  isLessHeight: boolean;
 }
 
 const NewEditor: React.FC<INewEditorProps> = ({
   field,
   onImagesChange,
   initialValue,
+  isLessHeight,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
+  const [editorReady, setEditorReady] = useState(false);
 
   const resizeImage = useCallback(
     (file: File, maxWidth: number, maxHeight: number): Promise<string> => {
@@ -81,10 +84,8 @@ const NewEditor: React.FC<INewEditorProps> = ({
 
   const handleChange = useCallback(
     (newContent: string) => {
-      // مستقیماً به فرم بده
       field.onChange(newContent);
 
-      // استخراج تصاویر برای آپلود
       if (onImagesChange) {
         const imgRegex = /<img[^>]+src="([^">]+)"/g;
         const matches = [...newContent.matchAll(imgRegex)];
@@ -100,8 +101,58 @@ const NewEditor: React.FC<INewEditorProps> = ({
     [field, onImagesChange],
   );
 
-  // مقدار فعلی: اولویت با field.value، سپس initialValue، سپس رشته خالی
   const currentValue = field.value || initialValue || "";
+
+  useEffect(() => {
+    if (!editorRef.current) return;
+
+    const applyHeight = () => {
+      const editorArea = editorRef.current?.querySelector(".tf-editor-area");
+      if (editorArea) {
+        if (isLessHeight) {
+          editorArea.classList.add("lessHeight");
+        } else {
+          editorArea.classList.remove("lessHeight");
+        }
+        return true;
+      }
+      return false;
+    };
+
+    if (applyHeight()) {
+      setEditorReady(true);
+      return;
+    }
+
+    const observer = new MutationObserver(() => {
+      if (applyHeight()) {
+        setEditorReady(true);
+        observer.disconnect();
+      }
+    });
+
+    observer.observe(editorRef.current, {
+      childList: true,
+      subtree: true,
+    });
+
+    return () => {
+      observer.disconnect();
+    };
+  }, [isLessHeight]);
+
+  useEffect(() => {
+    if (editorReady) {
+      const editorArea = editorRef.current?.querySelector(".tf-editor-area");
+      if (editorArea) {
+        if (isLessHeight) {
+          editorArea.classList.add("lessHeight");
+        } else {
+          editorArea.classList.remove("lessHeight");
+        }
+      }
+    }
+  }, [editorReady, isLessHeight]);
 
   return (
     <div

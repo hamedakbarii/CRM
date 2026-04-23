@@ -45,7 +45,7 @@ const TasksPage = () => {
 
       if (key === "showMyTask") continue;
       let isEmpty = false;
-      console.log(`بررسی ${key}:`, value, "type:", typeof value); // لاگ برای دیباگ
+      console.log(`بررسی ${key}:`, value, "type:", typeof value);
 
       if (value === null || value === undefined || value === "") {
         isEmpty = true;
@@ -92,16 +92,13 @@ const TasksPage = () => {
       setFilterCount(count);
     };
 
-    // بار اول که صفحه لود میشه، تعداد فیلترها رو محاسبه کن
     updateFilterCount();
 
-    // گوش دادن به event سفارشی برای تغییرات در همین صفحه
     const handleFiltersUpdated = () => {
       updateFilterCount();
     };
     window.addEventListener("filtersUpdated", handleFiltersUpdated);
 
-    // گوش دادن به event استاندارد storage برای تغییرات از تب‌های دیگر مرورگر
     const handleStorageChange = (e: StorageEvent) => {
       if (e.key === localStoragesName.taskParamsKey) {
         updateFilterCount();
@@ -109,7 +106,6 @@ const TasksPage = () => {
     };
     window.addEventListener("storage", handleStorageChange);
 
-    // پاک کردن event listenerها هنگام unmount شدن کامپوننت
     return () => {
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("filtersUpdated", handleFiltersUpdated);

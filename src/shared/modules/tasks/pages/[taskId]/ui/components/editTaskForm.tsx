@@ -285,9 +285,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     async (values: any, { signal }) => {
       if (!task) return;
 
-      let newFileIds: number | null[] = [];
       if (newFiles.length > 0) {
-        newFileIds = await uploadTaskFiles(task.id, newFiles);
+        await uploadTaskFiles(task.id, newFiles);
       }
 
       const dueDate = values.dueDate
@@ -313,7 +312,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
-          // ...(newFileIds.length > 0 && { files: newFileIds }),
         },
         { signal },
       );
@@ -322,7 +320,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     },
     (message) => {
       if (message) toast.success(message);
-      setNewFiles([]);
       const path = location.pathname;
       onCloseTab(path);
       resetForm();
@@ -688,18 +685,20 @@ ${
 
         <div className="space-y-2">
           <p className="font-semibold">توضیحات:</p>
-          <div className="space-y-2 w-full">
+          <div className="space-y-2 w-full mt-[-25px]">
             <FormField
               control={control}
               name="description"
               errors={errors}
-              renderField={(field) => <NewEditor field={field} />}
+              renderField={(field) => (
+                <NewEditor field={field} isLessHeight={false} />
+              )}
             />
           </div>
         </div>
 
         <div className="flex flex-col justify-center items-start gap-3">
-          <div className="space-y-1 flex items-center gap-2 mt-5">
+          <div className="space-y-1 flex items-center gap-2">
             <p className="font-semibold">پیوست:</p>
             <div className="flex items-center gap-2 flex-wrap">
               <ButtonUI
@@ -743,7 +742,7 @@ ${
           </div>
 
           <div className="flex w-full gap-2">
-            <div className="!space-y-1 w-full max-w-xs">
+            <div className="w-full max-w-xs">
               <FormField
                 control={control}
                 name="dueDate"
@@ -820,7 +819,9 @@ ${
         maxWidth="sm"
         fullWidth
       >
-        <DialogTitle>انتخاب فایل‌</DialogTitle>
+        <DialogTitle className="text-sm!">
+          لطفا فایل خود را انتخاب کنید!
+        </DialogTitle>
         <DialogContent>
           <input
             type="file"
@@ -837,7 +838,7 @@ ${
           <div className="w-full border p-0.5 rounded-sm">
             <div className=" h-7 cursor-pointer flex justify-center items-center rounded-sm bg-gray-600 text-white!">
               <label htmlFor="file" className="cursor-pointer">
-                انتخاب فایل
+                انتخاب فایل...
               </label>
             </div>
           </div>
@@ -868,18 +869,18 @@ ${
         </DialogContent>
         <DialogActions className="flex! justify-center! mt-10!">
           <Button
-            onClick={() => setOpenFileDialog(false)}
-            className="bg-red-500! text-white!"
-          >
-            انصراف
-          </Button>
-          <Button
             onClick={handleAddFiles}
             variant="contained"
             disabled={selectedFiles.length === 0 || isFileUploading}
-            className="bg-gray-600! text-white!"
+            className="bg-gray-600! text-white! w-28"
           >
             {isFileUploading ? "در حال بارگذاری..." : "افزودن فایل‌"}
+          </Button>
+          <Button
+            onClick={() => setOpenFileDialog(false)}
+            className="bg-red-500! text-white! w-28"
+          >
+            انصراف
           </Button>
         </DialogActions>
       </Dialog>

@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { useInView } from "@/shared/hooks/useInView";
 import { createTaskComment, getTaskComments } from "../../../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { cn } from "@/shared/lib";
+// import { cn } from "@/shared/lib";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import toast from "@/shared/ui/toast";
-import { ButtonUI } from "@/shared/ui/buttonUI";
+// import { ButtonUI } from "@/shared/ui/buttonUI";
 // import { PaginationUI } from "@/shared/ui/paginationUI";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
+// import { TextFieldUI } from "@/shared/ui/textFieldUI";
 
 import { WriteTaskComment } from "./writeTaskComment";
 import CommentItem from "./commentItem";
@@ -127,7 +127,7 @@ const TaskCommnets = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 max-w-sm max-h-full">
+      {/* <div className="flex items-center gap-2 max-w-sm max-h-full">
         <TextFieldUI label="نظر" value={name} onChange={setName} />
         <ButtonUI
           disabled={isPending}
@@ -152,7 +152,7 @@ const TaskCommnets = ({
             className={cn("size-5", isPending && "animate-spin")}
           />
         </ButtonUI>
-      </div>
+      </div> */}
       {isPending && (
         <div className="flex items-center justify-center min-h-[300px] gap-2 border border-gray-300 rounded-sm">
           <ICONS.Loader className="size-5 animate-spin" />
@@ -174,13 +174,6 @@ const TaskCommnets = ({
               نظری یافت نشد
             </div>
           )}
-
-          {/* <PaginationUI
-            className="sticky"
-            searchParams={false}
-            onChange={(pn, ps) => getComments({ pn: pn + 1, ps })}
-            pagination={comments?.pagination}
-          /> */}
         </div>
       )}
       {isError && (

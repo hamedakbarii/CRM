@@ -555,10 +555,7 @@ const CreateTaskForm = () => {
             name="description"
             errors={errors}
             renderField={(field) => (
-              <NewEditor
-                field={field}
-                // onImagesChange={(images) => setValue("files", images)}
-              />
+              <NewEditor field={field} isLessHeight={false} />
             )}
           />
         </div>

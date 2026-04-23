@@ -90,7 +90,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
             <div className="flex flex-col sm:flex-row justify-between items-center">
               <div className="flex flex-col sm:flex-row items-center gap-3 text-sm">
                 <div className="flex items-center gap-1.5">
-                  <div className="relative size-10 rounded-full overflow-hidden">
+                  <div className="relative size-5 rounded-full overflow-hidden">
                     <img
                       src={getImageSrc(item.employee.picture ?? "")}
                       alt={item.employee.fullname}

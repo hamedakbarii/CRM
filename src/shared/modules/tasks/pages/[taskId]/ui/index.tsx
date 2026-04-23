@@ -51,8 +51,8 @@ const EditTaskPage = () => {
         </div>
       )}
       {task && (
-        <Stack className="relative space-y-10 pb-20">
-          <Stack className="pb-20">
+        <Stack className="relative pb-20">
+          <Stack className="">
             <EditTaskForm task={task} />
           </Stack>
           <Stack className="!flex-col lg:!flex-row gap-25 lg:gap-5 lg:h-[720px]">
