@@ -110,7 +110,7 @@ const CreateTaskForm = () => {
       priority: Priority.Medium,
       dueDate: null,
       customers: null,
-      taskLabels: "",
+      taskLabels: [],
       employee: "",
       taskBoard: "",
       description: "",
@@ -193,6 +193,18 @@ const CreateTaskForm = () => {
 
     return data;
   };
+
+  useEffect(() => {
+    if (storedFields?.taskBoard?.value) {
+      setValue("taskBoard", storedFields.taskBoard);
+
+      loadTaskLabelOptions({
+        PageNumber: 1,
+        PageSize: 100,
+        taskBoardId: storedFields.taskBoard.value,
+      });
+    }
+  }, []);
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
@@ -507,7 +519,8 @@ const CreateTaskForm = () => {
                 placeholder="Front-End"
                 selectOption={taskLabelOptions}
                 onLoadMore={loadTaskLabelOptions}
-                value={field.value ?? []}
+                // value={field.value ?? []}
+                value={Array.isArray(field.value) ? field.value : []}
                 required
               />
             )}
@@ -534,7 +547,7 @@ const CreateTaskForm = () => {
         </div>
       </div>
 
-      <div className="">
+      <div>
         <p className="font-semibold">توضیحات:</p>
         <div className="w-full mt-[-30px]">
           <FormField
@@ -542,17 +555,10 @@ const CreateTaskForm = () => {
             name="description"
             errors={errors}
             renderField={(field) => (
-              <>
-                <NewEditor
-                  field={field}
-                  onImagesChange={(images) => setValue("files", images)}
-                />
-
-                {/* <ImageTextEditor
-                  field={field}
-                  onImagesChange={(images) => setValue("files", images)}
-                /> */}
-              </>
+              <NewEditor
+                field={field}
+                // onImagesChange={(images) => setValue("files", images)}
+              />
             )}
           />
         </div>

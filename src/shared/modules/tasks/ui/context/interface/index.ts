@@ -79,6 +79,7 @@ interface IActions {
     SetStateAction<IAutoCompleteUIOptions<string, number>[]>
   >;
   setShowMyTask: Dispatch<SetStateAction<boolean>>;
+  setTasksList: Dispatch<SetStateAction<any>>;
 }
 interface IHandlers {
   getTasksList: (values: {
