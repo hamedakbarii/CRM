@@ -162,15 +162,15 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
+          label: c.name,
+          value: c.id,
+        }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
@@ -291,9 +291,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const dueDate = values.dueDate
         ? moment(
-            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-            "jYYYY/jMM/jDD",
-          ).toISOString()
+          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+          "jYYYY/jMM/jDD",
+        ).toISOString()
         : null;
 
       const { message, data } = await editTask(
@@ -355,12 +355,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     const taskInfo = `
  تسک شماره: ${task?.id ?? "-"}
  عنوان: ${values.title ?? "-"}
- کاربر: مهندس ${values.employee?.label ?? "-"}
-${
-  values.customers?.length
-    ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}`
-    : ""
-} لینک: ${window.location.href}
+ انجام دهنده : مهندس ${values.employee?.label ?? "-"}
+ اولویت تسک : ${PriorityLabel[values.priority]}
+
+${values.customers?.length
+        ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}`
+        : ""
+      } لینک: ${window.location.href}
+
   `.trim();
 
     try {
