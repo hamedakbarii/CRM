@@ -1,12 +1,12 @@
 import { useEffect } from "react";
 
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
-import { deleteSupportContract } from "@/shared/modules/supportContracts/services";
+// import { deleteSupportContract } from "@/shared/modules/supportContracts/services";
 
 import MuiTable from "@/shared/ui/table/muiTable";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { useConfirm } from "@/app/providers/confirm/useConfirm";
-import toast from "@/shared/ui/toast";
+// import { useConfirm } from "@/app/providers/confirm/useConfirm";
+// import toast from "@/shared/ui/toast";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 
@@ -38,21 +38,9 @@ export const Table = () => {
     },
     handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
-  const confirm = useConfirm();
+  // const confirm = useConfirm();
 
-  const handleRemove = async (id: number) => {
-    await confirm({
-      description: "آیا از حذف این قرارداد پشتیبانی مطمئنید؟",
-    }).then(async () => {
-      const res = await deleteSupportContract(id);
-      if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
-      getSupportContractsList({});
-      setSelectedSupportContract(null);
-    });
-  };
 
   useEffect(() => {
     console.log('--supportContractsList:', supportContractsList);
@@ -63,13 +51,7 @@ export const Table = () => {
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetSupportContractsResponse["list"][number]>[] = [
-    // {
-    //   key: "contractName",
-    //   dataIndex: "contractName",
-    //   title: "نام قرارداد",
-    //   width: 125,
-    //   render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
-    // },
+
     {
       key: "productName",
       dataIndex: "productName",
@@ -124,21 +106,7 @@ export const Table = () => {
               <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
 
-                setSelectedSupportContract(r);
-                handleRemove(r.id);
-              }}
-            >
-              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
         </div>
       ),
     },
