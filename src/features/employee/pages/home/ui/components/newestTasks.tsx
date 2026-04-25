@@ -24,6 +24,7 @@ import {
 } from "@/shared/constants/enums/taskType";
 import { NewestTasksActions } from "./actions/newestTasksActions";
 import { TasksProvider } from "@/shared/modules/tasks/ui/context";
+import { OrderTypes } from "@/shared/constants/enums/orderTypes";
 export const NewestTasks = () => {
   const navigate = useNavigate();
   const {
@@ -37,7 +38,8 @@ export const NewestTasks = () => {
       async ({ signal }) => {
         const { data } = await getTasks(
           {
-            OrderBy: OrderBy.Newest,
+            OrderBy: OrderBy.Id,
+            OrderType:OrderTypes.Descending,
             PageNumber: 1,
             PageSize: 6,
           },

@@ -4,7 +4,21 @@ import { useForm } from "react-hook-form";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
-import { Checkbox, FormControlLabel, MenuItem, Select, Button, Dialog, DialogTitle, DialogContent, DialogActions, List, ListItem, ListItemText, ListItemIcon } from "@mui/material";
+import {
+  Checkbox,
+  FormControlLabel,
+  MenuItem,
+  Select,
+  Button,
+  Dialog,
+  DialogTitle,
+  DialogContent,
+  DialogActions,
+  List,
+  ListItem,
+  ListItemText,
+  ListItemIcon,
+} from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { attachFile, deleteAttachedFile, editTask } from "../../../../services";
@@ -40,11 +54,11 @@ import {
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
 import { ICONS } from "@/shared/constants/icons";
-import ImageTextEditor from "../../../new/ui/components/imageTextEditor";
 import { toPersianDigit } from "@/shared/lib/helper/stringHelper";
 import { Image } from "lucide-react";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import NewEditor from "../../../new/ui/components/NewEditor";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -138,7 +152,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     defaultValues: {
       title: task?.title ?? "",
       taskStatus: task?.taskStatus ?? TaskStatus.Todo,
-      priority: task?.priority ?? Priority.Unspecified,
+      priority: task?.priority ?? Priority.Medium,
       dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
       taskBoard: task
         ? { label: task.taskBoardName, value: task.taskBoardId }
@@ -148,15 +162,15 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
@@ -168,7 +182,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -176,7 +190,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((u) => ({
@@ -184,14 +198,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       value: u.id,
     }));
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams & { taskBoardId?: number },
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const taskBoardId = getValues("taskBoard.value");
     const { data } = await getTaskLabelSelectList(
@@ -201,7 +215,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((u) => ({
@@ -209,14 +223,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       value: u.id,
     }));
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -224,7 +238,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((u) => ({
@@ -232,14 +246,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       value: u.id,
     }));
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -247,7 +261,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((u) => ({
@@ -255,7 +269,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       value: u.employeeId,
     }));
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
@@ -268,22 +282,18 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   };
 
   const { isPending, onSubmit } = useAbortableCall(
-    async (values: IForm, { signal }) => {
+    async (values: any, { signal }) => {
       if (!task) return;
 
-      console.log("submit clicked");
-      console.log("New files count:", newFiles.length);
-
-      let newFileIds: number | null[] = [];
       if (newFiles.length > 0) {
-        newFileIds = await uploadTaskFiles(task.id, newFiles);
+        await uploadTaskFiles(task.id, newFiles);
       }
 
       const dueDate = values.dueDate
         ? moment(
-          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : null;
 
       const { message, data } = await editTask(
@@ -302,9 +312,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
-          ...(newFileIds.length > 0 && { fileIds: newFileIds }),
         },
-        { signal }
+        { signal },
       );
       console.log("message", message, "data", data);
       return message;
@@ -314,19 +323,21 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       const path = location.pathname;
       onCloseTab(path);
       resetForm();
-    }
+    },
   );
 
   // server file default value init
   useEffect(() => {
     if (!task) return;
     const initialServerFiles =
-      task.files?.filter((f) => f.file).map((f) => ({
-        id: f.id,
-        file: f.file,
-        fileName: f.fileName,
-        fileExtension: f.fileExtension,
-      })) ?? [];
+      task.files
+        ?.filter((f) => f.file)
+        .map((f) => ({
+          id: f.id,
+          file: f.file,
+          fileName: f.fileName,
+          fileExtension: f.fileExtension,
+        })) ?? [];
     setServerFiles(initialServerFiles);
     setNewFiles([]);
   }, [task]);
@@ -345,10 +356,11 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
  تسک شماره: ${task?.id ?? "-"}
  عنوان: ${values.title ?? "-"}
  کاربر: مهندس ${values.employee?.label ?? "-"}
-${values.customers?.length
-        ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}`
-        : ""
-      } لینک: ${window.location.href}
+${
+  values.customers?.length
+    ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}`
+    : ""
+} لینک: ${window.location.href}
   `.trim();
 
     try {
@@ -402,14 +414,6 @@ ${values.customers?.length
     }
   };
 
-  const handleImagesChange = (images: IFile[]) => {
-    setNewFiles((prev) => {
-      const existingIds = new Set(prev.map((f) => f.id));
-      const uniqueNew = images.filter((img) => !existingIds.has(img.id));
-      return [...prev, ...uniqueNew];
-    });
-  };
-
   const handleOpenFileDialog = () => {
     setOpenFileDialog(true);
   };
@@ -432,18 +436,17 @@ ${values.customers?.length
           reader.readAsDataURL(file);
         });
 
-        const fileExtension = file.name.split('.').pop()?.toLowerCase() || '';
+        const fileExtension = file.name.split(".").pop()?.toLowerCase() || "";
 
         const newFile: IFile = {
           id: Date.now() + Math.random(),
           fileName: file.name,
           file: base64String,
-          fileExtension: `.${fileExtension} `,
+          fileExtension: `.${fileExtension}`,
         };
 
-        setNewFiles(prev => [...prev, newFile]);
+        setNewFiles((prev) => [...prev, newFile]);
         toast.success(`${file.name} با موفقیت اضافه شد`);
-
       } catch (error) {
         console.error("خطا در خواندن فایل:", error);
         toast.error(`خطا در بارگذاری ${file.name} `);
@@ -455,7 +458,9 @@ ${values.customers?.length
     setOpenFileDialog(false);
   };
 
-  console.log('--task:', task);
+  useEffect(() => {
+    console.log("--task:", task);
+  }, [task]);
 
   return (
     <div className="flex flex-col pt-4">
@@ -467,7 +472,11 @@ ${values.customers?.length
         <p className="text-sm">
           تسک شماره : {toPersianDigit(String(task?.id))}
         </p>
-        {copied ? <ICONS.Check className=" text-green-400" /> : <ICONS.Copy size={15} />}
+        {copied ? (
+          <ICONS.Check className=" text-green-400" />
+        ) : (
+          <ICONS.Copy size={15} />
+        )}
       </div>
 
       <form
@@ -676,23 +685,20 @@ ${values.customers?.length
 
         <div className="space-y-2">
           <p className="font-semibold">توضیحات:</p>
-          <div className="space-y-2 w-full">
+          <div className="space-y-2 w-full mt-[-25px]">
             <FormField
               control={control}
               name="description"
               errors={errors}
               renderField={(field) => (
-                <ImageTextEditor
-                  field={field}
-                  onImagesChange={handleImagesChange}
-                />
+                <NewEditor field={field} isLessHeight={false} />
               )}
             />
           </div>
         </div>
 
         <div className="flex flex-col justify-center items-start gap-3">
-          <div className="space-y-1 flex items-center gap-2 mt-5">
+          <div className="space-y-1 flex items-center gap-2">
             <p className="font-semibold">پیوست:</p>
             <div className="flex items-center gap-2 flex-wrap">
               <ButtonUI
@@ -705,7 +711,6 @@ ${values.customers?.length
                 انتخاب فایل
               </ButtonUI>
 
-              {/* نمایش فایل‌های سرور */}
               {serverFiles.map((file) => (
                 <FilePreview
                   key={`server - ${file.id} `}
@@ -720,7 +725,6 @@ ${values.customers?.length
                 />
               ))}
 
-              {/* نمایش فایل‌های جدید */}
               {newFiles.map((file) => (
                 <FilePreview
                   key={`new- ${file.id} `}
@@ -738,7 +742,7 @@ ${values.customers?.length
           </div>
 
           <div className="flex w-full gap-2">
-            <div className="!space-y-1 w-full max-w-xs">
+            <div className="w-full max-w-xs">
               <FormField
                 control={control}
                 name="dueDate"
@@ -809,8 +813,15 @@ ${values.customers?.length
       </form>
 
       {/* choose file dialog*/}
-      <Dialog open={openFileDialog} onClose={() => setOpenFileDialog(false)} maxWidth="sm" fullWidth>
-        <DialogTitle>انتخاب فایل‌</DialogTitle>
+      <Dialog
+        open={openFileDialog}
+        onClose={() => setOpenFileDialog(false)}
+        maxWidth="sm"
+        fullWidth
+      >
+        <DialogTitle className="text-sm!">
+          لطفا فایل خود را انتخاب کنید!
+        </DialogTitle>
         <DialogContent>
           <input
             type="file"
@@ -826,7 +837,9 @@ ${values.customers?.length
           />
           <div className="w-full border p-0.5 rounded-sm">
             <div className=" h-7 cursor-pointer flex justify-center items-center rounded-sm bg-gray-600 text-white!">
-              <label htmlFor="file" className="cursor-pointer">انتخاب فایل</label>
+              <label htmlFor="file" className="cursor-pointer">
+                انتخاب فایل...
+              </label>
             </div>
           </div>
           {selectedFiles.length > 0 && (
@@ -836,11 +849,18 @@ ${values.customers?.length
                   <ListItemIcon>
                     <Image fontSize="small" />
                   </ListItemIcon>
-                  <ListItemText primary={file.name} secondary={`${(file.size / 1024).toFixed(2)} KB`} />
+                  <ListItemText
+                    primary={file.name}
+                    secondary={`${(file.size / 1024).toFixed(2)} KB`}
+                  />
                   <ICONS.Close
                     fontSize="small"
                     className="cursor-pointer"
-                    onClick={() => setSelectedFiles(prev => prev.filter((_, i) => i !== index))}
+                    onClick={() =>
+                      setSelectedFiles((prev) =>
+                        prev.filter((_, i) => i !== index),
+                      )
+                    }
                   />
                 </ListItem>
               ))}
@@ -848,10 +868,19 @@ ${values.customers?.length
           )}
         </DialogContent>
         <DialogActions className="flex! justify-center! mt-10!">
-          <Button onClick={() => setOpenFileDialog(false)} className="bg-red-500! text-white!">انصراف</Button>
-          <Button onClick={handleAddFiles} variant="contained" disabled={selectedFiles.length === 0 || isFileUploading}
-            className="bg-gray-600! text-white!">
+          <Button
+            onClick={handleAddFiles}
+            variant="contained"
+            disabled={selectedFiles.length === 0 || isFileUploading}
+            className="bg-gray-600! text-white! w-28"
+          >
             {isFileUploading ? "در حال بارگذاری..." : "افزودن فایل‌"}
+          </Button>
+          <Button
+            onClick={() => setOpenFileDialog(false)}
+            className="bg-red-500! text-white! w-28"
+          >
+            انصراف
           </Button>
         </DialogActions>
       </Dialog>

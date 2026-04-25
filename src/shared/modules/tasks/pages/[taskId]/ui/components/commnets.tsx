@@ -4,13 +4,13 @@ import { useEffect, useState } from "react";
 import { useInView } from "@/shared/hooks/useInView";
 import { createTaskComment, getTaskComments } from "../../../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { cn } from "@/shared/lib";
+// import { cn } from "@/shared/lib";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import toast from "@/shared/ui/toast";
-import { ButtonUI } from "@/shared/ui/buttonUI";
+// import { ButtonUI } from "@/shared/ui/buttonUI";
 // import { PaginationUI } from "@/shared/ui/paginationUI";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
+// import { TextFieldUI } from "@/shared/ui/textFieldUI";
 
 import { WriteTaskComment } from "./writeTaskComment";
 import CommentItem from "./commentItem";
@@ -35,7 +35,7 @@ const TaskCommnets = ({
   const { userInfo } = useAppSelector((s) => s.user);
 
   const [comments, setComments] = useState<IGetTaskCommentsResponse | null>(
-    null
+    null,
   );
   const [name, setName] = useState("");
   const [ref, inView] = useInView<HTMLDivElement>({
@@ -49,7 +49,7 @@ const TaskCommnets = ({
   } = useAbortableCall(
     async (
       values: { reset?: boolean; pn?: number; ps?: number },
-      { signal }
+      { signal },
     ) => {
       const { pn, ps, reset } = values;
 
@@ -63,7 +63,7 @@ const TaskCommnets = ({
           PageNumber: pn ?? 1,
           PageSize: ps ?? 1000,
         },
-        { signal }
+        { signal },
       );
       if (!data) return;
 
@@ -72,7 +72,7 @@ const TaskCommnets = ({
     (data) => {
       setComments(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_TASK_COMMENTS", error)
+    (error) => console.log("ERROR_IN_GETTING_TASK_COMMENTS", error),
   );
 
   const { isPending: isAddingComment, onSubmit: onAddComment } =
@@ -86,7 +86,7 @@ const TaskCommnets = ({
             employeeId: userInfo.employeeId,
             content: values.content,
           },
-          { signal }
+          { signal },
         );
 
         return message;
@@ -96,7 +96,7 @@ const TaskCommnets = ({
 
         getComments({});
       },
-      (error) => console.log("ERROR_IN_SUBMITTING_COMMENT", error)
+      (error) => console.log("ERROR_IN_SUBMITTING_COMMENT", error),
     );
 
   useEffect(() => {
@@ -104,6 +104,10 @@ const TaskCommnets = ({
       getComments({});
     }
   }, [inView, comments]);
+
+  useEffect(() => {
+    console.log("--comments:", comments);
+  }, []);
 
   return (
     <div ref={ref} className="space-y-6 max-h-full w-full lg:w-2/3">
@@ -123,7 +127,7 @@ const TaskCommnets = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 max-w-sm max-h-full">
+      {/* <div className="flex items-center gap-2 max-w-sm max-h-full">
         <TextFieldUI label="نظر" value={name} onChange={setName} />
         <ButtonUI
           disabled={isPending}
@@ -148,7 +152,7 @@ const TaskCommnets = ({
             className={cn("size-5", isPending && "animate-spin")}
           />
         </ButtonUI>
-      </div>
+      </div> */}
       {isPending && (
         <div className="flex items-center justify-center min-h-[300px] gap-2 border border-gray-300 rounded-sm">
           <ICONS.Loader className="size-5 animate-spin" />
@@ -170,13 +174,6 @@ const TaskCommnets = ({
               نظری یافت نشد
             </div>
           )}
-
-          {/* <PaginationUI
-            className="sticky"
-            searchParams={false}
-            onChange={(pn, ps) => getComments({ pn: pn + 1, ps })}
-            pagination={comments?.pagination}
-          /> */}
         </div>
       )}
       {isError && (

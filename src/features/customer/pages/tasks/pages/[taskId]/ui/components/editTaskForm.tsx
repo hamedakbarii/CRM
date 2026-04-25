@@ -27,7 +27,6 @@ import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
-
 import { AddTaskSchema } from "../../../shared/schema";
 import {
   TaskStatus,
@@ -38,7 +37,7 @@ import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import {
   //  IFile,
-  ILoadMoreParams
+  ILoadMoreParams,
 } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
@@ -98,7 +97,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     defaultValues: {
       title: task?.title ?? "",
       taskStatus: task?.taskStatus ?? TaskStatus.Todo,
-      priority: task?.priority ?? Priority.Unspecified,
+      priority: task?.priority ?? Priority.Medium,
       dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
       taskBoard: task
         ? { label: task.taskBoardName, value: task.taskBoardId }
@@ -108,33 +107,33 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
       files: task
         ? task.files.map((f, index) => {
-          const fileNameWithExtension = f.picture.split("/").pop() ?? "";
-          const fileName = fileNameWithExtension.substring(
-            0,
-            fileNameWithExtension.indexOf(".")
-          );
+            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
+            const fileName = fileNameWithExtension.substring(
+              0,
+              fileNameWithExtension.indexOf("."),
+            );
 
-          return {
-            id: index,
-            file: f.picture,
-            fileName,
-            fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
-          };
-        })
+            return {
+              id: index,
+              file: f.picture,
+              fileName,
+              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
+            };
+          })
         : null,
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
@@ -158,7 +157,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -166,7 +165,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -176,7 +175,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -184,7 +183,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams & { taskBoardId?: number },
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const taskBoardId = getValues("taskBoard.value");
     const { data } = await getTaskLabelSelectList(
@@ -194,7 +193,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -204,7 +203,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -212,7 +211,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -220,7 +219,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -230,7 +229,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -238,7 +237,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -246,7 +245,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -256,7 +255,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -273,9 +272,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const dueDate = values.dueDate
         ? moment(
-          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : null;
 
       const files =
@@ -305,7 +304,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           description: values.description ?? undefined,
           files: files.length > 0 ? files : undefined,
         },
-        { signal }
+        { signal },
       );
 
       return message;
@@ -316,7 +315,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       const path = location.pathname;
       onCloseTab(path);
       resetForm();
-    }
+    },
   );
 
   useEffect(() => {
@@ -620,7 +619,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                       isServerFile={isServerFile}
                       onRemove={() => {
                         if (!field.value) return;
-                        const newFiles = [...field.value].filter((f) => f.id !== file.id);
+                        const newFiles = [...field.value].filter(
+                          (f) => f.id !== file.id,
+                        );
                         if (newFiles.length === 0) return field.onChange(null);
                         field.onChange(newFiles);
                       }}

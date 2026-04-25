@@ -1,27 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
+  getTaskBoardSelectList,
   getTaskLabelSelectList,
 } from "@/shared/services";
-import localStorageUtils from "@/shared/lib/utils/localStorage";
 
-import toast from "@/shared/ui/toast";
-import MuiTable from "@/shared/ui/table/muiTable";
-import { PopoverCol } from "@/shared/ui/popoverCol";
-import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { PopoverCol } from "@/shared/ui/popoverCol";
+import MuiTable from "@/shared/ui/table/muiTable";
+import toast from "@/shared/ui/toast";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { useTasksCtx } from "../context/hooks";
 
-import { IColumn } from "@/shared/ui/table/muiTable";
-import { IGetTasksResponse } from "../../services/models/getTasks";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
+import { localStoragesName } from "@/shared/constants/enums";
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import {
   TaskStatus,
@@ -29,18 +33,16 @@ import {
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
 import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
-import {
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
+import { ICONS } from "@/shared/constants/icons";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { IColumn } from "@/shared/ui/table/muiTable";
+import { IGetTasksResponse } from "../../services/models/getTasks";
 import { ITaskParams } from "../context/interface";
-import { localStoragesName } from "@/shared/constants/enums";
-import { ICONS } from "@/shared/constants/icons";
+
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -67,9 +69,12 @@ export const Table = () => {
   const [taskLabelOptions, setTaskLabelOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [taskBoardOptions, setTaskBoardOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey
+    localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
 
   const isCompletedTasksFilter = storedParams?.taskFilter === 2;
@@ -95,6 +100,7 @@ export const Table = () => {
       customers,
       taskLabels,
       users,
+      taskBoard,
     },
     actions: {
       setPageNumber,
@@ -106,13 +112,24 @@ export const Table = () => {
       setCustomers,
       setTaskLabels,
       setUsers,
+      setTaskBoard,
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
 
+  const localTaskBoard = useMemo(() => {
+    const tb = taskBoard as any;
+    if (tb && typeof tb === "object" && "value" in tb) {
+      return [tb];
+    } else if (Array.isArray(tb) && tb.length > 0) {
+      return tb;
+    }
+    return [];
+  }, [taskBoard]);
+
   const loadUserOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -120,7 +137,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -130,7 +147,7 @@ export const Table = () => {
     }));
 
     setUserOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -138,7 +155,7 @@ export const Table = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -146,7 +163,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -156,7 +173,7 @@ export const Table = () => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -164,7 +181,7 @@ export const Table = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -172,7 +189,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -183,7 +200,7 @@ export const Table = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -191,7 +208,7 @@ export const Table = () => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskLabelSelectList(
       {
@@ -199,7 +216,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -209,7 +226,33 @@ export const Table = () => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  const loadTaskBoardOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getTaskBoardSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.name,
+      value: u.id,
+    }));
+
+    setTaskBoardOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -217,7 +260,7 @@ export const Table = () => {
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
 
@@ -253,6 +296,10 @@ export const Table = () => {
           : undefined,
       });
   }, [pageNumber, pageSize, location.pathname]);
+
+  useEffect(() => {
+    console.log("--taskboard:", taskBoard);
+  }, [taskBoard]);
 
   const completedTasksColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
@@ -328,13 +375,11 @@ export const Table = () => {
       render: (v: Priority) => PriorityLabel[v],
     },
     {
-      key: "completionDate",
-      dataIndex: "completionDate",
+      key: "dueDate",
+      dataIndex: "dueDate",
       title: "تاریخ انجام",
       width: 120,
       render: (v) => {
-        // فرض می‌کنیم completionDate در دیتا وجود دارد
-        // اگر ندارید، می‌توانید از فیلد دیگری استفاده کنید
         return v ? toPersianDigits(v) : "-";
       },
     },
@@ -378,7 +423,7 @@ export const Table = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 400,
+      width: 450,
       render: (v, r) => (
         <button
           type="button"
@@ -404,36 +449,10 @@ export const Table = () => {
       ),
     },
     {
-      key: "taskBoardName",
-      dataIndex: "taskBoardName",
-      title: "نام محصول",
-      width: 170,
-    },
-    {
-      key: "hasFileAttachment",
-      dataIndex: "hasFileAttachment",
-      title: "فایل پیوست",
-      width: 70,
-      render: (v: boolean) =>
-        v ? (
-          <TooltipUI title="تسک پیوست ندارد">
-            <span>
-              <ICONS.Attach className="mx-auto text-green-500" />
-            </span>
-          </TooltipUI>
-        ) : (
-          <TooltipUI title="تسک پیوست ندارد">
-            <span>
-              <ICONS.Attach className="mx-auto text-gray-500" />
-            </span>
-          </TooltipUI>
-        ),
-    },
-    {
       key: "taskStatus",
       dataIndex: "taskStatus",
       title: "وضعیت",
-      width: 120,
+      width: 70,
       disabled: isLoading,
       queryDisplayText: taskStatus.length,
       searchComponent: (
@@ -465,6 +484,18 @@ export const Table = () => {
       },
     },
     {
+      key: "hasFileAttachment",
+      dataIndex: "hasFileAttachment",
+      title: "پیوست",
+      width: 60,
+      render: (v: boolean) =>
+        v ? (
+          <ICONS.Paperclip className="mx-auto text-gray-400" size={16} />
+        ) : (
+          "-"
+        ),
+    },
+    {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
@@ -481,9 +512,34 @@ export const Table = () => {
           maxTagsToShow={1}
         />
       ),
-      width: 120,
+      width: 70,
       onSearch: handleSearch,
       render: (v: Priority) => PriorityLabel[v],
+    },
+    {
+      key: "taskBoardName",
+      dataIndex: "taskBoardName",
+      title: "نام محصول",
+      width: 170,
+      queryDisplayText: localTaskBoard.length,
+      onSearch: handleSearch,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="نام محصول"
+          selectOption={taskBoardOptions}
+          value={localTaskBoard}
+          onChange={(newValue) => {
+            const safeValue = Array.isArray(newValue) ? newValue : [];
+            const taskBoardForContext =
+              safeValue.length > 0 ? safeValue[0] : null;
+            setTaskBoard(taskBoardForContext);
+          }}
+          maxTagsToShow={1}
+          onLoadMore={loadTaskBoardOptions}
+        />
+      ),
     },
     {
       key: "creatorName",

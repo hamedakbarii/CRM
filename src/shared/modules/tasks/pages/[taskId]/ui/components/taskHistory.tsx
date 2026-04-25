@@ -32,8 +32,8 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
   }, [histories]);
 
   useEffect(() => {
-    console.log('--histories:', normalizedHistory);
-  }, [normalizedHistory])
+    console.log("--histories:", normalizedHistory);
+  }, [normalizedHistory]);
 
   return (
     <Stack className="space-y-4 w-full lg:w-1/3 max-h-180 lg:max-h-full">
@@ -44,17 +44,17 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
         </p>
       </div>
 
-      <Stack className="space-y-3 h-11/12 overflow-y-auto">
+      <Stack className="space-y-2 h-11/12 overflow-y-auto text-[10px]!">
         {normalizedHistory.length > 0 ? (
           normalizedHistory.map((h) => (
             <div className="border border-gray-200 rounded-xl space-y-4">
               <div className="flex flex-col md:flex-row gap-3">
-                <div className="group bg-gray-100 p-4 space-y-2 rounded-sm w-full">
+                <div className="group bg-gray-100 p-2 rounded-sm w-full">
                   <div className="flex flex-col sm:flex-row justify-between items-center">
                     <div className="flex items-center gap-1.5 text-sm">
                       <p>انجام شده توسط:</p>
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-                        <div className="relative size-8 rounded-full overflow-hidden">
+                        <div className="relative size-5 rounded-full overflow-hidden">
                           <img
                             src={getImageSrc(h.employee.picture ?? "")}
                             alt={h.employee.fullname}
@@ -71,9 +71,9 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
                     </p>
                   </div>
 
-                  <div className="!space-y-1">
+                  <div className="!space-y-1 pt-2">
                     <PopoverCol
-                      className="text-sm"
+                      className="text-sm text-gray-500"
                       title={h.text}
                       maxLengthValue={70}
                       dangerouslySetInnerHTML={{
