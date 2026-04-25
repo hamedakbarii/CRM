@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { toPersianDateWithDigits, toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import {
   getCustomersSelectList,
@@ -380,7 +380,7 @@ export const Table = () => {
       title: "تاریخ انجام",
       width: 120,
       render: (v) => {
-        return v ? toPersianDigits(v) : "-";
+        return v ? toPersianDateWithDigits(v) : "-";
       },
     },
     {
