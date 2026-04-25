@@ -92,6 +92,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         values: {
           employeeIds?: number[];
           taskStatus?: TaskStatus[];
+          isReviewed?: boolean;
           reset?: boolean;
         },
         { signal },
@@ -132,43 +133,44 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const UpdateDate = !reset
           ? updateDate
             ? moment(
-                `${updateDate.year}/${updateDate.month}/${updateDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${updateDate.year}/${updateDate.month}/${updateDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined
           : undefined;
         const FromDueDate = !reset
           ? fromDueDate
             ? moment(
-                `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined
           : undefined;
         const UpToDueDate = !reset
           ? upToDueDate
             ? moment(
-                `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined
           : undefined;
         const FromCreateDate = !reset
           ? fromCreateDate
             ? moment(
-                `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined
           : undefined;
         const UpToCreateDate = !reset
           ? upToCreateDate
             ? moment(
-                `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined
           : undefined;
+
 
         setSelectedTask(null);
 
@@ -228,6 +230,8 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 ? taskLabels.map((t) => t.value)
                 : undefined
               : undefined,
+
+            IsReviewed: values.isReviewed ? values.isReviewed : undefined,
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 100,
           },

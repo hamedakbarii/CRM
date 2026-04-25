@@ -44,11 +44,10 @@ export const Filter = () => {
         ) as ITaskParams | undefined;
 
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
-          ...currentParams,  // همه فیلترهای موجود حفظ بشن
-          taskFilter,        // فقط taskFilter عوض بشه
+          ...currentParams,
+          taskFilter,
         });
 
-        // با همین فیلترهای موجود دوباره درخواست بزن
         getTasksList({});
         break;
       }
@@ -79,6 +78,31 @@ export const Filter = () => {
         getTasksList({ taskStatus: [TaskStatus.Completed] });
         break;
       }
+      case TaskFilterType.IsReviewed: {
+        console.log("123123123")
+        const staleParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...staleParams,
+
+          employeeIdFilter: undefined,
+          taskFilter,
+        });
+        getTasksList({ isReviewed: true });
+        break;
+      }
+      default:
+        // fallback برای case های دیگه
+        const currentParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...currentParams,
+          taskFilter,
+        });
+        getTasksList({});
+        break;
     }
     setTaskFilter(taskFilter);
   };

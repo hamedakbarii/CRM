@@ -84,6 +84,7 @@ interface IHandlers {
   getTasksList: (values: {
     employeeIds?: number[];
     taskStatus?: TaskStatus[];
+    isReviewed?: boolean;
     reset?: boolean;
   }) => void;
   getTaskById: (id: number) => void;
@@ -94,10 +95,12 @@ enum TaskFilterType {
   All,
   Mine,
   Done,
+  IsReviewed
 }
 const TaskFilterTypeLabel = {
   [TaskFilterType.All]: "همه",
   [TaskFilterType.Mine]: "من",
+  [TaskFilterType.IsReviewed]: "نیاز به بررسی",
   [TaskFilterType.Done]: "انجام شده",
 };
 

@@ -25,6 +25,7 @@ interface IGetTasksParams {
   LabelIds?: number[];
   PageNumber?: number;
   PageSize?: number;
+  IsReviewed?: boolean
 }
 
 interface IGetTasksResponse {
