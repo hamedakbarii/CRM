@@ -362,7 +362,7 @@ export const Table = () => {
         return (
           <div className="flex items-center justify-center gap-2">
             <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
-            <span>{TaskStatusLabel[v]}</span>
+            {/* <span>{TaskStatusLabel[v]}</span> */}
           </div>
         );
       },
