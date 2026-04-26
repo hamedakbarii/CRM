@@ -2,11 +2,13 @@ import { useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomersSelectList } from "@/shared/services";
+import { getTasksSelectList } from "@/shared/services";
 import { cn } from "@/shared/lib";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { SelectUI } from "@/shared/ui/selectUI";
 
 import { ICONS } from "@/shared/constants/icons";
 import {
@@ -14,25 +16,40 @@ import {
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
+import { IGetTasksSelectListResponse } from "@/shared/services/models/tasksSelectList";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+
+type SearchType = "customer" | "task";
 
 export const Searchbar = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const [name, setName] = useState("");
+  const [searchType, setSearchType] = useState<SearchType>("customer");
+  const [query, setQuery] = useState("");
   const [customers, setCustomers] =
     useState<IGetCustomersSelectListResponse | null>(null);
+  const [tasks, setTasks] = useState<IGetTasksSelectListResponse | null>(null);
   const [showList, setShowList] = useState(false);
 
-  const handleNavigate = (
+  const handleNavigateToCustomer = (
     customer: IGetCustomersSelectListResponse["list"][number],
   ) => {
     onNavigate({
-      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${customer.name
-        }`,
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
+        customer.name
+      }`,
       path: `${EmployeeRoutes.Customers}/details/${customer.id}`,
+    });
+  };
+
+  const handleNavigateToTask = (
+    task: IGetTasksSelectListResponse["list"][number],
+  ) => {
+    onNavigate({
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.EditTask]} ${task.title}`,
+      path: `${EmployeeRoutes.Tasks}/details/${task.id}`,
     });
   };
 
@@ -40,117 +57,214 @@ export const Searchbar = () => {
     async (e: React.SubmitEvent<HTMLFormElement>, { signal }) => {
       e.preventDefault();
 
-      if (!name) return;
+      if (!query) return;
 
-      const { data } = await getCustomersSelectList(
-        {
-          Q: name,
-          PageNumber: 1,
-          PageSize: 5,
-        },
-        { signal },
-      );
-
-      return data;
-    },
-    (data) => {
-      if (data && data.list.length === 1) {
-        const customer = data.list[0];
-        return handleNavigate(customer);
+      if (searchType === "customer") {
+        const { data } = await getCustomersSelectList(
+          {
+            Q: query,
+            PageNumber: 1,
+            PageSize: 5,
+          },
+          { signal },
+        );
+        return { type: "customer", data };
+      } else {
+        const { data } = await getTasksSelectList(
+          {
+            Q: query,
+            PageNumber: 1,
+            PageSize: 5,
+          },
+          { signal },
+        );
+        return { type: "task", data };
       }
+    },
+    (result) => {
+      if (!result) return;
 
-      setCustomers(data);
-      setShowList(true);
+      if (result.type === "customer") {
+        const { data } = result;
+        if (data && data.list.length === 1) {
+          const customer = data.list[0];
+          return handleNavigateToCustomer(customer);
+        }
+        setCustomers(data);
+        setTasks(null);
+        setShowList(true);
+      } else {
+        const { data } = result;
+        if (data && data.list.length === 1) {
+          const task = data.list[0];
+          return handleNavigateToTask(task);
+        }
+        setTasks(data);
+        setCustomers(null);
+        setShowList(true);
+      }
     },
   );
+
+  const handleQueryChange = (value: string) => {
+    if (!value) {
+      setCustomers(null);
+      setTasks(null);
+    }
+    setQuery(value);
+  };
+
+  const renderResults = () => {
+    if (searchType === "customer") {
+      if (!customers) return null;
+
+      if (customers.list.length === 0) {
+        return (
+          <p className="text-center">مشتری با مشخصات وارد شده یافت نشد.</p>
+        );
+      }
+
+      return (
+        <div className="space-y-5 size-full">
+          {customers.list.map((c) => (
+            <button
+              type="button"
+              key={c.id}
+              className="group flex items-center gap-2.5 cursor-pointer w-full text-right"
+              onClick={() => handleNavigateToCustomer(c)}
+            >
+              <div className="size-10 rounded-full overflow-hidden shrink-0">
+                <img
+                  src={getImageSrc(c.picture || "")}
+                  alt={c.name}
+                  className="object-fill"
+                />
+              </div>
+              <PopoverCol title={c.name} className="group-hover:underline" />
+            </button>
+          ))}
+        </div>
+      );
+    } else {
+      if (!tasks) return null;
+
+      if (tasks.list.length === 0) {
+        return <p className="text-center">تسک با مشخصات وارد شده یافت نشد.</p>;
+      }
+
+      return (
+        <div className="space-y-3 size-full">
+          {tasks.list.map((t) => (
+            <button
+              type="button"
+              key={t.id}
+              className="group flex items-center gap-2.5 cursor-pointer w-full text-right"
+              onClick={() => handleNavigateToTask(t)}
+            >
+              <div className="size-10 rounded-full overflow-hidden shrink-0 bg-gray-200 flex items-center justify-center">
+                {t.icon ? (
+                  <img
+                    src={getImageSrc(t.icon)}
+                    alt={t.title}
+                    className="object-fill"
+                  />
+                ) : (
+                  <ICONS.Task className="size-5 text-gray-500" />
+                )}
+              </div>
+              <div className="flex flex-col items-start flex-1 min-w-0">
+                <PopoverCol
+                  title={t.title}
+                  className="group-hover:underline font-medium"
+                />
+                {t.projectName && (
+                  <span className="text-xs text-gray-500">{t.projectName}</span>
+                )}
+              </div>
+            </button>
+          ))}
+        </div>
+      );
+    }
+  };
 
   return (
     <form
       onSubmit={onSubmit}
-      className="relative hidden sm:flex items-center rounded-sm w-full max-w-xl"
+      className="relative hidden sm:flex items-center rounded-sm w-full max-w-xl gap-2"
     >
-      <TextFieldUI
-        fullWidth
-        placeholder="جستجوی مشتری"
-        value={name}
-        onChange={(v) => {
-          if (!v) {
-            setCustomers(null);
+      <div className="relative w-full">
+        <TextFieldUI
+          fullWidth
+          placeholder={
+            searchType === "customer" ? "جستجوی مشتری" : "جستجوی تسک"
           }
+          value={query}
+          onChange={handleQueryChange}
+          onFocus={() => {
+            if (
+              (searchType === "customer" && customers) ||
+              (searchType === "task" && tasks)
+            ) {
+              setShowList(true);
+            }
+          }}
+          onBlur={() => {
+            setTimeout(() => setShowList(false), 150);
+          }}
+          InputProps={{
+            className:
+              "bg-primary-darker !border-none !text-white focus:!border-none",
+          }}
+        />
 
-          setName(v);
-        }}
-        onFocus={() => {
-          setShowList(true);
-        }}
-        onBlur={() => {
-          setTimeout(() => setShowList(false), 150);
-        }}
-        InputProps={{
-          className: "bg-primary-darker !border-none !text-white focous:!border-none",
-        }}
-      />
+        <div className="bg-primary-darker rounded-sm absolute left-0 top-0">
+          <SelectUI
+            value={searchType}
+            onChange={(value) => {
+              setSearchType(value as SearchType);
+              setQuery("");
+              setCustomers(null);
+              setTasks(null);
+              setShowList(false);
+            }}
+            options={[
+              { value: "customer", label: "مشتری" },
+              { value: "task", label: "تسک" },
+            ]}
+            className="!border-none !bg-transparent text-gray-300! w-24 h-10 text-sm!"
+            dropdownClassName="bg-white"
+          />
+        </div>
+      </div>
 
-      {/* <ButtonUI
+      <button
         type="submit"
-        className="!py-2 !min-w-fit !h-full"
-        color="inherit"
-        endIcon={<ICONS.Search className="size-4.5" />}
+        className="bg-primary-darker p-3 rounded-sm cursor-pointer text-white hidden"
       >
-        جستجو
-      </ButtonUI> */}
-
-      <button type="submit" className="bg-primary-darker p-3 rounded-sm cursor-pointer text-white" >
         <ICONS.Search className="size-4.5" />
       </button>
 
+      {showList && isPending && (
+        <div className="w-full min-h-44 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2">
+          <ICONS.Loader className="size-5.5 animate-spin" />
+          درحال دریافت لیست {searchType === "customer" ? "مشتریان" : "تسک‌ها"}
+          ...
+        </div>
+      )}
 
-      {showList ? (
-        isPending ? (
-          <div className="w-full min-h-44 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2">
-            <ICONS.Loader className="size-5.5 animate-spin" />
-            درحال دریافت لیست مشتری...
-          </div>
-        ) : (
-          customers !== null && (
-            <div
-              className={cn(
-                "w-full max-w-lg min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2",
-                customers.list.length > 0 && "items-start",
-              )}
-            >
-              {customers.list.length > 0 ? (
-                <div className="space-y-5 size-full">
-                  {customers.list.map((c) => (
-                    <button
-                      type="button"
-                      key={c.id}
-                      className="group flex items-center gap-2.5 cursor-pointer"
-                      onClick={() => handleNavigate(c)}
-                    >
-                      <div className="size-10 rounded-full overflow-hidden">
-                        <img
-                          src={getImageSrc(c.picture || '')}
-                          alt={c.name}
-                          className="object-fill"
-                        />
-                      </div>
-                      <PopoverCol
-                        title={c.name}
-                        className="group-hover:underline"
-                      />
-                    </button>
-                  ))}
-                </div>
-              ) : (
-                <p className="text-center">
-                  مشتری با مشخصات وارد شده یافت نشد.
-                </p>
-              )}
-            </div>
-          )
-        )
-      ) : null}
+      {showList && !isPending && (customers !== null || tasks !== null) && (
+        <div
+          className={cn(
+            "w-full max-w-lg min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3",
+            ((searchType === "customer" && customers?.list.length) ||
+              (searchType === "task" && tasks?.list.length)) &&
+              "items-start",
+          )}
+        >
+          {renderResults()}
+        </div>
+      )}
     </form>
   );
 };

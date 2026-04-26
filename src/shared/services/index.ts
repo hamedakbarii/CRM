@@ -28,7 +28,10 @@ import {
 } from "./models/getIranCitySelectList";
 import { IGetCustomerActivitiesDateParams } from "./models/getCustomerActivitiesDate";
 import { IGetCustomersParams } from "../modules/customers/services/models/getCustomers";
-import { ICreateUserNotificationBody, IGetUserNotificationResponse } from "./models/userNotification";
+import {
+  ICreateUserNotificationBody,
+  IGetUserNotificationResponse,
+} from "./models/userNotification";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailResponse>>(
@@ -107,6 +110,24 @@ const getSupportContractSelectList = async (
     {
       ...config,
       params,
+    },
+  );
+  return res.data;
+};
+
+//
+const getTasksSelectList = async (
+  params: IGetCustomersParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<IGetCustomersSelectListResponse>>(
+    "V1/Customer/SelectList",
+    {
+      ...config,
+      params,
+      paramsSerializer: {
+        indexes: null,
+      },
     },
   );
   return res.data;
@@ -200,12 +221,10 @@ const getGroupSelectList = async (
   return res.data;
 };
 
-const getUserNotification = async (
-  config?: AxiosRequestConfig<any>,
-) => {
+const getUserNotification = async (config?: AxiosRequestConfig<any>) => {
   const res = await http.get<IResBase<IGetUserNotificationResponse>>(
     "V1/UserNotification",
-    { ...config }
+    { ...config },
   );
   return res.data;
 };
@@ -216,21 +235,18 @@ const getUserNotificationById = async (
 ) => {
   const res = await http.get<IResBase<IGetUserNotificationResponse>>(
     `/V1/UserNotification/${id}`,
-    { ...config }
+    { ...config },
   );
   return res.data;
 };
 
-
 const createUserNotification = async (
   data: ICreateUserNotificationBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.post<IResBase<any>>(
-    "V1/UserNotification",
-    data,
-    { ...config }
-  );
+  const res = await http.post<IResBase<any>>("V1/UserNotification", data, {
+    ...config,
+  });
   return res.data;
 };
 
@@ -251,5 +267,6 @@ export {
   getUserNotification,
   getUserNotificationById,
   getCustomersSelectListNotPagination,
-  createUserNotification
+  createUserNotification,
+  getTasksSelectList,
 };
