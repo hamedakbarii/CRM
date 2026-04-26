@@ -38,16 +38,14 @@ export const Filter = () => {
   const onChange = (taskFilter: TaskFilterType) => {
     switch (taskFilter) {
       case TaskFilterType.All: {
-        // فقط taskFilter رو آپدیت کن، هیچ فیلتر دیگه‌ای رو تغییر نده
         const currentParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
 
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...currentParams,
-          taskFilter,
           employeeIdFilter: undefined,
-          taskStatusFilter: undefined,
+          taskFilter,
         });
 
         getTasksList({});
@@ -81,7 +79,6 @@ export const Filter = () => {
         break;
       }
       case TaskFilterType.IsReviewed: {
-        console.log("123123123")
         const staleParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
@@ -95,7 +92,6 @@ export const Filter = () => {
         break;
       }
       default:
-        // fallback برای case های دیگه
         const currentParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;

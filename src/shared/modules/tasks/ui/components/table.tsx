@@ -286,6 +286,7 @@ export const Table = () => {
   };
 
   useEffect(() => {
+    console.log("storedParams", storedParams)
     if (location.pathname === AdminRoutes.Tasks)
       getTasksList({
         employeeIds: storedParams?.employeeIdFilter
