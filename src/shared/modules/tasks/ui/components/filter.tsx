@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { MenuItem, Select } from "@mui/material";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useTasksCtx } from "../context/hooks";
@@ -22,18 +21,16 @@ const taskFilterOptions = Object.entries(TaskFilterType)
   }));
 
 export const Filter = () => {
-  const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey,
-  ) as ITaskParams | undefined;
+
+
   const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { isLoading },
+    states: { isLoading, taskFilter },
+    actions: { setTaskFilter },
     handlers: { getTasksList },
   } = useTasksCtx();
 
-  const [taskFilter, setTaskFilter] = useState(
-    storedParams?.taskFilter ?? TaskFilterType.All,
-  );
+
 
   const onChange = (taskFilter: TaskFilterType) => {
     switch (taskFilter) {

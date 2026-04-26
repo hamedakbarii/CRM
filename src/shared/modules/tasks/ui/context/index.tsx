@@ -5,7 +5,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTask, getTasks } from "../../services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 
-import { ICtxValue, ITaskParams } from "./interface";
+import { ICtxValue, ITaskParams, TaskFilterType } from "./interface";
 import { IGetTasksResponse } from "../../services/models/getTasks";
 import { IGetTaskResponse } from "../../services/models/getTask";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
@@ -21,10 +21,12 @@ import {
 import { localStoragesName } from "@/shared/constants/enums";
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const TasksContext = createContext<ICtxValue | null>(null);
 
 const TasksProvider = ({ children }: { children: React.ReactNode }) => {
+  const { userInfo } = useAppSelector((s) => s.user);
   const storedParams = localStorageUtils.getItem(
     localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
@@ -61,6 +63,12 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [users, setUsers] = useState<IAutoCompleteUIOptions<string, number>[]>(
     storedParams?.users ?? [],
   );
+
+
+  const [taskFilter, setTaskFilter] = useState(
+    storedParams?.taskFilter ?? TaskFilterType.All,
+  );
+
   const [taskStatus, setTaskStatus] = useState<
     IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]
   >(storedParams?.taskStatus ?? []);
@@ -194,10 +202,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             TaskStatus: !reset
-              ? (values.taskStatus ??
-                (taskStatus.length > 0
-                  ? taskStatus.map((s) => s.value)
-                  : undefined))
+              ? taskFilter === TaskFilterType.Done ? [TaskStatus.Completed] :
+                (values.taskStatus ??
+                  (taskStatus.length > 0
+                    ? taskStatus.map((s) => s.value)
+                    : undefined))
               : undefined,
             Priority: !reset
               ? priorities.length > 0
@@ -215,10 +224,12 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             EmployeeIds: !reset
-              ? (values.employeeIds ??
-                (employees.length > 0
-                  ? employees.map((e) => e.value)
-                  : undefined))
+              ? taskFilter === TaskFilterType.Mine ? userInfo?.employeeId ? [userInfo.employeeId] : undefined
+
+                : (values.employeeIds ??
+                  (employees.length > 0
+                    ? employees.map((e) => e.value)
+                    : undefined))
               : undefined,
             CustomerIds: !reset
               ? customers.length > 0
@@ -309,8 +320,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       customers,
       taskLabels,
       showMyTask,
+      taskFilter
     },
     actions: {
+      setTaskFilter,
       setTask,
       setSelectedTask,
       setPageNumber,

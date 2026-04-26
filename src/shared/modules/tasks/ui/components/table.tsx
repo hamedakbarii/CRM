@@ -41,7 +41,7 @@ import { ILoadMoreParams } from "@/shared/constants/types";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTasksResponse } from "../../services/models/getTasks";
-import { ITaskParams } from "../context/interface";
+import { ITaskParams, TaskFilterType } from "../context/interface";
 
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
@@ -77,8 +77,6 @@ export const Table = () => {
     localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
 
-  const isCompletedTasksFilter = storedParams?.taskFilter === 2;
-
   const {
     states: { tabItems },
     handlers: { onNavigate },
@@ -101,6 +99,7 @@ export const Table = () => {
       taskLabels,
       users,
       taskBoard,
+      taskFilter
     },
     actions: {
       setPageNumber,
@@ -267,10 +266,11 @@ export const Table = () => {
     const baseUrl = window.location.origin;
     const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.id}`;
 
-    let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
+    let text = `تسک ${toPersianDigits(task.id)} : ${task.title}`;
     if (task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
+    text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`
     text += `\n نام محصول: ${task.taskBoardName}`;
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\n لینک تسک: ${taskLink}`;
@@ -372,8 +372,69 @@ export const Table = () => {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
-      width: 100,
+      disabled: isLoading,
+      queryDisplayText: priorities.length,
+      searchComponent: (  // ✅ اضافه شد
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="اولویت"
+          selectOption={priorityOptions}
+          value={priorities}
+          onChange={setPriorities}
+          maxTagsToShow={1}
+        />
+      ),
+      width: 70,
+      onSearch: handleSearch,
       render: (v: Priority) => PriorityLabel[v],
+    },
+    {
+      key: "taskBoardName",
+      dataIndex: "taskBoardName",
+      title: "نام محصول",
+      width: 170,
+      queryDisplayText: localTaskBoard.length,
+      onSearch: handleSearch,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="نام محصول"
+          selectOption={taskBoardOptions}
+          value={localTaskBoard}
+          onChange={(newValue) => {
+            const safeValue = Array.isArray(newValue) ? newValue : [];
+            const taskBoardForContext =
+              safeValue.length > 0 ? safeValue[0] : null;
+            setTaskBoard(taskBoardForContext);
+          }}
+          maxTagsToShow={1}
+          onLoadMore={loadTaskBoardOptions}
+        />
+      ),
+    },
+    {
+      key: "creatorName",
+      dataIndex: "creatorName",
+      title: "ایجاد کننده",
+      disabled: isLoading,
+      width: 170,
+      queryDisplayText: users.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="کاربر ایجاد کننده"
+          selectOption={userOptions}
+          value={users}
+          onChange={setUsers}
+          onLoadMore={loadUserOptions}
+          maxTagsToShow={1}
+        />
+      ),
+      onSearch: handleSearch,
+      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
       key: "dueDate",
@@ -388,14 +449,44 @@ export const Table = () => {
       key: "employeeName",
       dataIndex: "employeeName",
       title: "انجام دهنده",
-      width: 150,
+      width: 170,
+      disabled: isLoading,
+      queryDisplayText: employees.length,
+      searchComponent: taskFilter !== TaskFilterType.Mine ? (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="کارمند"
+          selectOption={employeeOptions}
+          value={employees}
+          onChange={setEmployees}
+          onLoadMore={loadEmployeeOptions}
+          maxTagsToShow={1}
+        />
+      ) : null,
+      onSearch: handleSearch,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
       key: "customerName",
       dataIndex: "customerName",
       title: "مشتری",
-      width: 150,
+      width: 120,
+      disabled: isLoading,
+      queryDisplayText: customers.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="مشتری"
+          selectOption={customerOptions}
+          value={customers}
+          onChange={setCustomers}
+          onLoadMore={loadCustomerOptions}
+          maxTagsToShow={1}
+        />
+      ),
+      onSearch: handleSearch,
       render: (v: string[]) => (
         <PopoverCol
           title={v.length > 0 ? v.join("، ") : "-"}
@@ -571,7 +662,7 @@ export const Table = () => {
       width: 170,
       disabled: isLoading,
       queryDisplayText: employees.length,
-      searchComponent: (
+      searchComponent: taskFilter !== TaskFilterType.Mine ? (
         <AutocompleteMultipleUI
           disabled={isLoading}
           fullWidth
@@ -582,7 +673,7 @@ export const Table = () => {
           onLoadMore={loadEmployeeOptions}
           maxTagsToShow={1}
         />
-      ),
+      ) : null,
       onSearch: handleSearch,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
@@ -646,7 +737,7 @@ export const Table = () => {
     console.log("--tasksList", tasksList);
   }, [tasksList]);
 
-  const currentColumns = isCompletedTasksFilter
+  const currentColumns = taskFilter === TaskFilterType.Done
     ? completedTasksColumns
     : defaultColumns;
 
