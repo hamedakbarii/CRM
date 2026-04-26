@@ -1,7 +1,6 @@
 import { MenuItem, Select } from "@mui/material";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useTasksCtx } from "../context/hooks";
-import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { localStoragesName } from "@/shared/constants/enums";
 import {
@@ -34,7 +33,6 @@ export const Filter = () => {
         const staleParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey
         ) as ITaskParams | undefined;
-        console.log("allllllllllllllllllllll");
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
           employeeIdFilter: undefined,
