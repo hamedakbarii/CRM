@@ -215,7 +215,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             EmployeeIds: !reset
-              ? values.employeeIds ?? undefined
+              ? (values.employeeIds ??
+                (employees.length > 0
+                  ? employees.map((e) => e.value)
+                  : undefined))
               : undefined,
             CustomerIds: !reset
               ? customers.length > 0
