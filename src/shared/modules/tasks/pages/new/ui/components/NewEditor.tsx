@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import Editor from "react-textflux";
 import "react-textflux/dist/react-textflux.css";
 import { UseControllerReturn } from "react-hook-form";
@@ -24,6 +24,17 @@ const NewEditor: React.FC<INewEditorProps> = ({
   uploadImage,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
+
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
+
+  const handleClick = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+
+    if (target.tagName === "IMG") {
+      const src = (target as HTMLImageElement).src;
+      setPreviewImage(src);
+    }
+  };
 
   // 🔥 resize + compress
   const resizeImage = useCallback(async (file: File): Promise<File> => {
@@ -221,7 +232,8 @@ const NewEditor: React.FC<INewEditorProps> = ({
       onPaste={handlePaste}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      onClick={(e) => e.stopPropagation()}
+      // onClick={(e) => e.stopPropagation()}
+      onClick={handleClick} // 👈 این مهمه
       onMouseDown={(e) => e.stopPropagation()}
     >
       <Editor
@@ -231,6 +243,15 @@ const NewEditor: React.FC<INewEditorProps> = ({
         onMediaUpload={handleMediaUpload}
         placeholder="توضیحات تسک را وارد کنید..."
       />
+
+      {previewImage && (
+        <div
+          className="image-preview-overlay"
+          onClick={() => setPreviewImage(null)}
+        >
+          <img src={previewImage} className="image-preview" />
+        </div>
+      )}
     </div>
   );
 };
