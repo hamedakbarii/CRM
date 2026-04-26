@@ -86,7 +86,7 @@ interface IHandlers {
   getTasksList: (values: {
     employeeIds?: number[];
     taskStatus?: TaskStatus[];
-    isReviewed?: boolean;
+    FilterStatus?: TaskFilterType;
     reset?: boolean;
   }) => void;
   getTaskById: (id: number) => void;
