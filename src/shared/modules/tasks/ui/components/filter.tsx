@@ -46,6 +46,8 @@ export const Filter = () => {
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...currentParams,
           taskFilter,
+          employeeIdFilter: undefined,
+          taskStatusFilter: undefined,
         });
 
         getTasksList({});

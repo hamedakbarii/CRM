@@ -34,7 +34,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedTask, setSelectedTask] = useState<
     IGetTasksResponse["list"][number] | null
   >(null);
-  // TODO: use the useReducer hook
+
   const [pageNumber, setPageNumber] = useState(storedParams?.pageNumber ?? 1);
   const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 100);
   const [updateDate, setUpdateDate] = useState<DayValue>(
@@ -215,10 +215,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             EmployeeIds: !reset
-              ? (values.employeeIds ??
-                (employees.length > 0
-                  ? employees.map((e) => e.value)
-                  : undefined))
+              ? values.employeeIds ?? undefined
               : undefined,
             CustomerIds: !reset
               ? customers.length > 0
