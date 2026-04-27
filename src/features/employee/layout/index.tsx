@@ -1,10 +1,4 @@
-import {
-  ReactNode,
-  useEffect,
-  useEffectEvent,
-  useRef,
-  useState,
-} from "react";
+import { ReactNode, useEffect, useEffectEvent, useRef, useState } from "react";
 import {
   AppBar,
   Box,
@@ -53,7 +47,7 @@ import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
-import { Searchbar } from "./components/searchbar";
+import { Searchbar } from "../../../components/searchbar";
 import ReminderPanel from "./components/reminderPanel";
 
 interface ICachedView {
@@ -196,7 +190,6 @@ function EmployeeLayout() {
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
 
-
   return (
     <Box sx={{ display: "flex" }}>
       <AppBar
@@ -229,12 +222,12 @@ function EmployeeLayout() {
             پنل کارمند / {userInfo?.name}
           </Typography>
 
-          <div className="flex w-full justify-center items-center">
+          <div className="w-full flex justify-center items-center absolute left-1/2 -translate-x-1/2 z-10">
             <Shortcuts />
             <Searchbar />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 z-10">
             <ReminderPanel />
             <ProfileSection />
           </div>
@@ -268,10 +261,11 @@ function EmployeeLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
-                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
-                            } `}
+                          className={`min-w-17.5 w-fit h-7.5 rounded-t-[3px] transition-colors duration-200 ${
+                            location.pathname === "/"
+                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                          } `}
                         >
                           <NavLink
                             to="/"
@@ -297,8 +291,9 @@ function EmployeeLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute left-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll right"
                   >
@@ -308,8 +303,9 @@ function EmployeeLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute right-0.5 top-1/2 -translate-y-1/2 p-0.5 rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll left"
                   >
@@ -339,7 +335,7 @@ function EmployeeLayout() {
               <IconButton
                 className={cn(
                   "text-gray-300! hover:bg-primary/80! hover:text-gray-50! w-12.5! h-12.5! mx-auto!",
-                  activeMenu?.id === item.id && "bg-primary! text-gray-50!"
+                  activeMenu?.id === item.id && "bg-primary! text-gray-50!",
                 )}
                 size="small"
                 onClick={() => handleMenuClick(item)}
@@ -352,7 +348,7 @@ function EmployeeLayout() {
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-100 w-50 h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-50 origin-right transition-all ease-linear duration-300",
-            activeMenu ? "scale-x-100" : "scale-x-0"
+            activeMenu ? "scale-x-100" : "scale-x-0",
           )}
           spacing={2}
         >

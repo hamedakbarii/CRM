@@ -36,7 +36,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
     }
   };
 
-  // 🔥 resize + compress
   const resizeImage = useCallback(async (file: File): Promise<File> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -84,7 +83,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
     });
   }, []);
 
-  // 🚀 process image
   const processImage = useCallback(
     async (file: File): Promise<string> => {
       const compressed = await resizeImage(file);
@@ -93,7 +91,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
         return await uploadImage(compressed);
       }
 
-      // fallback base64
       return await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result as string);
@@ -104,7 +101,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
     [resizeImage, uploadImage],
   );
 
-  // 📌 change handler
   const handleChange = useCallback(
     (newContent: string) => {
       field.onChange(newContent);
@@ -125,7 +121,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
     [field, onImagesChange],
   );
 
-  // ✅ paste (FIXED multi image)
   const handlePaste = useCallback(
     async (e: React.ClipboardEvent) => {
       const items = e.clipboardData.items;
@@ -155,12 +150,10 @@ const NewEditor: React.FC<INewEditorProps> = ({
     [processImage, field.value, handleChange],
   );
 
-  // ✅ drag over
   const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault();
   };
 
-  // ✅ drop (FIXED multi image)
   const handleDrop = useCallback(
     async (e: React.DragEvent) => {
       e.preventDefault();
@@ -183,7 +176,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
     [processImage, field.value, handleChange],
   );
 
-  // 📌 toolbar upload
   const handleMediaUpload = useCallback(
     async (file: File, type: "image" | "video") => {
       if (type === "image") {
@@ -198,7 +190,6 @@ const NewEditor: React.FC<INewEditorProps> = ({
 
   const currentValue = field.value || initialValue || "";
 
-  // 📌 height fix
   useEffect(() => {
     if (!editorRef.current) return;
 
@@ -232,8 +223,7 @@ const NewEditor: React.FC<INewEditorProps> = ({
       onPaste={handlePaste}
       onDragOver={handleDragOver}
       onDrop={handleDrop}
-      // onClick={(e) => e.stopPropagation()}
-      onClick={handleClick} // 👈 این مهمه
+      onClick={handleClick}
       onMouseDown={(e) => e.stopPropagation()}
     >
       <Editor
@@ -242,6 +232,11 @@ const NewEditor: React.FC<INewEditorProps> = ({
         onChange={handleChange}
         onMediaUpload={handleMediaUpload}
         placeholder="توضیحات تسک را وارد کنید..."
+        placeHolder="توضیحات تسک را وارد کنید..."
+        placeholderText="توضیحات تسک را وارد کنید..."
+        config={{
+          placeholder: "توضیحات تسک را وارد کنید...",
+        }}
       />
 
       {previewImage && (

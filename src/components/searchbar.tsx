@@ -17,7 +17,7 @@ import {
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
 import { IGetTasksSelectListResponse } from "@/shared/services/models/tasksSelectList";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
-import { Pagination } from "@mui/material";
+import { MenuItem, Pagination, Select } from "@mui/material";
 
 type SearchType = "customer" | "task";
 
@@ -183,15 +183,15 @@ export const Searchbar = () => {
       }
 
       return (
-        <div className="space-y-5 size-full">
+        <div className="space-y-2 size-full">
           {customers.list.map((c) => (
             <button
               type="button"
               key={c.id}
-              className="group flex items-center gap-2.5 cursor-pointer w-full text-right bg-gray-100"
+              className="group flex items-center gap-2.5 cursor-pointer w-full text-right bg-gray-100 p-2 text-sm"
               onClick={() => handleNavigateToCustomer(c)}
             >
-              <div className="size-10 rounded-full overflow-hidden shrink-0">
+              <div className="size-5 rounded-full overflow-hidden shrink-0">
                 <img
                   src={getImageSrc(c.picture || "")}
                   alt={c.name}
@@ -221,7 +221,7 @@ export const Searchbar = () => {
       }
 
       return (
-        <div className="space-y-3 size-full flex flex-col justify-between">
+        <div className="space-y-2 size-full flex flex-col justify-between">
           {tasks.list.map((t) => (
             <button
               type="button"
@@ -293,9 +293,9 @@ export const Searchbar = () => {
           }}
         />
 
-        <div className="absolute left-0 top-0 h-full flex items-center justify-center bg-primary-dark rounded-sm border border-primary-darker">
+        <div className="absolute left-0 top-0 h-full flex items-center justify-center bg-primary-dark rounded-sm border border-green-800">
           <div className="relative">
-            <select
+            <Select
               value={searchType}
               onChange={(e) => {
                 setSearchType(e.target.value as SearchType);
@@ -305,36 +305,48 @@ export const Searchbar = () => {
                 setShowList(false);
                 setCurrentPage(1);
               }}
-              className="appearance-none bg-transparent text-gray-200 outline-none text-sm cursor-pointer py-2 pr-3 pl-5 hover:text-white transition-colors font-medium"
-              style={{ direction: "rtl" }}
+              sx={{
+                backgroundColor: "#166534",
+                color: "#e5e7eb",
+                fontSize: "0.875rem",
+                fontWeight: 500,
+                paddingLeft: "10px",
+                paddingRight: "10px",
+                minWidth: "100px",
+                "& .MuiSelect-select": {
+                  paddingTop: "0.625rem",
+                  paddingBottom: "0.625rem",
+                  paddingRight: "0.75rem !important",
+                },
+                "&:hover": {
+                  color: "white",
+                },
+                "& .MuiOutlinedInput-notchedOutline": {
+                  border: "none",
+                },
+                "&:focus .MuiOutlinedInput-notchedOutline": {
+                  border: "none",
+                },
+              }}
+              MenuProps={{
+                sx: {
+                  "& .MuiMenuItem-root": {
+                    fontSize: "0.875rem",
+                    textAlign: "right",
+                  },
+                  "& .MuiMenuItem-root:hover": {
+                    // backgroundColor: "#374151",
+                  },
+                  "& .Mui-selected": {
+                    backgroundColor: "#166534 !important",
+                    color: "white",
+                  },
+                },
+              }}
             >
-              <option
-                value="customer"
-                className="bg-primary-dark text-gray-200"
-              >
-                مشتری
-              </option>
-              <option value="task" className="bg-primary-dark text-gray-200">
-                تسک
-              </option>
-            </select>
-
-            {/* Custom dropdown arrow */}
-            <div className="absolute left-1 top-1/2 -translate-y-1/2 pointer-events-none">
-              <svg
-                className="w-3 h-3 text-gray-200"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M19 9l-7 7-7-7"
-                />
-              </svg>
-            </div>
+              <MenuItem value="customer">مشتری</MenuItem>
+              <MenuItem value="task">تسک</MenuItem>
+            </Select>
           </div>
         </div>
       </div>

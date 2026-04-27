@@ -34,7 +34,7 @@ import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
 import Shortcuts from "./components/shortcuts";
-import { Searchbar } from "./components/searchbar";
+import { Searchbar } from "../../../components/searchbar";
 import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "@/app/providers/tabProvider/types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
@@ -195,12 +195,13 @@ function AdminLayout() {
           >
             پنل مدیریت / {userInfo?.name}
           </Typography>
-          <div className="flex w-full justify-center items-center">
+
+          <div className="flex w-full justify-center items-center absolute left-1/2 -translate-x-1/2 z-10">
             <Shortcuts />
             <Searchbar />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 z-10">
             <ReminderPanel />
             <ProfileSection />
           </div>
@@ -234,10 +235,11 @@ function AdminLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
-                            ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
-                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
-                            } `}
+                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${
+                            location.pathname === "/"
+                              ? "border border-b-0 border-slate-50 bg-[#fefefe] text-primary"
+                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                          } `}
                         >
                           <NavLink
                             to="/"
@@ -261,8 +263,9 @@ function AdminLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll right"
                   >
@@ -271,8 +274,9 @@ function AdminLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll left"
                   >
@@ -302,7 +306,7 @@ function AdminLayout() {
               <IconButton
                 className={cn(
                   "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
-                  activeMenu?.id === item.id && "!bg-primary !text-gray-50"
+                  activeMenu?.id === item.id && "!bg-primary !text-gray-50",
                 )}
                 size="small"
                 onClick={() => handleMenuClick(item)}
@@ -314,7 +318,7 @@ function AdminLayout() {
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-100 w-50 h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-50 origin-right transition-all ease-linear duration-300",
-            activeMenu ? "scale-x-100" : "scale-x-0"
+            activeMenu ? "scale-x-100" : "scale-x-0",
           )}
           spacing={2}
         >
@@ -334,9 +338,7 @@ function AdminLayout() {
                 />
               ))}
           </Stack>
-          <button
-            className="w-full p-1 flex justify-center !mt-auto border-t-2 border-slate-800 text-slate-200  text-[0.9rem]"
-          >
+          <button className="w-full p-1 flex justify-center !mt-auto border-t-2 border-slate-800 text-slate-200  text-[0.9rem]">
             {`نسخه: ${toPersianDigits(import.meta.env.VITE_REACT_APP_VERSION)}`}
           </button>
         </Stack>
