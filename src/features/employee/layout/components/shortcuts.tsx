@@ -56,7 +56,7 @@ const Shortcuts = () => {
   const handleNavigateToNewCustomer = () => {
     const newTabsLength =
       tabItems.filter((t) =>
-        t.path.startsWith(`${EmployeeRoutes.NewCustomer}?n=`)
+        t.path.startsWith(`${EmployeeRoutes.NewCustomer}?n=`),
       ).length + 1;
 
     const path = `${EmployeeRoutes.NewCustomer}?n=${newTabsLength}`;

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomersSelectList } from "@/shared/services";
@@ -17,8 +17,16 @@ import {
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
 import { IGetTasksSelectListResponse } from "@/shared/services/models/tasksSelectList";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+import { Pagination } from "@mui/material";
 
 type SearchType = "customer" | "task";
+
+type CustomerListType = IGetCustomersSelectListResponse["list"][number];
+type TaskListType = IGetTasksSelectListResponse["list"][number];
+
+type SearchResultType =
+  | { type: "customer"; data: IGetCustomersSelectListResponse | null }
+  | { type: "task"; data: IGetTasksSelectListResponse | null };
 
 export const Searchbar = () => {
   const {
@@ -31,32 +39,82 @@ export const Searchbar = () => {
     useState<IGetCustomersSelectListResponse | null>(null);
   const [tasks, setTasks] = useState<IGetTasksSelectListResponse | null>(null);
   const [showList, setShowList] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
 
-  const handleNavigateToCustomer = (
-    customer: IGetCustomersSelectListResponse["list"][number],
-  ) => {
+  const searchRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (
+        searchRef.current &&
+        !searchRef.current.contains(event.target as Node)
+      ) {
+        setShowList(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside);
+    };
+  }, []);
+
+  const handleNavigateToCustomer = (customer: CustomerListType) => {
     onNavigate({
       title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
         customer.name
       }`,
       path: `${EmployeeRoutes.Customers}/details/${customer.id}`,
     });
+    setShowList(false);
   };
 
-  const handleNavigateToTask = (
-    task: IGetTasksSelectListResponse["list"][number],
-  ) => {
+  const handleNavigateToTask = (task: TaskListType) => {
     onNavigate({
       title: `${EmployeeRoutesLabel[EmployeeRoutes.EditTask]} ${task.title}`,
       path: `${EmployeeRoutes.Tasks}/${task.id}`,
     });
+    setShowList(false);
+  };
+
+  const handlePageChange = async (page: number) => {
+    if (!query) return;
+
+    setCurrentPage(page);
+
+    const currentType = searchType;
+
+    if (currentType === "customer") {
+      const { data } = await getCustomersSelectList({
+        Q: query,
+        PageNumber: page,
+        PageSize: 5,
+      });
+
+      setCustomers(data);
+      setTasks(null);
+    } else {
+      const { data } = await getTasksSelectList({
+        Q: query,
+        PageNumber: page,
+        PageSize: 5,
+      });
+
+      setTasks(data as any);
+      setCustomers(null);
+    }
   };
 
   const { isPending, onSubmit } = useAbortableCall(
-    async (e: React.SubmitEvent<HTMLFormElement>, { signal }) => {
+    async (
+      e: React.FormEvent<HTMLFormElement>,
+      { signal }: { signal: AbortSignal },
+    ) => {
       e.preventDefault();
 
       if (!query) return;
+
+      setCurrentPage(1);
 
       if (searchType === "customer") {
         const { data } = await getCustomersSelectList(
@@ -67,7 +125,7 @@ export const Searchbar = () => {
           },
           { signal },
         );
-        return { type: "customer", data };
+        return { type: "customer", data } as SearchResultType;
       } else {
         const { data } = await getTasksSelectList(
           {
@@ -77,10 +135,10 @@ export const Searchbar = () => {
           },
           { signal },
         );
-        return { type: "task", data };
+        return { type: "task", data } as SearchResultType;
       }
     },
-    (result) => {
+    (result: SearchResultType | undefined) => {
       if (!result) return;
 
       if (result.type === "customer") {
@@ -109,6 +167,7 @@ export const Searchbar = () => {
     if (!value) {
       setCustomers(null);
       setTasks(null);
+      setCurrentPage(1);
     }
     setQuery(value);
   };
@@ -129,7 +188,7 @@ export const Searchbar = () => {
             <button
               type="button"
               key={c.id}
-              className="group flex items-center gap-2.5 cursor-pointer w-full text-right"
+              className="group flex items-center gap-2.5 cursor-pointer w-full text-right bg-gray-100"
               onClick={() => handleNavigateToCustomer(c)}
             >
               <div className="size-10 rounded-full overflow-hidden shrink-0">
@@ -142,6 +201,16 @@ export const Searchbar = () => {
               <PopoverCol title={c.name} className="group-hover:underline" />
             </button>
           ))}
+          {customers.pagination.totalPages > 1 && (
+            <div className="flex justify-center mt-10">
+              <Pagination
+                size="small"
+                count={customers.pagination.totalPages}
+                page={currentPage}
+                onChange={(_, page) => handlePageChange(page)}
+              />
+            </div>
+          )}
         </div>
       );
     } else {
@@ -152,15 +221,15 @@ export const Searchbar = () => {
       }
 
       return (
-        <div className="space-y-3 size-full">
+        <div className="space-y-3 size-full flex flex-col justify-between">
           {tasks.list.map((t) => (
             <button
               type="button"
               key={t.id}
-              className="group flex items-center gap-2.5 cursor-pointer w-full text-right"
+              className="group flex items-center gap-2.5 cursor-pointer w-full text-right p-2 rounded-sm text-sm bg-gray-100"
               onClick={() => handleNavigateToTask(t)}
             >
-              <div className="size-10 rounded-full overflow-hidden shrink-0 bg-gray-200 flex items-center justify-center">
+              <div className="size-6 rounded-full overflow-hidden shrink-0 bg-gray-100 flex items-center justify-center p-1">
                 {t.icon ? (
                   <img
                     src={getImageSrc(t.icon)}
@@ -182,6 +251,16 @@ export const Searchbar = () => {
               </div>
             </button>
           ))}
+          {tasks.pagination.totalPages > 1 && (
+            <div className="flex justify-center mt-10">
+              <Pagination
+                size="small"
+                count={tasks.pagination.totalPages}
+                page={currentPage}
+                onChange={(_, page) => handlePageChange(page)}
+              />
+            </div>
+          )}
         </div>
       );
     }
@@ -191,6 +270,7 @@ export const Searchbar = () => {
     <form
       onSubmit={onSubmit}
       className="relative hidden sm:flex items-center rounded-sm w-full max-w-xl gap-2"
+      ref={searchRef}
     >
       <div className="relative w-full">
         <TextFieldUI
@@ -208,9 +288,6 @@ export const Searchbar = () => {
               setShowList(true);
             }
           }}
-          onBlur={() => {
-            setTimeout(() => setShowList(false), 150);
-          }}
           InputProps={{
             className: "bg-primary-darker text-white!",
           }}
@@ -226,6 +303,7 @@ export const Searchbar = () => {
                 setCustomers(null);
                 setTasks(null);
                 setShowList(false);
+                setCurrentPage(1);
               }}
               className="appearance-none bg-transparent text-gray-200 outline-none text-sm cursor-pointer py-2 pr-3 pl-5 hover:text-white transition-colors font-medium"
               style={{ direction: "rtl" }}
@@ -279,7 +357,7 @@ export const Searchbar = () => {
       {showList && !isPending && (customers !== null || tasks !== null) && (
         <div
           className={cn(
-            "w-full max-w-lg min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3",
+            "w-full h-87.5 min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3",
             ((searchType === "customer" && customers?.list.length) ||
               (searchType === "task" && tasks?.list.length)) &&
               "items-start",

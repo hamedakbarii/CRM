@@ -1,11 +1,11 @@
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetTasksSelectListResponse {
-  list: IList[];
+  list: TaskListItem[];
   pagination: IPagination;
 }
 
-interface IList {
+interface TaskListItem {
   id: number;
   name: string;
   picture: string | null;

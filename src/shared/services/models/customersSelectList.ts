@@ -1,11 +1,11 @@
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetCustomersSelectListResponse {
-  list: IList[];
+  list: CustomerListItem[];
   pagination: IPagination;
 }
 
-interface IList {
+interface CustomerListItem {
   id: number;
   name: string;
   picture: string | null;
