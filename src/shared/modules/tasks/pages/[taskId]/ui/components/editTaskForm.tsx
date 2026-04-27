@@ -29,7 +29,7 @@ import {
   getTaskLabelSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
+import { convertISOToDayValue, toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -352,19 +352,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
-    const taskInfo = `
- تسک شماره: ${task?.id ?? "-"}
- عنوان: ${values.title ?? "-"}
- انجام دهنده : مهندس ${values.employee?.label ?? "-"}
- اولویت تسک : ${PriorityLabel[values.priority]}
+    //     const taskInfo = `
+    //  تسک شماره: ${task?.id ?? "-"}
+    //  عنوان: ${values.title ?? "-"}
+    //  انجام دهنده : مهندس ${values.employee?.label ?? "-"}
+    //  اولویت تسک : ${PriorityLabel[values.priority]}
+    // ${values.customers?.length ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}` : ""} 
+    // لینک: ${window.location.href}
 
-${values.customers?.length
-        ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}`
-        : ""
-      } لینک: ${window.location.href}
-
-  `.trim();
-
+    //   `.trim();
+    let taskInfo = `تسک ${toPersianDigits(task?.id ?? 0)} : ${values.title ?? "-"}`
+    if (values.customers?.length) {
+      taskInfo += `\n${values.customers?.length ? `مشتری: ${values.customers.map((c) => c.label).join(", ")}` : ""} `
+    }
+    taskInfo += `\n نام محصول :  ${task?.taskBoardName}`
+    taskInfo += `\n سطح اولویت : ${PriorityLabel[values.priority]}`
+    taskInfo += `\n انجام دهنده : مهندس ${values.employee?.label ?? "-"}`
+    taskInfo += `\n لینک تسک: ${window.location.href}`
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(taskInfo);

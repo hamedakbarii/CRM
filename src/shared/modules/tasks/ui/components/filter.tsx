@@ -1,8 +1,6 @@
-import { useState } from "react";
 import { MenuItem, Select } from "@mui/material";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useTasksCtx } from "../context/hooks";
-import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { localStoragesName } from "@/shared/constants/enums";
 import {
@@ -22,39 +20,32 @@ const taskFilterOptions = Object.entries(TaskFilterType)
   }));
 
 export const Filter = () => {
-  const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey,
-  ) as ITaskParams | undefined;
   const { userInfo } = useAppSelector((s) => s.user);
   const {
-    states: { isLoading },
+    states: { isLoading, taskFilter },
+    actions: { setTaskFilter },
     handlers: { getTasksList },
   } = useTasksCtx();
-
-  const [taskFilter, setTaskFilter] = useState(
-    storedParams?.taskFilter ?? TaskFilterType.All,
-  );
 
   const onChange = (taskFilter: TaskFilterType) => {
     switch (taskFilter) {
       case TaskFilterType.All: {
-        // فقط taskFilter رو آپدیت کن، هیچ فیلتر دیگه‌ای رو تغییر نده
-        const currentParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
+        const staleParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey
         ) as ITaskParams | undefined;
-
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
-          ...currentParams,
+          ...staleParams,
+          employeeIdFilter: undefined,
           taskFilter,
         });
-
-        getTasksList({});
+        console.log(staleParams);
+        getTasksList({ FilterStatus: TaskFilterType.All });
         break;
       }
       case TaskFilterType.Mine: {
         if (!userInfo?.employeeId) return;
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
+          localStoragesName.taskParamsKey
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
@@ -62,26 +53,25 @@ export const Filter = () => {
           taskStatusFilter: undefined,
           taskFilter,
         });
-        getTasksList({ employeeIds: [userInfo.employeeId] });
+        getTasksList({ FilterStatus: TaskFilterType.Mine });
         break;
       }
       case TaskFilterType.Done: {
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
+          localStoragesName.taskParamsKey
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
-          taskStatusFilter: TaskStatus.Completed,
+          // taskStatusFilter: TaskStatus.Completed,
           employeeIdFilter: undefined,
           taskFilter,
         });
-        getTasksList({ taskStatus: [TaskStatus.Completed] });
+        getTasksList({ FilterStatus: TaskFilterType.Done });
         break;
       }
       case TaskFilterType.IsReviewed: {
-        console.log("123123123")
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
+          localStoragesName.taskParamsKey
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
@@ -89,13 +79,12 @@ export const Filter = () => {
           employeeIdFilter: undefined,
           taskFilter,
         });
-        getTasksList({ isReviewed: true });
+        getTasksList({ FilterStatus: TaskFilterType.IsReviewed });
         break;
       }
       default:
-        // fallback برای case های دیگه
         const currentParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
+          localStoragesName.taskParamsKey
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...currentParams,

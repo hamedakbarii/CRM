@@ -42,8 +42,10 @@ interface IStates {
   customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
   taskLabels: IAutoCompleteUIOptions<string, number>[];
   showMyTask: boolean;
+  taskFilter: TaskFilterType
 }
 interface IActions {
+  setTaskFilter: Dispatch<SetStateAction<TaskFilterType>>;
   setTask: Dispatch<SetStateAction<IGetTaskResponse | null>>;
   setSelectedTask: Dispatch<
     SetStateAction<IGetTasksResponse["list"][number] | null>
@@ -84,7 +86,7 @@ interface IHandlers {
   getTasksList: (values: {
     employeeIds?: number[];
     taskStatus?: TaskStatus[];
-    isReviewed?: boolean;
+    FilterStatus?: TaskFilterType;
     reset?: boolean;
   }) => void;
   getTaskById: (id: number) => void;

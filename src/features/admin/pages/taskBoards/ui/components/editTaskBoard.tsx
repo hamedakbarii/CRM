@@ -73,10 +73,12 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
       { signal }
     );
     if (!data) return;
+
     const newOptions = data.list.map((d) => ({
       label: d.name,
       value: d.id,
     }));
+    console.log("data", data, "new", newOptions)
     setProductOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
     );
@@ -88,6 +90,9 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
     params: ILoadMoreParams,
     signal?: AbortSignal
   ) => {
+    if (params.PageNumber === 1) {
+      setTaskLabelOptions([]);
+    }
     const { data } = await getTaskLabelSelectList(
       {
         Q: params.searchedValue,
@@ -97,6 +102,7 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
       { signal }
     );
     if (!data) return;
+    console.log(data)
     const newOptions = data.list.map((d) => ({
       label: d.name,
       value: d.id,
@@ -107,21 +113,21 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
     return data;
   };
 
-  // اضافه شده: لود اولیه گزینه‌ها برای نمایش آیتم‌های انتخاب شده فعلی
+
   useEffect(() => {
     const loadInitialData = async () => {
       if (!taskBoard) return;
 
-      // اگر محصولی انتخاب شده است، لیست محصولات را لود کن
+      setTaskLabelOptions([]);
       if (taskBoard.products && taskBoard.products.length > 0) {
         await loadProductOptions({
           PageNumber: 1,
-          PageSize: 20, // تعداد کافی برای پوشش آیتم‌های فعلی
+          PageSize: 20,
           searchedValue: "",
         });
       }
 
-      // اگر برچسبی انتخاب شده است، لیست برچسب‌ها را لود کن
+
       if (taskBoard.taskLabels && taskBoard.taskLabels.length > 0) {
         await loadTaskLabelOptions({
           PageNumber: 1,
@@ -132,7 +138,7 @@ export const EditTaskBoard = ({ onClose }: EditTaskBoardProps) => {
     };
 
     loadInitialData();
-  }, [taskBoard]); // وابستگی به taskBoard
+  }, [taskBoard]);
 
   const handleClose = () => {
     reset();

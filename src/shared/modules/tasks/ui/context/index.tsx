@@ -5,7 +5,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTask, getTasks } from "../../services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 
-import { ICtxValue, ITaskParams } from "./interface";
+import { ICtxValue, ITaskParams, TaskFilterType } from "./interface";
 import { IGetTasksResponse } from "../../services/models/getTasks";
 import { IGetTaskResponse } from "../../services/models/getTask";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
@@ -21,12 +21,14 @@ import {
 import { localStoragesName } from "@/shared/constants/enums";
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const TasksContext = createContext<ICtxValue | null>(null);
 
 const TasksProvider = ({ children }: { children: React.ReactNode }) => {
+  const { userInfo } = useAppSelector((s) => s.user);
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey,
+    localStoragesName.taskParamsKey
   ) as ITaskParams | undefined;
 
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
@@ -34,11 +36,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedTask, setSelectedTask] = useState<
     IGetTasksResponse["list"][number] | null
   >(null);
-  // TODO: use the useReducer hook
+
   const [pageNumber, setPageNumber] = useState(storedParams?.pageNumber ?? 1);
   const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 100);
   const [updateDate, setUpdateDate] = useState<DayValue>(
-    storedParams?.updateDate ?? null,
+    storedParams?.updateDate ?? null
   );
   const [name, setName] = useState(storedParams?.name ?? "");
   const [taskBoard, setTaskBoard] = useState<IAutoCompleteUIOptions<
@@ -50,17 +52,22 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     storedParams?.dueDateRange ?? {
       from: null,
       to: null,
-    },
+    }
   );
   const [createDateRange, setCreateDateRange] = useState<DayRange>(
     storedParams?.createDateRange ?? {
       from: null,
       to: null,
-    },
+    }
   );
   const [users, setUsers] = useState<IAutoCompleteUIOptions<string, number>[]>(
-    storedParams?.users ?? [],
+    storedParams?.users ?? []
   );
+
+  const [taskFilter, setTaskFilter] = useState(
+    storedParams?.taskFilter ?? TaskFilterType.All
+  );
+
   const [taskStatus, setTaskStatus] = useState<
     IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]
   >(storedParams?.taskStatus ?? []);
@@ -68,10 +75,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     IAutoCompleteUIOptions<IPriorityLabel, Priority>[]
   >(storedParams?.priorities ?? []);
   const [orderBy, setOrderBy] = useState<OrderBy | null>(
-    storedParams?.orderBy ?? null,
+    storedParams?.orderBy ?? null
   );
   const [orderType, setOrderType] = useState<OrderTypes | null>(
-    storedParams?.orderType ?? null,
+    storedParams?.orderType ?? null
   );
   const [employees, setEmployees] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -83,7 +90,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     IAutoCompleteUIOptions<string, number>[]
   >(storedParams?.taskLabels ?? []);
   const [showMyTask, setShowMyTask] = useState(
-    storedParams?.showMyTask ?? false,
+    storedParams?.showMyTask ?? false
   );
 
   const { isPending: isGetTasksListLoading, onSubmit: getTasksList } =
@@ -92,10 +99,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         values: {
           employeeIds?: number[];
           taskStatus?: TaskStatus[];
-          isReviewed?: boolean;
+          FilterStatus?: TaskFilterType;
           reset?: boolean;
         },
-        { signal },
+        { signal }
       ) => {
         const { reset } = values;
 
@@ -133,44 +140,43 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const UpdateDate = !reset
           ? updateDate
             ? moment(
-              `${updateDate.year}/${updateDate.month}/${updateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${updateDate.year}/${updateDate.month}/${updateDate.day}`,
+                "jYYYY/jMM/jDD"
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
         const FromDueDate = !reset
           ? fromDueDate
             ? moment(
-              `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
+                "jYYYY/jMM/jDD"
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
         const UpToDueDate = !reset
           ? upToDueDate
             ? moment(
-              `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
+                "jYYYY/jMM/jDD"
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
         const FromCreateDate = !reset
           ? fromCreateDate
             ? moment(
-              `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
+                "jYYYY/jMM/jDD"
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
         const UpToCreateDate = !reset
           ? upToCreateDate
             ? moment(
-              `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
+                "jYYYY/jMM/jDD"
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
-
 
         setSelectedTask(null);
 
@@ -194,10 +200,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             TaskStatus: !reset
-              ? (values.taskStatus ??
-                (taskStatus.length > 0
-                  ? taskStatus.map((s) => s.value)
-                  : undefined))
+              ? values.FilterStatus === TaskFilterType.Done
+                ? [TaskStatus.Completed]
+                : taskStatus.length > 0
+                ? taskStatus.map((s) => s.value)
+                : undefined
               : undefined,
             Priority: !reset
               ? priorities.length > 0
@@ -215,10 +222,14 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
             EmployeeIds: !reset
-              ? (values.employeeIds ??
-                (employees.length > 0
-                  ? employees.map((e) => e.value)
-                  : undefined))
+              ? values.FilterStatus === TaskFilterType.Mine
+                ? userInfo?.employeeId
+                  ? [userInfo.employeeId]
+                  : undefined
+                : values.employeeIds ??
+                  (employees.length > 0
+                    ? employees.map((e) => e.value)
+                    : undefined)
               : undefined,
             CustomerIds: !reset
               ? customers.length > 0
@@ -231,11 +242,14 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 : undefined
               : undefined,
 
-            IsReviewed: values.isReviewed ? values.isReviewed : undefined,
+            IsReviewed:
+              values.FilterStatus === TaskFilterType.IsReviewed
+                ? true
+                : undefined,
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 100,
           },
-          { signal },
+          { signal }
         );
         if (!data) return null;
 
@@ -244,7 +258,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTasksList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error),
+      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
     );
 
   const { isPending: isGetTaskByIdLoading, onSubmit: getTaskById } =
@@ -258,7 +272,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTask(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error),
+      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
     );
 
   const handlePersistParams = () => {
@@ -279,6 +293,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       taskLabels,
       showMyTask,
     };
+    console.log("params", params);
 
     localStorageUtils.setItem(localStoragesName.taskParamsKey, params);
     window.dispatchEvent(new CustomEvent("filtersUpdated"));
@@ -309,8 +324,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       customers,
       taskLabels,
       showMyTask,
+      taskFilter,
     },
     actions: {
+      setTaskFilter,
       setTask,
       setSelectedTask,
       setPageNumber,

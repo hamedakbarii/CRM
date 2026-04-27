@@ -49,13 +49,12 @@ export const Table = () => {
   ) => {
     e.stopPropagation();
 
-    let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
+    let text = `تسک ${toPersianDigits(task.id)} : ${task.title}`;
     if (task.customerName.length > 0) {
-      text += `\nمشتری: ${task.customerName.join("، ")}`;
+      text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
-    if (task.lables.length > 0) {
-      text += `\nبرچسب: ${task.lables.map((l) => l.name).join("، ")}`;
-    }
+    text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`
+    text += `\n نام محصول: ${task.taskBoardName}`;
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\nلینک تسک: ${BASE_URL}tasks/${task.id}`;
 
