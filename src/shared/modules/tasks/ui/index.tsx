@@ -11,13 +11,13 @@ import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
-// import { useTasksCtx } from "./context/hooks";
+
 
 const TasksPageContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  // const { states: { taskFilter } } = useTasksCtx();
+
 
   const toggleSidebar = useCallback(() => setIsSidebarOpen((prev) => !prev), []);
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);

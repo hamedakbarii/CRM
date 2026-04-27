@@ -29,6 +29,7 @@ import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { SmsInfo } from "../../shared/ui/smsInfo";
+import { useFormDraft } from "@/shared/hooks/useFormDraft";
 
 interface EditCustomerFormProps {
   customer: IGetCustomerResponse | null;
@@ -165,7 +166,12 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     form.reset();
     form.clearErrors();
   };
-
+  const { clearDraft, markAsSubmitted } = useFormDraft({
+    draftKey: `customerForm_${customer?.customerId}`,
+    form,
+    excludeFields: ['files', 'logo', 'payments'], // فایل‌ها را حذف کن
+    onRestore: (draft) => console.log('داده‌ها بازیابی شد:', draft),
+  });
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
       if (!customer) return;
@@ -285,6 +291,8 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     (message) => {
       if (message) toast.success(message);
       const path = location.pathname;
+      markAsSubmitted();
+      clearDraft();
       onCloseTab(path);
       resetForm();
     },
