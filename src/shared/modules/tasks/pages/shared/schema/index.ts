@@ -33,8 +33,7 @@ const AddTaskSchema = z.object({
         label: z.string("بورد تسک را انتخاب کنید"),
         value: z.number("بورد تسک را انتخاب کنید"),
       })
-    )
-    .min(1, "حداقل یک برچسب انتخاب کنید"),
+    ).nullable(),
   customers: z
     .array(
       z.object({
@@ -54,24 +53,24 @@ const AddTaskSchema = z.object({
     },
     "حداقل یک مشتری انتخاب کنید"
   ),
- files: z
-  .array(
-    z.object({
-      id: z.number().min(1, "شناسه فایل معتبر نیست"),
-      file: z
-        .string("فایل الزامی است")
-        .min(1, "فایل نمی‌تواند خالی باشد"),
-      fileName: z
-        .string("نام فایل الزامی است")
-        .min(1, "نام فایل را وارد کنید")
-        .max(255, "نام فایل حداکثر 255 کاراکتر می‌باشد"),
-      fileExtension: z
-        .string("پسوند فایل الزامی است")
-        .min(1, "پسوند فایل را وارد کنید"),
-    })
-  )
-  .nullable()
-  .optional(),
+  files: z
+    .array(
+      z.object({
+        id: z.number().min(1, "شناسه فایل معتبر نیست"),
+        file: z
+          .string("فایل الزامی است")
+          .min(1, "فایل نمی‌تواند خالی باشد"),
+        fileName: z
+          .string("نام فایل الزامی است")
+          .min(1, "نام فایل را وارد کنید")
+          .max(255, "نام فایل حداکثر 255 کاراکتر می‌باشد"),
+        fileExtension: z
+          .string("پسوند فایل الزامی است")
+          .min(1, "پسوند فایل را وارد کنید"),
+      })
+    )
+    .nullable()
+    .optional(),
   isTested: z.boolean(),
   isReviewed: z.boolean(),
 });

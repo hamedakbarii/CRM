@@ -656,14 +656,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               renderField={(field) => (
                 <AutocompleteMultipleUI
                   {...field}
-                  value={field.value ?? null}
+                  value={field.value ?? undefined}
                   disabled={isPending}
                   fullWidth
                   label="برچسب"
                   placeholder="Front-End"
                   selectOption={taskLabelOptions}
                   onLoadMore={loadTaskLabelOptions}
-                  required
+                // required
                 />
               )}
             />
