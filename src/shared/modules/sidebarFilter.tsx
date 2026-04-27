@@ -43,7 +43,7 @@ export const SidebarFilter = ({
         جستجو
       </ButtonUI>
 
-      <ButtonUI
+      {/* <ButtonUI
         onClick={removeFiltersHandler}
         fullWidth
         disabled={disabled}
@@ -51,7 +51,7 @@ export const SidebarFilter = ({
         endIcon={<ICONS.Close className="size-4" />}
       >
         حذف فیلتر ها
-      </ButtonUI>
+      </ButtonUI> */}
     </form>
   );
 };

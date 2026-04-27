@@ -27,6 +27,9 @@ import {
   OrderTypes,
   OrderTypesLabel,
 } from "@/shared/constants/enums/orderTypes";
+import { ResetFilterButton } from "./ResetFilterButton";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { ICONS } from "@/shared/constants/icons";
 
 const orderByOptions = Object.entries(OrderBy)
   .filter(([, v]) => typeof v === "number")
@@ -206,6 +209,18 @@ export const Sidebar = () => {
         onChange={setTaskLabels}
         onLoadMore={loadTaskLabelOptions}
       />
+      <div className="flex">
+        <ResetFilterButton className="w-full">
+          <ButtonUI
+            fullWidth
+            className="!py-2 !sticky bottom-0 z-10 !bg-gray-200 text-black!"
+            endIcon={<ICONS.Close className="size-4" />}
+          >
+            حذف فیلتر ها
+          </ButtonUI>
+        </ResetFilterButton>
+      </div>
+
     </SidebarFilter>
   );
 };

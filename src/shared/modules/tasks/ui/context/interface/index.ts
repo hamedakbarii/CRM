@@ -45,42 +45,26 @@ interface IStates {
   taskFilter: TaskFilterType
 }
 interface IActions {
-  setTaskFilter: Dispatch<SetStateAction<TaskFilterType>>;
+  setTaskFilter: (filter: TaskFilterType) => void;
   setTask: Dispatch<SetStateAction<IGetTaskResponse | null>>;
-  setSelectedTask: Dispatch<
-    SetStateAction<IGetTasksResponse["list"][number] | null>
-  >;
-  setPageNumber: Dispatch<SetStateAction<number>>;
-  setPageSize: Dispatch<SetStateAction<number>>;
-  setUpdateDate: Dispatch<SetStateAction<DayValue>>;
-  setName: Dispatch<SetStateAction<string>>;
-  setTaskBoard: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<string, number> | null>
-  >;
-  setTaskId: Dispatch<SetStateAction<string>>;
-  setDueDateRange: Dispatch<SetStateAction<DayRange>>;
-  setCreateDateRange: Dispatch<SetStateAction<DayRange>>;
-  setUsers: Dispatch<SetStateAction<IAutoCompleteUIOptions<string, number>[]>>;
-  setTaskStatus: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]>
-  >;
-  setPriorities: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<IPriorityLabel, Priority>[]>
-  >;
-  setOrderBy: Dispatch<SetStateAction<OrderBy | null>>;
-  setOrderType: Dispatch<SetStateAction<OrderTypes | null>>;
-  setEmployees: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<string, number>[]>
-  >;
-  setCustomers: Dispatch<
-    SetStateAction<
-      IAutoCompleteUIOptions<string, number, never, string | null>[]
-    >
-  >;
-  setTaskLabels: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<string, number>[]>
-  >;
-  setShowMyTask: Dispatch<SetStateAction<boolean>>;
+  setSelectedTask: Dispatch<SetStateAction<IGetTasksResponse["list"][number] | null>>;
+  setPageNumber: (page: number) => void;  // ✅ ساده‌تر
+  setPageSize: (size: number) => void;
+  setUpdateDate: (date: DayValue | null) => void;
+  setName: (name: string) => void;
+  setTaskBoard: (board: IAutoCompleteUIOptions<string, number> | null) => void;
+  setTaskId: (id: string) => void;
+  setDueDateRange: (range: DayRange) => void;
+  setCreateDateRange: (range: DayRange) => void;
+  setUsers: (users: IAutoCompleteUIOptions<string, number>[]) => void;
+  setTaskStatus: (status: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]) => void;
+  setPriorities: (priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[]) => void;
+  setOrderBy: (orderBy: OrderBy | null) => void;
+  setOrderType: (orderType: OrderTypes | null) => void;
+  setEmployees: (employees: IAutoCompleteUIOptions<string, number>[]) => void;
+  setCustomers: (customers: IAutoCompleteUIOptions<string, number, never, string | null>[]) => void;
+  setTaskLabels: (labels: IAutoCompleteUIOptions<string, number>[]) => void;
+  setShowMyTask: (show: boolean) => void;
 }
 interface IHandlers {
   getTasksList: (values: {
