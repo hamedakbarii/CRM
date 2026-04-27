@@ -121,7 +121,7 @@ const getTasksSelectList = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomersSelectListResponse>>(
-    "V1/Customer/SelectList",
+    "V1/Task/SelectList",
     {
       ...config,
       params,
