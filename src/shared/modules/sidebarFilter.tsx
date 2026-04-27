@@ -1,7 +1,7 @@
-import { localStoragesName } from "../constants/enums";
+// import { localStoragesName } from "../constants/enums";
 import { ICONS } from "../constants/icons";
 import { cn } from "../lib";
-import localStorageUtils from "../lib/utils/localStorage";
+// import localStorageUtils from "../lib/utils/localStorage";
 import { ButtonUI } from "../ui/buttonUI";
 
 interface SidebarFilterProps {
@@ -24,10 +24,10 @@ export const SidebarFilter = ({
     onSearch();
   };
 
-  const removeFiltersHandler = () => {
-    console.log("clikced");
-    localStorageUtils.removeItem(localStoragesName.taskParamsKey);
-  };
+  // const removeFiltersHandler = () => {
+  //   console.log("clikced");
+  //   localStorageUtils.removeItem(localStoragesName.taskParamsKey);
+  // };
 
   return (
     <form onSubmit={handleSearch} className={cn("!space-y-3", className)}>
