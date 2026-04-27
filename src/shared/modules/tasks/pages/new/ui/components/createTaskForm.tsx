@@ -280,9 +280,9 @@ const CreateTaskForm = () => {
 
       const dueDate = date
         ? moment(
-            `${date.year}/${date.month}/${date.day}`,
-            "jYYYY/jMM/jDD",
-          ).toISOString()
+          `${date.year}/${date.month}/${date.day}`,
+          "jYYYY/jMM/jDD",
+        ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -294,17 +294,17 @@ const CreateTaskForm = () => {
           dueDate: dueDate ?? undefined,
           employeeId: values.employee.value,
           type: values.taskType,
-          taskLabelId: values.taskLabels.map((l) => l.value),
+          taskLabelId: values?.taskLabels ? values?.taskLabels.map((l) => l.value) : undefined,
           customerIds: values.customers
             ? values.customers.map((c) => c.value)
             : undefined,
           description: values.description ?? undefined,
           file: values.files
             ? values.files.map((f) => ({
-                file: f.file,
-                fileName: f.fileName,
-                fileExtension: f.fileExtension,
-              }))
+              file: f.file,
+              fileName: f.fileName,
+              fileExtension: f.fileExtension,
+            }))
             : undefined,
         },
         { signal },
@@ -521,7 +521,7 @@ const CreateTaskForm = () => {
                 onLoadMore={loadTaskLabelOptions}
                 // value={field.value ?? []}
                 value={Array.isArray(field.value) ? field.value : []}
-                required
+              // required
               />
             )}
           />

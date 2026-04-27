@@ -10,7 +10,7 @@ export interface ICreateTaskBody {
   taskBoardId: number;
   dueDate?: string;
   type: TaskTypes;
-  taskLabelId: number[];
+  taskLabelId?: number[];
   customerIds?: number[];
   employeeId: number;
   description?: string;

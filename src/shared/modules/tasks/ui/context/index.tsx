@@ -1,11 +1,10 @@
 import moment from "jalali-moment";
-import { createContext, useState } from "react";
-
+import { createContext, useState, useCallback, useEffect } from "react";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTask, getTasks } from "../../services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 
-import { ICtxValue, ITaskParams, TaskFilterType } from "./interface";
+import { ICtxValue, TaskFilterType } from "./interface";
 import { IGetTasksResponse } from "../../services/models/getTasks";
 import { IGetTaskResponse } from "../../services/models/getTask";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
@@ -25,280 +24,206 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const TasksContext = createContext<ICtxValue | null>(null);
 
+interface IFilterState {
+  pageNumber: number;
+  pageSize: number;
+  updateDate: DayValue | null;
+  name: string;
+  taskBoard: IAutoCompleteUIOptions<string, number> | null;
+  taskId: string;
+  dueDateRange: DayRange;
+  createDateRange: DayRange;
+  users: IAutoCompleteUIOptions<string, number>[];
+  taskStatus: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[];
+  priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[];
+  orderBy: OrderBy | null;
+  orderType: OrderTypes | null;
+  employees: IAutoCompleteUIOptions<string, number>[];
+  customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
+  taskLabels: IAutoCompleteUIOptions<string, number>[];
+  showMyTask: boolean;
+}
+
 const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const { userInfo } = useAppSelector((s) => s.user);
-  const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey
-  ) as ITaskParams | undefined;
+  const storedData = localStorageUtils.getItem(localStoragesName.taskParamsKey);
 
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
   const [task, setTask] = useState<IGetTaskResponse | null>(null);
-  const [selectedTask, setSelectedTask] = useState<
-    IGetTasksResponse["list"][number] | null
-  >(null);
-
-  const [pageNumber, setPageNumber] = useState(storedParams?.pageNumber ?? 1);
-  const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 100);
-  const [updateDate, setUpdateDate] = useState<DayValue>(
-    storedParams?.updateDate ?? null
+  const [selectedTask, setSelectedTask] = useState<IGetTasksResponse["list"][number] | null>(null);
+  const [taskFilter, setTaskFilter] = useState<TaskFilterType>(
+    (storedData as any)?.taskFilter ?? TaskFilterType.All
   );
-  const [name, setName] = useState(storedParams?.name ?? "");
-  const [taskBoard, setTaskBoard] = useState<IAutoCompleteUIOptions<
-    string,
-    number
-  > | null>(storedParams?.taskBoard ?? null);
-  const [taskId, setTaskId] = useState(storedParams?.taskId ?? "");
-  const [dueDateRange, setDueDateRange] = useState<DayRange>(
-    storedParams?.dueDateRange ?? {
-      from: null,
-      to: null,
+
+  const [filtersByState, setFiltersByState] = useState<Record<TaskFilterType, IFilterState>>({
+    [TaskFilterType.All]: (storedData as any)?.filters?.[TaskFilterType.All] ?? {
+      pageNumber: 1, pageSize: 100, updateDate: null, name: "", taskBoard: null,
+      taskId: "", dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null }, users: [], taskStatus: [],
+      priorities: [], orderBy: null, orderType: null, employees: [],
+      customers: [], taskLabels: [], showMyTask: false
+    },
+    [TaskFilterType.Mine]: (storedData as any)?.filters?.[TaskFilterType.Mine] ?? {
+      pageNumber: 1, pageSize: 100, updateDate: null, name: "", taskBoard: null,
+      taskId: "", dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null }, users: [], taskStatus: [],
+      priorities: [], orderBy: null, orderType: null, employees: [],
+      customers: [], taskLabels: [], showMyTask: false
+    },
+    [TaskFilterType.Done]: (storedData as any)?.filters?.[TaskFilterType.Done] ?? {
+      pageNumber: 1, pageSize: 100, updateDate: null, name: "", taskBoard: null,
+      taskId: "", dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null }, users: [], taskStatus: [],
+      priorities: [], orderBy: null, orderType: null, employees: [],
+      customers: [], taskLabels: [], showMyTask: false
+    },
+    [TaskFilterType.IsReviewed]: (storedData as any)?.filters?.[TaskFilterType.IsReviewed] ?? {
+      pageNumber: 1, pageSize: 100, updateDate: null, name: "", taskBoard: null,
+      taskId: "", dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null }, users: [], taskStatus: [],
+      priorities: [], orderBy: null, orderType: null, employees: [],
+      customers: [], taskLabels: [], showMyTask: false
     }
-  );
-  const [createDateRange, setCreateDateRange] = useState<DayRange>(
-    storedParams?.createDateRange ?? {
-      from: null,
-      to: null,
-    }
-  );
-  const [users, setUsers] = useState<IAutoCompleteUIOptions<string, number>[]>(
-    storedParams?.users ?? []
-  );
+  });
 
-  const [taskFilter, setTaskFilter] = useState(
-    storedParams?.taskFilter ?? TaskFilterType.All
-  );
+  // Helper functions
+  const getCurrentFilters = useCallback(() => filtersByState[taskFilter], [filtersByState, taskFilter]);
+  const updateCurrentFilters = useCallback((updates: Partial<IFilterState>) => {
+    setFiltersByState(prev => ({
+      ...prev,
+      [taskFilter]: { ...prev[taskFilter], ...updates }
+    }));
+  }, [taskFilter]);
 
-  const [taskStatus, setTaskStatus] = useState<
-    IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]
-  >(storedParams?.taskStatus ?? []);
-  const [priorities, setPriorities] = useState<
-    IAutoCompleteUIOptions<IPriorityLabel, Priority>[]
-  >(storedParams?.priorities ?? []);
-  const [orderBy, setOrderBy] = useState<OrderBy | null>(
-    storedParams?.orderBy ?? null
-  );
-  const [orderType, setOrderType] = useState<OrderTypes | null>(
-    storedParams?.orderType ?? null
-  );
-  const [employees, setEmployees] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >(storedParams?.employees ?? []);
-  const [customers, setCustomers] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >(storedParams?.customers ?? []);
-  const [taskLabels, setTaskLabels] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >(storedParams?.taskLabels ?? []);
-  const [showMyTask, setShowMyTask] = useState(
-    storedParams?.showMyTask ?? false
-  );
 
-  const { isPending: isGetTasksListLoading, onSubmit: getTasksList } =
-    useAbortableCall(
-      async (
-        values: {
-          employeeIds?: number[];
-          taskStatus?: TaskStatus[];
-          FilterStatus?: TaskFilterType;
-          reset?: boolean;
-        },
-        { signal }
-      ) => {
-        const { reset } = values;
+  const setPageNumber = useCallback((value: number) => updateCurrentFilters({ pageNumber: value }), [updateCurrentFilters]);
+  const setPageSize = useCallback((value: number) => updateCurrentFilters({ pageSize: value }), [updateCurrentFilters]);
+  const setUpdateDate = useCallback((value: DayValue | null) => updateCurrentFilters({ updateDate: value }), [updateCurrentFilters]);
+  const setName = useCallback((value: string) => updateCurrentFilters({ name: value }), [updateCurrentFilters]);
+  const setTaskBoard = useCallback((value: IAutoCompleteUIOptions<string, number> | null) =>
+    updateCurrentFilters({ taskBoard: value }), [updateCurrentFilters]);
+  const setTaskId = useCallback((value: string) => updateCurrentFilters({ taskId: value }), [updateCurrentFilters]);
+  const setDueDateRange = useCallback((value: DayRange) => updateCurrentFilters({ dueDateRange: value }), [updateCurrentFilters]);
+  const setCreateDateRange = useCallback((value: DayRange) => updateCurrentFilters({ createDateRange: value }), [updateCurrentFilters]);
+  const setUsers = useCallback((value: IAutoCompleteUIOptions<string, number>[]) =>
+    updateCurrentFilters({ users: value }), [updateCurrentFilters]);
+  const setTaskStatus = useCallback((value: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]) =>
+    updateCurrentFilters({ taskStatus: value }), [updateCurrentFilters]);
+  const setPriorities = useCallback((value: IAutoCompleteUIOptions<IPriorityLabel, Priority>[]) =>
+    updateCurrentFilters({ priorities: value }), [updateCurrentFilters]);
+  const setOrderBy = useCallback((value: OrderBy | null) => updateCurrentFilters({ orderBy: value }), [updateCurrentFilters]);
+  const setOrderType = useCallback((value: OrderTypes | null) => updateCurrentFilters({ orderType: value }), [updateCurrentFilters]);
+  const setEmployees = useCallback((value: IAutoCompleteUIOptions<string, number>[]) =>
+    updateCurrentFilters({ employees: value }), [updateCurrentFilters]);
+  const setCustomers = useCallback((value: IAutoCompleteUIOptions<string, number, never, string | null>[]) =>
+    updateCurrentFilters({ customers: value }), [updateCurrentFilters]);
+  const setTaskLabels = useCallback((value: IAutoCompleteUIOptions<string, number>[]) =>
+    updateCurrentFilters({ taskLabels: value }), [updateCurrentFilters]);
+  const setShowMyTask = useCallback((value: boolean) => updateCurrentFilters({ showMyTask: value }), [updateCurrentFilters]);
 
-        if (reset) {
-          setName("");
-          setTaskBoard(null);
-          setEmployees([]);
-          setUsers([]);
-          setPriorities([]);
-          setTaskStatus([]);
-          setUpdateDate(null);
-          setDueDateRange({
-            from: null,
-            to: null,
-          });
-          setCreateDateRange({
-            from: null,
-            to: null,
-          });
-          setPriorities([]);
-          setOrderBy(null);
-          setOrderType(null);
-          setTaskId("");
-          setCustomers([]);
-          setTaskLabels([]);
-          setPageNumber(1);
-          setPageSize(25);
-          setShowMyTask(false);
-          localStorageUtils.removeItem(localStoragesName.taskParamsKey);
-        }
 
-        const { from: fromDueDate, to: upToDueDate } = dueDateRange;
-        const { from: fromCreateDate, to: upToCreateDate } = createDateRange;
+  useEffect(() => {
+    const current = getCurrentFilters();
+    setPageNumber(current.pageNumber);
+    setPageSize(current.pageSize);
+    setUpdateDate(current.updateDate);
+    setName(current.name);
+    setTaskBoard(current.taskBoard);
+    setTaskId(current.taskId);
+    setDueDateRange(current.dueDateRange);
+    setCreateDateRange(current.createDateRange);
+    setUsers(current.users);
+    setTaskStatus(current.taskStatus);
+    setPriorities(current.priorities);
+    setOrderBy(current.orderBy);
+    setOrderType(current.orderType);
+    setEmployees(current.employees);
+    setCustomers(current.customers);
+    setTaskLabels(current.taskLabels);
+    setShowMyTask(current.showMyTask);
+    getTasksList({ FilterStatus: taskFilter });
+  }, [taskFilter]);
 
-        const UpdateDate = !reset
-          ? updateDate
-            ? moment(
-                `${updateDate.year}/${updateDate.month}/${updateDate.day}`,
-                "jYYYY/jMM/jDD"
-              ).format("YYYY-M-D")
-            : undefined
-          : undefined;
-        const FromDueDate = !reset
-          ? fromDueDate
-            ? moment(
-                `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
-                "jYYYY/jMM/jDD"
-              ).format("YYYY-M-D")
-            : undefined
-          : undefined;
-        const UpToDueDate = !reset
-          ? upToDueDate
-            ? moment(
-                `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
-                "jYYYY/jMM/jDD"
-              ).format("YYYY-M-D")
-            : undefined
-          : undefined;
-        const FromCreateDate = !reset
-          ? fromCreateDate
-            ? moment(
-                `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-                "jYYYY/jMM/jDD"
-              ).format("YYYY-M-D")
-            : undefined
-          : undefined;
-        const UpToCreateDate = !reset
-          ? upToCreateDate
-            ? moment(
-                `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-                "jYYYY/jMM/jDD"
-              ).format("YYYY-M-D")
-            : undefined
-          : undefined;
+  const { isPending: isGetTasksListLoading, onSubmit: getTasksListRaw } =
+    useAbortableCall(async (values: { employeeIds?: number[]; taskStatus?: TaskStatus[]; FilterStatus?: TaskFilterType; reset?: boolean }, { signal }) => {
+      const { reset, FilterStatus } = values;
+      const currentFilter = reset ? TaskFilterType.All : (FilterStatus ?? taskFilter);
+      const current = getCurrentFilters();
 
+      if (reset) {
+        const defaultFilters: IFilterState = {
+          pageNumber: 1, pageSize: 25, updateDate: null, name: "", taskBoard: null,
+          taskId: "", dueDateRange: { from: null, to: null },
+          createDateRange: { from: null, to: null }, users: [], taskStatus: [],
+          priorities: [], orderBy: null, orderType: null, employees: [],
+          customers: [], taskLabels: [], showMyTask: false
+        };
+        updateCurrentFilters(defaultFilters);
         setSelectedTask(null);
+      }
 
-        const { data } = await getTasks(
-          {
-            UpdateDate,
-            Q: !reset ? (name ? name : undefined) : undefined,
-            TaskBoardId: !reset
-              ? taskBoard
-                ? taskBoard.value
-                : undefined
-              : undefined,
-            TaskId: !reset ? (taskId ? +taskId : undefined) : undefined,
-            FromDueDate,
-            UpToDueDate,
-            FromCreateDate,
-            UpToCreateDate,
-            CreatedByIds: !reset
-              ? users?.length > 0
-                ? users.map((u) => u.value)
-                : undefined
-              : undefined,
-            TaskStatus: !reset
-              ? values.FilterStatus === TaskFilterType.Done
-                ? [TaskStatus.Completed]
-                : taskStatus.length > 0
-                ? taskStatus.map((s) => s.value)
-                : undefined
-              : undefined,
-            Priority: !reset
-              ? priorities.length > 0
-                ? priorities.map((p) => p.value)
-                : undefined
-              : undefined,
-            OrderBy: !reset
-              ? orderBy !== null
-                ? orderBy
-                : undefined
-              : undefined,
-            OrderType: !reset
-              ? orderType !== null
-                ? orderType
-                : undefined
-              : undefined,
-            EmployeeIds: !reset
-              ? values.FilterStatus === TaskFilterType.Mine
-                ? userInfo?.employeeId
-                  ? [userInfo.employeeId]
-                  : undefined
-                : values.employeeIds ??
-                  (employees.length > 0
-                    ? employees.map((e) => e.value)
-                    : undefined)
-              : undefined,
-            CustomerIds: !reset
-              ? customers.length > 0
-                ? customers.map((c) => c.value)
-                : undefined
-              : undefined,
-            LabelIds: !reset
-              ? taskLabels.length > 0
-                ? taskLabels.map((t) => t.value)
-                : undefined
-              : undefined,
+      const { from: fromDueDate, to: upToDueDate } = current.dueDateRange;
+      const { from: fromCreateDate, to: upToCreateDate } = current.createDateRange;
 
-            IsReviewed:
-              values.FilterStatus === TaskFilterType.IsReviewed
-                ? true
-                : undefined,
-            PageNumber: !reset ? pageNumber : 1,
-            PageSize: !reset ? pageSize : 100,
-          },
-          { signal }
-        );
-        if (!data) return null;
+      const params = {
+        UpdateDate: current.updateDate ? moment(`${current.updateDate.year}/${current.updateDate.month}/${current.updateDate.day}`, "jYYYY/jMM/jDD").format("YYYY-M-D") : undefined,
+        Q: current.name || undefined,
+        TaskBoardId: current.taskBoard?.value || undefined,
+        TaskId: current.taskId ? +current.taskId : undefined,
+        $FromDueDate: fromDueDate ? moment(`${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`, "jYYYY/jMM/jDD").format("YYYY-M-D") : undefined,
+        UpToDueDate: upToDueDate ? moment(`${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`, "jYYYY/jMM/jDD").format("YYYY-M-D") : undefined,
+        FromCreateDate: fromCreateDate ? moment(`${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`, "jYYYY/jMM/jDD").format("YYYY-M-D") : undefined,
+        UpToCreateDate: upToCreateDate ? moment(`${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`, "jYYYY/jMM/jDD").format("YYYY-M-D") : undefined,
+        CreatedByIds: current.users.length > 0 ? current.users.map(u => u.value) : undefined,
+        TaskStatus: currentFilter === TaskFilterType.Done ? [TaskStatus.Completed] :
+          current.taskStatus.length > 0 ? current.taskStatus.map(s => s.value) : undefined,
+        Priority: current.priorities.length > 0 ? current.priorities.map(p => p.value) : undefined,
+        OrderBy: current.orderBy ?? undefined,
+        OrderType: current.orderType ?? undefined,
+        EmployeeIds: currentFilter === TaskFilterType.Mine ?
+          userInfo?.employeeId ? [userInfo.employeeId] : undefined :
+          values.employeeIds ?? (current.employees.length > 0 ? current.employees.map(e => e.value) : undefined),
+        CustomerIds: current.customers.length > 0 ? current.customers.map(c => c.value) : undefined,
+        LabelIds: current.taskLabels.length > 0 ? current.taskLabels.map(t => t.value) : undefined,
+        IsReviewed: currentFilter === TaskFilterType.IsReviewed ? true : undefined,
+        PageNumber: reset ? 1 : current.pageNumber,
+        PageSize: reset ? 100 : current.pageSize,
+      };
 
-        return data;
-      },
-      (data) => {
-        setTasksList(data);
-      },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
-    );
+      setSelectedTask(null);
+      const { data } = await getTasks(params, { signal });
+      return data;
+    }, (data) => setTasksList(data), (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error));
 
-  const { isPending: isGetTaskByIdLoading, onSubmit: getTaskById } =
-    useAbortableCall(
-      async (id: number, { signal }) => {
-        const { data } = await getTask(id, { signal });
-        if (!data) return null;
+  const getTasksList = useCallback((values: Parameters<typeof getTasksListRaw>[0]) => {
+    getTasksListRaw(values);
+  }, [getTasksListRaw]);
 
-        return data;
-      },
-      (data) => {
-        setTask(data);
-      },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
-    );
+  const { isPending: isGetTaskByIdLoading, onSubmit: getTaskById } = useAbortableCall(
+    async (id: number, { signal }) => {
+      const { data } = await getTask(id, { signal });
+      return data;
+    },
+    (data) => setTask(data),
+    (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
+  );
 
-  const handlePersistParams = () => {
-    const params = {
-      updateDate,
-      name,
-      taskBoard,
-      taskId,
-      dueDateRange,
-      createDateRange,
-      users,
-      taskStatus,
-      priorities,
-      orderBy,
-      orderType,
-      employees,
-      customers,
-      taskLabels,
-      showMyTask,
+  const handlePersistParams = useCallback(() => {
+    const data = {
+      taskFilter,
+      filters: filtersByState
     };
-    console.log("params", params);
-
-    localStorageUtils.setItem(localStoragesName.taskParamsKey, params);
+    localStorageUtils.setItem(localStoragesName.taskParamsKey, data);
     window.dispatchEvent(new CustomEvent("filtersUpdated"));
-  };
+  }, [taskFilter, filtersByState]);
 
+
+  useEffect(() => {
+    handlePersistParams();
+  }, [handlePersistParams]);
+
+
+  const currentFilters = getCurrentFilters();
   const isLoading = isGetTasksListLoading || isGetTaskByIdLoading;
 
   const values: ICtxValue = {
@@ -307,23 +232,23 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       tasksList,
       task,
       selectedTask,
-      pageNumber,
-      pageSize,
-      updateDate,
-      name,
-      taskBoard,
-      taskId,
-      dueDateRange,
-      createDateRange,
-      users,
-      taskStatus,
-      priorities,
-      orderBy,
-      orderType,
-      employees,
-      customers,
-      taskLabels,
-      showMyTask,
+      pageNumber: currentFilters.pageNumber,
+      pageSize: currentFilters.pageSize,
+      updateDate: currentFilters.updateDate ?? null,
+      name: currentFilters.name,
+      taskBoard: currentFilters.taskBoard,
+      taskId: currentFilters.taskId,
+      dueDateRange: currentFilters.dueDateRange,
+      createDateRange: currentFilters.createDateRange,
+      users: currentFilters.users,
+      taskStatus: currentFilters.taskStatus,
+      priorities: currentFilters.priorities,
+      orderBy: currentFilters.orderBy,
+      orderType: currentFilters.orderType,
+      employees: currentFilters.employees,
+      customers: currentFilters.customers,
+      taskLabels: currentFilters.taskLabels,
+      showMyTask: currentFilters.showMyTask,
       taskFilter,
     },
     actions: {
@@ -355,7 +280,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     },
   };
 
-  return <TasksContext value={values}>{children}</TasksContext>;
+  return <TasksContext.Provider value={values}>{children}</TasksContext.Provider>;
 };
 
 export { TasksContext, TasksProvider };
