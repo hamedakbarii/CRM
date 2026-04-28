@@ -49,6 +49,7 @@ interface IStates {
     IDepartmentTypesLabel,
     DepartmentTypes
   >[];
+  customerFilter: any;
 }
 interface IActions {
   setCustomer: Dispatch<SetStateAction<IGetCustomerResponse | null>>;
@@ -81,6 +82,7 @@ interface IActions {
       IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]
     >
   >;
+  setCustomerFilter: Dispatch<SetStateAction<any>>;
 }
 interface IHandlers {
   getCustomersList: (values: { reset?: boolean }) => void;
@@ -110,4 +112,11 @@ interface ICustomerParams {
   >[];
 }
 
-export { ICtxValue, ICustomerParams };
+enum CustomerFilterTypeEnum {
+  All = 1,
+  NeedSupport = 2,
+  PotentialSupport = 3,
+  NeedFollowUp = 4,
+}
+
+export { ICtxValue, ICustomerParams, CustomerFilterTypeEnum };

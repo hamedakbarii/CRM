@@ -77,7 +77,7 @@ export const Table = () => {
   >([]);
 
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.taskParamsKey
+    localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
 
   const {
@@ -131,7 +131,7 @@ export const Table = () => {
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -139,17 +139,24 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
+    const truncateText = (text: string, maxLength: number = 30) => {
+      if (!text) return text;
+      return text.length > maxLength
+        ? `${text.substring(0, maxLength)}...`
+        : text;
+    };
+
     const newOptions = data.list.map((u) => ({
-      label: u.employeeName,
+      label: truncateText(u.employeeName, 20),
       value: u.employeeId,
     }));
 
     setUserOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -157,7 +164,7 @@ export const Table = () => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -165,17 +172,24 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
+    const truncateText = (text: string, maxLength: number = 30) => {
+      if (!text) return text;
+      return text.length > maxLength
+        ? `${text.substring(0, maxLength)}...`
+        : text;
+    };
+
     const newOptions = data.list.map((u) => ({
-      label: u.employeeName,
+      label: truncateText(u.employeeName, 20),
       value: u.employeeId,
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -183,7 +197,7 @@ export const Table = () => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -191,7 +205,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -202,7 +216,7 @@ export const Table = () => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -210,7 +224,7 @@ export const Table = () => {
 
   const loadTaskLabelOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskLabelSelectList(
       {
@@ -218,7 +232,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -228,7 +242,7 @@ export const Table = () => {
     }));
 
     setTaskLabelOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -236,7 +250,7 @@ export const Table = () => {
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getTaskBoardSelectList(
       {
@@ -244,7 +258,7 @@ export const Table = () => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -254,7 +268,7 @@ export const Table = () => {
     }));
 
     setTaskBoardOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -262,7 +276,7 @@ export const Table = () => {
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
 

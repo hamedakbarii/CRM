@@ -3,7 +3,7 @@ import Container from "@/shared/modules/container";
 import { TasksProvider } from "./context";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import { Sidebar } from "./components/sidebar";
-import { SidebarToggleButton } from "../../../ui/sidebarToggleButton";
+// import { SidebarToggleButton } from "../../../ui/sidebarToggleButton";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 import { Filter } from "./components/filter";
@@ -12,14 +12,14 @@ import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
 
-
 const TasksPageContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-
-
-  const toggleSidebar = useCallback(() => setIsSidebarOpen((prev) => !prev), []);
+  // const toggleSidebar = useCallback(
+  //   () => setIsSidebarOpen((prev) => !prev),
+  //   [],
+  // );
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
   useEffect(() => {
@@ -48,19 +48,17 @@ const TasksPageContent = () => {
         size={12}
         className={cn(
           "flex flex-col space-y-1! transition-all duration-300",
-          isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
+          isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : "",
         )}
       >
         <Stack className="flex! flex-row! justify-between pl-2 items-center">
           <div className="flex gap-1 items-center">
             <div className="relative">
-              <SidebarToggleButton onClick={toggleSidebar} />
-              {/* ✅ Badge از ResetFilterButton می‌آید */}
+              {/* <SidebarToggleButton onClick={toggleSidebar} /> */}
             </div>
             <Actions />
           </div>
 
-          {/* ✅ استفاده از کامپوننت جدید */}
           <div className="flex gap-1">
             <ResetFilterButton></ResetFilterButton>
             <div className="flex-1 w-full min-w-[180px]">

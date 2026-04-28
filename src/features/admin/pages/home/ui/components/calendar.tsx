@@ -36,25 +36,21 @@ interface IHighlightedDay {
   total: number;
 }
 
-// ✅ کامپوننت سفارشی با منطق تاریخ
 const EventContent: React.FC<{
   event: { extendedProps: IHighlightedDay; start: Date };
 }> = ({ event }) => {
   const { countOpen, countClose } = event.extendedProps;
   const eventDate = event.start;
 
-  // دریافت تاریخ امروز
   const today = new Date();
   today.setHours(0, 0, 0, 0);
 
   const eventDateOnly = new Date(eventDate);
   eventDateOnly.setHours(0, 0, 0, 0);
 
-  // بررسی اینکه آیا تاریخ گذشته است یا نه
   const isPast = eventDateOnly <= today;
 
   if (isPast) {
-    // ✅ تاریخ گذشته: نمایش قرمز و سبز
     return (
       <div className="flex items-center justify-center gap-1 w-full h-full">
         {countOpen >= 0 && (
@@ -84,7 +80,6 @@ const EventContent: React.FC<{
       </div>
     );
   } else {
-    // ✅ امروز یا آینده: نمایش دایره خاکستری با مجموع
     return (
       <div className="flex items-center justify-center gap-2 w-full h-full">
         <div className="w-6 h-6  bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
@@ -109,16 +104,15 @@ const Calendar = () => {
     number | undefined
   >(() => {
     const savedEmployeeId = sessionStorageUtils.getItem(
-      STORAGE_KEYS.SELECTED_EMPLOYEE_ID
+      STORAGE_KEYS.SELECTED_EMPLOYEE_ID,
     );
     return savedEmployeeId ?? undefined;
   });
 
   const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(
-    null
+    null,
   );
 
-  // ✅ استفاده از overload صحیح - فقط یک generic برای نوع خروجی
   const { isPending, onSubmit: getActivitiesDate } = useAbortableCall<
     IActivityDateData[]
   >(
@@ -145,10 +139,9 @@ const Calendar = () => {
       }));
       setHighlightedDays(result);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_DATE", error),
   );
 
-  // ✅ این هم درست شد - بدون پارامتر ورودی
   const { isPending: pendToGetEmployees, onSubmit: getEmployeesList } =
     useAbortableCall(
       async () => {
@@ -160,7 +153,7 @@ const Calendar = () => {
         setEmployees(data);
         return data;
       },
-      (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error)
+      (error) => console.log("ERROR_IN_GETTING_EMPLOYEES", error),
     );
 
   const handleEmployeeSelect = useCallback((employeeId: number | undefined) => {
@@ -168,14 +161,13 @@ const Calendar = () => {
     if (employeeId !== undefined) {
       sessionStorageUtils.setItem(
         STORAGE_KEYS.SELECTED_EMPLOYEE_ID,
-        employeeId
+        employeeId,
       );
     } else {
       sessionStorageUtils.removeItem(STORAGE_KEYS.SELECTED_EMPLOYEE_ID);
     }
   }, []);
 
-  // ✅ فراخوانی بدون پارامتر
   useEffect(() => {
     getActivitiesDate();
   }, [selectedEmployeeId]);
@@ -265,7 +257,6 @@ const Calendar = () => {
               direction="rtl"
               dayMaxEvents={3}
             />
-            {/* ✅ راهنمای رنگ‌ها */}
             <div className="flex justify-center gap-6 mt-3 text-xs px-4 flex-wrap">
               <div className="flex items-center gap-1.5">
                 <span className="w-3 h-3 rounded-full bg-red-500"></span>

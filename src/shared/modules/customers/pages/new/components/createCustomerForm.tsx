@@ -74,6 +74,13 @@ const softwareStatusOptions = Object.entries(SoftwareStatus)
   }));
 
 const today = utils("fa").getToday();
+
+type LogoObject = {
+  file: string;
+  fileName: string;
+  fileExtension: string;
+};
+
 export const CreateCustomerForm = () => {
   const {
     states: { tabItems },
@@ -129,37 +136,50 @@ export const CreateCustomerForm = () => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-
-      let logoFile = "";
-      let logoFileName = "";
-      let logoFileExtension = "";
+      let logoObject: LogoObject | null = null;
 
       if (values.logo) {
-        if (typeof values.logo === 'object') {
-          logoFile = (values.logo as any).file || (values.logo as any).base64 || "";
-          logoFileName = (values.logo as any).fileName || (values.logo as any).name || "logo";
-          logoFileExtension = (values.logo as any).fileExtension ||
-            (values.logo as any).name?.split('.').pop() || "png";
-        }
-        else if (typeof values.logo === 'string') {
-          const parts = values.logo.split('/');
+        let logoFile = "";
+        let logoFileName = "";
+        let logoFileExtension = "";
+
+        if (typeof values.logo === "object") {
+          logoFile =
+            (values.logo as any).file || (values.logo as any).base64 || "";
+          logoFileName =
+            (values.logo as any).fileName ||
+            (values.logo as any).name ||
+            "logo";
+          logoFileExtension =
+            (values.logo as any).fileExtension ||
+            (values.logo as any).name?.split(".").pop() ||
+            "png";
+        } else if (typeof values.logo === "string") {
+          const parts = values.logo.split("/");
           const fileNameWithExt = parts[parts.length - 1];
-          const nameParts = fileNameWithExt.split('.');
+          const nameParts = fileNameWithExt.split(".");
 
           logoFile = values.logo;
           logoFileName = nameParts[0] || "logo";
-          logoFileExtension = nameParts.length > 1
-            ? `.${nameParts.pop()?.toLowerCase()}`
-            : ".png";
+          logoFileExtension =
+            nameParts.length > 1
+              ? `.${nameParts.pop()?.toLowerCase()}`
+              : ".png";
         }
+
+        logoObject = {
+          file: logoFile,
+          fileName: logoFileName,
+          fileExtension: logoFileExtension,
+        };
       }
 
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : undefined;
 
       const { message } = await createCustomer(
@@ -167,16 +187,12 @@ export const CreateCustomerForm = () => {
           centerName: values.centerName,
           userName: values.userName,
           accountType: values.accountType,
-          logo: {
-            file: logoFile,
-            fileName: logoFileName,
-            fileExtension: logoFileExtension,
-          },
+          logo: logoObject as any,
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
             ? values.centerDetailsType.map((o) => ({
-              centerDetailsType: o.value,
-            }))
+                centerDetailsType: o.value,
+              }))
             : undefined,
           displayName: values.displayName,
           centerType: values.centerType ?? undefined,
@@ -205,11 +221,11 @@ export const CreateCustomerForm = () => {
           registrationNumber: values.registrationNumber ?? undefined,
           files: values.files
             ? values.files.map((f) => ({
-              picture: f.file,
-              pictureExtension: f.fileExtension,
-              type: FolderFileTypes.User,
-              pictureType: FolderFileTypes.User,
-            }))
+                picture: f.file,
+                pictureExtension: f.fileExtension,
+                type: FolderFileTypes.User,
+                pictureType: FolderFileTypes.User,
+              }))
             : undefined,
           password: values.password,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
@@ -217,12 +233,12 @@ export const CreateCustomerForm = () => {
           payments: values.payments
             ? values.payments.length > 0
               ? values.payments.map((p) => ({
-                psbName: p.psbName ?? undefined,
-                description: p.description ?? undefined,
-                posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
-                terminalNumber: p.terminalNumber ?? undefined,
-                paymentMethod: p.paymentMethod,
-              }))
+                  psbName: p.psbName ?? undefined,
+                  description: p.description ?? undefined,
+                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                  terminalNumber: p.terminalNumber ?? undefined,
+                  paymentMethod: p.paymentMethod,
+                }))
               : undefined
             : undefined,
 
@@ -233,7 +249,7 @@ export const CreateCustomerForm = () => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -245,7 +261,7 @@ export const CreateCustomerForm = () => {
       onCloseTab(path);
       resetForm();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   const [isSyncing, setIsSyncing] = useState(true);
@@ -305,7 +321,6 @@ export const CreateCustomerForm = () => {
 
     form.setValue("softwareStatus", newStatusList, { shouldValidate: false });
   }, [formValues, form]);
-
 
   const renderContent = () => {
     switch (tab) {

@@ -201,7 +201,7 @@ function AdminLayout() {
             <Searchbar />
           </div>
 
-          <div className="flex items-center gap-2 z-10ad">
+          <div className="flex items-center gap-2 z-10">
             <ReminderPanel />
             <ProfileSection />
           </div>

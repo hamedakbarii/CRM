@@ -31,7 +31,7 @@ export const Filter = () => {
     switch (taskFilter) {
       case TaskFilterType.All: {
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey
+          localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
@@ -45,7 +45,7 @@ export const Filter = () => {
       case TaskFilterType.Mine: {
         if (!userInfo?.employeeId) return;
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey
+          localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
@@ -58,7 +58,7 @@ export const Filter = () => {
       }
       case TaskFilterType.Done: {
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey
+          localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
@@ -71,7 +71,7 @@ export const Filter = () => {
       }
       case TaskFilterType.IsReviewed: {
         const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey
+          localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...staleParams,
@@ -84,8 +84,9 @@ export const Filter = () => {
       }
       default:
         const currentParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey
+          localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
+
         localStorageUtils.setItem(localStoragesName.taskParamsKey, {
           ...currentParams,
           taskFilter,

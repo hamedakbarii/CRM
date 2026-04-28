@@ -22,7 +22,7 @@ export interface ICreateCustomerBody {
     file: string;
     fileName: string;
     fileExtension: string;
-  };
+  } | null;
   iranCityId?: number;
   displayName: string;
   uniqId?: string;
@@ -68,6 +68,6 @@ export interface ICreateCustomerBody {
     terminalNumber?: string;
     paymentMethod: PaymentMethods;
   }[];
-  parsizLicenseId: number,
-  parsiztebId: string
+  parsizLicenseId: number;
+  parsiztebId: string;
 }

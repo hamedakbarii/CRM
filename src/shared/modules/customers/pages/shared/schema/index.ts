@@ -55,7 +55,7 @@ const AddCustomerSchema = z.object({
       z.object({
         label: z.custom<IDepartmentTypesLabel>(),
         value: z.enum(DepartmentTypes, "نوع بخش را تعیین کنید"),
-      })
+      }),
     )
     .nullable(),
   centerType: z.enum(CenterTypes, "نوع مرکز را تعیین کنید").nullable(),
@@ -70,7 +70,7 @@ const AddCustomerSchema = z.object({
       z.object({
         label: z.custom<ICenterDetailsTypesLabel>(),
         value: z.enum(CenterDetailsTypes, "جزئیات مرکز را انتخاب کنید"),
-      })
+      }),
     )
     .nullable(),
   purchaseDate: z.custom<DayValue>(
@@ -79,7 +79,7 @@ const AddCustomerSchema = z.object({
     },
     {
       error: "تاریخ خرید را انتخاب کنید",
-    }
+    },
   ),
   psbCompanyName: z.string().nullable(),
   posDeviceIPAddress: z.string().nullable(),
@@ -98,7 +98,7 @@ const AddCustomerSchema = z.object({
         file: z.string(),
         fileName: z.string(),
         fileExtension: z.string(),
-      })
+      }),
     )
     .nullable(),
   softwareStatus: z
@@ -106,7 +106,7 @@ const AddCustomerSchema = z.object({
       z.object({
         label: z.custom<ISoftwareStatusLabel>(),
         value: z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
-      })
+      }),
     )
     .min(1, "وضعیت نرم افزار را تعیین کنید"),
   website: z.string().nullable().optional(),
@@ -119,12 +119,14 @@ const AddCustomerSchema = z.object({
         posDeviceIPAddress: z.string().nullable().optional(),
         terminalNumber: z.string().nullable().optional(),
         paymentMethod: z.enum(PaymentMethods, "درگاه پرداخت را انتخاب کنید"),
-      })
+      }),
     )
     .nullable()
     .optional(),
-  parsizLicenseId: z.string("شناسه مشتری در سامانه لایسنس را وارد کنید").nullable(),
-  parsiztebId: z.string("شناسه مرکز در پارسیز تب را وارد کنید").nullable()
+  parsizLicenseId: z
+    .string("شناسه مشتری در سامانه لایسنس را وارد کنید")
+    .nullable(),
+  parsiztebId: z.string("شناسه مرکز در پارسیز تب را وارد کنید").nullable(),
 });
 
 export { AddCustomerSchema };

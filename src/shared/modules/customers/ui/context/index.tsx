@@ -28,7 +28,7 @@ const CustomersContext = createContext<ICtxValue | null>(null);
 
 const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   const storedParams = localStorageUtils.getItem(
-    localStoragesName.customerParamsKey
+    localStoragesName.customerParamsKey,
   ) as ICustomerParams | undefined;
 
   const [customersList, setCustomersList] =
@@ -42,10 +42,10 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   // TODO: Refactor use the useReducer hook for better DX
   const [name, setName] = useState(storedParams?.name ?? "");
   const [accountType, setAccountType] = useState<AccountType | null>(
-    storedParams?.accountType ?? null
+    storedParams?.accountType ?? null,
   );
   const [centerType, setCenterType] = useState<CenterTypes | null>(
-    storedParams?.centerType ?? null
+    storedParams?.centerType ?? null,
   );
   const [iranCity, setIranCity] = useState<IAutoCompleteUIOptions<
     string,
@@ -53,20 +53,20 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   > | null>(storedParams?.iranCity ?? null);
   const [guideName, setGuideName] = useState(storedParams?.guideName ?? "");
   const [softwareStatus, setSoftwareStatus] = useState<SoftwareStatus | null>(
-    storedParams?.softwareStatus ?? null
+    storedParams?.softwareStatus ?? null,
   );
   const [serviceType, setServiceType] = useState<ServiceTypes | null>(
-    storedParams?.serviceType ?? null
+    storedParams?.serviceType ?? null,
   );
   const [serverType, setServerType] = useState<ServerTypes | null>(
-    storedParams?.serverType ?? null
+    storedParams?.serverType ?? null,
   );
   const [uniqueId, setUniqueId] = useState(storedParams?.uniqueId ?? "");
   const [status, setStatus] = useState<Status | null>(
-    storedParams?.status ?? null
+    storedParams?.status ?? null,
   );
   const [managementFollowUp, setManagementFollowUp] = useState<Status | null>(
-    storedParams?.managementFollowUp ?? null
+    storedParams?.managementFollowUp ?? null,
   );
   const [centerDetailsTypes, setCenterDetailsTypes] = useState<
     IAutoCompleteUIOptions<ICenterDetailsTypesLabel, CenterDetailsTypes>[]
@@ -74,6 +74,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   const [departmentTypes, setDepartmentTypes] = useState<
     IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]
   >(storedParams?.departmentTypes ?? []);
+  const [customerFilter, setCustomerFilter] = useState("");
 
   const { isPending: isGetCustomersListLoading, onSubmit: getCustomersList } =
     useAbortableCall(
@@ -175,7 +176,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 25,
           },
-          { signal }
+          { signal },
         );
         if (!data) return null;
 
@@ -184,7 +185,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setCustomersList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error),
     );
 
   const { isPending: isGetCustomerByIdLoading, onSubmit: getCustomerById } =
@@ -198,7 +199,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setCustomer(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
     );
 
   const handlePersistParams = () => {
@@ -244,6 +245,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       managementFollowUp,
       centerDetailsTypes,
       departmentTypes,
+      customerFilter,
     },
     actions: {
       setCustomer,
@@ -263,6 +265,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       setManagementFollowUp,
       setCenterDetailsTypes,
       setDepartmentTypes,
+      setCustomerFilter,
     },
     handlers: {
       getCustomersList,
