@@ -7,11 +7,11 @@ interface IGetTasksSelectListResponse {
 
 interface TaskListItem {
   id: number;
-  name: string;
-  picture: string | null;
   title: string;
-  projectName: string;
-  icon: string;
+  taskStatus: number;
+  type: number;
+  employeeName: string;
+  creatorName: string;
 }
 
 export { IGetTasksSelectListResponse };

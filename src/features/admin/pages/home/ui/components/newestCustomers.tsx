@@ -40,7 +40,7 @@ export const NewestCustomers = () => {
             PageNumber: 1,
             PageSize: 6,
           },
-          { signal }
+          { signal },
         );
         if (!data) return null;
 
@@ -49,12 +49,19 @@ export const NewestCustomers = () => {
       (data) => {
         setCustomersList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error),
     );
 
   useEffect(() => {
     getCustomersList();
   }, []);
+
+  const truncateText = (text: string, maxLength: number = 30) => {
+    if (!text) return text;
+    return text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
+      : text;
+  };
 
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
     {
@@ -63,7 +70,7 @@ export const NewestCustomers = () => {
       title: "تصویر",
       width: 60,
       render: (v: string, r) => {
-        const imageSrc = v?.startsWith('data:')
+        const imageSrc = v?.startsWith("data:")
           ? v
           : `data:image/jpeg;base64,${v}`;
 
@@ -94,13 +101,14 @@ export const NewestCustomers = () => {
           className="hover:underline cursor-pointer"
           onClick={() => {
             onNavigate({
-              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName
-                }`,
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
+                r.centerName
+              }`,
               path: `${AdminRoutes.Customers}/details/${r.customerId}`,
             });
           }}
         >
-          {v}
+          {truncateText(v)}
         </button>
       ),
     },

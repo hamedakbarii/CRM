@@ -209,8 +209,15 @@ export const Table = () => {
     );
     if (!data) return;
 
+    const truncateText = (text: string, maxLength: number = 30) => {
+      if (!text) return text;
+      return text.length > maxLength
+        ? `${text.substring(0, maxLength)}...`
+        : text;
+    };
+
     const newOptions = data.list.map((c) => ({
-      label: c.name,
+      label: truncateText(c.name, 20),
       value: c.id,
       picture: c.picture?.startsWith("/") ? c.picture : null,
     }));
@@ -303,7 +310,7 @@ export const Table = () => {
   };
 
   useEffect(() => {
-    console.log("storedParams", storedParams);
+    // console.log("storedParams", storedParams);
     if (location.pathname === AdminRoutes.Tasks)
       getTasksList({
         employeeIds: storedParams?.employeeIdFilter
@@ -315,9 +322,9 @@ export const Table = () => {
       });
   }, [pageNumber, pageSize, location.pathname]);
 
-  useEffect(() => {
-    console.log("--taskboard:", taskBoard);
-  }, [taskBoard]);
+  // useEffect(() => {
+  //   console.log("--taskboard:", taskBoard);
+  // }, [taskBoard]);
 
   const completedTasksColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {

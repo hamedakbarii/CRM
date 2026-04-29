@@ -138,9 +138,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
         activityType: customerActivity.type ?? ActivityType.Call,
         supportContract: customerActivity.contractSupport
           ? {
-              label: customerActivity.contractSupport.contractName,
-              value: customerActivity.contractSupport.contractSupportId,
-            }
+            label: customerActivity.contractSupport.contractName,
+            value: customerActivity.contractSupport.contractSupportId,
+          }
           : undefined,
         completionTime: customerActivity.completionTime
           ? convertISOToDayValue(customerActivity.completionTime)
@@ -151,9 +151,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
         description: customerActivity.description ?? "",
         customer: customerActivity.customerId
           ? {
-              label: customerActivity.contractSupport?.customerName || "",
-              value: customerActivity.customerId,
-            }
+            label: customerActivity.contractSupport?.customerName || "",
+            value: customerActivity.customerId,
+          }
           : undefined,
       });
 
@@ -348,6 +348,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
       }
 
       const supportContract = values.supportContract;
+      if (!supportContract) {
+        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+      }
       const selectedValue = values.employeeOrGroup.value;
       let employeeIdVal: number | undefined = undefined;
       let groupId: number | undefined = undefined;
@@ -381,12 +384,12 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
     (message) => {
       if (message) toast.success(message);
       getCustomerActivitiesList({});
-      
+
       // فراخوانی callback برای ریفرش جداول مجاور
       if (onActivityChange) {
         onActivityChange();
       }
-      
+
       handleClose();
     },
     (error) => console.error("ERROR_IN_EDITING_CUSTOMER_FORM", error)
@@ -484,7 +487,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
           />
         </div>
 
-        
+
 
         {/* ردیف دوم: سطح اولویت و کارمند/گروه */}
         <div className="col-span-2 sm:col-span-1">

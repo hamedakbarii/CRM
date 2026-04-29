@@ -407,6 +407,9 @@ export const AddCustomerActivity = ({
         : undefined;
 
       const supportContract = values.supportContract;
+      if (!supportContract) {
+        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+      }
       const selectedValue = values.employeeOrGroup.value;
 
       let employeeId: number | undefined = undefined;
@@ -472,20 +475,20 @@ export const AddCustomerActivity = ({
   }, [completionHourValue, setValue]);
 
 
- const completionTime = watch("completionTime");
- const prevCompletionTime = useRef(completionTime);
- 
- useEffect(() => {
-   // فقط وقتی completionTime تغییر کند
-   if (completionTime && prevCompletionTime.current !== completionTime) {
-     prevCompletionTime.current = completionTime;
-     setValue("reminderDate", completionTime);
-     console.log("ccc");
-   }
-   console.log("ddd")
- }, [completionTime, setValue]);
+  const completionTime = watch("completionTime");
+  const prevCompletionTime = useRef(completionTime);
 
-  
+  useEffect(() => {
+    // فقط وقتی completionTime تغییر کند
+    if (completionTime && prevCompletionTime.current !== completionTime) {
+      prevCompletionTime.current = completionTime;
+      setValue("reminderDate", completionTime);
+      console.log("ccc");
+    }
+    console.log("ddd")
+  }, [completionTime, setValue]);
+
+
   const watchedActivityType = watch("activityType");
   const watchedTitle = watch("title");
 
@@ -544,7 +547,7 @@ export const AddCustomerActivity = ({
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px] sm:min-h-[400px] "
       >
 
-         <div className="col-span-2 sm:col-span-1">
+        <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="activityType"
@@ -582,7 +585,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-       
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
