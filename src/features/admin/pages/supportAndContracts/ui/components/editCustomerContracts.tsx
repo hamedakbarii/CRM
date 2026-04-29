@@ -35,7 +35,7 @@ type IForm = z.infer<typeof AddSupportContractSchema>;
 
 export const EditSupportContractModal = ({ onClose }: EditSupportContractProps) => {
   const {
-    states: {  supportContract, selectedSupportContract },
+    states: { supportContract, selectedSupportContract },
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
 
@@ -57,15 +57,15 @@ export const EditSupportContractModal = ({ onClose }: EditSupportContractProps) 
         : null,
       contract: contract
         ? {
-            label: supportContract?.contractName ,
-            value: supportContract?.contractId,
-          }
+          label: supportContract?.contractName,
+          value: supportContract?.contractId,
+        }
         : undefined,
       product: contract
         ? {
-            label: contract.productName,
-            value: contract.productId,
-          }
+          label: contract.productName,
+          value: contract.productId,
+        }
         : undefined,
       description: contract?.description ?? "",
     },
@@ -149,18 +149,30 @@ export const EditSupportContractModal = ({ onClose }: EditSupportContractProps) 
 
       const startDate = moment(
         `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
+        "jYYYY/jM/jD"
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .utcOffset(4, false)
+        .toISOString();
+
       const endDate = moment(
         `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-        "jYYYY/jMM/jDD"
-      ).toISOString();
-      console.log("selectedSupportContract" , selectedSupportContract.contractId)
+        "jYYYY/jM/jD"
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .utcOffset(4, false)
+        .toISOString();
+
+      console.log("selectedSupportContract", selectedSupportContract.contractId)
       const { message } = await editSupportContract(
         {
           id: selectedSupportContract.id,
           contractId: values.contract.value,
-          customerId: selectedSupportContract?.customerId ,
+          customerId: selectedSupportContract?.customerId,
           productId: values.product.value,
           endDate,
           startDate,
