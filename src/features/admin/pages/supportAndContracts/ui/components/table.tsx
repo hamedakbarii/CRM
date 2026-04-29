@@ -40,21 +40,21 @@ export const Table = () => {
     },
     handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
-  
+
   const confirm = useConfirm(); // آنکامنت کردن
 
   // تابع handleToggleStatus برای تغییر وضعیت تأیید
   const handleToggleStatus = async (id: number, currentStatus: boolean) => {
     const newStatus = !currentStatus;
     const statusText = newStatus ? "تأیید شده" : "تأیید نشده";
-    
+
     await confirm({
       description: `آیا از تغییر وضعیت این قرارداد به "${statusText}" مطمئنید؟`,
     }).then(async () => {
       const res = await toggleSupportAndContractStatus(id);
       if (!res) return;
 
-     
+
       toast.success("وضعیت قرار داد پشتیبانی با موفقیت تغییر کرد");
       // رفرش لیست بعد از تغییر وضعیت
       getSupportContractsList({});
@@ -131,6 +131,13 @@ export const Table = () => {
       render: (v: string) => ToShamsiDate(v),
     },
     {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 100,
+      render: (v: string) => ToShamsiDate(v),
+    },
+    {
       key: "isActive",
       dataIndex: "isActive",
       title: "وضعیت فعالیت",
@@ -150,7 +157,7 @@ export const Table = () => {
       title: "وضعیت",
       width: 80,
       render: (v: boolean, record: IContract) => (
-        <div 
+        <div
           className="flex justify-center cursor-pointer"
           onClick={(e) => {
             e.preventDefault();
@@ -169,10 +176,10 @@ export const Table = () => {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-      width : 50,
+      width: 50,
       render: (v: string | null) => {
         if (!v || v === "string") return "-";
-        return truncate(v, {length : 30}) ;
+        return truncate(v, { length: 30 });
       },
     },
     {
@@ -194,7 +201,7 @@ export const Table = () => {
                   ...prev,
                   edit: true,
                 }));
-                console.log("row" , r)
+                console.log("row", r)
                 getSupportContractById(r.id);
               }}
             >

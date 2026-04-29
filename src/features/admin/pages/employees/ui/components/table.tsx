@@ -13,7 +13,8 @@ import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-
+import { cn } from "@/shared/lib";
+import { toggleEmployeeStatus } from "../../services";
 export const Table = () => {
   const {
     states: {
@@ -51,6 +52,32 @@ export const Table = () => {
         <PopoverCol
           title={v.map((p) => JobPositionLabels[p]).join(", ") || "-"}
           maxLengthValue={25}
+        />
+      ),
+    },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "وضعیت",
+      width: 120,
+      render: (value, row) => (
+        <PopoverCol
+          title={value ? "فعال" : "غیرفعال"}
+          maxLengthValue={25}
+          className={cn(
+            "text-white text-xs px-2 py-1 rounded-full",
+            value ? "bg-green-500" : "bg-red-500"
+          )}
+          onClick={async () => {
+            try {
+              await toggleEmployeeStatus(row.employeeId);
+
+              await getEmployeesList({});
+            } catch (error) {
+              console.error("خطا در تغییر وضعیت:", error);
+
+            }
+          }}
         />
       ),
     },

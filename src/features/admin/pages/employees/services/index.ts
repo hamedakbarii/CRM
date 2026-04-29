@@ -52,10 +52,22 @@ const deleteEmployee = async (id: number, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
+const toggleEmployeeStatus = async (id: number, config?: AxiosRequestConfig) => {
+  try {
+    const res = await http.put<IResBase<any>>(`V1/Employees/${id}/Toggle`, { ...config })
+    if (!res || res.data) return
+    return res.data
+
+  } catch (error) {
+    console.log("the requsts has an error", error)
+  }
+}
+
 export {
   getEmployees,
   getEmployee,
   createEmployee,
   editEmployee,
   deleteEmployee,
+  toggleEmployeeStatus
 };
