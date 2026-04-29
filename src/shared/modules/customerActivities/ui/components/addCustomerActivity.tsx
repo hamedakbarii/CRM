@@ -409,6 +409,7 @@ export const AddCustomerActivity = ({
       const supportContract = values.supportContract;
       if (!supportContract) {
         toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+        return;
       }
       const selectedValue = values.employeeOrGroup.value;
 

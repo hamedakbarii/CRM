@@ -350,6 +350,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
       const supportContract = values.supportContract;
       if (!supportContract) {
         toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+        return;
       }
       const selectedValue = values.employeeOrGroup.value;
       let employeeIdVal: number | undefined = undefined;
