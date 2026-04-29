@@ -230,6 +230,14 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      if (!values.customers) {
+        toast.error("باید حد اقل یک مشتری انتخاب کنید .")
+        return;
+      }
+      if (!values.message) {
+        toast.error("لطفا یک متن را وارد کنید .")
+        return;
+      }
       const { message } = await sendSmsToCustomers(
         {
           customerIds:
@@ -289,6 +297,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       contentClassName="!pb-5 !pt-3"
       maxWidth="md"
       fullWidth
+      showFullScreen={false}
       PaperProps={{
         sx: {
           overflow: "scroll",
@@ -299,7 +308,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
         },
       }}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-3">
+      <form onSubmit={() => { handleSubmit(onSubmit) }} className="space-y-3">
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
           <div className="col-span-2">
             <div className="rounded-lg overflow-hidden h-full flex flex-col translate-y-7.5">
@@ -390,7 +399,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
           <SubmitButtons
             loading={isPending}
             disabled={
-              isPending || !watch("message") || selectedRows.length === 0
+              isPending
             }
             submitLabel="ارسال پیامک"
             cancelLabel="لغو"
