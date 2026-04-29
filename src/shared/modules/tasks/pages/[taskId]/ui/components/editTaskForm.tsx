@@ -59,6 +59,8 @@ import { Image } from "lucide-react";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import NewEditor from "../../../new/ui/components/NewEditor";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -92,6 +94,8 @@ const today = utils("fa").getToday();
 type IForm = z.infer<typeof AddTaskSchema>;
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
+  const { userType } = useAppSelector((s) => s.user);
+  const isAdmin = userType === 2;
   const [serverFiles, setServerFiles] = useState<any[]>([]);
   const [newFiles, setNewFiles] = useState<IFile[]>([]);
   const [isFileUploading, setIsFileUploading] = useState(false);
@@ -284,6 +288,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
       if (!task) return;
+      if (isAdmin) {
+        toast.error(`دسترسی شما به این بخش محدود شده است`);
+        return
+      }
+
+
+
 
       if (newFiles.length > 0) {
         await uploadTaskFiles(task.id, newFiles);
@@ -707,15 +718,21 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           <div className="space-y-1 flex items-center gap-2">
             <p className="font-semibold">پیوست:</p>
             <div className="flex items-center gap-2 flex-wrap">
-              <ButtonUI
-                variant="contained"
-                size="small"
-                className="bg-gray-600!"
-                onClick={handleOpenFileDialog}
-                disabled={isPending}
-              >
-                انتخاب فایل
-              </ButtonUI>
+              <TooltipUI title={isAdmin ? "ادمین نمیتواند فایلی را اضافه کن" : null}>
+                <ButtonUI
+                  variant="contained"
+                  size="small"
+                  className="bg-gray-600!"
+                  onClick={() => {
+                    if (isAdmin) return
+                    handleOpenFileDialog()
+                  }}
+                  disabled={isPending}
+                >
+                  انتخاب فایل
+                </ButtonUI>
+              </TooltipUI>
+
 
               {serverFiles.map((file) => (
                 <FilePreview
