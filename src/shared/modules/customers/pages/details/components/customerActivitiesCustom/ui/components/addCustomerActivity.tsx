@@ -397,16 +397,19 @@ export const AddCustomerActivity = ({
 
       const reminderDate = reminderDateObj
         ? moment(
-            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-            "jYYYY/jMM/jDD"
-          )
-            .hour(12)
-            .minute(0)
-            .second(0)
-            .toISOString()
+          `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+          "jYYYY/jMM/jDD"
+        )
+          .hour(12)
+          .minute(0)
+          .second(0)
+          .toISOString()
         : undefined;
 
       const supportContract = values.supportContract;
+      if (!supportContract) {
+        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+      }
       const selectedValue = values.employeeOrGroup.value;
 
       let employeeId: number | undefined = undefined;
@@ -471,18 +474,18 @@ export const AddCustomerActivity = ({
     }
   }, [completionHourValue, setValue]);
 
-const completionTime = watch("completionTime");
-const prevCompletionTime = useRef(completionTime);
+  const completionTime = watch("completionTime");
+  const prevCompletionTime = useRef(completionTime);
 
-useEffect(() => {
-  // فقط وقتی completionTime تغییر کند
-  if (completionTime && prevCompletionTime.current !== completionTime) {
-    prevCompletionTime.current = completionTime;
-    setValue("reminderDate", completionTime);
-    console.log("ccc");
-  }
-  console.log("ddd")
-}, [completionTime, setValue]);
+  useEffect(() => {
+    // فقط وقتی completionTime تغییر کند
+    if (completionTime && prevCompletionTime.current !== completionTime) {
+      prevCompletionTime.current = completionTime;
+      setValue("reminderDate", completionTime);
+      console.log("ccc");
+    }
+    console.log("ddd")
+  }, [completionTime, setValue]);
   const watchedActivityType = watch("activityType");
   const watchedTitle = watch("title");
 
