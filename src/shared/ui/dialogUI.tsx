@@ -12,6 +12,7 @@ interface DialogUIProps extends DialogProps {
   contentClassName?: string;
   onClose: () => void;
   children: React.ReactNode;
+  showFullScreen?: boolean
 }
 
 export const DialogUI = ({
@@ -19,6 +20,7 @@ export const DialogUI = ({
   onClose,
   contentClassName,
   children,
+  showFullScreen,
   ...rest
 }: DialogUIProps) => {
   const [fullScreen, setFullScreen] = useState(false);
@@ -50,25 +52,29 @@ export const DialogUI = ({
         <DialogTitle className="!flex !justify-between !items-center border-b border-b-gray-200 !py-2.5">
           <p className="text-base">{title}</p>
           <div className="flex gap-2">
-            <TooltipUI
-              title={fullScreen ? "کوچک کردن" : "تمام صفحه"}
-              placement="bottom"
-            >
-              <ButtonUI
-                onClick={() => {
-                  if (rest.fullScreen) return;
+            {showFullScreen && (
+              <TooltipUI
+                title={fullScreen ? "کوچک کردن" : "تمام صفحه"}
+                placement="bottom"
 
-                  setFullScreen((prev) => !prev);
-                }}
-                className="!shadow-none !bg-transparent hover:!bg-gray-100 !min-w-fit !rounded-full !min-h-fit !p-1 !text-gray-400"
               >
-                {fullScreen ? (
-                  <ICONS.Windowed className="size-5" />
-                ) : (
-                  <ICONS.Fullscreen className="size-5" />
-                )}
-              </ButtonUI>
-            </TooltipUI>
+                <ButtonUI
+                  onClick={() => {
+                    if (rest.fullScreen) return;
+
+                    setFullScreen((prev) => !prev);
+                  }}
+                  className="!shadow-none !bg-transparent hover:!bg-gray-100 !min-w-fit !rounded-full !min-h-fit !p-1 !text-gray-400"
+                >
+                  {fullScreen ? (
+                    <ICONS.Windowed className="size-5" />
+                  ) : (
+                    <ICONS.Fullscreen className="size-5" />
+                  )}
+                </ButtonUI>
+              </TooltipUI>
+            )}
+
             <ButtonUI
               onClick={onClose}
               className="!shadow-none !bg-transparent hover:!bg-gray-100 !min-w-fit !rounded-full !min-h-fit !p-1 !text-gray-400"
