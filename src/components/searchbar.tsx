@@ -18,6 +18,15 @@ import { IGetCustomersSelectListResponse } from "@/shared/services/models/custom
 import { IGetTasksSelectListResponse } from "@/shared/services/models/tasksSelectList";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 import { MenuItem, Pagination, Select } from "@mui/material";
+import {
+  TaskStatus,
+  TaskStatusColor,
+} from "@/shared/constants/enums/taskStatus";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import {
+  TaskTypesIcons,
+  TaskTypesLabel,
+} from "@/shared/constants/enums/taskType";
 
 type SearchType = "customer" | "task";
 
@@ -221,50 +230,65 @@ export const Searchbar = () => {
       }
 
       return (
-        <div className="space-y-2 size-full flex flex-col justify-between">
-          {tasks.list.map((t) => (
-            <button
-              type="button"
-              key={t.id}
-              className="group flex items-center gap-2.5 cursor-pointer w-full text-right p-2 rounded-sm text-sm bg-gray-100"
-              onClick={() => handleNavigateToTask(t)}
-            >
-              <div className="size-6 rounded-full overflow-hidden shrink-0 bg-gray-100 flex items-center justify-center p-1">
-                {t.icon ? (
-                  <img
-                    src={getImageSrc(t.icon)}
-                    alt={t.title}
-                    className="object-fill"
+        <div className="size-full flex flex-col justify-between">
+          <div className="space-y-2">
+            {tasks.list.map((t) => (
+              <button
+                type="button"
+                key={t.id}
+                className="group flex items-center justify-between cursor-pointer w-full text-right p-2 rounded-sm text-sm bg-gray-100"
+                onClick={() => handleNavigateToTask(t)}
+              >
+                <div className="flex items-center gap-2">
+                  <TooltipUI title={TaskTypesLabel[t.type]}>
+                    <span>{TaskTypesIcons[t.type]}</span>
+                  </TooltipUI>
+                  <PopoverCol
+                    title={t.title}
+                    className="group-hover:underline font-medium"
                   />
-                ) : (
-                  <ICONS.Task className="size-5 text-gray-500" />
-                )}
-              </div>
-              <div className="flex flex-col items-start flex-1 min-w-0">
-                <PopoverCol
-                  title={t.title}
-                  className="group-hover:underline font-medium"
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <span className="text-gray-400">ایجادکننده:</span>
+                  <span className="text-gray-400">{t.creatorName}</span>
+                  <div
+                    className="inline-block size-3.5 rounded-full text-xs font-medium"
+                    style={{
+                      backgroundColor:
+                        TaskStatusColor[t.taskStatus as TaskStatus],
+                      color:
+                        t.taskStatus === TaskStatus.Todo ||
+                        t.taskStatus === TaskStatus.Incomplete
+                          ? "#333"
+                          : "#fff",
+                    }}
+                  ></div>
+                </div>
+              </button>
+            ))}
+          </div>
+
+          <div className="flex justify-center">
+            {tasks.pagination.totalPages > 1 && (
+              <div className="mt-10">
+                <Pagination
+                  size="small"
+                  count={tasks.pagination.totalPages}
+                  page={currentPage}
+                  onChange={(_, page) => handlePageChange(page)}
                 />
-                {t.projectName && (
-                  <span className="text-xs text-gray-500">{t.projectName}</span>
-                )}
               </div>
-            </button>
-          ))}
-          {tasks.pagination.totalPages > 1 && (
-            <div className="flex justify-center mt-10">
-              <Pagination
-                size="small"
-                count={tasks.pagination.totalPages}
-                page={currentPage}
-                onChange={(_, page) => handlePageChange(page)}
-              />
-            </div>
-          )}
+            )}
+          </div>
         </div>
       );
     }
   };
+
+  // useEffect(() => {
+  //   console.log("--tasks:", tasks);
+  // }, [tasks]);
 
   return (
     <form
