@@ -61,7 +61,7 @@ const TasksPageContent = () => {
 
           <div className="flex gap-1">
             <ResetFilterButton></ResetFilterButton>
-            <div className="flex-1 w-full min-w-[180px]">
+            <div className="flex-1 w-full min-w-[280px]">
               <Filter />
             </div>
           </div>

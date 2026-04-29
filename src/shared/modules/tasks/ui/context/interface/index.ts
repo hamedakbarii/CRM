@@ -87,7 +87,7 @@ const TaskFilterTypeLabel = {
   [TaskFilterType.All]: "همه",
   [TaskFilterType.Mine]: "من",
   [TaskFilterType.IsReviewed]: "نیاز به بررسی",
-  [TaskFilterType.Done]: "انجام شده",
+  [TaskFilterType.Done]: "انجام شده + حذف شده",
 };
 
 interface ITaskParams {
