@@ -12,8 +12,8 @@ interface INewEditorProps {
   uploadImage?: (file: File) => Promise<string>;
 }
 
-const MAX_WIDTH = 800;
-const MAX_HEIGHT = 600;
+const MAX_WIDTH = 1200;
+const MAX_HEIGHT = 800;
 const IMAGE_QUALITY = 0.9;
 
 const NewEditor: React.FC<INewEditorProps> = ({

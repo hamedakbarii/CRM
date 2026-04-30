@@ -91,7 +91,7 @@ const TaskCommnets = ({
 
         return message;
       },
-      async (message) => {
+      async () => {
         toast.success("اطلاعات کامنت های تسک با موفقیت ثبت گردید");
 
         getComments({});
