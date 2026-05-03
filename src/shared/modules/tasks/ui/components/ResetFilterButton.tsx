@@ -5,6 +5,7 @@ import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { localStoragesName } from "@/shared/constants/enums";
 import { useTasksCtx } from "../context/hooks";
 import { ICONS } from "@/shared/constants/icons";
+import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 interface ResetFilterButtonProps {
     className?: string;
@@ -27,7 +28,7 @@ export const ResetFilterButton: React.FC<ResetFilterButtonProps> = ({
         states: { taskFilter, isLoading },
         handlers: { getTasksList },
     } = useTasksCtx();
-
+    const confirm = useConfirm();
     const calculateActiveFilters = (filters: any) => {
         if (!filters || typeof filters !== "object") return 0;
 
@@ -64,7 +65,11 @@ export const ResetFilterButton: React.FC<ResetFilterButtonProps> = ({
 
     const handleResetCurrentFilter = useCallback(async () => {
         try {
-            await getTasksList({ reset: true });
+            await confirm({
+                description: "آیا از حذف فیلتر ها اطمینان دارید ؟"
+            }).then(async () => {
+                await getTasksList({ reset: true });
+            })
         } catch (error) {
             console.error("Reset failed:", error);
         }
