@@ -23,7 +23,9 @@ interface IGetCustomersParams {
   DepartmentType?: DepartmentTypes[];
   PageNumber?: number;
   PageSize?: number;
-  CustomerId? : number; 
+  CustomerId?: number;
+  FromPurchaseDate?: string;
+  UpToPurchaseDate?: string;
 }
 
 interface IGetCustomersResponse {

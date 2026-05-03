@@ -488,6 +488,9 @@ export const Table = () => {
             onChange={setEmployees}
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
+            fontSize="12px"
+
+
           />
         ) : null,
       onSearch: handleSearch,
@@ -699,6 +702,7 @@ export const Table = () => {
             onChange={setEmployees}
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
+            fontSize="12px"
           />
         ) : null,
       onSearch: handleSearch,

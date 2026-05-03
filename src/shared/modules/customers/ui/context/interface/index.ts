@@ -16,6 +16,7 @@ import {
   DepartmentTypes,
   IDepartmentTypesLabel,
 } from "@/shared/constants/enums/departmentTypes";
+import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface ICtxValue {
   states: IStates;
@@ -50,8 +51,10 @@ interface IStates {
     DepartmentTypes
   >[];
   customerFilter: any;
+  duePurchesDateRange: DayRange;
 }
 interface IActions {
+  setDuePurchesDateRange: Dispatch<SetStateAction<DayRange>>;
   setCustomer: Dispatch<SetStateAction<IGetCustomerResponse | null>>;
   setSelectedCustomer: Dispatch<
     SetStateAction<IGetCustomersResponse["list"][number] | null>

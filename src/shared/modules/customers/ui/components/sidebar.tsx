@@ -40,6 +40,8 @@ import {
   DepartmentTypes,
   DepartmentTypesLabel,
 } from "@/shared/constants/enums/departmentTypes";
+import { DatePickerUI } from "@/shared/ui/datePicker";
+import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
 
 const accountTypeOptions = Object.entries(AccountType)
   .filter(([, v]) => typeof v === "number")
@@ -113,6 +115,7 @@ export const Sidebar = () => {
       managementFollowUp,
       centerDetailsTypes,
       departmentTypes,
+      duePurchesDateRange
     },
     actions: {
       setName,
@@ -128,6 +131,7 @@ export const Sidebar = () => {
       setManagementFollowUp,
       setCenterDetailsTypes,
       setDepartmentTypes,
+      setDuePurchesDateRange
     },
     handlers: { getCustomersList, handlePersistParams },
   } = useCustomersCtx();
@@ -220,6 +224,14 @@ export const Sidebar = () => {
         value={serviceTypesOptions.find((o) => o.value === serviceType) || null}
         onChange={(o) => setServiceType(o ? o.value : null)}
       />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        mode="range"
+        label="بازه خرید نرم افزار"
+        value={duePurchesDateRange}
+        onChange={(v) => setDuePurchesDateRange(v as DayRange)}
+      />
       <AutocompleteUI
         disabled={isLoading}
         label="نوع سرور"
@@ -240,6 +252,7 @@ export const Sidebar = () => {
         value={statusOptions.find((o) => o.value === status) || null}
         onChange={(o) => setStatus(o ? o.value : null)}
       />
+
       <AutocompleteUI
         disabled={isLoading}
         label="نیاز به پیگیری مدیر"

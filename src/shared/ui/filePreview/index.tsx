@@ -1,5 +1,5 @@
 // components/filePreview.tsx
-import { useState } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { ICONS } from "@/shared/constants/icons";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 
@@ -76,7 +76,7 @@ const getGoogleViewerUrl = (url: string): string => {
 };
 
 const FileTypeIcon = ({ type }: { type: FileType }) => {
-  const iconClass = "size-8 w-3 h-3";
+  const iconClass = "w-3 h-3";
 
   switch (type) {
     case 'image':
@@ -94,7 +94,7 @@ const FileTypeIcon = ({ type }: { type: FileType }) => {
     case 'archive':
       return <ICONS.FileArchiveIcon className={`${iconClass} text-yellow-600`} />;
     case 'text':
-      return <ICONS.Test className={`${iconClass} text-indigo-500`} />; // یا ICONS.File
+      return <ICONS.Test className={`${iconClass} text-indigo-500`} />;
     default:
       return <ICONS.File className={`${iconClass} text-gray-500`} />;
   }
@@ -134,12 +134,57 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   onRemove,
 }) => {
   const [showPreview, setShowPreview] = useState(false);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const previewRef = useRef<HTMLDivElement>(null);
 
   const fileUrl = file.file || null;
   const fileType = getFileType(file.fileName, file.fileExtension);
   const canPreview = ['image', 'pdf', 'word', 'excel', 'video', 'audio', 'text'].includes(fileType);
   const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
   const downloadUrl = isServerFile ? getImageSrc(fileUrl ?? "") : previewUrl;
+
+  const goToPage = useCallback((direction: 'prev' | 'next') => {
+    if (previewRef.current) {
+      const container = previewRef.current;
+      const scrollWidth = container.scrollWidth;
+      const containerWidth = container.clientWidth;
+      const pageWidth = containerWidth * 0.9;
+
+      if (direction === 'prev') {
+        setCurrentPage(prev => Math.max(1, prev - 1));
+        container.scrollBy({ left: -pageWidth, behavior: 'smooth' });
+      } else {
+        setCurrentPage(prev => Math.min(totalPages, prev + 1));
+        container.scrollBy({ left: pageWidth, behavior: 'smooth' });
+      }
+    }
+  }, [totalPages]);
+
+  const calculateTotalPages = useCallback(() => {
+    if (previewRef.current) {
+      const container = previewRef.current;
+      const scrollWidth = container.scrollWidth;
+      const containerWidth = container.clientWidth;
+      setTotalPages(Math.ceil(scrollWidth / containerWidth) || 1);
+    }
+  }, []);
+
+  useEffect(() => {
+    const container = previewRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      const scrollLeft = container.scrollLeft;
+      const containerWidth = container.clientWidth;
+      setCurrentPage(Math.ceil((scrollLeft / containerWidth) + 1));
+    };
+
+    container.addEventListener('scroll', handleScroll);
+    calculateTotalPages();
+
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [calculateTotalPages]);
 
   const renderPreviewContent = () => {
     if (!previewUrl) {
@@ -171,7 +216,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       return (
         <div className="flex flex-col h-full p-6 bg-white items-center justify-center">
           <pre className="font-mono text-sm overflow-auto whitespace-pre-wrap max-h-full text-gray-800">
-            {previewUrl.startsWith('data:') ? 'چیزی برای پیش نمایش وجود ندارد برای مشاهده دانلود کنید ' : 'بارگیری...'}
+            {previewUrl.startsWith('data:') ? 'چیزی برای پیش نمایش وجود ندارد برای مشاهده دانلود کنید' : 'بارگیری...'}
           </pre>
         </div>
       );
@@ -203,13 +248,13 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         className={`w-12 h-6 shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? 'cursor-pointer hover:opacity-80' : ''}`}
         onClick={() => canPreview && setShowPreview(true)}
       >
-        {fileUrl && (fileType === 'image') ? (
+        {fileUrl && fileType === 'image' ? (
           <img
             src={previewUrl}
             alt={file.fileName}
             className="w-full h-full object-cover rounded-lg"
             onError={(e) => {
-              const target = e.currentTarget;
+              const target = e.currentTarget as HTMLImageElement;
               target.style.display = 'none';
               target.nextElementSibling?.classList.remove('hidden');
             }}
@@ -227,9 +272,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       <div className="flex flex-row gap-3 min-w-0 flex-1">
         {fileUrl ? (
           <a
-            target="_blank"
-            rel="noopener noreferrer"
-            href={downloadUrl}
             className="text-xs text-blue-600 hover:text-blue-800 truncate block"
             title={file.fileName}
           >
@@ -254,42 +296,84 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       </button>
 
       {showPreview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowPreview(false)}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          onClick={() => setShowPreview(false)}
+        >
           <div
-            className="bg-white rounded-lg shadow-xl w-[90vw] h-[90vh] max-w-5xl flex flex-col m-4"
+            className="bg-white rounded-xl shadow-2xl w-[95vw] h-[95vh] max-w-6xl max-h-screen flex flex-col m-2"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between p-3 border-b">
-              <span className="font-semibold text-sm truncate pr-2">{file.fileName}</span>
+            {/* Header */}
+            <div className="flex items-center justify-between p-4 border-b border-gray-200">
+              <span className="font-semibold text-base truncate pr-2 max-w-[70%]">
+                {file.fileName}
+              </span>
               <button
                 onClick={() => setShowPreview(false)}
-                className="p-1 hover:bg-gray-100 rounded-full"
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+                title="بستن"
               >
-                <ICONS.Close className="size-5" />
+                <ICONS.Close className="size-5 text-gray-600" />
               </button>
             </div>
 
-            <div className="flex-1 bg-gray-100 overflow-hidden">
+            {/* Preview Content */}
+            <div
+              ref={previewRef}
+              className="flex-1 bg-gray-50 overflow-hidden flex overflow-x-auto scrollbar-thin scrollbar-thumb-gray-400 scrollbar-track-gray-100 p-6"
+            >
               {renderPreviewContent()}
             </div>
 
-            <div className="flex items-center p-3 gap-2">
-              <a
-                href={downloadUrl}
-                download={file.fileName}
-                className="px-4 py-2 bg-blue-600 text-white text-sm rounded-md hover:bg-blue-700 transition-colors flex items-center gap-1 whitespace-nowrap"
-              >
-                <ICONS.Download className="size-4" />
-                دانلود
-              </a>
-              <div className="grow" />
-              <button
-                onClick={() => setShowPreview(false)}
-                className="px-4 py-2 bg-gray-200 text-gray-700 text-sm rounded-md hover:bg-gray-300 transition-colors"
-              >
-                بستن
-              </button>
-              <div className="grow" />
+            {/* Footer with Navigation */}
+            <div className="flex items-center p-4 gap-3 border-t border-gray-200 bg-gray-50">
+              {/* Page Info */}
+              <div className="flex items-center gap-2 text-sm text-gray-600 flex-shrink-0">
+                <span>صفحه {currentPage} از {totalPages}</span>
+              </div>
+
+              {/* Navigation Buttons */}
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  onClick={() => goToPage('prev')}
+                  disabled={currentPage === 1}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1 text-sm shadow-sm"
+                  title="صفحه قبل"
+                >
+                  <ICONS.ChevronLeft className="size-4" />
+                  قبلی
+                </button>
+
+                <button
+                  onClick={() => goToPage('next')}
+                  disabled={currentPage === totalPages}
+                  className="px-4 py-2 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 disabled:opacity-50 disabled:cursor-not-allowed transition-all flex items-center gap-1 text-sm shadow-sm"
+                  title="صفحه بعد"
+                >
+                  بعدی
+                  <ICONS.ChevronRight className="size-4" />
+                </button>
+              </div>
+
+              {/* Download & Close */}
+              <div className="flex items-center gap-2 ml-4">
+                <a
+                  href={downloadUrl}
+                  download={file.fileName}
+                  className="px-6 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 transition-all shadow-md flex items-center gap-2 whitespace-nowrap"
+                >
+                  <ICONS.Download className="size-4" />
+                  دانلود
+                </a>
+
+                <button
+                  onClick={() => setShowPreview(false)}
+                  className="px-6 py-2.5 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-all shadow-sm"
+                >
+                  بستن
+                </button>
+              </div>
             </div>
           </div>
         </div>

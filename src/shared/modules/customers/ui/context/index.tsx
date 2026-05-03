@@ -23,6 +23,8 @@ import {
 } from "@/shared/constants/enums/departmentTypes";
 import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { localStoragesName } from "@/shared/constants/enums";
+import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import moment from "jalali-moment";
 
 const CustomersContext = createContext<ICtxValue | null>(null);
 
@@ -75,7 +77,10 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]
   >(storedParams?.departmentTypes ?? []);
   const [customerFilter, setCustomerFilter] = useState("");
-
+  const [duePurchesDateRange, setDuePurchesDateRange] = useState<DayRange>({
+    from: null,
+    to: null,
+  });
   const { isPending: isGetCustomersListLoading, onSubmit: getCustomersList } =
     useAbortableCall(
       async (values: { q?: string | null; reset?: boolean }, { signal }) => {
@@ -100,6 +105,19 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
           localStorageUtils.removeItem(localStoragesName.customerParamsKey);
         }
 
+
+
+
+
+        const { from, to } = duePurchesDateRange;
+        console.log(from, to)
+        const StartPurchesDateFrom = !reset && from ? moment(
+          `${from.year}/${from.month}/${from.day}`,
+          "jYYYY/jMM/jDD",).format("YYYY-M-D") : undefined
+
+        const EndPurchesDateTo = !reset && to ? moment(
+          `${to.year}/${to.month}/${to.day}`,
+          "jYYYY/jMM/jDD",).format("YYYY-M-D") : undefined;
         setSelectedCustomer(null);
 
         let queryValue: string | undefined = undefined;
@@ -175,6 +193,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
               : undefined,
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 25,
+            FromPurchaseDate: StartPurchesDateFrom ?? undefined,
+            UpToPurchaseDate: EndPurchesDateTo ?? undefined
           },
           { signal },
         );
@@ -246,6 +266,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       centerDetailsTypes,
       departmentTypes,
       customerFilter,
+      duePurchesDateRange
     },
     actions: {
       setCustomer,
@@ -266,6 +287,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       setCenterDetailsTypes,
       setDepartmentTypes,
       setCustomerFilter,
+      setDuePurchesDateRange
     },
     handlers: {
       getCustomersList,

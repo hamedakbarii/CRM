@@ -61,6 +61,7 @@ export interface IAutoCompleteMultipleProps<TApi, TOption>
   limitTags?: number;
   disableCloseOnSelect?: boolean;
   pageSize?: number;
+  fontSize?: string;
   onChange: (value: TOption[]) => void;
   filterOptions?:
   | ((options: TOption[], state: FilterOptionsState<TOption>) => TOption[])
@@ -110,6 +111,7 @@ const AutocompleteMultipleUI = <
     onTextFieldKeyDown,
     onLoadMore,
     maxTagsToShow = 2,
+    fontSize = "16px"
   } = props;
 
   const [inputValue, setInputValue] = useState("");
@@ -284,6 +286,14 @@ const AutocompleteMultipleUI = <
             maxHeight: 300,
             overflow: "auto",
           },
+          sx: {
+            '& .MuiAutocomplete-option': {
+              '& span': {
+                fontSize: fontSize ? fontSize : "14px",
+                // color: 'red !important'
+              }
+            }
+          },
           onScroll: (event: React.UIEvent<HTMLUListElement>) => {
             throttledScrollRef.current?.(event.currentTarget);
           },
@@ -329,7 +339,7 @@ const AutocompleteMultipleUI = <
                 </div>
               )}
 
-              {option.label}
+              <span>{option.label}</span>
             </li>
             {isLastOption && isFetchingMore && (
               <li key={`loader-${index}`} className="flex justify-center py-2">

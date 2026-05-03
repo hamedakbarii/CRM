@@ -11,15 +11,16 @@ import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
+import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 
 const TasksPageContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  // const toggleSidebar = useCallback(
-  //   () => setIsSidebarOpen((prev) => !prev),
-  //   [],
-  // );
+  const toggleSidebar = useCallback(
+    () => setIsSidebarOpen((prev) => !prev),
+    [],
+  );
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
   useEffect(() => {
@@ -54,7 +55,7 @@ const TasksPageContent = () => {
         <Stack className="flex! flex-row! justify-between pl-2 items-center">
           <div className="flex gap-1 items-center">
             <div className="relative">
-              {/* <SidebarToggleButton onClick={toggleSidebar} /> */}
+              <SidebarToggleButton onClick={toggleSidebar} />
             </div>
             <Actions />
           </div>
