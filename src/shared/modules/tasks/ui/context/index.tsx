@@ -370,7 +370,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
               : undefined,
           TaskStatus:
             currentFilter === TaskFilterType.Done
-              ? [TaskStatus.Completed]
+              ? [TaskStatus.Completed, TaskStatus.Deleted]
               : current.taskStatus.length > 0
                 ? current.taskStatus.map((s) => s.value)
                 : undefined,
