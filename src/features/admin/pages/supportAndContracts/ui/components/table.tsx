@@ -12,13 +12,14 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import { IColumn } from "@/shared/ui/table/muiTable";
 
-// استفاده از hook صحیح کانتکست
+
 import { useSupportContractsCtx } from "../context/hook";
 import { EditSupportContractModal } from "./editCustomerContracts";
 import { IContract } from "../../services/models/IContract";
 import { toggleSupportAndContractStatus } from "../../services";
-import toast from "@/shared/ui/toast"; // آنکامنت کردن
+import toast from "@/shared/ui/toast";
 import { truncate } from "lodash";
+import { TableHeader } from "@/shared/ui/table/muiTable/TableHeader";
 
 export const Table = () => {
   const {
@@ -30,6 +31,8 @@ export const Table = () => {
       pageNumber,
       pageSize,
       actions,
+      orderBy,
+      orderType
     },
     actions: {
       setPageNumber,
@@ -37,13 +40,15 @@ export const Table = () => {
       setSelectedSupportContract,
       setSupportContract,
       setActions,
+      setOrderBy,
+      setOrderType
     },
     handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
 
-  const confirm = useConfirm(); // آنکامنت کردن
+  const confirm = useConfirm();
 
-  // تابع handleToggleStatus برای تغییر وضعیت تأیید
+
   const handleToggleStatus = async (id: number, currentStatus: boolean) => {
     const newStatus = !currentStatus;
     const statusText = newStatus ? "تأیید شده" : "تأیید نشده";
@@ -56,11 +61,11 @@ export const Table = () => {
 
 
       toast.success("وضعیت قرار داد پشتیبانی با موفقیت تغییر کرد");
-      // رفرش لیست بعد از تغییر وضعیت
+
       getSupportContractsList({});
       setSelectedSupportContract(null);
     }).catch(() => {
-      // کاربر انصراف داده - کاری نمی‌کنیم
+
     });
   };
 
@@ -84,7 +89,13 @@ export const Table = () => {
   //     setSelectedSupportContract(null);
   //   });
   // };
+  const handleCreateDateSort = (value?: string) => {
 
+    setOrderBy("1")
+    orderType === "asc" ? setOrderType("desc") : setOrderType("asc")
+    getSupportContractsList({});
+
+  };
   useEffect(() => {
     getSupportContractsList({});
   }, [pageNumber, pageSize]);
@@ -98,6 +109,20 @@ export const Table = () => {
     //   width: 70,
     //   render: (v) => toPersianDigits(String(v)),
     // },
+    {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: (
+        <TableHeader
+          title="تاریخ ایجاد"
+          sortable={true}
+          orderBy="createDate"
+          handleOrder={handleCreateDateSort}
+        />
+      ),
+      width: 120,
+      render: (v: string) => ToShamsiDate(v),
+    },
     {
       key: "contractName",
       dataIndex: "contractName",
@@ -130,13 +155,7 @@ export const Table = () => {
       width: 100,
       render: (v: string) => ToShamsiDate(v),
     },
-    {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      width: 100,
-      render: (v: string) => ToShamsiDate(v),
-    },
+
     {
       key: "isActive",
       dataIndex: "isActive",

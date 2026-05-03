@@ -7,14 +7,14 @@ export interface IGetSupportAndContractsParams {
   CustomerId?: number;
   ProductId?: number;
   ContractName?: string;
-   StartDateFrom? : string ; 
-   EndDateTo?:string;
+  StartDateFrom?: string;
+  EndDateTo?: string;
   IsActive?: boolean;
   Status?: boolean;
   PageNumber?: number;
   PageSize?: number;
   OrderBy?: string;
-  OrderType?: 'asc' | 'desc';
+  OrderType?: 'asc' | 'desc' | "1" | "2";
 }
 
 export interface IGetCustomerContactsResponse {

@@ -28,7 +28,7 @@ const SupportContractsProvider = ({
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
-  
+
   // فیلترهای جدید اضافه شده
   const [customerId, setCustomerId] = useState<number | undefined>(undefined);
   const [productId, setProductId] = useState<number | undefined>(undefined);
@@ -41,7 +41,7 @@ const SupportContractsProvider = ({
   const [status, setStatus] = useState<boolean | undefined>(undefined);
   const [orderBy, setOrderBy] = useState<string | undefined>(undefined);
   const [orderType, setOrderType] = useState<'asc' | 'desc' | undefined>(undefined);
-  
+
   const [actions, setActions] = useState({
     add: false,
     edit: false,
@@ -73,7 +73,7 @@ const SupportContractsProvider = ({
         `${from.year}/${from.month}/${from.day}`,
         "jYYYY/jMM/jDD"
       ).format("YYYY-M-D") : undefined;
-      
+
       const EndDateTo = !reset && to ? moment(
         `${to.year}/${to.month}/${to.day}`,
         "jYYYY/jMM/jDD"
@@ -92,7 +92,7 @@ const SupportContractsProvider = ({
           IsActive: !reset ? isActive : undefined,
           Status: !reset ? status : undefined,
           OrderBy: !reset ? orderBy : undefined,
-          OrderType: !reset ? orderType : undefined,
+          OrderType: !reset ? orderType === "asc" ? "1" : "2" : undefined,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },

@@ -19,7 +19,7 @@ interface TableHeaderProps<T> {
   queryDisplayText?: number | string;
   searchComponent?: React.ReactNode;
   onSearch?: () => Promise<void> | void;
-  handleOrder?: (value: string) => void | undefined;
+  handleOrder?: (value?: string) => void | undefined;
 }
 
 export const TableHeader = <T,>(props: TableHeaderProps<T>): JSX.Element => {

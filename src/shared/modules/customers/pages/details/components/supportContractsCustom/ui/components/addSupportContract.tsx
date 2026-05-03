@@ -39,7 +39,7 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
   } = useSupportContractsCtx();
   const today = utils("fa").getToday()
   const oneYearLater = { ...today, year: today.year + 1 };
-  console.log("today" , today)
+  console.log("today", today)
   const {
     control,
     formState: { errors },
@@ -137,26 +137,26 @@ export const AddSupportContract = ({ onClose }: AddSupportContractProps) => {
       const { fromDate, upToDate } = values;
       if (!fromDate || !upToDate) return null;
 
-     const startDate = moment(
-  `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-  "jYYYY/jM/jD"  
-)
-  .hour(12)
-  .minute(0)
-  .second(0)
-  .utcOffset(4, false)  
-  .toISOString();
+      const startDate = moment(
+        `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
+        "jYYYY/jMM/jDD"
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .utcOffset(4, false)
+        .toISOString();
 
-const endDate = moment(
-  `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-  "jYYYY/jM/jD"  
-)
-  .hour(12)
-  .minute(0)
-  .second(0)
-  .utcOffset(4, false)  
-  .toISOString();
-      
+      const endDate = moment(
+        `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
+        "jYYYY/jMM/jDD"
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .utcOffset(4, false)
+        .toISOString();
+
       const { message } = await createSupportContract(
         {
           contractId: values.contract.value,
