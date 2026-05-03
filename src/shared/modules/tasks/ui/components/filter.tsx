@@ -20,6 +20,8 @@ const taskFilterOptions = Object.entries(TaskFilterType)
   }));
 
 export const Filter = () => {
+  const { userType } = useAppSelector((s) => s.user);
+  const isAdmin = userType === 2;
   const { userInfo } = useAppSelector((s) => s.user);
   const {
     states: { isLoading, taskFilter },
@@ -43,6 +45,7 @@ export const Filter = () => {
         break;
       }
       case TaskFilterType.Mine: {
+
         if (!userInfo?.employeeId) return;
         const staleParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
@@ -108,13 +111,15 @@ export const Filter = () => {
           value={taskFilter}
           onChange={(e) => onChange(e.target.value)}
         >
-          {taskFilterOptions.map((o) => (
-            <MenuItem key={o.label} value={o.value}>
-              <div className="flex items-center gap-2">
-                <p>{o.label}</p>
-              </div>
-            </MenuItem>
-          ))}
+          {taskFilterOptions
+            .filter((o) => !(isAdmin && o.value === TaskFilterType.Mine))
+            .map((o) => (
+              <MenuItem key={o.label} value={o.value}>
+                <div className="flex items-center gap-2">
+                  <p>{o.label}</p>
+                </div>
+              </MenuItem>
+            ))}
         </Select>
       </div>
     </div>
