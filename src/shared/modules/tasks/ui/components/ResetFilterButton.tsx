@@ -8,11 +8,11 @@ import { ICONS } from "@/shared/constants/icons";
 
 interface ResetFilterButtonProps {
     className?: string;
-    children?: ReactNode; // ✅ Children support
-    icon?: ReactNode; // ✅ Custom icon
-    loadingIndicator?: ReactNode; // ✅ Custom loading
-    tooltipTitle?: string; // ✅ Custom tooltip
-    disabled?: boolean; // ✅ Manual disabled
+    children?: ReactNode;
+    icon?: ReactNode;
+    loadingIndicator?: ReactNode;
+    tooltipTitle?: string;
+    disabled?: boolean;
 }
 
 export const ResetFilterButton: React.FC<ResetFilterButtonProps> = ({
