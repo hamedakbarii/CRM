@@ -81,13 +81,15 @@ enum TaskFilterType {
   All,
   Mine,
   Done,
-  IsReviewed
+  IsReviewed,
+  OverdueTasks
 }
 const TaskFilterTypeLabel = {
   [TaskFilterType.All]: "همه",
   [TaskFilterType.Mine]: "من",
   [TaskFilterType.IsReviewed]: "نیاز به بررسی",
   [TaskFilterType.Done]: "انجام شده + حذف شده",
+  [TaskFilterType.OverdueTasks]: "سررسید شده"
 };
 
 interface ITaskParams {

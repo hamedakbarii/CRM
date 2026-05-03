@@ -85,6 +85,19 @@ export const Filter = () => {
         getTasksList({ FilterStatus: TaskFilterType.IsReviewed });
         break;
       }
+      case TaskFilterType.OverdueTasks: {
+        const staleParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...staleParams,
+
+          employeeIdFilter: undefined,
+          taskFilter,
+        });
+        getTasksList({ FilterStatus: TaskFilterType.OverdueTasks });
+        break;
+      }
       default:
         const currentParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,

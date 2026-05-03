@@ -11,6 +11,7 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import {
   DayRange,
   DayValue,
+  utils,
 } from "@hassanmojab/react-modern-calendar-datepicker";
 import { IPriorityLabel, Priority } from "@/shared/constants/enums/priority";
 import {
@@ -45,6 +46,7 @@ interface IFilterState {
 }
 
 const TasksProvider = ({ children }: { children: React.ReactNode }) => {
+  const today = utils("fa").getToday();
   const { userInfo } = useAppSelector((s) => s.user);
   const storedData = localStorageUtils.getItem(localStoragesName.taskParamsKey);
 
@@ -144,9 +146,28 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       taskLabels: [],
       showMyTask: false,
     },
+    [TaskFilterType.OverdueTasks]: (storedData as any)?.filters?.[
+      TaskFilterType.IsReviewed
+    ] ?? {
+      pageNumber: 1,
+      pageSize: 100,
+      updateDate: null,
+      name: "",
+      taskBoard: null,
+      taskId: "",
+      dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null },
+      users: [],
+      taskStatus: [],
+      priorities: [],
+      orderBy: null,
+      orderType: null,
+      employees: [],
+      customers: [],
+      taskLabels: [],
+      showMyTask: false,
+    },
   });
-
-  // Helper functions
   const getCurrentFilters = useCallback(
     () => filtersByState[taskFilter],
     [filtersByState, taskFilter],
@@ -307,36 +328,41 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const params = {
           UpdateDate: current.updateDate
             ? moment(
-                `${current.updateDate.year}/${current.updateDate.month}/${current.updateDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${current.updateDate.year}/${current.updateDate.month}/${current.updateDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined,
           Q: current.name || undefined,
           TaskBoardId: current.taskBoard?.value || undefined,
           TaskId: current.taskId ? +current.taskId : undefined,
           $FromDueDate: fromDueDate
             ? moment(
-                `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined,
-          UpToDueDate: upToDueDate
-            ? moment(
+          UpToDueDate: currentFilter === TaskFilterType.OverdueTasks ?
+            moment(
+              `${today.year}/${today.month}/${today.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
+            : upToDueDate
+              ? moment(
                 `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
                 "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
-            : undefined,
+              : undefined,
           FromCreateDate: fromCreateDate
             ? moment(
-                `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined,
           UpToCreateDate: upToCreateDate
             ? moment(
-                `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-                "jYYYY/jMM/jDD",
-              ).format("YYYY-M-D")
+              `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
             : undefined,
           CreatedByIds:
             current.users.length > 0
