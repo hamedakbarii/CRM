@@ -289,7 +289,7 @@ const AutocompleteMultipleUI = <
           sx: {
             '& .MuiAutocomplete-option': {
               '& span': {
-                fontSize: fontSize ? fontSize : "14px",
+                fontSize: fontSize ? fontSize : "12px important",
                 // color: 'red !important'
               }
             }
