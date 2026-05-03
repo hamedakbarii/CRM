@@ -25,6 +25,7 @@ import {
 import { NewestTasksActions } from "./actions/newestTasksActions";
 import { TasksProvider } from "@/shared/modules/tasks/ui/context";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
+import { TaskStatus, TaskStatusColor } from "@/shared/constants/enums/taskStatus";
 export const NewestTasks = () => {
   const navigate = useNavigate();
   const {
@@ -39,7 +40,7 @@ export const NewestTasks = () => {
         const { data } = await getTasks(
           {
             OrderBy: OrderBy.Id,
-            OrderType:OrderTypes.Descending,
+            OrderType: OrderTypes.Descending,
             PageNumber: 1,
             PageSize: 6,
           },
@@ -123,6 +124,28 @@ export const NewestTasks = () => {
           <PopoverCol title={v} maxLengthValue={20} className="w-full" />
         </button>
       ),
+    },
+    {
+      key: "taskStatus",
+      dataIndex: "taskStatus",
+      title: "وضعیت",
+      width: 70,
+      disabled: isLoading,
+      render: (v: TaskStatus) => {
+        const backgroundColor = TaskStatusColor[v];
+        if (!backgroundColor)
+          return (
+            <div className="flex items-center justify-center">
+              <p className="size-3.5 rounded-full bg-gray-400" />
+            </div>
+          );
+
+        return (
+          <div className="flex items-center justify-center">
+            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
+          </div>
+        );
+      },
     },
   ];
 

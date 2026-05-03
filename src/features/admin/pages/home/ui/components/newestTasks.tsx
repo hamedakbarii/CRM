@@ -24,6 +24,7 @@ import {
 } from "@/shared/constants/enums/taskType";
 import { NewestTasksActions } from "./actions/newestTasksActions";
 import { TasksProvider } from "@/shared/modules/tasks/ui/context";
+import { TaskStatus, TaskStatusColor } from "@/shared/constants/enums/taskStatus";
 export const NewestTasks = () => {
   const navigate = useNavigate();
   const {
@@ -118,6 +119,28 @@ export const NewestTasks = () => {
           <PopoverCol title={v} maxLengthValue={20} className="w-full" />
         </button>
       ),
+    },
+    {
+      key: "taskStatus",
+      dataIndex: "taskStatus",
+      title: "وضعیت",
+      width: 70,
+      disabled: isLoading,
+      render: (v: TaskStatus) => {
+        const backgroundColor = TaskStatusColor[v];
+        if (!backgroundColor)
+          return (
+            <div className="flex items-center justify-center">
+              <p className="size-3.5 rounded-full bg-gray-400" />
+            </div>
+          );
+
+        return (
+          <div className="flex items-center justify-center">
+            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
+          </div>
+        );
+      },
     },
   ];
 
