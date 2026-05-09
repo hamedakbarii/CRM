@@ -50,6 +50,9 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
             <div className="border border-gray-200 rounded-xl space-y-4">
               <div className="flex flex-col md:flex-row gap-3">
                 <div className="group bg-gray-100 p-2 rounded-sm w-full">
+                  <div className="flex gap-2 text-sm my-1">
+                    <p>ایجادکننده:</p>
+                  </div>
                   <div className="flex flex-col sm:flex-row justify-between items-center">
                     <div className="flex items-center gap-1.5 text-sm">
                       <p>انجام شده توسط:</p>

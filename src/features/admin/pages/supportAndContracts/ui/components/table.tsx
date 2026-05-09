@@ -12,7 +12,6 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import { IColumn } from "@/shared/ui/table/muiTable";
 
-
 import { useSupportContractsCtx } from "../context/hook";
 import { EditSupportContractModal } from "./editCustomerContracts";
 import { IContract } from "../../services/models/IContract";
@@ -31,8 +30,7 @@ export const Table = () => {
       pageNumber,
       pageSize,
       actions,
-      orderBy,
-      orderType
+      orderType,
     },
     actions: {
       setPageNumber,
@@ -41,13 +39,12 @@ export const Table = () => {
       setSupportContract,
       setActions,
       setOrderBy,
-      setOrderType
+      setOrderType,
     },
     handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
 
   const confirm = useConfirm();
-
 
   const handleToggleStatus = async (id: number, currentStatus: boolean) => {
     const newStatus = !currentStatus;
@@ -55,18 +52,17 @@ export const Table = () => {
 
     await confirm({
       description: `آیا از تغییر وضعیت این قرارداد به "${statusText}" مطمئنید؟`,
-    }).then(async () => {
-      const res = await toggleSupportAndContractStatus(id);
-      if (!res) return;
+    })
+      .then(async () => {
+        const res = await toggleSupportAndContractStatus(id);
+        if (!res) return;
 
+        toast.success("وضعیت قرار داد پشتیبانی با موفقیت تغییر کرد");
 
-      toast.success("وضعیت قرار داد پشتیبانی با موفقیت تغییر کرد");
-
-      getSupportContractsList({});
-      setSelectedSupportContract(null);
-    }).catch(() => {
-
-    });
+        getSupportContractsList({});
+        setSelectedSupportContract(null);
+      })
+      .catch(() => {});
   };
 
   // const convertToPersianDate = (dateString: string) => {
@@ -89,12 +85,10 @@ export const Table = () => {
   //     setSelectedSupportContract(null);
   //   });
   // };
-  const handleCreateDateSort = (value?: string) => {
-
-    setOrderBy("1")
-    orderType === "asc" ? setOrderType("desc") : setOrderType("asc")
+  const handleCreateDateSort = () => {
+    setOrderBy("1");
+    orderType === "asc" ? setOrderType("desc") : setOrderType("asc");
     getSupportContractsList({});
-
   };
   useEffect(() => {
     getSupportContractsList({});
@@ -220,7 +214,7 @@ export const Table = () => {
                   ...prev,
                   edit: true,
                 }));
-                console.log("row", r)
+                console.log("row", r);
                 getSupportContractById(r.id);
               }}
             >

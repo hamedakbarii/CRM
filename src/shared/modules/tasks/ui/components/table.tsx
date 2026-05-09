@@ -398,7 +398,6 @@ export const Table = () => {
       title: "اولویت",
       disabled: isLoading,
       queryDisplayText: priorities.length,
-      // ✅ اضافه شد
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -489,8 +488,6 @@ export const Table = () => {
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
             fontSize="12px !important"
-
-
           />
         ) : null,
       onSearch: handleSearch,

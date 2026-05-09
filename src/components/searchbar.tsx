@@ -325,7 +325,7 @@ export const Searchbar = () => {
             <Select
               value={searchType}
               onChange={(e) => {
-                setSearchType((prev) => {
+                setSearchType(() => {
                   localStorageUtils.setItem(localStoragesName.searchBarTypeKey, e.target.value as SearchType)
                   return e.target.value as SearchType
                 });
