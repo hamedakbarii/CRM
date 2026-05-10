@@ -44,6 +44,7 @@ interface IGetTaskResponse {
   }[];
   isTested: boolean;
   isReviewed: boolean;
+  creatorName: string;
 }
 
 export { IGetTaskResponse };

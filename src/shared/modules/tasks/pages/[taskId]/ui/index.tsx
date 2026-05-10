@@ -61,7 +61,7 @@ const EditTaskPage = () => {
               headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
               taskId={task.id}
             />
-            <TaskHistory histories={task.taskHistories} />
+            <TaskHistory histories={task.taskHistories} task={task} />
           </Stack>
         </Stack>
       )}

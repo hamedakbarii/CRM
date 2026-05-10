@@ -15,9 +15,10 @@ interface INormalizedHistory extends Omit<IHistory, "text"> {
 
 interface TaskHistoryProps {
   histories: IHistory[];
+  task: IGetTaskResponse | null;
 }
 
-const TaskHistory = ({ histories }: TaskHistoryProps) => {
+const TaskHistory = ({ histories, task }: TaskHistoryProps) => {
   const normalizedHistory = useMemo(() => {
     if (!histories) return [];
 
@@ -52,6 +53,7 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
                 <div className="group bg-gray-100 p-2 rounded-sm w-full">
                   <div className="flex gap-2 text-sm my-1">
                     <p>ایجادکننده:</p>
+                    {task?.creatorName}
                   </div>
                   <div className="flex flex-col sm:flex-row justify-between items-center">
                     <div className="flex items-center gap-1.5 text-sm">

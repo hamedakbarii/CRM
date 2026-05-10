@@ -29,7 +29,7 @@ interface IStates {
   pageSize: number;
   updateDate: DayValue;
   name: string;
-  taskBoard: IAutoCompleteUIOptions<string, number> | null;
+  taskBoard: IAutoCompleteUIOptions<string, number>[];
   taskId: string;
   dueDateRange: DayRange;
   createDateRange: DayRange;
@@ -42,27 +42,35 @@ interface IStates {
   customers: IAutoCompleteUIOptions<string, number, never, string | null>[];
   taskLabels: IAutoCompleteUIOptions<string, number>[];
   showMyTask: boolean;
-  taskFilter: TaskFilterType
+  taskFilter: TaskFilterType;
 }
 interface IActions {
   setTaskFilter: (filter: TaskFilterType) => void;
   setTask: Dispatch<SetStateAction<IGetTaskResponse | null>>;
-  setSelectedTask: Dispatch<SetStateAction<IGetTasksResponse["list"][number] | null>>;
-  setPageNumber: (page: number) => void;  // ✅ ساده‌تر
+  setSelectedTask: Dispatch<
+    SetStateAction<IGetTasksResponse["list"][number] | null>
+  >;
+  setPageNumber: (page: number) => void;
   setPageSize: (size: number) => void;
   setUpdateDate: (date: DayValue | null) => void;
   setName: (name: string) => void;
-  setTaskBoard: (board: IAutoCompleteUIOptions<string, number> | null) => void;
+  setTaskBoard: (board: IAutoCompleteUIOptions<string, number>[]) => void;
   setTaskId: (id: string) => void;
   setDueDateRange: (range: DayRange) => void;
   setCreateDateRange: (range: DayRange) => void;
   setUsers: (users: IAutoCompleteUIOptions<string, number>[]) => void;
-  setTaskStatus: (status: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[]) => void;
-  setPriorities: (priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[]) => void;
+  setTaskStatus: (
+    status: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[],
+  ) => void;
+  setPriorities: (
+    priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[],
+  ) => void;
   setOrderBy: (orderBy: OrderBy | null) => void;
   setOrderType: (orderType: OrderTypes | null) => void;
   setEmployees: (employees: IAutoCompleteUIOptions<string, number>[]) => void;
-  setCustomers: (customers: IAutoCompleteUIOptions<string, number, never, string | null>[]) => void;
+  setCustomers: (
+    customers: IAutoCompleteUIOptions<string, number, never, string | null>[],
+  ) => void;
   setTaskLabels: (labels: IAutoCompleteUIOptions<string, number>[]) => void;
   setShowMyTask: (show: boolean) => void;
 }
@@ -82,14 +90,14 @@ enum TaskFilterType {
   Mine,
   Done,
   IsReviewed,
-  OverdueTasks
+  OverdueTasks,
 }
 const TaskFilterTypeLabel = {
   [TaskFilterType.All]: "همه",
   [TaskFilterType.Mine]: "من",
   [TaskFilterType.IsReviewed]: "نیاز به بررسی",
   [TaskFilterType.Done]: "انجام شده + حذف شده",
-  [TaskFilterType.OverdueTasks]: "سررسید شده"
+  [TaskFilterType.OverdueTasks]: "سررسید شده",
 };
 
 interface ITaskParams {
