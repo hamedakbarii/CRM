@@ -1,7 +1,7 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useCustomerSystemAccessCtx } from "../context/hooks";
 import { IGetCustomerSystemAccessResponse } from "../service/models/getSystemAccess";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import {
   getPriorityLabel,
   getTypeLabel,
@@ -37,6 +37,8 @@ export default function Table() {
     },
     handlers: { getCustomerSystemAccess },
   } = useCustomerSystemAccessCtx();
+
+  const [isShowPassWord, setIsShowPassword] = useState<boolean>(false);
 
   useEffect(() => {
     if (customerId) {
@@ -87,13 +89,26 @@ export default function Table() {
       title: "رمز عبور",
       width: 90,
       render: (text) => (
-        <ICONS.Eye
-          className="justify-self-center cursor-pointer"
-          onClick={() => {
-            navigator.clipboard.writeText(text);
-            toast.success("رمز عبور با موفقیت کپی شد");
-          }}
-        />
+        <>
+          {isShowPassWord ? (
+            <span
+              onClick={() => {
+                setIsShowPassword(false);
+              }}
+            >
+              {text}
+            </span>
+          ) : (
+            <ICONS.Eye
+              className="justify-self-center cursor-pointer"
+              onClick={() => {
+                // navigator.clipboard.writeText(text);
+                // toast.success("رمز عبور با موفقیت کپی شد");
+                setIsShowPassword(true);
+              }}
+            />
+          )}
+        </>
       ),
     },
     {
@@ -152,7 +167,7 @@ export default function Table() {
   ];
 
   const handleRowClick = (
-    record: IGetCustomerSystemAccessResponse["list"][number]
+    record: IGetCustomerSystemAccessResponse["list"][number],
   ) => {
     setSelectedCustomerSystemAcess(record);
     console.log(record);

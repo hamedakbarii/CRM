@@ -109,7 +109,24 @@ export const NewestCustomers = () => {
         </button>
       ),
     },
+    {
+      key: "status",
+      dataIndex: "status",
+      title: "وضعیت",
+      width: 40,
+      render: (value) => {
+        return value === true ? (
+          <span className="p-1 bg-primary-dark text-white rounded-sm">فعال</span>
+        ) : (
+          <span className="p-1 bg-red-500 text-white rounded-sm">غیر فعال</span>
+        );
+      },
+    },
   ];
+
+  useEffect(() => {
+    console.log("customersList", customersList);
+  }, [customersList]);
 
   return (
     <CustomersProvider>

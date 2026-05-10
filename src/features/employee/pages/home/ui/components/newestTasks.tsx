@@ -25,7 +25,10 @@ import {
 import { NewestTasksActions } from "./actions/newestTasksActions";
 import { TasksProvider } from "@/shared/modules/tasks/ui/context";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
-import { TaskStatus, TaskStatusColor } from "@/shared/constants/enums/taskStatus";
+import {
+  TaskStatus,
+  TaskStatusColor,
+} from "@/shared/constants/enums/taskStatus";
 export const NewestTasks = () => {
   const navigate = useNavigate();
   const {
@@ -44,7 +47,7 @@ export const NewestTasks = () => {
             PageNumber: 1,
             PageSize: 6,
           },
-          { signal }
+          { signal },
         );
         if (!data) return null;
         return data;
@@ -52,12 +55,12 @@ export const NewestTasks = () => {
       (data) => {
         setTasksList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error),
     );
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
 
@@ -100,7 +103,7 @@ export const NewestTasks = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 130,
+      width: 200,
       render: (v, r) => (
         <button
           type="button"
@@ -121,7 +124,7 @@ export const NewestTasks = () => {
           <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
           </TooltipUI>
-          <PopoverCol title={v} maxLengthValue={20} className="w-full" />
+          <PopoverCol title={v} maxLengthValue={31} className="w-full" />
         </button>
       ),
     },
@@ -179,7 +182,8 @@ export const NewestTasks = () => {
                       navigate(path);
                     }
                   }}
-                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70">
+                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
+                >
                   نمایش همه
                 </button>
               </div>

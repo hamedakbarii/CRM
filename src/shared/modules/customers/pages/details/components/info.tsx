@@ -21,27 +21,23 @@ import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsT
 import { ICONS } from "@/shared/constants/icons";
 import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 
-
 interface InfoProps {
   customer: IGetCustomerResponse | null;
 }
 
-
 export const Info = ({ customer }: InfoProps) => {
   const [showMore, setShowMore] = useState(false);
 
-  console.log('--customer:', customer);
-
+  console.log("--customer:", customer);
 
   const getImageSrc = (src: string) => {
-    if (!src) return '';
-    if (src.startsWith('data:image')) return src;
+    if (!src) return "";
+    if (src.startsWith("data:image")) return src;
     return `data:image/jpeg;base64,${src}`;
   };
 
   if (!customer)
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
-
 
   return (
     <div className="relative flex flex-col md:flex-row justify-evenly gap-5 p-2.5 pb-16 text-[14px] lg:text-[16px]">
@@ -107,7 +103,7 @@ export const Info = ({ customer }: InfoProps) => {
             </span>
           </TooltipUI>
         </div>
-        <div className="flex items-center gap-x-1.5">
+        {/* <div className="flex items-center gap-x-1.5">
           <p>نام راهبر:</p>
           <PopoverCol
             title={customer.guideName ?? "ثبت نشده"}
@@ -126,7 +122,7 @@ export const Info = ({ customer }: InfoProps) => {
             className="font-semibold"
             maxLengthValue={30}
           />
-        </div>
+        </div> */}
         <div className="flex items-center gap-x-1.5">
           <p>تاریخ خرید نرم افزار:</p>
           <p className="font-semibold">
@@ -158,8 +154,8 @@ export const Info = ({ customer }: InfoProps) => {
                 title={
                   customer.centerDetailsType
                     ? customer.centerDetailsType
-                      .map((t) => CenterDetailsTypesLabel[t])
-                      .join(", ")
+                        .map((t) => CenterDetailsTypesLabel[t])
+                        .join(", ")
                     : "ثبت نشده"
                 }
                 maxLengthValue={20}
@@ -187,8 +183,8 @@ export const Info = ({ customer }: InfoProps) => {
                 title={
                   customer.departmentType
                     ? customer.departmentType
-                      .map((t) => DepartmentTypesLabel[t])
-                      .join(", ")
+                        .map((t) => DepartmentTypesLabel[t])
+                        .join(", ")
                     : "ثبت نشده"
                 }
                 maxLengthValue={20}
@@ -271,7 +267,7 @@ export const Info = ({ customer }: InfoProps) => {
             <ICONS.ChevronDown
               className={cn(
                 "size-6 text-gray-500 transition-transform",
-                showMore && "rotate-180"
+                showMore && "rotate-180",
               )}
             />
           </ButtonUI>
