@@ -176,7 +176,7 @@ export const Sidebar = () => {
         onChange={(v) => setDueDateRange(v as DayRange)}
       />
 
-      <AutocompleteUI
+      <AutocompleteMultipleUI
         disabled={isLoading}
         label="تسک بورد"
         selectOption={taskBoardOptions}
@@ -220,7 +220,6 @@ export const Sidebar = () => {
           </ButtonUI>
         </ResetFilterButton>
       </div>
-
     </SidebarFilter>
   );
 };

@@ -30,7 +30,7 @@ interface IFilterState {
   pageSize: number;
   updateDate: DayValue | null;
   name: string;
-  taskBoard: IAutoCompleteUIOptions<string, number> | null;
+  taskBoard: IAutoCompleteUIOptions<string, number>[];
   taskId: string;
   dueDateRange: DayRange;
   createDateRange: DayRange;
@@ -69,7 +69,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize: 100,
       updateDate: null,
       name: "",
-      taskBoard: null,
+      taskBoard: [],
       taskId: "",
       dueDateRange: { from: null, to: null },
       createDateRange: { from: null, to: null },
@@ -90,7 +90,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize: 100,
       updateDate: null,
       name: "",
-      taskBoard: null,
+      taskBoard: [],
       taskId: "",
       dueDateRange: { from: null, to: null },
       createDateRange: { from: null, to: null },
@@ -111,7 +111,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize: 100,
       updateDate: null,
       name: "",
-      taskBoard: null,
+      taskBoard: [],
       taskId: "",
       dueDateRange: { from: null, to: null },
       createDateRange: { from: null, to: null },
@@ -132,7 +132,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize: 100,
       updateDate: null,
       name: "",
-      taskBoard: null,
+      taskBoard: [],
       taskId: "",
       dueDateRange: { from: null, to: null },
       createDateRange: { from: null, to: null },
@@ -153,7 +153,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       pageSize: 100,
       updateDate: null,
       name: "",
-      taskBoard: null,
+      taskBoard: [],
       taskId: "",
       dueDateRange: { from: null, to: null },
       createDateRange: { from: null, to: null },
@@ -199,7 +199,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     [updateCurrentFilters],
   );
   const setTaskBoard = useCallback(
-    (value: IAutoCompleteUIOptions<string, number> | null) =>
+    (value: IAutoCompleteUIOptions<string, number>[]) =>
       updateCurrentFilters({ taskBoard: value }),
     [updateCurrentFilters],
   );
@@ -260,11 +260,24 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const current = getCurrentFilters();
+
+    const normalizedTaskBoard = (() => {
+      if (!current.taskBoard) return [];
+      if (Array.isArray(current.taskBoard)) return current.taskBoard;
+      if (
+        typeof current.taskBoard === "object" &&
+        "value" in current.taskBoard
+      ) {
+        return [current.taskBoard];
+      }
+      return [];
+    })();
+
     setPageNumber(current.pageNumber);
     setPageSize(current.pageSize);
     setUpdateDate(current.updateDate);
     setName(current.name);
-    setTaskBoard(current.taskBoard);
+    setTaskBoard(normalizedTaskBoard);
     setTaskId(current.taskId);
     setDueDateRange(current.dueDateRange);
     setCreateDateRange(current.createDateRange);
@@ -303,7 +316,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
             pageSize: 25,
             updateDate: null,
             name: "",
-            taskBoard: null,
+            taskBoard: [],
             taskId: "",
             dueDateRange: { from: null, to: null },
             createDateRange: { from: null, to: null },
@@ -328,41 +341,45 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const params = {
           UpdateDate: current.updateDate
             ? moment(
-              `${current.updateDate.year}/${current.updateDate.month}/${current.updateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${current.updateDate.year}/${current.updateDate.month}/${current.updateDate.day}`,
+                "jYYYY/jMM/jDD",
+              ).format("YYYY-M-D")
             : undefined,
           Q: current.name || undefined,
-          TaskBoardId: current.taskBoard?.value || undefined,
+          TaskBoardIds:
+            current.taskBoard.length > 0
+              ? current.taskBoard.map((tb) => tb.value)
+              : undefined,
           TaskId: current.taskId ? +current.taskId : undefined,
           $FromDueDate: fromDueDate
             ? moment(
-              `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
-            : undefined,
-          UpToDueDate: currentFilter === TaskFilterType.OverdueTasks ?
-            moment(
-              `${today.year}/${today.month}/${today.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
-            : upToDueDate
-              ? moment(
-                `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
+                `${fromDueDate.year}/${fromDueDate.month}/${fromDueDate.day}`,
                 "jYYYY/jMM/jDD",
               ).format("YYYY-M-D")
-              : undefined,
+            : undefined,
+          UpToDueDate:
+            currentFilter === TaskFilterType.OverdueTasks
+              ? moment(
+                  `${today.year}/${today.month}/${today.day}`,
+                  "jYYYY/jMM/jDD",
+                ).format("YYYY-M-D")
+              : upToDueDate
+                ? moment(
+                    `${upToDueDate.year}/${upToDueDate.month}/${upToDueDate.day}`,
+                    "jYYYY/jMM/jDD",
+                  ).format("YYYY-M-D")
+                : undefined,
           FromCreateDate: fromCreateDate
             ? moment(
-              `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
+                "jYYYY/jMM/jDD",
+              ).format("YYYY-M-D")
             : undefined,
           UpToCreateDate: upToCreateDate
             ? moment(
-              `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
+                "jYYYY/jMM/jDD",
+              ).format("YYYY-M-D")
             : undefined,
           CreatedByIds:
             current.users.length > 0

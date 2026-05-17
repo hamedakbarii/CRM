@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
@@ -118,16 +118,6 @@ export const Table = () => {
     },
     handlers: { getTasksList, handlePersistParams },
   } = useTasksCtx();
-
-  const localTaskBoard = useMemo(() => {
-    const tb = taskBoard as any;
-    if (tb && typeof tb === "object" && "value" in tb) {
-      return [tb];
-    } else if (Array.isArray(tb) && tb.length > 0) {
-      return tb;
-    }
-    return [];
-  }, [taskBoard]);
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
@@ -322,10 +312,6 @@ export const Table = () => {
       });
   }, [pageNumber, pageSize, location.pathname]);
 
-  // useEffect(() => {
-  //   console.log("--taskboard:", taskBoard);
-  // }, [taskBoard]);
-
   const completedTasksColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
       key: "id",
@@ -418,7 +404,7 @@ export const Table = () => {
       dataIndex: "taskBoardName",
       title: "نام محصول",
       width: 170,
-      queryDisplayText: localTaskBoard.length,
+      queryDisplayText: taskBoard?.length,
       onSearch: handleSearch,
       searchComponent: (
         <AutocompleteMultipleUI
@@ -426,17 +412,16 @@ export const Table = () => {
           fullWidth
           label="نام محصول"
           selectOption={taskBoardOptions}
-          value={localTaskBoard}
+          value={taskBoard}
           onChange={(newValue) => {
             const safeValue = Array.isArray(newValue) ? newValue : [];
-            const taskBoardForContext =
-              safeValue.length > 0 ? safeValue[0] : null;
-            setTaskBoard(taskBoardForContext);
+            setTaskBoard(safeValue);
           }}
-          maxTagsToShow={1}
+          maxTagsToShow={2}
           onLoadMore={loadTaskBoardOptions}
         />
       ),
+      render: (r) => r.taskBoardName,
     },
     {
       key: "creatorName",
@@ -639,7 +624,7 @@ export const Table = () => {
       dataIndex: "taskBoardName",
       title: "نام محصول",
       width: 170,
-      queryDisplayText: localTaskBoard.length,
+      queryDisplayText: taskBoard?.length,
       onSearch: handleSearch,
       searchComponent: (
         <AutocompleteMultipleUI
@@ -647,17 +632,16 @@ export const Table = () => {
           fullWidth
           label="نام محصول"
           selectOption={taskBoardOptions}
-          value={localTaskBoard}
+          value={taskBoard}
           onChange={(newValue) => {
             const safeValue = Array.isArray(newValue) ? newValue : [];
-            const taskBoardForContext =
-              safeValue.length > 0 ? safeValue[0] : null;
-            setTaskBoard(taskBoardForContext);
+            setTaskBoard(safeValue);
           }}
           maxTagsToShow={1}
           onLoadMore={loadTaskBoardOptions}
         />
       ),
+      render: (r) => r.taskBoardName,
     },
     {
       key: "creatorName",
@@ -760,10 +744,6 @@ export const Table = () => {
       ),
     },
   ];
-
-  useEffect(() => {
-    console.log("--tasksList", tasksList);
-  }, [tasksList]);
 
   const currentColumns =
     taskFilter === TaskFilterType.Done ? completedTasksColumns : defaultColumns;
