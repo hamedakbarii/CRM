@@ -25,7 +25,7 @@
 }
 
 .custom-editor-wrapper img:hover {
-  transform: scale(1.01);
+  /* transform: scale(1.01); */
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
 }
 
@@ -83,7 +83,7 @@
   align-items: center;
   justify-content: center;
   z-index: 9999;
-  cursor: zoom-out;
+  /* cursor: zoom-out; */
 }
 
 .image-preview {

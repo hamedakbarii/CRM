@@ -66,7 +66,20 @@ export const Table = () => {
       key: "phone",
       dataIndex: "phone",
       title: "شماره تلفن",
-      render: (v) => toPersianDigits(v),
+      render: (v) => (
+        <TooltipUI
+          title={
+            <div className="text-4xl font-bold tracking-wider">
+              {toPersianDigits(v)}
+            </div>
+          }
+          placement="top"
+        >
+          <span className="cursor-pointer hover:text-blue-600 transition-colors">
+            {toPersianDigits(v)}
+          </span>
+        </TooltipUI>
+      ),
       width: 100,
     },
     {

@@ -347,7 +347,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
             : undefined,
           Q: current.name || undefined,
           TaskBoardIds:
-            current.taskBoard.length > 0
+            current.taskBoard?.length > 0
               ? current.taskBoard.map((tb) => tb.value)
               : undefined,
           TaskId: current.taskId ? +current.taskId : undefined,
@@ -382,17 +382,17 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
               ).format("YYYY-M-D")
             : undefined,
           CreatedByIds:
-            current.users.length > 0
+            current.users?.length > 0
               ? current.users.map((u) => u.value)
               : undefined,
           TaskStatus:
             currentFilter === TaskFilterType.Done
               ? [TaskStatus.Completed, TaskStatus.Deleted]
-              : current.taskStatus.length > 0
+              : current.taskStatus?.length > 0
                 ? current.taskStatus.map((s) => s.value)
                 : undefined,
           Priority:
-            current.priorities.length > 0
+            current.priorities?.length > 0
               ? current.priorities.map((p) => p.value)
               : undefined,
           OrderBy: current.orderBy ?? undefined,
@@ -403,15 +403,15 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                 ? [userInfo.employeeId]
                 : undefined
               : (values.employeeIds ??
-                (current.employees.length > 0
+                (current.employees?.length > 0
                   ? current.employees.map((e) => e.value)
                   : undefined)),
           CustomerIds:
-            current.customers.length > 0
-              ? current.customers.map((c) => c.value)
+            current.customers?.length > 0
+              ? current.customers?.map((c) => c.value)
               : undefined,
           LabelIds:
-            current.taskLabels.length > 0
+            current.taskLabels?.length > 0
               ? current.taskLabels.map((t) => t.value)
               : undefined,
           IsReviewed:

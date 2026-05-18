@@ -113,12 +113,12 @@ export const NewestCustomers = () => {
       key: "status",
       dataIndex: "status",
       title: "وضعیت",
-      width: 40,
+      width: 10,
       render: (value) => {
         return value === true ? (
-          <span className="p-1 bg-primary-dark text-white rounded-sm">فعال</span>
+          <div className="w-3 h-3 rounded-full bg-primary"></div>
         ) : (
-          <span className="p-1 bg-red-500 text-white rounded-sm">غیر فعال</span>
+          <div className="w-3 h-3 rounded-full bg-red-500"></div>
         );
       },
     },

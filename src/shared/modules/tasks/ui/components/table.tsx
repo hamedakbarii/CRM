@@ -135,7 +135,7 @@ export const Table = () => {
 
     const truncateText = (text: string, maxLength: number = 30) => {
       if (!text) return text;
-      return text.length > maxLength
+      return text?.length > maxLength
         ? `${text.substring(0, maxLength)}...`
         : text;
     };
@@ -168,7 +168,7 @@ export const Table = () => {
 
     const truncateText = (text: string, maxLength: number = 30) => {
       if (!text) return text;
-      return text.length > maxLength
+      return text?.length > maxLength
         ? `${text.substring(0, maxLength)}...`
         : text;
     };
@@ -201,7 +201,7 @@ export const Table = () => {
 
     const truncateText = (text: string, maxLength: number = 30) => {
       if (!text) return text;
-      return text.length > maxLength
+      return text?.length > maxLength
         ? `${text.substring(0, maxLength)}...`
         : text;
     };
@@ -281,7 +281,7 @@ export const Table = () => {
     const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.id}`;
 
     let text = `تسک ${toPersianDigits(task.id)} : ${task.title}`;
-    if (task.customerName.length > 0) {
+    if (task.customerName?.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
     text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`;
@@ -383,7 +383,7 @@ export const Table = () => {
       dataIndex: "priority",
       title: "اولویت",
       disabled: isLoading,
-      queryDisplayText: priorities.length,
+      queryDisplayText: priorities?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -421,7 +421,7 @@ export const Table = () => {
           onLoadMore={loadTaskBoardOptions}
         />
       ),
-      render: (r) => r.taskBoardName,
+      render: (v) => v,
     },
     {
       key: "creatorName",
@@ -429,7 +429,7 @@ export const Table = () => {
       title: "ایجاد کننده",
       disabled: isLoading,
       width: 170,
-      queryDisplayText: users.length,
+      queryDisplayText: users?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -460,7 +460,7 @@ export const Table = () => {
       title: "انجام دهنده",
       width: 170,
       disabled: isLoading,
-      queryDisplayText: employees.length,
+      queryDisplayText: employees?.length,
       searchComponent:
         taskFilter !== TaskFilterType.Mine ? (
           <AutocompleteMultipleUI
@@ -484,7 +484,7 @@ export const Table = () => {
       title: "مشتری",
       width: 120,
       disabled: isLoading,
-      queryDisplayText: customers.length,
+      queryDisplayText: customers?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -500,7 +500,7 @@ export const Table = () => {
       onSearch: handleSearch,
       render: (v: string[]) => (
         <PopoverCol
-          title={v.length > 0 ? v.join("، ") : "-"}
+          title={v?.length > 0 ? v.join("، ") : "-"}
           maxLengthValue={25}
         />
       ),
@@ -557,7 +557,7 @@ export const Table = () => {
       title: "وضعیت",
       width: 70,
       disabled: isLoading,
-      queryDisplayText: taskStatus.length,
+      queryDisplayText: taskStatus?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -603,7 +603,7 @@ export const Table = () => {
       dataIndex: "priority",
       title: "اولویت",
       disabled: isLoading,
-      queryDisplayText: priorities.length,
+      queryDisplayText: priorities?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -641,7 +641,7 @@ export const Table = () => {
           onLoadMore={loadTaskBoardOptions}
         />
       ),
-      render: (r) => r.taskBoardName,
+      render: (v) => v,
     },
     {
       key: "creatorName",
@@ -649,7 +649,7 @@ export const Table = () => {
       title: "ایجاد کننده",
       disabled: isLoading,
       width: 170,
-      queryDisplayText: users.length,
+      queryDisplayText: users?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -671,7 +671,7 @@ export const Table = () => {
       title: "انجام دهنده",
       width: 170,
       disabled: isLoading,
-      queryDisplayText: employees.length,
+      queryDisplayText: employees?.length,
       searchComponent:
         taskFilter !== TaskFilterType.Mine ? (
           <AutocompleteMultipleUI
@@ -695,7 +695,7 @@ export const Table = () => {
       title: "مشتری",
       width: 120,
       disabled: isLoading,
-      queryDisplayText: customers.length,
+      queryDisplayText: customers?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
@@ -711,7 +711,7 @@ export const Table = () => {
       onSearch: handleSearch,
       render: (v: string[]) => (
         <PopoverCol
-          title={v.length > 0 ? v.join("، ") : "-"}
+          title={v?.length > 0 ? v.join("، ") : "-"}
           maxLengthValue={25}
         />
       ),
@@ -722,7 +722,7 @@ export const Table = () => {
       dataIndex: "lables",
       title: "برچسب",
       width: 150,
-      queryDisplayText: taskLabels.length,
+      queryDisplayText: taskLabels?.length,
       searchComponent: (
         <AutocompleteMultipleUI
           disabled={isLoading}
