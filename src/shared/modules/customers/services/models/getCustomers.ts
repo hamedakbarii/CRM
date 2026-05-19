@@ -19,6 +19,8 @@ interface IGetCustomersParams {
   CenterUniqId?: string;
   Status?: boolean;
   ManagementFollowUp?: boolean;
+  CustomersNeedSupport?: boolean;
+  HasExpiringSupport?: boolean;
   CenterDetailsType?: CenterDetailsTypes[];
   DepartmentType?: DepartmentTypes[];
   PageNumber?: number;

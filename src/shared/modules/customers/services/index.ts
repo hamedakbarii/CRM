@@ -78,7 +78,7 @@ const sendSmsToCustomers = async (
 };
 const getLicenses = async (
   id: number,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<aصny>
 ) => {
   const res = await http.get<IResBase<IGetLicensesResponse>>(
     `V1/Customer/${id}/License`,

@@ -2,25 +2,31 @@ import { z } from "zod";
 import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Checkbox, FormControlLabel, Stack } from "@mui/material";
-
+import {
+  Checkbox,
+  FormControlLabel,
+  Stack,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  Skeleton,
+} from "@mui/material";
 import { getCustomersSelectListNotPagination } from "@/shared/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { sendSmsToCustomers } from "../../services";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import MuiTable from "@/shared/ui/table/muiTable";
-
 import { useCustomersCtx } from "../context/hooks";
-
 import { SendSmsSchema } from "../../schema";
-import { IColumn } from "@/shared/ui/table/muiTable";
 
 interface SendSmsProps {
   onClose: () => void;
@@ -59,6 +65,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
   const [customersData, setCustomersData] = useState<ICustomerTableItem[]>([]);
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
   const [currentPage] = useState(1);
+  const [sendContact, setSendContact] = useState<boolean>(false);
 
   const {
     formState: { errors },
@@ -72,13 +79,13 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       customers: [],
       message: "",
       sendAll: false,
+      sendContact: false,
     },
     resolver: zodResolver(SendSmsSchema),
   });
 
   const sendAll = watch("sendAll");
 
-  // بارگذاری مشتری‌ها با فیلترهای جاری
   const loadCustomers = async (page: number) => {
     const { data } = await getCustomersSelectListNotPagination(
       {
@@ -105,7 +112,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
         PageNumber: page,
         PageSize: pageSize,
       },
-      {}
+      {},
     );
 
     if (data && data.length > 0) {
@@ -113,7 +120,6 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       let newSelectedRows: number[] = [];
 
       if (!selectedCustomer) {
-        // اگر مشتری انتخاب نشده → همه انتخاب شوند
         formattedData = data.map((item) => ({
           id: item.id,
           name: item.name,
@@ -121,7 +127,6 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
         }));
         newSelectedRows = data.map((item) => item.id);
       } else {
-        // اگر مشتری انتخاب شده → فقط او انتخاب شود و اول لیست
         const selectedCustomerOption = {
           id: selectedCustomer.customerId,
           name: selectedCustomer.userName,
@@ -144,7 +149,6 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       setCustomersData(formattedData);
       setSelectedRows(newSelectedRows);
 
-      // همگام‌سازی form
       const formCustomers = newSelectedRows
         .map((id) => {
           const customer = formattedData.find((c) => c.id === id);
@@ -156,23 +160,19 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     }
   };
 
-  // بارگذاری اولیه
   useEffect(() => {
     loadCustomers(currentPage);
   }, [currentPage, pageSize, selectedCustomer]);
 
-  // انتخاب/عدم انتخاب همه ردیف‌ها
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
-      // همه را انتخاب کن
       const allIds = customersData.map((c) => c.id);
       setSelectedRows(allIds);
       setValue(
         "customers",
-        customersData.map((c) => ({ label: c.name, value: c.id }))
+        customersData.map((c) => ({ label: c.name, value: c.id })),
       );
     } else {
-      // فقط selectedCustomer را نگه دار (اگر وجود دارد)
       if (selectedCustomer) {
         const remainingIds = [selectedCustomer.customerId];
         const remainingCustomers = [
@@ -184,18 +184,15 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
         setSelectedRows(remainingIds);
         setValue("customers", remainingCustomers);
       } else {
-        // اگر selectedCustomer نیست → هیچ‌کدام
         setSelectedRows([]);
         setValue("customers", []);
       }
     }
   };
 
-  // انتخاب/عدم انتخاب یک ردیف
   const handleSelectRow = (id: number, checked: boolean) => {
-    // selectedCustomer را فقط در صورت وجود و checked=true تغییر نده
     if (selectedCustomer && id === selectedCustomer.customerId && !checked) {
-      return; // نمی‌تونه unselect بشه
+      return;
     }
 
     let newSelectedRows: number[];
@@ -230,12 +227,12 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.customers) {
-        toast.error("باید حد اقل یک مشتری انتخاب کنید .")
+      if (!values.customers || values.customers.length === 0) {
+        toast.error("باید حد اقل یک مشتری انتخاب کنید .");
         return;
       }
       if (!values.message) {
-        toast.error("لطفا یک متن را وارد کنید .")
+        toast.error("لطفا یک متن را وارد کنید .");
         return;
       }
       const { message } = await sendSmsToCustomers(
@@ -245,78 +242,39 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           sendAll: values.sendAll ? values.sendAll : undefined,
+          sendContact: sendContact,
           message: values.message,
         },
-        { signal }
+        { signal },
       );
       return message;
     },
     (message) => {
       if (message) toast.success(message);
       handleClose();
-    }
+    },
   );
-
-  // ستون‌های جدول
-  const columns: IColumn<ICustomerTableItem>[] = [
-    {
-      key: "selection",
-      title: "انتخاب",
-      width: 15,
-      render: (_, row) => (
-        <div className="flex justify-center">
-          <Checkbox
-            size="small"
-            checked={selectedRows.includes(row.id)}
-            disabled={
-              isPending ||
-              sendAll ||
-              (selectedCustomer &&
-                row.id === selectedCustomer.customerId &&
-                !row.isSelected) ||
-              undefined
-            }
-            onChange={(_, checked) => handleSelectRow(row.id, checked)}
-          />
-        </div>
-      ),
-    },
-    {
-      key: "name",
-      dataIndex: "name",
-      title: "نام نمایشی",
-      width: 200,
-    },
-  ];
 
   return (
     <DialogUI
       open
       title="ارسال پیامک"
       onClose={handleClose}
-      contentClassName="!pb-5 !pt-3"
       maxWidth="md"
       fullWidth
       showFullScreen={false}
-      PaperProps={{
-        sx: {
-          overflow: "scroll",
-          marginRight: { xs: 0, sm: "70px" },
-          width: { xs: "80%", sm: "100%" },
-          maxWidth: { xs: "80%", sm: "md" },
-          transform: { xs: "translateX(10%)", lg: "translateX(0%)" },
-        },
-      }}
     >
-      <form onSubmit={() => { handleSubmit(onSubmit) }} className="space-y-3">
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          <div className="col-span-2">
-            <div className="rounded-lg overflow-hidden h-full flex flex-col translate-y-7.5">
-              <div className="flex items-center justify-between">
-                <p className="font-semibold text-sm">
-                  انتخاب مشتریان{" "}
-                  {selectedCustomer && `(${selectedCustomer.userName})`}
-                </p>
+      <form onSubmit={handleSubmit(onSubmit)}>
+        <div className="w-full flex items-start justify-center gap-4">
+          {/* Right */}
+          <div className="w-full">
+            <div className="flex items-center justify-between">
+              <p className="font-semibold text-sm">
+                انتخاب مشتریان
+                {selectedCustomer && ` (${selectedCustomer.userName})`}
+              </p>
+
+              <div>
                 {!sendAll && customersData.length > 0 && (
                   <FormControlLabel
                     sx={{
@@ -343,24 +301,155 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                   />
                 )}
               </div>
-              <div className="flex-1 min-h-[200px]">
-                <MuiTable
-                  loading={isLoading}
-                  rowKey="id"
-                  columns={columns}
-                  data={customersData}
-                />
-              </div>
+            </div>
+
+            <TableContainer component={Paper} sx={{ maxHeight: 302 }}>
+              <Table
+                size="small"
+                stickyHeader
+                sx={{
+                  "& .MuiTableRow-root": {
+                    height: "28px !important",
+                  },
+
+                  "& .MuiTableCell-root": {
+                    padding: "0px 2px !important",
+                    height: "18px !important",
+                    lineHeight: "18px",
+                    fontSize: "11px",
+                    whiteSpace: "nowrap",
+                  },
+
+                  "& .MuiCheckbox-root": {
+                    padding: "0px",
+                    transform: "scale(0.7)",
+                  },
+                }}
+              >
+                <TableHead>
+                  <TableRow sx={{ height: "32px" }}>
+                    <TableCell
+                      align="center"
+                      sx={{
+                        padding: "0 4px",
+                        height: "24px",
+                      }}
+                    >
+                      انتخاب
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{
+                        padding: "0 4px",
+                        height: "24px",
+                      }}
+                    >
+                      نام نمایشی
+                    </TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {isLoading ? (
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <TableRow key={index} sx={{ height: "32px" }}>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <Skeleton
+                            variant="rectangular"
+                            width={20}
+                            height={20}
+                            className="mx-auto"
+                          />
+                        </TableCell>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <Skeleton
+                            variant="text"
+                            width="80%"
+                            className="mx-auto"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : customersData.length > 0 ? (
+                    customersData.map((row) => (
+                      <TableRow
+                        key={row.id}
+                        sx={{
+                          height: "32px",
+                          "&:nth-of-type(odd)": { backgroundColor: "#f5f5f5" },
+                        }}
+                      >
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <Checkbox
+                            size="small"
+                            checked={selectedRows.includes(row.id)}
+                            disabled={
+                              isPending ||
+                              sendAll ||
+                              (selectedCustomer &&
+                                row.id === selectedCustomer.customerId &&
+                                !row.isSelected) ||
+                              false
+                            }
+                            onChange={(_, checked) =>
+                              handleSelectRow(row.id, checked)
+                            }
+                            sx={{
+                              padding: 0,
+                              transform: "scale(0.8)", // کوچکتر شدن چک‌باکس
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          {row.name}
+                        </TableCell>
+                      </TableRow>
+                    ))
+                  ) : (
+                    <TableRow sx={{ height: "32px" }}>
+                      <TableCell
+                        colSpan={2}
+                        align="center"
+                        sx={{ padding: "2px 4px" }}
+                      >
+                        موردی جهت نمایش وجود ندارد
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </TableBody>
+              </Table>
+            </TableContainer>
+
+            <div className="flex justify-between items-center mt-2">
               <div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-gray-500 py-2">
                   {toPersianDigits(selectedRows.length)} از{" "}
                   {toPersianDigits(customersData.length)} مشتری انتخاب شده
                 </p>
               </div>
+
+              <div className="text-xs">
+                <FormControlLabel
+                  sx={{
+                    "& .MuiFormControlLabel-label": {
+                      fontSize: "0.75rem",
+                    },
+                  }}
+                  disabled={isPending}
+                  label="ارسال به لیست مخاطبین مشتری"
+                  control={
+                    <Checkbox
+                      size="small"
+                      checked={sendContact}
+                      onChange={(_, checked) => setSendContact(checked)}
+                    />
+                  }
+                />
+              </div>
             </div>
           </div>
 
-          <div className="space-y-2 col-span-3 pt-10">
+          {/* Left */}
+          <div className="w-full flex flex-col gap-2 mt-2">
             <p className="font-semibold text-sm">متن پیامک</p>
             <FormField
               control={control}
@@ -378,13 +467,12 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                       placeholder="متن پیامک خود را وارد کنید..."
                       multiline
                       minRows={12}
-                      className="h-[50%]"
                       disabled={isPending}
                     />
                     <TooltipUI title="تعداد صفحه / تعداد کاراکتر">
                       <p className="absolute -bottom-2 left-0 border border-gray-200 bg-white rounded-sm shadow-sm text-sm py-[2px] px-1">
                         {`${toPersianDigits(totalPages)} / ${toPersianDigits(
-                          totalCharacters
+                          totalCharacters,
                         )}`}
                       </p>
                     </TooltipUI>
@@ -395,12 +483,11 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
           </div>
         </div>
 
+        {/* buttons */}
         <div className="sticky bottom-0 bg-white flex items-center justify-center gap-2 py-2 mt-3">
           <SubmitButtons
             loading={isPending}
-            disabled={
-              isPending
-            }
+            disabled={isPending}
             submitLabel="ارسال پیامک"
             cancelLabel="لغو"
             onCancel={handleClose}

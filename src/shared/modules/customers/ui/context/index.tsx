@@ -1,10 +1,13 @@
-import { createContext, useState } from "react";
-
+// CustomersProvider.tsx
+import { createContext, useState, useCallback, useEffect } from "react";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomer, getCustomers } from "../../services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
-
-import { ICtxValue, ICustomerParams } from "./interface";
+import {
+  CustomerFilterTypeEnum,
+  ICtxValue,
+  ICustomerFilterState,
+} from "./interface";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
 import { IGetCustomerResponse } from "../../services/models/getCustomer";
 import { AccountType } from "@/shared/constants/enums/accountType";
@@ -28,220 +31,288 @@ import moment from "jalali-moment";
 
 const CustomersContext = createContext<ICtxValue | null>(null);
 
-const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
-  const storedParams = localStorageUtils.getItem(
-    localStoragesName.customerParamsKey,
-  ) as ICustomerParams | undefined;
+const defaultFilterState: ICustomerFilterState = {
+  pageNumber: 1,
+  pageSize: 25,
+  name: "",
+  accountType: null,
+  centerType: null,
+  iranCity: null,
+  guideName: "",
+  softwareStatus: null,
+  serviceType: null,
+  serverType: null,
+  uniqueId: "",
+  status: null,
+  managementFollowUp: null,
+  centerDetailsTypes: [],
+  departmentTypes: [],
+  duePurchesDateRange: { from: null, to: null },
+};
 
+const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
+  const storedData = localStorageUtils.getItem(
+    localStoragesName.customerParamsKey,
+  ) as any;
+
+  // States
   const [customersList, setCustomersList] =
     useState<IGetCustomersResponse | null>(null);
   const [customer, setCustomer] = useState<IGetCustomerResponse | null>(null);
   const [selectedCustomer, setSelectedCustomer] = useState<
     IGetCustomersResponse["list"][number] | null
   >(null);
-  const [pageNumber, setPageNumber] = useState(1);
-  const [pageSize, setPageSize] = useState(25);
-  // TODO: Refactor use the useReducer hook for better DX
-  const [name, setName] = useState(storedParams?.name ?? "");
-  const [accountType, setAccountType] = useState<AccountType | null>(
-    storedParams?.accountType ?? null,
+  const [customerFilter, setCustomerFilter] = useState<CustomerFilterTypeEnum>(
+    storedData?.customerFilter ?? CustomerFilterTypeEnum.All,
   );
-  const [centerType, setCenterType] = useState<CenterTypes | null>(
-    storedParams?.centerType ?? null,
-  );
-  const [iranCity, setIranCity] = useState<IAutoCompleteUIOptions<
-    string,
-    number
-  > | null>(storedParams?.iranCity ?? null);
-  const [guideName, setGuideName] = useState(storedParams?.guideName ?? "");
-  const [softwareStatus, setSoftwareStatus] = useState<SoftwareStatus | null>(
-    storedParams?.softwareStatus ?? null,
-  );
-  const [serviceType, setServiceType] = useState<ServiceTypes | null>(
-    storedParams?.serviceType ?? null,
-  );
-  const [serverType, setServerType] = useState<ServerTypes | null>(
-    storedParams?.serverType ?? null,
-  );
-  const [uniqueId, setUniqueId] = useState(storedParams?.uniqueId ?? "");
-  const [status, setStatus] = useState<Status | null>(
-    storedParams?.status ?? null,
-  );
-  const [managementFollowUp, setManagementFollowUp] = useState<Status | null>(
-    storedParams?.managementFollowUp ?? null,
-  );
-  const [centerDetailsTypes, setCenterDetailsTypes] = useState<
-    IAutoCompleteUIOptions<ICenterDetailsTypesLabel, CenterDetailsTypes>[]
-  >(storedParams?.centerDetailsTypes ?? []);
-  const [departmentTypes, setDepartmentTypes] = useState<
-    IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]
-  >(storedParams?.departmentTypes ?? []);
-  const [customerFilter, setCustomerFilter] = useState("");
-  const [duePurchesDateRange, setDuePurchesDateRange] = useState<DayRange>({
-    from: null,
-    to: null,
+  const [filtersByState, setFiltersByState] = useState<
+    Record<CustomerFilterTypeEnum, ICustomerFilterState>
+  >({
+    [CustomerFilterTypeEnum.All]:
+      storedData?.filters?.[CustomerFilterTypeEnum.All] ?? defaultFilterState,
+    [CustomerFilterTypeEnum.CustomersNeedSupport]:
+      storedData?.filters?.[CustomerFilterTypeEnum.CustomersNeedSupport] ??
+      defaultFilterState,
+    [CustomerFilterTypeEnum.HasExpiringSupport]:
+      storedData?.filters?.[CustomerFilterTypeEnum.HasExpiringSupport] ??
+      defaultFilterState,
+    [CustomerFilterTypeEnum.ManagementFollowUp]:
+      storedData?.filters?.[CustomerFilterTypeEnum.ManagementFollowUp] ??
+      defaultFilterState,
   });
-  const { isPending: isGetCustomersListLoading, onSubmit: getCustomersList } =
-    useAbortableCall(
-      async (values: { q?: string | null; reset?: boolean }, { signal }) => {
-        const { q, reset } = values;
 
-        if (reset) {
-          setName("");
-          setAccountType(null);
-          setCenterType(null);
-          setIranCity(null);
-          setGuideName("");
-          setSoftwareStatus(null);
-          setServiceType(null);
-          setServerType(null);
-          setUniqueId("");
-          setStatus(null);
-          setManagementFollowUp(null);
-          setCenterDetailsTypes([]);
-          setDepartmentTypes([]);
-          setPageNumber(1);
-          setPageSize(25);
-          localStorageUtils.removeItem(localStoragesName.customerParamsKey);
-        }
+  // Callbacks
+  const getCurrentFilters = useCallback(
+    () => filtersByState[customerFilter],
+    [filtersByState, customerFilter],
+  );
+  const updateCurrentFilters = useCallback(
+    (updates: Partial<ICustomerFilterState>) => {
+      setFiltersByState((prev) => ({
+        ...prev,
+        [customerFilter]: { ...prev[customerFilter], ...updates },
+      }));
+    },
+    [customerFilter],
+  );
+  const setPageNumber = useCallback(
+    (value: number) => updateCurrentFilters({ pageNumber: value }),
+    [updateCurrentFilters],
+  );
+  const setPageSize = useCallback(
+    (value: number) => updateCurrentFilters({ pageSize: value }),
+    [updateCurrentFilters],
+  );
+  const setName = useCallback(
+    (value: string) => updateCurrentFilters({ name: value }),
+    [updateCurrentFilters],
+  );
+  const setAccountType = useCallback(
+    (value: AccountType | null) => updateCurrentFilters({ accountType: value }),
+    [updateCurrentFilters],
+  );
+  const setCenterType = useCallback(
+    (value: CenterTypes | null) => updateCurrentFilters({ centerType: value }),
+    [updateCurrentFilters],
+  );
+  const setIranCity = useCallback(
+    (value: IAutoCompleteUIOptions<string, number> | null) =>
+      updateCurrentFilters({ iranCity: value }),
+    [updateCurrentFilters],
+  );
+  const setGuideName = useCallback(
+    (value: string) => updateCurrentFilters({ guideName: value }),
+    [updateCurrentFilters],
+  );
+  const setSoftwareStatus = useCallback(
+    (value: SoftwareStatus | null) =>
+      updateCurrentFilters({ softwareStatus: value }),
+    [updateCurrentFilters],
+  );
+  const setServiceType = useCallback(
+    (value: ServiceTypes | null) =>
+      updateCurrentFilters({ serviceType: value }),
+    [updateCurrentFilters],
+  );
+  const setServerType = useCallback(
+    (value: ServerTypes | null) => updateCurrentFilters({ serverType: value }),
+    [updateCurrentFilters],
+  );
+  const setUniqueId = useCallback(
+    (value: string) => updateCurrentFilters({ uniqueId: value }),
+    [updateCurrentFilters],
+  );
+  const setStatus = useCallback(
+    (value: Status | null) => updateCurrentFilters({ status: value }),
+    [updateCurrentFilters],
+  );
+  const setManagementFollowUp = useCallback(
+    (value: Status | null) =>
+      updateCurrentFilters({ managementFollowUp: value }),
+    [updateCurrentFilters],
+  );
+  const setCenterDetailsTypes = useCallback(
+    (
+      value: IAutoCompleteUIOptions<
+        ICenterDetailsTypesLabel,
+        CenterDetailsTypes
+      >[],
+    ) => updateCurrentFilters({ centerDetailsTypes: value }),
+    [updateCurrentFilters],
+  );
+  const setDepartmentTypes = useCallback(
+    (value: IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]) =>
+      updateCurrentFilters({ departmentTypes: value }),
+    [updateCurrentFilters],
+  );
+  const setDuePurchesDateRange = useCallback(
+    (value: DayRange) => updateCurrentFilters({ duePurchesDateRange: value }),
+    [updateCurrentFilters],
+  );
 
+  const {
+    isPending: isGetCustomersListLoading,
+    onSubmit: getCustomersListRaw,
+  } = useAbortableCall(
+    async (
+      values: { reset?: boolean; filterStatus?: CustomerFilterTypeEnum },
+      { signal },
+    ) => {
+      const { reset, filterStatus } = values;
+      const currentFilter = reset
+        ? CustomerFilterTypeEnum.All
+        : (filterStatus ?? customerFilter);
+      const current = filtersByState[currentFilter];
 
-
-
-
-        const { from, to } = duePurchesDateRange;
-        console.log(from, to)
-        const StartPurchesDateFrom = !reset && from ? moment(
-          `${from.year}/${from.month}/${from.day}`,
-          "jYYYY/jMM/jDD",).format("YYYY-M-D") : undefined
-
-        const EndPurchesDateTo = !reset && to ? moment(
-          `${to.year}/${to.month}/${to.day}`,
-          "jYYYY/jMM/jDD",).format("YYYY-M-D") : undefined;
+      if (reset) {
+        updateCurrentFilters(defaultFilterState);
         setSelectedCustomer(null);
+      }
 
-        let queryValue: string | undefined = undefined;
+      const { from, to } = current.duePurchesDateRange;
+      const StartPurchesDateFrom =
+        !reset && from
+          ? moment(
+              `${from.year}/${from.month}/${from.day}`,
+              "jYYYY/jMM/jDD",
+            ).format("YYYY-M-D")
+          : undefined;
+      const EndPurchesDateTo =
+        !reset && to
+          ? moment(`${to.year}/${to.month}/${to.day}`, "jYYYY/jMM/jDD").format(
+              "YYYY-M-D",
+            )
+          : undefined;
 
-        if (!reset) {
-          if (q === null) {
-            queryValue = undefined;
-          } else if (q) {
-            queryValue = q;
-          } else if (name) {
-            queryValue = name;
-          }
-        }
+      let CustomersNeedSupport: boolean | undefined = undefined;
+      let HasExpiringSupport: boolean | undefined = undefined;
+      let ManagementFollowUpParam: boolean | undefined = undefined;
 
-        const { data } = await getCustomers(
-          {
-            Q: queryValue,
-            AccountType: !reset
-              ? accountType !== null
-                ? accountType
-                : undefined
-              : undefined,
-            CenterType: !reset
-              ? centerType !== null
-                ? centerType
-                : undefined
-              : undefined,
-            IranCityId: !reset
-              ? iranCity
-                ? iranCity.value
-                : undefined
-              : undefined,
-            GuideName: !reset ? (guideName ? guideName : undefined) : undefined,
-            SoftwareStatus: !reset
-              ? softwareStatus !== null
-                ? softwareStatus
-                : undefined
-              : undefined,
-            ServiceType: !reset
-              ? serviceType !== null
-                ? serviceType
-                : undefined
-              : undefined,
-            ServerType: !reset
-              ? serverType !== null
-                ? serverType
-                : undefined
-              : undefined,
-            CenterUniqId: !reset
-              ? uniqueId
-                ? uniqueId
-                : undefined
-              : undefined,
-            Status: !reset
-              ? status !== null
-                ? Boolean(status)
-                : undefined
-              : undefined,
-            ManagementFollowUp: !reset
-              ? managementFollowUp !== null
-                ? Boolean(managementFollowUp)
-                : undefined
-              : undefined,
-            CenterDetailsType: !reset
-              ? centerDetailsTypes.length > 0
-                ? centerDetailsTypes.map((o) => o.value)
-                : undefined
-              : undefined,
-            DepartmentType: !reset
-              ? departmentTypes.length > 0
-                ? departmentTypes.map((o) => o.value)
-                : undefined
-              : undefined,
-            PageNumber: !reset ? pageNumber : 1,
-            PageSize: !reset ? pageSize : 25,
-            FromPurchaseDate: StartPurchesDateFrom ?? undefined,
-            UpToPurchaseDate: EndPurchesDateTo ?? undefined
-          },
-          { signal },
-        );
-        if (!data) return null;
+      switch (currentFilter) {
+        case CustomerFilterTypeEnum.CustomersNeedSupport:
+          CustomersNeedSupport = true;
+          break;
+        case CustomerFilterTypeEnum.HasExpiringSupport:
+          HasExpiringSupport = true;
+          break;
+        case CustomerFilterTypeEnum.ManagementFollowUp:
+          ManagementFollowUpParam = true;
+          break;
+        default:
+          break;
+      }
 
-        return data;
-      },
-      (data) => {
-        setCustomersList(data);
-      },
-      (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error),
-    );
+      const params = {
+        Q: current.name || undefined,
+        AccountType: current.accountType ?? undefined,
+        CenterType: current.centerType ?? undefined,
+        IranCityId: current.iranCity?.value ?? undefined,
+        GuideName: current.guideName || undefined,
+        SoftwareStatus: current.softwareStatus ?? undefined,
+        ServiceType: current.serviceType ?? undefined,
+        ServerType: current.serverType ?? undefined,
+        CenterUniqId: current.uniqueId || undefined,
+        Status: current.status !== null ? Boolean(current.status) : undefined,
+        ManagementFollowUp:
+          ManagementFollowUpParam ??
+          (current.managementFollowUp !== null
+            ? Boolean(current.managementFollowUp)
+            : undefined),
+        CenterDetailsType:
+          current.centerDetailsTypes.length > 0
+            ? current.centerDetailsTypes.map((o) => o.value)
+            : undefined,
+        DepartmentType:
+          current.departmentTypes.length > 0
+            ? current.departmentTypes.map((o) => o.value)
+            : undefined,
+        PageNumber: reset ? 1 : current.pageNumber,
+        PageSize: reset ? 25 : current.pageSize,
+        FromPurchaseDate: StartPurchesDateFrom,
+        UpToPurchaseDate: EndPurchesDateTo,
+        CustomersNeedSupport,
+        HasExpiringSupport,
+      };
+
+      setSelectedCustomer(null);
+      const { data } = await getCustomers(params, { signal });
+      return data;
+    },
+    (data) => setCustomersList(data),
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error),
+  );
+
+  const getCustomersList = useCallback(
+    (values?: Parameters<typeof getCustomersListRaw>[0]) => {
+      getCustomersListRaw(values || {});
+    },
+    [getCustomersListRaw],
+  );
+
+  useEffect(() => {
+    const current = getCurrentFilters();
+    setPageNumber(current.pageNumber);
+    setPageSize(current.pageSize);
+    setName(current.name);
+    setAccountType(current.accountType);
+    setCenterType(current.centerType);
+    setIranCity(current.iranCity);
+    setGuideName(current.guideName);
+    setSoftwareStatus(current.softwareStatus);
+    setServiceType(current.serviceType);
+    setServerType(current.serverType);
+    setUniqueId(current.uniqueId);
+    setStatus(current.status);
+    setManagementFollowUp(current.managementFollowUp);
+    setCenterDetailsTypes(current.centerDetailsTypes);
+    setDepartmentTypes(current.departmentTypes);
+    setDuePurchesDateRange(current.duePurchesDateRange);
+    getCustomersList({ filterStatus: customerFilter });
+  }, [customerFilter]);
 
   const { isPending: isGetCustomerByIdLoading, onSubmit: getCustomerById } =
     useAbortableCall(
       async (id: number, { signal }) => {
         const { data } = await getCustomer(id, { signal });
-        if (!data) return null;
-
         return data;
       },
-      (data) => {
-        setCustomer(data);
-      },
+      (data) => setCustomer(data),
       (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
     );
 
-  const handlePersistParams = () => {
-    const params = {
-      name,
-      accountType,
-      centerType,
-      iranCity,
-      guideName,
-      softwareStatus,
-      serviceType,
-      serverType,
-      uniqueId,
-      status,
-      managementFollowUp,
-      centerDetailsTypes,
-      departmentTypes,
+  const handlePersistParams = useCallback(() => {
+    const data = {
+      customerFilter,
+      filters: filtersByState,
     };
+    localStorageUtils.setItem(localStoragesName.customerParamsKey, data);
+  }, [customerFilter, filtersByState]);
 
-    localStorageUtils.setItem(localStoragesName.customerParamsKey, params);
-  };
+  useEffect(() => {
+    handlePersistParams();
+  }, [handlePersistParams]);
 
+  const currentFilters = getCurrentFilters();
   const isLoading = isGetCustomersListLoading || isGetCustomerByIdLoading;
 
   const values: ICtxValue = {
@@ -250,25 +321,11 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       customersList,
       customer,
       selectedCustomer,
-      pageNumber,
-      pageSize,
-      name,
-      accountType,
-      centerType,
-      iranCity,
-      guideName,
-      softwareStatus,
-      serviceType,
-      serverType,
-      uniqueId,
-      status,
-      managementFollowUp,
-      centerDetailsTypes,
-      departmentTypes,
       customerFilter,
-      duePurchesDateRange
+      ...currentFilters,
     },
     actions: {
+      setCustomerFilter,
       setCustomer,
       setSelectedCustomer,
       setPageNumber,
@@ -286,8 +343,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       setManagementFollowUp,
       setCenterDetailsTypes,
       setDepartmentTypes,
-      setCustomerFilter,
-      setDuePurchesDateRange
+      setDuePurchesDateRange,
     },
     handlers: {
       getCustomersList,
@@ -296,7 +352,11 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     },
   };
 
-  return <CustomersContext value={values}>{children}</CustomersContext>;
+  return (
+    <CustomersContext.Provider value={values}>
+      {children}
+    </CustomersContext.Provider>
+  );
 };
 
 export { CustomersContext, CustomersProvider };

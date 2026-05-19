@@ -50,45 +50,44 @@ interface IStates {
     IDepartmentTypesLabel,
     DepartmentTypes
   >[];
-  customerFilter: any;
+  customerFilter: CustomerFilterTypeEnum | undefined;
   duePurchesDateRange: DayRange;
 }
 interface IActions {
-  setDuePurchesDateRange: Dispatch<SetStateAction<DayRange>>;
+  setDuePurchesDateRange: (value: DayRange) => void;
   setCustomer: Dispatch<SetStateAction<IGetCustomerResponse | null>>;
   setSelectedCustomer: Dispatch<
     SetStateAction<IGetCustomersResponse["list"][number] | null>
   >;
-  setPageNumber: Dispatch<SetStateAction<number>>;
-  setPageSize: Dispatch<SetStateAction<number>>;
-  setName: Dispatch<SetStateAction<string>>;
-
-  setAccountType: Dispatch<SetStateAction<AccountType | null>>;
-  setCenterType: Dispatch<SetStateAction<CenterTypes | null>>;
-  setIranCity: Dispatch<
-    SetStateAction<IAutoCompleteUIOptions<string, number> | null>
-  >;
-  setGuideName: Dispatch<SetStateAction<string>>;
-  setSoftwareStatus: Dispatch<SetStateAction<SoftwareStatus | null>>;
-  setServiceType: Dispatch<SetStateAction<ServiceTypes | null>>;
-  setServerType: Dispatch<SetStateAction<ServerTypes | null>>;
-  setUniqueId: Dispatch<SetStateAction<string>>;
-  setStatus: Dispatch<SetStateAction<Status | null>>;
-  setManagementFollowUp: Dispatch<SetStateAction<Status | null>>;
-  setCenterDetailsTypes: Dispatch<
-    SetStateAction<
-      IAutoCompleteUIOptions<ICenterDetailsTypesLabel, CenterDetailsTypes>[]
-    >
-  >;
-  setDepartmentTypes: Dispatch<
-    SetStateAction<
-      IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[]
-    >
-  >;
-  setCustomerFilter: Dispatch<SetStateAction<any>>;
+  setPageNumber: (value: number) => void;
+  setPageSize: (value: number) => void;
+  setName: (value: string) => void;
+  setAccountType: (value: AccountType | null) => void;
+  setCenterType: (value: CenterTypes | null) => void;
+  setIranCity: (value: IAutoCompleteUIOptions<string, number> | null) => void;
+  setGuideName: (value: string) => void;
+  setSoftwareStatus: (value: SoftwareStatus | null) => void;
+  setServiceType: (value: ServiceTypes | null) => void;
+  setServerType: (value: ServerTypes | null) => void;
+  setUniqueId: (value: string) => void;
+  setStatus: (value: Status | null) => void;
+  setManagementFollowUp: (value: Status | null) => void;
+  setCenterDetailsTypes: (
+    value: IAutoCompleteUIOptions<
+      ICenterDetailsTypesLabel,
+      CenterDetailsTypes
+    >[],
+  ) => void;
+  setDepartmentTypes: (
+    value: IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[],
+  ) => void;
+  setCustomerFilter: (value: CustomerFilterTypeEnum) => void;
 }
 interface IHandlers {
-  getCustomersList: (values: { reset?: boolean }) => void;
+  getCustomersList: (values?: {
+    reset?: boolean;
+    filterStatus?: CustomerFilterTypeEnum;
+  }) => void;
   getCustomerById: (id: number) => void;
   handlePersistParams: () => void;
 }
@@ -113,13 +112,47 @@ interface ICustomerParams {
     IDepartmentTypesLabel,
     DepartmentTypes
   >[];
+  customerFilter?: string;
+  needSupportFilter?: boolean;
+  potentialSupportFilter?: boolean;
+  needFollowUpFilter?: boolean;
 }
 
 enum CustomerFilterTypeEnum {
   All = 1,
-  NeedSupport = 2,
-  PotentialSupport = 3,
-  NeedFollowUp = 4,
+  CustomersNeedSupport = 2,
+  HasExpiringSupport = 3,
+  ManagementFollowUp = 4,
 }
 
-export { ICtxValue, ICustomerParams, CustomerFilterTypeEnum };
+interface ICustomerFilterState {
+  pageNumber: number;
+  pageSize: number;
+  name: string;
+  accountType: AccountType | null;
+  centerType: CenterTypes | null;
+  iranCity: IAutoCompleteUIOptions<string, number> | null;
+  guideName: string;
+  softwareStatus: SoftwareStatus | null;
+  serviceType: ServiceTypes | null;
+  serverType: ServerTypes | null;
+  uniqueId: string;
+  status: Status | null;
+  managementFollowUp: Status | null;
+  centerDetailsTypes: IAutoCompleteUIOptions<
+    ICenterDetailsTypesLabel,
+    CenterDetailsTypes
+  >[];
+  departmentTypes: IAutoCompleteUIOptions<
+    IDepartmentTypesLabel,
+    DepartmentTypes
+  >[];
+  duePurchesDateRange: DayRange;
+}
+
+export {
+  ICtxValue,
+  ICustomerParams,
+  CustomerFilterTypeEnum,
+  ICustomerFilterState,
+};

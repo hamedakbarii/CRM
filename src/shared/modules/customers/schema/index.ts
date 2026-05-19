@@ -11,6 +11,7 @@ const SendSmsSchema = z.object({
     .optional(),
   message: z.string("پیام الزامسیت").min(1, "پیام الزامسیت"),
   sendAll: z.boolean().optional(),
+  sendContact: z.boolean(),
 });
 
 export { SendSmsSchema };
