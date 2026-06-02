@@ -21,6 +21,27 @@ enum JobPosition {
 
   /** Accounting position (حسابدار) */
   Accountant,
+
+  /** Nurse (پرستار) */
+  Nurse,
+
+  /** (منشی) */
+  Secretary,
+
+  /** (راهبر سیستم) */
+  SystemGuide,
+
+  /** (سایر) */
+  Others,
+
+  /** (پزشک) */
+  Doctor,
+
+  /** (انباردار) */
+  WarehouseKeeper,
+
+  /** (مسئول بیمه) */
+  InsuranceManager,
 }
 
 const JobPositionLabels = {
@@ -30,6 +51,13 @@ const JobPositionLabels = {
   [JobPosition.Developer]: "برنامه‌نویس",
   [JobPosition.Manager]: "مدیر",
   [JobPosition.Accountant]: "حسابدار",
+  [JobPosition.Nurse]: "پرستار",
+  [JobPosition.Secretary]: "منشی",
+  [JobPosition.SystemGuide]: "راهبر سیستم",
+  [JobPosition.Others]: "سایر",
+  [JobPosition.Doctor]: "پزشک",
+  [JobPosition.WarehouseKeeper]: "انباردار",
+  [JobPosition.InsuranceManager]: "مسئول بیمه",
 } as const;
 
 type IJobPositionLabels = (typeof JobPositionLabels)[JobPosition];
