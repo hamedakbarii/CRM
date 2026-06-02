@@ -40,18 +40,15 @@ export const Table = () => {
   } = useSupportContractsCtx();
   // const confirm = useConfirm();
 
-
-
-  useEffect(() => {
-    console.log('--supportContractsList:', supportContractsList);
-  }, [supportContractsList])
+  // useEffect(() => {
+  //   console.log('--supportContractsList:', supportContractsList);
+  // }, [supportContractsList])
 
   useEffect(() => {
     getSupportContractsList({});
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetSupportContractsResponse["list"][number]>[] = [
-
     {
       key: "productName",
       dataIndex: "productName",
@@ -106,7 +103,6 @@ export const Table = () => {
               <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
-
         </div>
       ),
     },

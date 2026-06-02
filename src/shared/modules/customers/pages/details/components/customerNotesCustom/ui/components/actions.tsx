@@ -11,9 +11,9 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 export const Actions = () => {
   const { userType } = useAppSelector((s) => s.user);
-  const isAdmin = userType === 2; 
-  console.log("isAdmin" , isAdmin , userType)
-  
+  const isAdmin = userType === 2;
+  // console.log("isAdmin" , isAdmin , userType)
+
   const {
     states: { isLoading, actions },
     actions: { setActions },
@@ -24,7 +24,9 @@ export const Actions = () => {
     {
       label: isAdmin ? "ادمین نمیتواند پیام بگذارد" : "افزودن",
       icon: (
-        <ICONS.Add className={cn("size-5", !isLoading && !isAdmin && "text-green-600")} />
+        <ICONS.Add
+          className={cn("size-5", !isLoading && !isAdmin && "text-green-600")}
+        />
       ),
       onClick: () => !isAdmin && setActions((prev) => ({ ...prev, add: true })),
       disabled: isLoading || isAdmin,
@@ -46,11 +48,10 @@ export const Actions = () => {
       {actionButtons.map((a) => (
         <TooltipUI key={a.label} title={a.label} placement="bottom">
           <ButtonUI
-           
             onClick={a.onClick}
             className={cn(
               "!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm",
-              a.disabled && "cursor-not-allowed"
+              a.disabled && "cursor-not-allowed",
             )}
           >
             {a.icon}

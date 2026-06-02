@@ -173,8 +173,6 @@ export default function Table() {
     console.log(record);
   };
 
-  console.log("📊 customerSystemAccessList:", customerSystemAccessList);
-
   return (
     <div>
       <MuiTable

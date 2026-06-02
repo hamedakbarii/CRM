@@ -1,5 +1,4 @@
 import moment from "jalali-moment";
-import { z } from "zod";
 import { FormProvider, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
@@ -16,77 +15,32 @@ import { TabUI } from "@/shared/ui/tab";
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
 import { ATMInfo } from "../../shared/ui/atmInfo";
-// import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
 
-import { AddCustomerSchema } from "../../shared/schema";
 import { ITabChildren } from "@/shared/ui/tab";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
-import { IGetCustomerResponse } from "../../../services/models/getCustomer";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import { SmsInfo } from "../../shared/ui/smsInfo";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
+import { EditCustomerFormProps, TabKind, TabKindLabel } from "../types";
+import { EditCustomerFormSchema } from "../schema";
 
-interface EditCustomerFormProps {
-  customer: IGetCustomerResponse | null;
-}
-enum TabKind {
-  /**
-   * اطلاعات پایه
-   */
-  BaseInfo,
-  /**
-   * اطلاعات محصول
-   */
-  ProductInfo,
-  /**
-   * اطلاعات درگاه پرداخت
-   */
-  ATMInfo,
-  /**
-   * اطلاعات پیامک
-   */
-  SmsInfo,
-  /**
-   * اطلاعات کاربر
-   */
-  UserInfo,
-}
-
-const TabKindLabel = {
-  [TabKind.BaseInfo]: "اطلاعات پایه",
-  [TabKind.ProductInfo]: "اطلاعات محصول",
-  [TabKind.ATMInfo]: "اطلاعات درگاه پرداخت",
-  [TabKind.SmsInfo]: "اطلاعات پیامک",
-  [TabKind.UserInfo]: "اطلاعات کاربر",
-} as const;
 type ITabKindLabel = (typeof TabKindLabel)[TabKind];
-// TODO: Find a better solution for making optional the password property
-// AddCustomerSchema.omit({
-//   password: true,
-// });
-// const EditCustomerFormSchema = AddCustomerSchema.extend({
-//   password: z.string().nullable().optional(),
-// });
-const EditCustomerFormSchema = AddCustomerSchema.omit({
-  password: true,
-}).extend({
-  password: z.string().nullable().optional(),
-});
 
 export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
-  const [tab, setTab] = useState(TabKind.BaseInfo);
-
-  console.log('--customer:', customer);
-
+  // context
   const {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+
+  const [tab, setTab] = useState(TabKind.BaseInfo);
+
+  console.log("--customer:", customer);
 
   const form = useForm<any>({
     defaultValues: {
@@ -98,24 +52,23 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       centerType: customer?.centerType ?? null,
       departmentType: customer?.departmentType
         ? customer.departmentType.map((t) => ({
-          label: DepartmentTypesLabel[t],
-          value: t,
-        }))
+            label: DepartmentTypesLabel[t],
+            value: t,
+          }))
         : null,
       deploymentType: customer?.deploymentType ?? null,
       serverType: customer?.serverType ?? null,
       serviceType: customer?.serviceType ?? null,
       softwareStatus: customer?.softwareStatus
         ? customer.softwareStatus.map((item) => ({
-          label: SoftwareStatusLabel[item.softwareStatus],
-          value: item.softwareStatus,
-        }))
+            label: SoftwareStatusLabel[item.softwareStatus],
+            value: item.softwareStatus,
+          }))
         : [],
       posDeviceIPAddress: customer?.posDeviceIPAddress ?? null,
-      province:
-        customer?.iranProvinceName
-          ? { label: customer.iranProvinceName, value: customer.iranProvinceId }
-          : null,
+      province: customer?.iranProvinceName
+        ? { label: customer.iranProvinceName, value: customer.iranProvinceName }
+        : null,
       city:
         customer?.iranCityName && customer?.iranCityId
           ? { label: customer.iranCityName, value: customer.iranCityId }
@@ -124,9 +77,9 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       address: customer?.address ?? null,
       centerDetailsType: customer?.centerDetailsType
         ? customer.centerDetailsType.map((t) => ({
-          label: CenterDetailsTypesLabel[t],
-          value: t,
-        }))
+            label: CenterDetailsTypesLabel[t],
+            value: t,
+          }))
         : null,
       psbCompanyName: customer?.psbCompanyName ?? null,
       purchaseDate: customer?.purchaseDate
@@ -144,11 +97,11 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       files:
         customer?.files && Array.isArray(customer.files)
           ? customer.files.map((f, index) => ({
-            id: index,
-            file: f.file ?? "",
-            fileName: f.fileName ?? "",
-            fileExtension: f.file?.split(".").pop()?.toLowerCase() ?? "",
-          }))
+              id: index,
+              file: f.file ?? "",
+              fileName: f.fileName ?? "",
+              fileExtension: f.file?.split(".").pop()?.toLowerCase() ?? "",
+            }))
           : null,
       password: null,
       smsNumberNotification: customer ? customer.smsNumberNotification : null,
@@ -166,12 +119,14 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     form.reset();
     form.clearErrors();
   };
+
   const { clearDraft, markAsSubmitted } = useFormDraft({
     draftKey: `customerForm_${customer?.customerId}`,
     form,
-    excludeFields: ['files', 'logo', 'payments'], // فایل‌ها را حذف کن
-    onRestore: (draft) => console.log('داده‌ها بازیابی شد:', draft),
+    excludeFields: ["files", "logo", "payments"],
+    onRestore: (draft) => console.log("داده‌ها بازیابی شد:", draft),
   });
+
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
       if (!customer) return;
@@ -181,31 +136,37 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       let logoFileExtension = "";
 
       if (values.logo) {
-        if (typeof values.logo === 'object') {
-          logoFile = (values.logo as any).file || (values.logo as any).base64 || "";
-          logoFileName = (values.logo as any).fileName || (values.logo as any).name || "logo";
-          logoFileExtension = (values.logo as any).fileExtension ||
-            (values.logo as any).name?.split('.').pop() || "png";
-        }
-        else if (typeof values.logo === 'string') {
-          const parts = values.logo.split('/');
+        if (typeof values.logo === "object") {
+          logoFile =
+            (values.logo as any).file || (values.logo as any).base64 || "";
+          logoFileName =
+            (values.logo as any).fileName ||
+            (values.logo as any).name ||
+            "logo";
+          logoFileExtension =
+            (values.logo as any).fileExtension ||
+            (values.logo as any).name?.split(".").pop() ||
+            "png";
+        } else if (typeof values.logo === "string") {
+          const parts = values.logo.split("/");
           const fileNameWithExt = parts[parts.length - 1];
-          const nameParts = fileNameWithExt.split('.');
+          const nameParts = fileNameWithExt.split(".");
 
           logoFile = values.logo;
           logoFileName = nameParts[0] || "logo";
-          logoFileExtension = nameParts.length > 1
-            ? `.${nameParts.pop()?.toLowerCase()}`
-            : ".png";
+          logoFileExtension =
+            nameParts.length > 1
+              ? `.${nameParts.pop()?.toLowerCase()}`
+              : ".png";
         }
       }
 
       const date = values.purchaseDate;
       const purchaseDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD"
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : undefined;
 
       const { message } = await editCustomer(
@@ -223,8 +184,8 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           address: values.address ?? undefined,
           centerDetailsType: values.centerDetailsType
             ? values.centerDetailsType.map((o) => ({
-              centerDetailsType: o.value,
-            }))
+                centerDetailsType: o.value,
+              }))
             : undefined,
           displayName: values.displayName,
           centerType: values.centerType ?? undefined,
@@ -246,7 +207,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
             softwareStatus: item.value,
             id:
               customer.softwareStatus?.find(
-                (s) => s.softwareStatus === item.value
+                (s) => s.softwareStatus === item.value,
               )?.id ?? 0,
           })),
           terminalNumber: values.terminalNumber ?? undefined,
@@ -258,24 +219,25 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
           files: values.files
             ? values.files.length > 0
               ? values.files.map((f) => ({
-                file: f.file,
-                fileExtension: f.fileExtension,
-                pictureType: FolderFileTypes.User,
-                fileName: f.fileName,
-              }))
+                  file: f.file,
+                  fileExtension: f.fileExtension,
+                  pictureType: FolderFileTypes.User,
+                  fileName: f.fileName,
+                }))
               : undefined
             : undefined,
           password: values.password ?? undefined,
           smsNumberNotification: values.smsNumberNotification ?? undefined,
-          payments: values.payments?.length > 0
-            ? values.payments.map((p) => ({
-              psbName: p.psbName ?? undefined,
-              description: p.description ?? undefined,
-              posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
-              terminalNumber: p.terminalNumber ?? undefined,
-              paymentMethod: p.paymentMethod,
-            }))
-            : undefined,
+          payments:
+            values.payments?.length > 0
+              ? values.payments.map((p) => ({
+                  psbName: p.psbName ?? undefined,
+                  description: p.description ?? undefined,
+                  posDeviceIPAddress: p.posDeviceIPAddress ?? undefined,
+                  terminalNumber: p.terminalNumber ?? undefined,
+                  paymentMethod: p.paymentMethod,
+                }))
+              : undefined,
           parsizLicenseId: values.parsizLicenseId
             ? Number(values.parsizLicenseId)
             : 0,
@@ -283,7 +245,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -296,7 +258,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       onCloseTab(path);
       resetForm();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   const renderContent = () => {
@@ -354,6 +316,16 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
     const exist = Boolean(tabItems.find((t) => t.path === path));
     if (!exist) resetForm();
   }, [location.pathname]);
+
+  useEffect(() => {
+    const subscription = form.watch((value, { name, type }) => {
+      console.log(`فیلد ${name} تغییر کرد:`, value[name]);
+      console.log("نوع تغییر:", type);
+      console.log("مقدار کامل فرم:", value);
+    });
+
+    return () => subscription.unsubscribe();
+  }, [form.watch]);
 
   return (
     <FormProvider {...form}>
