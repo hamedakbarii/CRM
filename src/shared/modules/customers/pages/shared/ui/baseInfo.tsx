@@ -3,7 +3,6 @@ import { useState } from "react";
 import { useFormContext } from "react-hook-form";
 import { Checkbox, FormControlLabel } from "@mui/material";
 
-// import fileHelper from "@/shared/lib/helper/fileHelper";
 import { getProvinceSelectList } from "@/shared/services";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 
@@ -85,7 +84,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     control,
     formState: { errors },
     setValue,
-    watch
+    watch,
   } = useFormContext<IForm>();
 
   const [provinceOptions, setProvinceOptions] = useState<
@@ -99,7 +98,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
   const loadProvinceOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getProvinceSelectList(
       {
@@ -107,7 +106,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) {
       setProvinces(null);
@@ -121,34 +120,15 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
     setProvinces(data);
     setProvinceOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
   };
 
-  // const loadCityOptions = (
-  //   province: IAutoCompleteUIOptions<string, number> | null
-  // ) => {
-  //   if (!province || !provinces) {
-  //     setValue("city", null);
-  //     return setCityOptions([]);
-  //   }
-
-  //   const targetProvince = provinces.list.find((p) => p.id === province.value);
-  //   if (!targetProvince) return [];
-
-  //   const options = targetProvince.cities.map((c) => ({
-  //     label: c.name,
-  //     value: c.id,
-  //   }));
-
-  //   setCityOptions(options);
-  // };
-
   const loadCityOptions = (
     province: IAutoCompleteUIOptions<string, number> | null,
-    autoSelectFirst: boolean = true
+    autoSelectFirst: boolean = true,
   ) => {
     if (!province || !provinces) {
       setValue("city", null);
@@ -169,11 +149,10 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
 
     setCityOptions(options);
 
-
     if (autoSelectFirst && options.length > 0) {
       const currentCity = watch("city");
       const isCurrentCityInOptions = options.some(
-        (opt) => opt.value === currentCity?.value
+        (opt) => opt.value === currentCity?.value,
       );
 
       if (!isCurrentCityInOptions) {
@@ -326,8 +305,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               selectOption={provinceOptions}
               onChange={(o) => {
                 field.onChange(o);
-                // loadCityOptions(o);
-                loadCityOptions(o, true); // true = auto select first city
+                loadCityOptions(o, true);
               }}
               onLoadMore={loadProvinceOptions}
             />
@@ -516,7 +494,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           errors={errors}
           renderField={(field) => (
             <div className="flex flex-wrap items-center gap-2">
-              {/* ✅ بررسی اضافه شد */}
               {field.value &&
                 Array.isArray(field.value) &&
                 field.value.map((file) => (
@@ -544,7 +521,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                       onClick={() => {
                         if (!field.value || !Array.isArray(field.value)) return;
                         const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
+                          (f) => f.id !== file.id,
                         );
                         if (newFiles.length === 0) return field.onChange(null);
                         field.onChange(newFiles);
@@ -564,19 +541,13 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                   onChange={async (e) => {
                     const acceptedFile = e.target.files?.[0];
                     if (!acceptedFile) return;
-                    // const base64 = (
-                    //   (await fileHelper().toBase64(acceptedFile)) as string
-                    // )
-                    //   .replace("data:image/jpeg;base64,", "")
-                    //   .replace("data:image/png;base64,", "")
-                    //   .replace("data:application/pdf;base64,", "");
+
                     const result: any = {
                       fileName: acceptedFile.name,
                       fileExtension: acceptedFile.type,
                       file: acceptedFile,
                       path: acceptedFile.name,
                     };
-                    // ✅ بررسی اضافه شد
                     const lastItem =
                       field.value && Array.isArray(field.value)
                         ? field.value.at(-1)

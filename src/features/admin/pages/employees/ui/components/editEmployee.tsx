@@ -75,10 +75,11 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
           userId: employee.userId,
           email: values.email,
           phoneNumber: values.phoneNumber,
+          name: values.name,
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -89,7 +90,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
       getEmployeesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_EMPLOYEE", error)
+    (error) => console.error("ERROR_IN_EDITING_EMPLOYEE", error),
   );
 
   return (
@@ -103,6 +104,23 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="name"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                type="text"
+                placeholder=""
+                label="نام"
+              />
+            )}
+          />
+        </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -137,6 +155,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}

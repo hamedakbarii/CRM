@@ -28,12 +28,13 @@ const AddEmployeeSchema = z.object({
       z.object({
         label: z.custom<IJobPositionLabels>(),
         value: z.enum(JobPosition, "انتخاب نقش الزامیست"),
-      })
+      }),
     )
     .min(1, "حداقل انتخاب یک نقش الزامیست"),
 });
 
 const EditEmployeeSchema = z.object({
+  name: z.string("نام را وارد کنید"),
   phoneNumber: z
     .string("شماره تلفن را وارد کنید")
     .min(1, "شماره تلفن را وارد کنید")
@@ -44,7 +45,7 @@ const EditEmployeeSchema = z.object({
       z.object({
         label: z.custom<IJobPositionLabels>(),
         value: z.enum(JobPosition, "انتخاب نقش الزامیست"),
-      })
+      }),
     )
     .min(1, "حداقل انتخاب یک نقش الزامیست"),
 });

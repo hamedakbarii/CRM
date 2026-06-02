@@ -48,6 +48,8 @@ const defaultFilterState: ICustomerFilterState = {
   centerDetailsTypes: [],
   departmentTypes: [],
   duePurchesDateRange: { from: null, to: null },
+  contactName: "",
+  contactPhone: "",
 };
 
 const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
@@ -122,6 +124,14 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   );
   const setGuideName = useCallback(
     (value: string) => updateCurrentFilters({ guideName: value }),
+    [updateCurrentFilters],
+  );
+  const setContactName = useCallback(
+    (value: string) => updateCurrentFilters({ contactName: value }),
+    [updateCurrentFilters],
+  );
+  const setContactPhone = useCallback(
+    (value: string) => updateCurrentFilters({ contactPhone: value }),
     [updateCurrentFilters],
   );
   const setSoftwareStatus = useCallback(
@@ -252,6 +262,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
         UpToPurchaseDate: EndPurchesDateTo,
         CustomersNeedSupport,
         HasExpiringSupport,
+        contactName: current.contactName,
+        contactPhone: current.contactPhone,
       };
 
       setSelectedCustomer(null);
@@ -288,6 +300,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     setDepartmentTypes(current.departmentTypes);
     setDuePurchesDateRange(current.duePurchesDateRange);
     getCustomersList({ filterStatus: customerFilter });
+    setContactName(current.contactName);
+    setContactPhone(current.contactPhone);
   }, [customerFilter]);
 
   const { isPending: isGetCustomerByIdLoading, onSubmit: getCustomerById } =
@@ -344,6 +358,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       setCenterDetailsTypes,
       setDepartmentTypes,
       setDuePurchesDateRange,
+      setContactName,
+      setContactPhone,
     },
     handlers: {
       getCustomersList,

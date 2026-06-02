@@ -19,6 +19,10 @@ enum TaskStatus {
    * حذف شده
    */
   Deleted,
+  /**
+   * در انتظار آپدیت
+   */
+  WaitForUpdate,
 }
 
 const TaskStatusLabel = {
@@ -27,6 +31,7 @@ const TaskStatusLabel = {
   [TaskStatus.Incomplete]: "ناقص",
   [TaskStatus.Completed]: "انجام شده",
   [TaskStatus.Deleted]: "حذف",
+  [TaskStatus.WaitForUpdate]: "در انتظار آپدیت",
 } as const;
 
 const TaskStatusColor = {
@@ -35,6 +40,7 @@ const TaskStatusColor = {
   [TaskStatus.Incomplete]: "#ffb900",
   [TaskStatus.Completed]: "#7bf1a8 ",
   [TaskStatus.Deleted]: "#ff637e",
+  [TaskStatus.WaitForUpdate]: "#000",
 } as const;
 
 type ITaskStatusLabel = (typeof TaskStatusLabel)[TaskStatus];

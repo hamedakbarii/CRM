@@ -40,8 +40,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
 
   const [tab, setTab] = useState(TabKind.BaseInfo);
 
-  console.log("--customer:", customer);
-
   const form = useForm<any>({
     defaultValues: {
       centerName: customer?.centerName ?? "",

@@ -6,4 +6,5 @@ export interface IEditEmployeeBody {
   userId: number;
   phoneNumber: string;
   email: string;
+  name: string;
 }

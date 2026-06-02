@@ -52,6 +52,8 @@ interface IStates {
   >[];
   customerFilter: CustomerFilterTypeEnum | undefined;
   duePurchesDateRange: DayRange;
+  contactName: string;
+  contactPhone: string;
 }
 interface IActions {
   setDuePurchesDateRange: (value: DayRange) => void;
@@ -66,6 +68,8 @@ interface IActions {
   setCenterType: (value: CenterTypes | null) => void;
   setIranCity: (value: IAutoCompleteUIOptions<string, number> | null) => void;
   setGuideName: (value: string) => void;
+  setContactName: (value: string) => void;
+  setContactPhone: (value: string) => void;
   setSoftwareStatus: (value: SoftwareStatus | null) => void;
   setServiceType: (value: ServiceTypes | null) => void;
   setServerType: (value: ServerTypes | null) => void;
@@ -148,6 +152,8 @@ interface ICustomerFilterState {
     DepartmentTypes
   >[];
   duePurchesDateRange: DayRange;
+  contactName: string;
+  contactPhone: string;
 }
 
 export {
