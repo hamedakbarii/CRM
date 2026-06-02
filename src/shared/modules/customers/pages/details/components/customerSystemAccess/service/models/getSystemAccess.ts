@@ -1,41 +1,45 @@
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetCustomerSystemAccessParams {
-    CustomerId?: number;
+  CustomerId?: number;
 }
 
 interface IGetCustomerSystemAccessResponse {
-    id: number;
-    customerId: number;
-    username: string;
-    password: string;
-    type: number;
-    createdAt: string;
-    priority: number;
-    list: ICustomerSystemAccess[];
-    pagination: IPagination;
-    extraData: any;
+  id: number;
+  customerId: number;
+  username: string;
+  password: string;
+  type: number;
+  createdAt: string;
+  priority: number;
+  list: ICustomerSystemAccess[];
+  pagination: IPagination;
+  extraData: any;
 }
 
 export interface ICustomerSystemAccess {
-    id: any;
-    customerId: number;
-    username: string;
-    password: string;
-    priority: number;
-    type: number;
-    createdAt: string;
+  id: any;
+  customerId: number;
+  username: string;
+  password: string;
+  priority: number;
+  type: number;
+  createdAt: string;
+  ipAddress: string;
 }
 
 interface IEditCustomerSystemAccessParams {
-    id: number;
-    customerId: number;
-    username: string;
-    password: string;
-    priority: number;
-    type: number;
-    createdAt: string;
+  id: number;
+  customerId: number;
+  username: string;
+  password: string;
+  priority: number;
+  type: number;
+  createdAt: string;
 }
 
-
-export { IGetCustomerSystemAccessParams, IGetCustomerSystemAccessResponse, IEditCustomerSystemAccessParams }
+export {
+  IGetCustomerSystemAccessParams,
+  IGetCustomerSystemAccessResponse,
+  IEditCustomerSystemAccessParams,
+};

@@ -84,6 +84,12 @@ export default function Table() {
       width: 100,
     },
     {
+      key: "ipAddress",
+      dataIndex: "ipAddress",
+      title: "آدرس",
+      width: 100,
+    },
+    {
       key: "password",
       dataIndex: "password",
       title: "رمز عبور",

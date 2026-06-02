@@ -82,8 +82,9 @@ export default function AddCustomerSystemAccess({
           priority: values.priority,
           type: values.type,
           createdAt: values.createdAt,
+          ipAddress: values.ipAddress,
         },
-        { signal }
+        { signal },
       );
 
       return message;
@@ -94,7 +95,7 @@ export default function AddCustomerSystemAccess({
       handleClose();
       getCustomerSystemAccess({ reset: true });
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_SYSTEM_ACCESS", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_SYSTEM_ACCESS", error),
   );
 
   const handleClose = () => {
@@ -192,6 +193,24 @@ export default function AddCustomerSystemAccess({
                 value={typeOptions.find((o) => o.value === field.value) || null}
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
+              />
+            )}
+          />
+        </div>
+
+        {/* ipAddress */}
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="ipAddress"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isLoading}
+                label="آدرس"
+                fullWidth
+                type="text"
               />
             )}
           />
