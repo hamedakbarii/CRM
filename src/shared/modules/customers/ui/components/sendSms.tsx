@@ -395,7 +395,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                             }
                             sx={{
                               padding: 0,
-                              transform: "scale(0.8)", // کوچکتر شدن چک‌باکس
+                              transform: "scale(0.8)",
                             }}
                           />
                         </TableCell>

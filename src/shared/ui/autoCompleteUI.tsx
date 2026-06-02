@@ -28,7 +28,7 @@ export interface IAutoCompleteUIOptions<
   L extends string,
   V extends number | string | boolean,
   E extends number | string = never,
-  P extends string | null = never
+  P extends string | null = never,
 > {
   label: L;
   value: V;
@@ -51,8 +51,7 @@ const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export interface ICustomAutoCompleteProps<TApi, TOption>
-  extends BaseTextFieldProps,
-    IReactFormHookProps {
+  extends BaseTextFieldProps, IReactFormHookProps {
   label?: string;
   textFieldRef?: React.Ref<any>;
   placeholder?: string;
@@ -70,11 +69,11 @@ export interface ICustomAutoCompleteProps<TApi, TOption>
   onChange?: (value: TOption | null) => void;
   filterOptions?: (
     options: TOption[],
-    state: FilterOptionsState<TOption>
+    state: FilterOptionsState<TOption>,
   ) => TOption[];
   onLoadMore?: (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => Promise<IApiResponse<TApi> | undefined>;
   pageSize?: number;
   onTextFieldKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
@@ -88,9 +87,9 @@ export const AutocompleteUI = <
     string | number | boolean,
     string | number,
     string | null
-  >
+  >,
 >(
-  props: ICustomAutoCompleteProps<TApi, TOption>
+  props: ICustomAutoCompleteProps<TApi, TOption>,
 ) => {
   const {
     textFieldRef,
@@ -140,7 +139,7 @@ export const AutocompleteUI = <
         setTotalPages(res.pagination.totalPages);
       }
     },
-    (err) => console.error("Load more error:", err)
+    (err) => console.error("Load more error:", err),
   );
 
   const handleScroll = useEffectEvent(
@@ -164,20 +163,20 @@ export const AutocompleteUI = <
         setPageNumber(nextPage);
 
         fetchPage({
-          searchedValue: inputValue || undefined,
+          searchedValue: searchQuery || undefined,
           PageNumber: nextPage,
           PageSize: pageSize,
         });
       }
-    }
+    },
   );
 
   const filter = (
     options: TOption[],
-    state: FilterOptionsState<TOption>
+    state: FilterOptionsState<TOption>,
   ): TOption[] => {
     return options.filter((x) =>
-      x.label?.toLowerCase().includes(state.inputValue?.toLowerCase())
+      x.label?.toLowerCase().includes(state.inputValue?.toLowerCase()),
     );
   };
 
@@ -212,7 +211,7 @@ export const AutocompleteUI = <
   useEffect(() => {
     throttledScrollRef.current = throttle(
       (node: HTMLUListElement | null) => handleScroll(node),
-      300
+      300,
     );
 
     return () => {
@@ -284,7 +283,7 @@ export const AutocompleteUI = <
               className={cn(
                 "",
                 props.className,
-                option.picture && "flex items-center gap-3"
+                option.picture && "flex items-center gap-3",
               )}
             >
               {option.picture && (

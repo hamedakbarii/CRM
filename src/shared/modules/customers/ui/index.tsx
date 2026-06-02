@@ -1,26 +1,55 @@
 import { Grid, Stack } from "@mui/material";
-
-// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
-
 import { CustomersProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-
-// import {
-//   AdminRoutes,
-//   AdminRoutesLabel,
-// } from "@/app/routes/privateRoutes/admin/types";
 import { useEffect, useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import Filter from "./components/filter";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 const CustomersPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [hasActiveFilters, setHasActiveFilters] = useState(false);
+
+  const checkActiveFilters = () => {
+    const lc = localStorageUtils.getItem("customerParams");
+    const filters = lc?.filters;
+
+    if (!filters) {
+      setHasActiveFilters(false);
+      return;
+    }
+
+    const hasFilters = Object.values(filters).some((filter: any) => {
+      const ignoreFields = ["pageNumber", "pageSize"];
+
+      return Object.entries(filter).some(([field, value]) => {
+        if (ignoreFields.includes(field)) return false;
+
+        if (value === null || value === undefined) return false;
+        if (typeof value === "string" && value.trim() === "") return false;
+        if (Array.isArray(value) && value.length === 0) return false;
+
+        if (field === "duePurchesDateRange" && typeof value === "object") {
+          const dateRange = value as { from: any; to: any };
+          return (
+            (dateRange.from !== null && dateRange.from !== undefined) ||
+            (dateRange.to !== null && dateRange.to !== undefined)
+          );
+        }
+
+        return true;
+      });
+    });
+
+    // console.log("Has active filters:", hasFilters);
+    setHasActiveFilters(hasFilters);
+  };
 
   useEffect(() => {
     const checkScreenSize = () => {
@@ -39,15 +68,27 @@ const CustomersPage = () => {
   const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
   const closeSidebar = () => setIsSidebarOpen(false);
 
-  return (
-    <Container className="!h-screen overflow-auto">
-      {/* <Breadcrumb
-        prevRoutes={[
-          { title: AdminRoutesLabel[AdminRoutes.Home], path: AdminRoutes.Home },
-        ]}
-        currentRoute={AdminRoutesLabel[AdminRoutes.Customers]}
-      /> */}
+  useEffect(() => {
+    checkActiveFilters();
 
+    const handleStorageChange = () => {
+      checkActiveFilters();
+    };
+
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
+  }, []);
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      checkActiveFilters();
+    }, 500);
+
+    return () => clearInterval(interval);
+  }, []);
+
+  return (
+    <Container className="h-screen! overflow-auto">
       <CustomersProvider>
         <Grid
           container
@@ -70,7 +111,12 @@ const CustomersPage = () => {
           >
             <Stack className="!flex !flex-row justify-between items-center w-full">
               <div className="flex gap-1 items-center justify-center">
-                <SidebarToggleButton onClick={toggleSidebar} />
+                <div>
+                  {hasActiveFilters && (
+                    <div className="w-2 h-2 bg-red-500 rounded-full absolute top-1 right-1 z-10 ring-2 ring-white"></div>
+                  )}
+                  <SidebarToggleButton onClick={toggleSidebar} />
+                </div>
                 <Actions />
               </div>
 
