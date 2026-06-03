@@ -5,7 +5,7 @@ interface IGetCustomerSystemAccessParams {
 }
 
 interface IGetCustomerSystemAccessResponse {
-  id: number;
+  id: number | undefined;
   customerId: number;
   username: string;
   password: string;
@@ -18,7 +18,7 @@ interface IGetCustomerSystemAccessResponse {
 }
 
 export interface ICustomerSystemAccess {
-  id: any;
+  id: number | undefined;
   customerId: number;
   username: string;
   password: string;
@@ -36,6 +36,7 @@ interface IEditCustomerSystemAccessParams {
   priority: number;
   type: number;
   createdAt: string;
+  ipAddress: string;
 }
 
 export {

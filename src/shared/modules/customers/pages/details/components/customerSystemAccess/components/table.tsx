@@ -55,7 +55,7 @@ export default function Table() {
   };
 
   const confirm = useConfirm();
-  const handleRemove = async (id: number) => {
+  const handleRemove = async (id: number | undefined) => {
     await confirm({
       description: "آیا از حذف این دسترسی سیستم مشتری مطمئنید؟",
     }).then(async () => {

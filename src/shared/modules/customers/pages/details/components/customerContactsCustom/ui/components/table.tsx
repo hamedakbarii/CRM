@@ -1,6 +1,5 @@
 import { useEffect } from "react";
 
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { deleteCustomerContact } from "@/shared/modules/customerContacts/services";
 
 import toast from "@/shared/ui/toast";

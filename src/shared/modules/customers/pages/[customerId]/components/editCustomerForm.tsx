@@ -317,7 +317,7 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
 
   useEffect(() => {
     const subscription = form.watch((value, { name, type }) => {
-      console.log(`فیلد ${name} تغییر کرد:`, value[name]);
+      console.log(`فیلد ${name} تغییر کرد:`, value[name!]);
       console.log("نوع تغییر:", type);
       console.log("مقدار کامل فرم:", value);
     });
