@@ -15,7 +15,7 @@ const taskFilterOptions = Object.entries(TaskFilterType)
     label:
       v === TaskFilterType.All
         ? TaskFilterTypeLabel[v as TaskFilterType]
-        : `تسک‌های ${TaskFilterTypeLabel[v as TaskFilterType]}`,
+        : `${TaskFilterTypeLabel[v as TaskFilterType]}`,
     value: v as TaskFilterType,
   }));
 
@@ -26,7 +26,7 @@ export const Filter = () => {
   const {
     states: { isLoading, taskFilter },
     actions: { setTaskFilter },
-    handlers: { getTasksList },
+    handlers: { getTasksList, getRegisteredTasks },
   } = useTasksCtx();
 
   const onChange = (taskFilter: TaskFilterType) => {
@@ -40,12 +40,11 @@ export const Filter = () => {
           employeeIdFilter: undefined,
           taskFilter,
         });
-        console.log(staleParams);
+        // console.log(staleParams);
         getTasksList({ FilterStatus: TaskFilterType.All });
         break;
       }
       case TaskFilterType.Mine: {
-
         if (!userInfo?.employeeId) return;
         const staleParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
@@ -96,6 +95,19 @@ export const Filter = () => {
           taskFilter,
         });
         getTasksList({ FilterStatus: TaskFilterType.OverdueTasks });
+        break;
+      }
+      case TaskFilterType.Registered: {
+        const staleParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...staleParams,
+          employeeIdFilter: undefined,
+          taskFilter,
+        });
+
+        getRegisteredTasks();
         break;
       }
       default:

@@ -38,7 +38,7 @@ const TabProvider = ({ children }: { children: React.ReactNode }) => {
   const onCloseTab = (path: string) => {
     const newTabs = tabItems.filter((t) => t.path !== path);
     const lastItem = newTabs.at(-1);
-    console.log("--path:", path);
+    // console.log("--path:", path);
 
     if ((path = AdminRoutes.NewTask)) {
       localStorageUtils.removeItem("create-task-draft");

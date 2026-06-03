@@ -300,7 +300,6 @@ export const Table = () => {
   };
 
   useEffect(() => {
-    // console.log("storedParams", storedParams);
     if (location.pathname === AdminRoutes.Tasks)
       getTasksList({
         employeeIds: storedParams?.employeeIdFilter
@@ -446,8 +445,8 @@ export const Table = () => {
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
     {
-      key: "dueDate",
-      dataIndex: "dueDate",
+      key: "doneDate",
+      dataIndex: "doneDate",
       title: "تاریخ انجام",
       width: 120,
       render: (v) => {
@@ -620,6 +619,16 @@ export const Table = () => {
       render: (v: Priority) => PriorityLabel[v],
     },
     {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      disabled: isLoading,
+      width: 70,
+      render: (v) => {
+        return v ? toPersianDateWithDigits(v) : "-";
+      },
+    },
+    {
       key: "taskBoardName",
       dataIndex: "taskBoardName",
       title: "نام محصول",
@@ -747,6 +756,10 @@ export const Table = () => {
 
   const currentColumns =
     taskFilter === TaskFilterType.Done ? completedTasksColumns : defaultColumns;
+
+  useEffect(() => {
+    console.log("--tasks", tasksList);
+  }, [tasksList]);
 
   return (
     <div className="h-full">

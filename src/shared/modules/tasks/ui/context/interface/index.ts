@@ -83,6 +83,7 @@ interface IHandlers {
   }) => void;
   getTaskById: (id: number) => void;
   handlePersistParams: () => void;
+  getRegisteredTasks: () => void;
 }
 
 enum TaskFilterType {
@@ -91,13 +92,15 @@ enum TaskFilterType {
   Done,
   IsReviewed,
   OverdueTasks,
+  Registered,
 }
 const TaskFilterTypeLabel = {
   [TaskFilterType.All]: "همه",
-  [TaskFilterType.Mine]: "من",
-  [TaskFilterType.IsReviewed]: "نیاز به بررسی",
-  [TaskFilterType.Done]: "انجام شده + حذف شده",
-  [TaskFilterType.OverdueTasks]: "سررسید شده",
+  [TaskFilterType.Mine]: "تسک های من",
+  [TaskFilterType.IsReviewed]: "تسک های نیاز به بررسی",
+  [TaskFilterType.Done]: "تسک های انجام شده + حذف شده",
+  [TaskFilterType.OverdueTasks]: "تسک های سررسید شده",
+  [TaskFilterType.Registered]: "آخرین تسک های ثبت شده",
 };
 
 interface ITaskParams {

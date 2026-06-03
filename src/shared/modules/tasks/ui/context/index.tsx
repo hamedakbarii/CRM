@@ -167,11 +167,34 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       taskLabels: [],
       showMyTask: false,
     },
+    [TaskFilterType.Registered]: (storedData as any)?.filters?.[
+      TaskFilterType.Registered
+    ] ?? {
+      pageNumber: 1,
+      pageSize: 100,
+      updateDate: null,
+      name: "",
+      taskBoard: [],
+      taskId: "",
+      dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null },
+      users: [],
+      taskStatus: [],
+      priorities: [],
+      orderBy: null,
+      orderType: null,
+      employees: [],
+      customers: [],
+      taskLabels: [],
+      showMyTask: false,
+    },
   });
+
   const getCurrentFilters = useCallback(
     () => filtersByState[taskFilter],
     [filtersByState, taskFilter],
   );
+
   const updateCurrentFilters = useCallback(
     (updates: Partial<IFilterState>) => {
       setFiltersByState((prev) => ({
@@ -257,49 +280,15 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     (value: boolean) => updateCurrentFilters({ showMyTask: value }),
     [updateCurrentFilters],
   );
-
-  useEffect(() => {
-    const current = getCurrentFilters();
-
-    const normalizedTaskBoard = (() => {
-      if (!current.taskBoard) return [];
-      if (Array.isArray(current.taskBoard)) return current.taskBoard;
-      if (
-        typeof current.taskBoard === "object" &&
-        "value" in current.taskBoard
-      ) {
-        return [current.taskBoard];
-      }
-      return [];
-    })();
-
-    setPageNumber(current.pageNumber);
-    setPageSize(current.pageSize);
-    setUpdateDate(current.updateDate);
-    setName(current.name);
-    setTaskBoard(normalizedTaskBoard);
-    setTaskId(current.taskId);
-    setDueDateRange(current.dueDateRange);
-    setCreateDateRange(current.createDateRange);
-    setUsers(current.users);
-    setTaskStatus(current.taskStatus);
-    setPriorities(current.priorities);
-    setOrderBy(current.orderBy);
-    setOrderType(current.orderType);
-    setEmployees(current.employees);
-    setCustomers(current.customers);
-    setTaskLabels(current.taskLabels);
-    setShowMyTask(current.showMyTask);
-    getTasksList({ FilterStatus: taskFilter });
-  }, [taskFilter]);
-
-  const { isPending: isGetTasksListLoading, onSubmit: getTasksListRaw } =
+   const { isPending: isGetTasksListLoading, onSubmit: getTasksListRaw } =
     useAbortableCall(
       async (
         values: {
           employeeIds?: number[];
           taskStatus?: TaskStatus[];
           FilterStatus?: TaskFilterType;
+          OrderBy?: OrderBy;
+          OrderType?: OrderTypes;
           reset?: boolean;
         },
         { signal },
@@ -395,8 +384,8 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
             current.priorities?.length > 0
               ? current.priorities.map((p) => p.value)
               : undefined,
-          OrderBy: current.orderBy ?? undefined,
-          OrderType: current.orderType ?? undefined,
+          OrderBy: values.OrderBy ?? current.orderBy ?? undefined,
+          OrderType: values.OrderType ?? current.orderType ?? undefined,
           EmployeeIds:
             currentFilter === TaskFilterType.Mine
               ? userInfo?.employeeId
@@ -421,6 +410,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         };
 
         setSelectedTask(null);
+
         const { data } = await getTasks(params, { signal });
         return data;
       },
@@ -429,11 +419,73 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     );
 
   const getTasksList = useCallback(
-    (values: Parameters<typeof getTasksListRaw>[0]) => {
+    (values) => {
+      // console.trace("GET_TASKS_LIST", values);
       getTasksListRaw(values);
     },
     [getTasksListRaw],
   );
+
+  useEffect(() => {
+    const current = getCurrentFilters();
+
+    const normalizedTaskBoard = (() => {
+      if (!current?.taskBoard) return [];
+      if (Array.isArray(current?.taskBoard)) return current.taskBoard;
+      if (
+        typeof current.taskBoard === "object" &&
+        "value" in current.taskBoard
+      ) {
+        return [current.taskBoard];
+      }
+      return [];
+    })();
+
+    setPageNumber(current?.pageNumber);
+    setPageSize(current?.pageSize);
+    setUpdateDate(current?.updateDate);
+    setName(current?.name);
+    setTaskBoard(normalizedTaskBoard);
+    setTaskId(current?.taskId);
+    setDueDateRange(current?.dueDateRange);
+    setCreateDateRange(current?.createDateRange);
+    setUsers(current?.users);
+    setTaskStatus(current?.taskStatus);
+    setPriorities(current?.priorities);
+    setOrderBy(current?.orderBy);
+    setOrderType(current?.orderType);
+    setEmployees(current?.employees);
+    setCustomers(current?.customers);
+    setTaskLabels(current?.taskLabels);
+    setShowMyTask(current?.showMyTask);
+    // getTasksList({ FilterStatus: taskFilter });
+
+    if (taskFilter !== TaskFilterType.Registered) {
+      getTasksList({ FilterStatus: taskFilter });
+    }
+  }, [taskFilter]);
+
+  const getRegisteredTasks = useCallback(async () => {
+    try {
+      const { data } = await getTasks({
+        OrderBy: OrderBy.Id,
+        OrderType: OrderTypes.Descending,
+        PageNumber: 1,
+        PageSize: 100,
+      });
+      setTasksList(data);
+    } catch (error) {
+      console.log("ERROR_IN_GETTING_REGISTERED_TASKS", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (taskFilter !== TaskFilterType.Registered) {
+      getTasksList({ FilterStatus: taskFilter });
+    } else {
+      getRegisteredTasks();
+    }
+  }, []);
 
   const { isPending: isGetTaskByIdLoading, onSubmit: getTaskById } =
     useAbortableCall(
@@ -467,23 +519,23 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       tasksList,
       task,
       selectedTask,
-      pageNumber: currentFilters.pageNumber,
-      pageSize: currentFilters.pageSize,
-      updateDate: currentFilters.updateDate ?? null,
-      name: currentFilters.name,
-      taskBoard: currentFilters.taskBoard,
-      taskId: currentFilters.taskId,
-      dueDateRange: currentFilters.dueDateRange,
-      createDateRange: currentFilters.createDateRange,
-      users: currentFilters.users,
-      taskStatus: currentFilters.taskStatus,
-      priorities: currentFilters.priorities,
-      orderBy: currentFilters.orderBy,
-      orderType: currentFilters.orderType,
-      employees: currentFilters.employees,
-      customers: currentFilters.customers,
-      taskLabels: currentFilters.taskLabels,
-      showMyTask: currentFilters.showMyTask,
+      pageNumber: currentFilters?.pageNumber,
+      pageSize: currentFilters?.pageSize,
+      updateDate: currentFilters?.updateDate ?? null,
+      name: currentFilters?.name,
+      taskBoard: currentFilters?.taskBoard,
+      taskId: currentFilters?.taskId,
+      dueDateRange: currentFilters?.dueDateRange,
+      createDateRange: currentFilters?.createDateRange,
+      users: currentFilters?.users,
+      taskStatus: currentFilters?.taskStatus,
+      priorities: currentFilters?.priorities,
+      orderBy: currentFilters?.orderBy,
+      orderType: currentFilters?.orderType,
+      employees: currentFilters?.employees,
+      customers: currentFilters?.customers,
+      taskLabels: currentFilters?.taskLabels,
+      showMyTask: currentFilters?.showMyTask,
       taskFilter,
     },
     actions: {
@@ -512,6 +564,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       getTasksList,
       getTaskById,
       handlePersistParams,
+      getRegisteredTasks,
     },
   };
 

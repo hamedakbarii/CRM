@@ -124,9 +124,9 @@ export const NewestCustomers = () => {
     },
   ];
 
-  useEffect(() => {
-    console.log("customersList", customersList);
-  }, [customersList]);
+  // useEffect(() => {
+  //   console.log("customersList", customersList);
+  // }, [customersList]);
 
   return (
     <CustomersProvider>
