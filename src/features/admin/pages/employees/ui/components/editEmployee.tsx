@@ -55,6 +55,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
         : [],
       email: employee?.email ?? "",
       phoneNumber: employee?.phoneNumber ?? "",
+      name: employee?.employeeName,
     },
     resolver: zodResolver(EditEmployeeSchema),
   });
@@ -107,6 +108,7 @@ export const EditEmployee = ({ onClose }: EditEmployeeProps) => {
         <div className="!space-y-1">
           <FormField
             control={control}
+            // name="employeeName"
             name="name"
             errors={errors}
             renderField={(field) => (
