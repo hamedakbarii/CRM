@@ -36,7 +36,7 @@ interface IStageAttr {
 }
 
 const softwareStatusEnumArray = Object.entries(SoftwareStatus).filter(
-  ([, v]) => typeof v === "number"
+  ([, v]) => typeof v === "number",
 );
 // TODO: Find a solution to omit some properties of an enum
 const passedStagesAttrs: Record<number, IStageAttr> = {
@@ -144,22 +144,21 @@ const todoStagesAttrs: Record<number, IStageAttr> = {
 
 const defaultStages = softwareStatusEnumArray
   .slice(0, softwareStatusEnumArray.length)
-  .map(([, v]) => ({ ...todoStagesAttrs[v], stage: v })) as (IStageAttr & {
-    stage: SoftwareStatus;
-  })[];
+  ?.map(([, v]) => ({ ...todoStagesAttrs[v], stage: v })) as (IStageAttr & {
+  stage: SoftwareStatus;
+})[];
 
 export const SoftwareStatusStage = ({ customer }: SoftwareStatusStageProps) => {
   const stages = useMemo(() => {
     if (!customer) return null;
-
     const passedStages = Object.fromEntries(
-      customer.softwareStatus.map((item) => [
+      (customer.softwareStatus || []).map((item) => [
         item.softwareStatus,
         { updatedAt: item.updateDate },
-      ])
+      ]),
     ) as Record<SoftwareStatus, { updatedAt: string }>;
 
-    const result = defaultStages.map((s) => {
+    const result = defaultStages?.map((s) => {
       const target = passedStages[s.stage];
 
       if (!target) return s;
@@ -212,7 +211,7 @@ const StageCard = ({
       <div
         className={cn(
           "rounded-full size-10 flex justify-center items-center z-10",
-          themeColor
+          themeColor,
         )}
       >
         {icon}
@@ -221,7 +220,7 @@ const StageCard = ({
       <div
         className={cn(
           "p-2 rounded-sm space-y-3 min-w-[180px] max-w-3xs h-[120px]",
-          themeColor
+          themeColor,
         )}
       >
         <p className="text-[10px] font-semibold mr-2 mt-1">
