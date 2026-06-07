@@ -1,9 +1,7 @@
 import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 
-import {
-  ToShamsiDate,
-} from "@/shared/lib/helper/dateTimeHelper";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { toggleCustomer } from "../../services";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
@@ -33,7 +31,6 @@ import {
   ServerTypes,
   ServerTypesLabel,
 } from "@/shared/constants/enums/serverTypes";
-
 
 export const Table = () => {
   const {
@@ -67,8 +64,8 @@ export const Table = () => {
   }, [pageNumber, pageSize, location.pathname]);
 
   useEffect(() => {
-    console.log('--customersList:', customersList);
-  }, [customersList])
+    console.log("--customersList:", customersList);
+  }, [customersList]);
 
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
     {
@@ -77,7 +74,7 @@ export const Table = () => {
       title: "تصویر",
       width: 60,
       render: (v: string, r) => {
-        const imageSrc = v?.startsWith('data:')
+        const imageSrc = v?.startsWith("data:")
           ? v
           : `data:image/jpeg;base64,${v}`;
 
@@ -108,8 +105,9 @@ export const Table = () => {
           className="hover:underline cursor-pointer"
           onClick={() => {
             onNavigate({
-              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName
-                }`,
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
+                r.centerName
+              }`,
               path: `${AdminRoutes.Customers}/details/${r.customerId}`,
             });
           }}
@@ -123,14 +121,16 @@ export const Table = () => {
       dataIndex: "centerType",
       title: "نوع مرکز",
       width: 80,
-      render: (v: CenterTypes) => (v ? CenterTypesLabel[v] : CenterTypesLabel[v]),
+      render: (v: CenterTypes) =>
+        v ? CenterTypesLabel[v] : CenterTypesLabel[v],
     },
     {
       key: "serverType",
       dataIndex: "serverType",
       title: "نوع سرور",
       width: 80,
-      render: (v: ServerTypes) => (v ? ServerTypesLabel[v] : ServerTypesLabel[v]),
+      render: (v: ServerTypes) =>
+        v ? ServerTypesLabel[v] : ServerTypesLabel[v],
     },
     {
       key: "iranCityName",

@@ -262,8 +262,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
         UpToPurchaseDate: EndPurchesDateTo,
         CustomersNeedSupport,
         HasExpiringSupport,
-        contactName: current.contactName,
-        contactPhone: current.contactPhone,
+        contactName: current.contactName || undefined,
+        contactPhone: current.contactPhone || undefined,
       };
 
       setSelectedCustomer(null);

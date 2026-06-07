@@ -1,35 +1,37 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { Stack } from "@mui/material";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { getCustomer } from "../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import Container from "@/shared/modules/container";
-import { cn } from "@/shared/lib";
-import CustomerActivitiesCustom from "./components/customerActivitiesCustom/ui";
-import CustomerContactsCustom from "./components/customerContactsCustom/ui";
-import CustomerNotesCustom from "./components/customerNotesCustom/ui";
-import SupportContractsCustom from "./components/supportContractsCustom/ui";
+
 import { Card } from "@/shared/ui/card";
 import { Info } from "./components/info";
-import { SoftwareStatusStage } from "./components/softwareStatusStage";
 import { IGetCustomerResponse } from "../../services/models/getCustomer";
 import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
+
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+
+import Products from "./components/Products/products";
+import CustomerNotesCustom from "./components/customerNotesCustom/ui";
+import CustomerActivitiesCustom from "./components/customerActivitiesCustom/ui";
 import {
   ActivityStatus,
   ActivityStatusLabel,
 } from "@/shared/constants/enums/activityStatus";
-import TasksCustom from "./components/tasksCustom/ui";
-import { ButtonUI } from "@/shared/ui/buttonUI";
-import { useTabCtx } from "@/app/providers/tabProvider/hooks";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
-import CustomerLicences from "./components/licenceCustom/index";
+import CustomerLicences from "./components/licenceCustom";
 import CustomerInvoices from "./components/customerInvioces";
+import TasksCustom from "./components/tasksCustom/ui";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import CustomerSystemAccess from "./components/customerSystemAccess";
+import SupportContractsCustom from "./components/supportContractsCustom/ui";
+import CustomerContactsCustom from "./components/customerContactsCustom/ui";
 
 const CustomerDetailsPage = () => {
   const { customerId } = useParams<{ customerId: string }>();
@@ -49,7 +51,7 @@ const CustomerDetailsPage = () => {
     (data) => {
       setCustomer(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
   );
 
   const handleActivityChange = () => {
@@ -100,7 +102,6 @@ const CustomerDetails = ({
   refreshKey,
   onActivityChange,
 }: CustomerDetailsProps) => {
-  const { userInfo } = useAppSelector((s) => s.user);
   const {
     handlers: { onNavigate },
   } = useTabCtx();
@@ -108,11 +109,14 @@ const CustomerDetails = ({
   const handleEdit = () => {
     const path = `${AdminRoutes.Customers}/${customer.customerId}`;
     onNavigate({
-      title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${customer.centerName
-        }`,
+      title: `${AdminRoutesLabel[AdminRoutes.EditCustomer]} ${
+        customer.centerName
+      }`,
       path,
     });
   };
+
+  const { userInfo } = useAppSelector((s) => s.user);
 
   return (
     <Stack className="space-y-5 pb-10">
@@ -132,18 +136,12 @@ const CustomerDetails = ({
       >
         <Info customer={customer} />
       </Card>
-      <p
-        className={cn(
-          "p-2 border border-gray-300 rounded-sm text-center text-lg font-semibold text-white",
-          customer.isContractSupport ? "bg-green-600" : "bg-rose-600"
-        )}
-      >
-        {`استحقاق دریافت پشتیبانی: ${customer.isContractSupport ? "دارد" : "ندارد"
-          }`}
-      </p>
-      <Card title="وضعیت بهره برداری">
-        <SoftwareStatusStage customer={customer} />
-      </Card>
+
+      <Products
+        customer={customer}
+        refreshKey={refreshKey}
+        onActivityChange={onActivityChange}
+      />
 
       <Stack className="!flex-col lg:!flex-row gap-3">
         <CustomerContactsCustom
@@ -156,14 +154,14 @@ const CustomerDetails = ({
           className="w-full lg:w-1/2"
           customerId={customer.customerId}
         />
-        <CustomerSystemAccess title="دسترسی سیستم مشتری"
+        <CustomerSystemAccess
+          title="دسترسی سیستم مشتری"
           customer={{
             id: customer.customerId,
             name: customer.centerName,
           }}
           className="w-full lg:w-1/2"
         />
-
       </Stack>
 
       <CustomerNotesCustom
@@ -171,14 +169,14 @@ const CustomerDetails = ({
         customerInfo={
           customer
             ? {
-              id: Number(customer.customerId),
-              name: customer.centerName,
-              picture: customer.picture ?? null,
-            }
+                id: Number(customer.customerId),
+                name: customer.centerName,
+                picture: customer.picture ?? null,
+              }
             : undefined
         }
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
-        className="h-[600px]"
+        className="h-150"
       />
       <Stack className="!flex-col lg:!flex-row gap-3">
         <CustomerActivitiesCustom
@@ -191,8 +189,9 @@ const CustomerDetails = ({
         />
         <CustomerActivitiesCustom
           key={`close-${refreshKey}`}
-          title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Close]
-            } مشتری`}
+          title={`فعالیت‌های ${
+            ActivityStatusLabel[ActivityStatus.Close]
+          } مشتری`}
           customerId={Number(customer.customerId)}
           status={ActivityStatus.Close}
           className="w-full lg:w-1/2 h-[450px]"
