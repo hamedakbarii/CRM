@@ -10,18 +10,21 @@ import { PopoverCol } from "@/shared/ui/popoverCol";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
 import { DeploymentTypesLabel } from "@/shared/constants/enums/deploymentTypes";
+import { IGetCustomerResponse } from "@/shared/modules/customers/services/models/getCustomer";
 
 interface productItemProps {
   title: string;
-  customer: any;
+  customer: IGetCustomerResponse | null;
   refreshKey: any;
   onActivityChange: any;
 }
 
 export default function ParsizTebProduct({ customer }: productItemProps) {
   useEffect(() => {
-    console.log("--cp", customer);
+    console.log("--cp", customer![0]);
   }, [customer]);
+
+  const normalizedCustomer = customer![0];
 
   return (
     <div className="bg-gray-100 p-4 rounded-lg">
@@ -29,39 +32,37 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
         {/* Info */}
         <div className="w-full grid grid-cols-4 gap-2 my-5">
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>نام مرکز:</p>
-            <p className="font-semibold">{customer.centerName ?? "ثبت نشده"}</p>
-          </div>
-          <div className="flex items-center justify-center gap-x-1.5">
             <p>نوع مرکز:</p>
             <p className="font-semibold">
-              {customer.centerType !== null
-                ? CenterTypesLabel[customer.centerType]
+              {normalizedCustomer?.centerType !== null
+                ? CenterTypesLabel[normalizedCustomer?.centerType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نوع سرور:</p>
             <p className="font-semibold">
-              {customer.serverType !== null
-                ? ServerTypesLabel[customer.serverType]
+              {customer?.serverType !== null
+                ? ServerTypesLabel[normalizedCustomer?.serverType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نوع سرویس:</p>
             <p className="font-semibold">
-              {customer.serviceType !== null
-                ? ServiceTypesLabel[customer.serviceType]
+              {normalizedCustomer?.serviceType !== null
+                ? ServiceTypesLabel[normalizedCustomer?.serviceType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>شناسه مرکز در پارسیزطب:</p>
-            <TooltipUI title={customer.uniqId ?? "ثبت نشده"}>
+            <TooltipUI
+              title={normalizedCustomer?.parsizLicenseId ?? "ثبت نشده"}
+            >
               <span className="font-semibold">
-                {customer.uniqId
-                  ? `${customer.uniqId.slice(0, 10)}...`
+                {normalizedCustomer?.parsizLicenseId
+                  ? `${normalizedCustomer?.parsizLicenseId.slice(0, 10)}...`
                   : "ثبت نشده"}
               </span>
             </TooltipUI>
@@ -69,8 +70,8 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           <div className="flex items-center justify-center gap-x-1.5">
             <p>تاریخ خرید نرم افزار:</p>
             <p className="font-semibold">
-              {customer.purchaseDate
-                ? ToShamsiDate(customer.purchaseDate, "fullDate")
+              {normalizedCustomer?.purchaseDate
+                ? ToShamsiDate(normalizedCustomer?.purchaseDate, "fullDate")
                 : "ثبت نشده"}
             </p>
           </div>
@@ -78,8 +79,8 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             <p>جزئیات مرکز:</p>
             <PopoverCol
               title={
-                customer.centerDetailsType
-                  ? customer.centerDetailsType
+                normalizedCustomer?.centerDetailsType
+                  ? normalizedCustomer?.centerDetailsType
                       .map((t) => CenterDetailsTypesLabel[t])
                       .join(", ")
                   : "ثبت نشده"
@@ -92,8 +93,8 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             <p>جزئیات بخش های مرکز:</p>
             <PopoverCol
               title={
-                customer.departmentType
-                  ? customer.departmentType
+                normalizedCustomer?.departmentType
+                  ? normalizedCustomer.departmentType
                       .map((t) => DepartmentTypesLabel[t])
                       .join(", ")
                   : "ثبت نشده"
@@ -105,33 +106,33 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           <div className="flex items-center justify-center gap-x-1.5">
             <p>وضعیت استقرار:</p>
             <p className="font-semibold">
-              {customer.deploymentType !== null
-                ? DeploymentTypesLabel[customer.deploymentType]
+              {normalizedCustomer?.deploymentType !== null
+                ? DeploymentTypesLabel[normalizedCustomer?.deploymentType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>IP دستگاه POS:</p>
             <p className="font-semibold">
-              {customer.posDeviceIPAddress ?? "ثبت نشده"}
+              {normalizedCustomer?.posDeviceIPAddress ?? "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>شماره ترمینال:</p>
             <p className="font-semibold">
-              {customer.terminalNumber ?? "ثبت نشده"}
+              {normalizedCustomer?.terminalNumber ?? "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نام شرکت PSB:</p>
             <p className="font-semibold">
-              {customer.psbCompanyName ?? "ثبت نشده"}
+              {normalizedCustomer?.psbCompanyName ?? "ثبت نشده"}
             </p>
           </div>
         </div>
 
         <Card title="وضعیت بهره برداری">
-          <SoftwareStatusStage customer={customer} />
+          <SoftwareStatusStage customer={normalizedCustomer} />
         </Card>
       </div>
     </div>

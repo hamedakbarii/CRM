@@ -1,11 +1,6 @@
-import { useState } from "react";
-
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-import { cn } from "@/shared/lib";
 
-import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { AccountTypeLabel } from "@/shared/constants/enums/accountType";
 import { ICONS } from "@/shared/constants/icons";
@@ -16,8 +11,6 @@ interface InfoProps {
 }
 
 export const Info = ({ customer }: InfoProps) => {
-  const [showMore, setShowMore] = useState(false);
-
   // console.log("--customer:", customer);
 
   const getImageSrc = (src: string) => {
@@ -45,6 +38,14 @@ export const Info = ({ customer }: InfoProps) => {
         )}
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full md:w-5/6 gap-y-4 gap-x-8">
+        {/* <div className="flex items-center justify-center gap-x-1.5">
+          <p>نام مرکز:</p>
+          <p className="font-semibold">{customer.displayName}</p>
+        </div> */}
+        <div className="flex items-center gap-x-1.5">
+          <p>نام خلاصه مرکز:</p>
+          <p className="font-semibold">{customer.displayName ?? "ثبت نشده"}</p>
+        </div>
         <div className="flex items-center gap-x-1.5">
           <p>استان:</p>
           <p className="font-semibold">
@@ -92,66 +93,58 @@ export const Info = ({ customer }: InfoProps) => {
           />
         </div>
         {/* TODO: Use the Collapse component from MUI (for animation purposes) */}
-        {showMore && (
-          <>
-            <div className="flex items-center gap-x-1.5">
-              <p>نام خلاصه مرکز:</p>
-              <p className="font-semibold">
-                {customer.displayName ?? "ثبت نشده"}
-              </p>
-            </div>
 
-            <div className="flex items-center gap-x-1.5">
-              <p>نقش:</p>
-              <p className="font-semibold">
-                {customer.accountType
-                  ? AccountTypeLabel[customer.accountType]
-                  : "ثبت نشده"}
-              </p>
-            </div>
+        <>
+          <div className="flex items-center gap-x-1.5">
+            <p>نقش:</p>
+            <p className="font-semibold">
+              {customer.accountType
+                ? AccountTypeLabel[customer.accountType]
+                : "ثبت نشده"}
+            </p>
+          </div>
 
-            <div className="flex items-center gap-x-1.5">
-              <p>تلفن‌ها:</p>
-              <p className="font-semibold">
-                {customer.phones
-                  ? customer.phones.map((p) => toPersianDigits(p)).join(", ")
-                  : "ثبت نشده"}
-              </p>
-            </div>
-            <div className="flex items-center gap-x-1.5">
-              <p>آدرس:</p>
-              <p className="font-semibold">{customer.address ?? "ثبت نشده"}</p>
-            </div>
+          <div className="flex items-center gap-x-1.5">
+            <p>تلفن‌ها:</p>
+            <p className="font-semibold">
+              {customer.phones
+                ? customer.phones.map((p) => toPersianDigits(p)).join(", ")
+                : "ثبت نشده"}
+            </p>
+          </div>
+          <div className="flex items-center gap-x-1.5">
+            <p>آدرس:</p>
+            <p className="font-semibold">{customer.address ?? "ثبت نشده"}</p>
+          </div>
 
-            <div className="flex items-center gap-x-1.5">
-              <p>شماره پیامک اختصاصی:</p>
-              <p className="font-semibold">
-                {customer.smsPrivateLineNumber ?? "ثبت نشده"}
-              </p>
-            </div>
-            <div className="flex items-center gap-x-1.5">
-              <p>نام کاربری پیامک:</p>
-              <p className="font-semibold">
-                {customer.smsUserName ?? "ثبت نشده"}
-              </p>
-            </div>
-            <div className="flex items-center gap-x-1.5">
-              <p>رمز عبور پیامک:</p>
-              <p className="font-semibold">
-                {customer.smsPassword ?? "ثبت نشده"}
-              </p>
-            </div>
-            {/* <div className="flex items-center gap-x-1.5">
+          <div className="flex items-center gap-x-1.5">
+            <p>شماره پیامک اختصاصی:</p>
+            <p className="font-semibold">
+              {customer.smsPrivateLineNumber ?? "ثبت نشده"}
+            </p>
+          </div>
+          <div className="flex items-center gap-x-1.5">
+            <p>نام کاربری پیامک:</p>
+            <p className="font-semibold">
+              {customer.smsUserName ?? "ثبت نشده"}
+            </p>
+          </div>
+          <div className="flex items-center gap-x-1.5">
+            <p>رمز عبور پیامک:</p>
+            <p className="font-semibold">
+              {customer.smsPassword ?? "ثبت نشده"}
+            </p>
+          </div>
+          {/* <div className="flex items-center gap-x-1.5">
               <p>قرارداد پشتیبانی:</p>
               <BadgeUI
                 label={customer.isContractSupport ? "دارد" : "ندارد"}
                 varriant={customer.isContractSupport ? "success" : "error"}
               />
             </div> */}
-          </>
-        )}
+        </>
       </div>
-      <div className="absolute bottom-0 right-1/2 translate-x-1/2 flex justify-center items-center gap-x-1.5 col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
+      {/* <div className="absolute bottom-0 right-1/2 translate-x-1/2 flex justify-center items-center gap-x-1.5 col-span-1 sm:col-span-2 lg:col-span-3 xl:col-span-4">
         <TooltipUI title={showMore ? "نمایش کمتر" : "نمایش بیشتر"}>
           <ButtonUI
             className="!min-w-fit !p-1 !bg-transparent disabled:!bg-gray-300/50 opacity-80 hover:opacity-100 !border !border-gray-300 !shadow-sm !rounded-full"
@@ -165,7 +158,7 @@ export const Info = ({ customer }: InfoProps) => {
             />
           </ButtonUI>
         </TooltipUI>
-      </div>
+      </div> */}
     </div>
   );
 };

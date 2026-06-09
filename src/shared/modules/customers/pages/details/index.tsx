@@ -70,7 +70,7 @@ const CustomerDetailsPage = () => {
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.Loader className="size-5 animate-spin" />
-            در حال دریافت اطلاعات تسک...
+            در حال دریافت اطلاعات مشتری...
           </div>
         )}
         {customer && (
@@ -121,7 +121,11 @@ const CustomerDetails = ({
   return (
     <Stack className="space-y-5 pb-10">
       <Card
-        title="اطلاعات مشتری"
+        title={
+          <>
+            اطلاعات مشتری (<strong>{customer?.displayName}</strong>)
+          </>
+        }
         actions={
           <TooltipUI title="ویرایش">
             <ButtonUI

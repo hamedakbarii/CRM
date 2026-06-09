@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { ReactNode, useState } from "react";
 import {
   Accordion,
   AccordionDetails,
@@ -13,7 +13,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 
 interface CardProps {
-  title: string;
+  title: string | ReactNode;
   accordion?: boolean;
   className?: string;
   actions?: React.ReactNode;

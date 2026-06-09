@@ -1,5 +1,5 @@
 import { Tab, Tabs, Box } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import ParsizTebProduct from "./parsizTebProduct";
 
 interface ProductsProps {
@@ -41,13 +41,15 @@ export default function Products({
   ];
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
+    console.log(event);
+
     setSelectedTab(newValue);
   };
 
   //   Effects
-  useEffect(() => {
-    console.log("--customer:", customer);
-  }, [customer]);
+  // useEffect(() => {
+  //   console.log("--customer:", customer);
+  // }, [customer]);
 
   return (
     <Box>
@@ -59,7 +61,7 @@ export default function Products({
                 <Tab
                   key={tab.id}
                   label={
-                    <div className="flex">
+                    <div className="flex gap-1">
                       <div>{tab.title}</div>
                       <div>
                         <div>
