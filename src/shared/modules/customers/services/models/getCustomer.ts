@@ -49,7 +49,7 @@ interface IGetCustomerResponse {
     id: number;
     filePath?: string;
     fileName: string;
-    fileExtenction?:string;
+    fileExtenction?: string;
     createDate?: string;
   }[];
   softwareStatus: {
@@ -67,10 +67,10 @@ interface IGetCustomerResponse {
     posDeviceIPAddress: string | null;
     terminalNumber: string | null;
     paymentMethod: PaymentMethods;
-   
-  }[]; 
-  parsiztebId : string;
-  parsizLicenseId : number
+  }[];
+  parsiztebId: string;
+  parsizLicenseId: number;
+  parsizTebProducts: any;
 }
 
 export { IGetCustomerResponse };

@@ -86,7 +86,7 @@ export default function Products({
         {selectedTab === 0 && (
           <ParsizTebProduct
             title="ParsizTeb"
-            customer={customer?.parsizTebProducts}
+            customer={customer}
             refreshKey={refreshKey}
             onActivityChange={onActivityChange}
           />

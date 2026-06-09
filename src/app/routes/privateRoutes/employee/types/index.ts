@@ -20,6 +20,10 @@ enum EmployeeRoutes {
    */
   EditCustomer = "/customers/:customerId",
   /**
+   * ویرایش مشتری
+   */
+  EditProduct = "/customers/details/:customerId/product/:productId",
+  /**
    * تسک‌
    */
   Tasks = "/tasks",
@@ -50,7 +54,7 @@ enum EmployeeRoutes {
   /**
    * پاسخ تیکت
    */
-  NewTicket = "/tickets/new"
+  NewTicket = "/tickets/new",
 }
 
 const EmployeeRoutesLabel = {
@@ -59,6 +63,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.CustomerDetails]: "جزئیات مشتری",
   [EmployeeRoutes.NewCustomer]: "ایجاد مشتری",
   [EmployeeRoutes.EditCustomer]: "ویرایش مشتری",
+  [EmployeeRoutes.EditProduct]: "ویرایش محصول",
   [EmployeeRoutes.Tasks]: "تسک‌",
   [EmployeeRoutes.NewTask]: "ایجاد تسک‌",
   [EmployeeRoutes.EditTask]: "ویرایش تسک‌",
@@ -66,7 +71,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.CustomerActivities]: "فعالیت مشتری",
   [EmployeeRoutes.Tickets]: "تیکت ها",
   [EmployeeRoutes.TicketsAnswer]: "پاسخ تیکت ها",
-  [EmployeeRoutes.NewTicket]: "تیکت جدید"
+  [EmployeeRoutes.NewTicket]: "تیکت جدید",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];

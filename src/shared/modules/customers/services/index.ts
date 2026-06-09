@@ -60,6 +60,15 @@ const editCustomer = async (
   return res.data;
 };
 
+const editProduct = async (body: any, config?: AxiosRequestConfig<any>) => {
+  const res = await http.put<IResBase<null>>(
+    `V1/Customer/${body.id}`,
+    body,
+    config,
+  );
+  return res.data;
+};
+
 const toggleCustomer = async (id: number, config?: AxiosRequestConfig<any>) => {
   const res = await http.put<IResBase<null>>(
     `V1/Customer/${id}/Toggle`,
@@ -114,4 +123,5 @@ export {
   getLicenses,
   getProductModules,
   getInvoices,
+  editProduct,
 };

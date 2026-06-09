@@ -28,6 +28,10 @@ enum AdminRoutes {
    */
   EditCustomer = "/customers/:customerId",
   /**
+   * ویرایش محصول
+   */
+  EditProduct = "/customers/details/:customerId/product/:productId",
+  /**
    * قرارداد ها
    */
   Contracts = "/contracts",
@@ -78,6 +82,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.CustomerDetails]: "جزئیات مشتری",
   [AdminRoutes.NewCustomer]: "ایجاد مشتری",
   [AdminRoutes.EditCustomer]: "ویرایش مشتری",
+  [AdminRoutes.EditProduct]: "ویرایش محصول",
   [AdminRoutes.Contracts]: "قرارداد ها",
   [AdminRoutes.Products]: "محصولات",
   [AdminRoutes.TaskBoards]: "تسک‌ بورد",
@@ -88,7 +93,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.TaskLabels]: "برچسب تسک",
   [AdminRoutes.Groups]: "گروه",
   [AdminRoutes.CustomerActivities]: "فعالیت مشتری",
-  [AdminRoutes.SupportAndContracts] : "قرارداد پشتیبانی"
+  [AdminRoutes.SupportAndContracts]: "قرارداد پشتیبانی",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];

@@ -7,37 +7,41 @@ import { TabProvider } from "@/app/providers/tabProvider";
 
 const EmployeeLayout = lazy(() => import("@/features/employee/layout"));
 const EmployeeHomePage = lazy(
-  () => import("@/features/employee/pages/home/ui")
+  () => import("@/features/employee/pages/home/ui"),
 );
 const CustomersPage = lazy(() => import("@/shared/modules/customers/ui"));
 const CustomerDetailsPage = lazy(
-  () => import("@/shared/modules/customers/pages/details")
+  () => import("@/shared/modules/customers/pages/details"),
 );
 const NewCustomerPage = lazy(
-  () => import("@/shared/modules/customers/pages/new")
+  () => import("@/shared/modules/customers/pages/new"),
 );
 const EditCustomerPage = lazy(
-  () => import("@/shared/modules/customers/pages/[customerId]")
+  () => import("@/shared/modules/customers/pages/[customerId]"),
+);
+const EditProductPage = lazy(
+  () =>
+    import("@/shared/modules/customers/pages/details/components/Products/editProduct"),
 );
 const TasksPage = lazy(() => import("@/shared/modules/tasks/ui"));
 const NewTaskPage = lazy(() => import("@/shared/modules/tasks/pages/new/ui"));
 const EditTaskPage = lazy(
-  () => import("@/shared/modules/tasks/pages/[taskId]/ui")
+  () => import("@/shared/modules/tasks/pages/[taskId]/ui"),
 );
 const CustomerNotesPage = lazy(
-  () => import("@/features/employee/pages/customerNotes")
+  () => import("@/features/employee/pages/customerNotes"),
 );
 const CustomerActivitiesPage = lazy(
-  () => import("@/features/employee/pages/customerActivity")
+  () => import("@/features/employee/pages/customerActivity"),
 );
 const Tickets = lazy(
-  () => import("@/features/employee/pages/tickets/ui/index")
+  () => import("@/features/employee/pages/tickets/ui/index"),
 );
 const AnswerTicketPage = lazy(
-  () => import("@/features/employee/pages/tickets/pages/[ticketId]/ui")
+  () => import("@/features/employee/pages/tickets/pages/[ticketId]/ui"),
 );
 const NewTicket = lazy(
-  () => import("@/features/employee/pages/tickets/pages/new/ui")
+  () => import("@/features/employee/pages/tickets/pages/new/ui"),
 );
 
 import { EmployeeRoutes } from "./types";
@@ -98,6 +102,14 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <EditCustomerPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.EditProduct,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <EditProductPage />
           </Suspense>
         ),
       },
