@@ -40,6 +40,35 @@ interface EditProductModalProps {
   productId?: number;
 }
 
+const normalizeOptions = <T extends number>(
+  items: unknown,
+  labelMap: Record<T, string>,
+  nestedKey?: string,
+): any[] => {
+  if (!Array.isArray(items)) return [];
+
+  return items.map((item) => {
+    if (
+      item &&
+      typeof item === "object" &&
+      "label" in item &&
+      "value" in item
+    ) {
+      return item as { label: string; value: T };
+    }
+
+    const value =
+      nestedKey && item && typeof item === "object" && nestedKey in item
+        ? (item as Record<string, unknown>)[nestedKey]
+        : item;
+
+    return {
+      label: (labelMap[value as T] ?? String(value ?? "")) as any,
+      value: value as T,
+    };
+  });
+};
+
 export default function EditProductModal({
   onClose,
   open,
@@ -79,9 +108,19 @@ export default function EditProductModal({
     resolver: zodResolver(EditProductSchema),
     defaultValues: {
       centerType: initialData?.centerType ?? null,
-      centerDetailsType: initialData?.centerDetailsType ?? [],
-      departmentType: initialData?.departmentType ?? [],
-      softwareStatus: initialData?.softwareStatus ?? [],
+      centerDetailsType: normalizeOptions(
+        initialData?.centerDetailsType,
+        CenterDetailsTypesLabel as Record<number, string>,
+      ),
+      departmentType: normalizeOptions(
+        initialData?.departmentType,
+        DepartmentTypesLabel as Record<number, string>,
+      ),
+      softwareStatus: normalizeOptions(
+        initialData?.softwareStatus,
+        SoftwareStatusLabel as Record<number, string>,
+        "softwareStatus",
+      ),
       managementFollowUp: initialData?.managementFollowUp ?? false,
     },
   });
@@ -130,12 +169,19 @@ export default function EditProductModal({
     if (initialData && open) {
       reset({
         centerType: initialData.centerType ?? null,
-        centerDetailsType: initialData.centerDetailsType ?? [],
-        departmentType: initialData.departmentType ?? [],
-        // softwareStatus: initialData.softwareStatus ?? [],
-        softwareStatus:
-          initialData.softwareStatus?.map((item: any) => item.softwareStatus) ??
-          [],
+        centerDetailsType: normalizeOptions(
+          initialData.centerDetailsType,
+          CenterDetailsTypesLabel as Record<number, string>,
+        ),
+        departmentType: normalizeOptions(
+          initialData.departmentType,
+          DepartmentTypesLabel as Record<number, string>,
+        ),
+        softwareStatus: normalizeOptions(
+          initialData.softwareStatus,
+          SoftwareStatusLabel as Record<number, string>,
+          "softwareStatus",
+        ),
         managementFollowUp: initialData.managementFollowUp ?? false,
       });
     }
@@ -144,10 +190,6 @@ export default function EditProductModal({
   const onerror = (err: any) => {
     console.log(err);
   };
-
-  useEffect(() => {
-    console.log("--data:", initialData);
-  }, [initialData]);
 
   return (
     <DialogUI onClose={onClose} maxWidth="md" open={open}>
@@ -193,7 +235,7 @@ export default function EditProductModal({
             />
           </div>
 
-          <div className="col-span-2 sm:col-span-1">
+          <div className="col-span-2 sm:col-span-2">
             <FormField
               control={control}
               name="departmentType"
@@ -209,7 +251,25 @@ export default function EditProductModal({
             />
           </div>
 
-          <div className="col-span-2 sm:col-span-1">
+          <div className="col-span-2 sm:col-span-2">
+            <FormField
+              control={control}
+              name="softwareStatus"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteMultipleUI
+                  {...field}
+                  label="وضعیت نرم افزار"
+                  selectOption={softwareStatusOptions}
+                  value={field.value ?? []}
+                  limitTags={3}
+                  required
+                />
+              )}
+            />
+          </div>
+
+          {/* <div className="col-span-2 sm:col-span-1">
             <FormField
               control={control}
               name="softwareStatus"
@@ -229,7 +289,7 @@ export default function EditProductModal({
                 />
               )}
             />
-          </div>
+          </div> */}
 
           <div className="col-span-2 sm:col-span-1">
             <FormField

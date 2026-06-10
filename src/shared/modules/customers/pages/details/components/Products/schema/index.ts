@@ -39,8 +39,6 @@ export const EditProductSchema = z.object({
       }),
     )
     .min(1, "وضعیت نرم افزار را تعیین کنید"),
-  // softwareStatus: z.array(
-  //   z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
-  // ),
+  // softwareStatus: z.array(z.number()).min(1, "وضعیت نرم افزار را تعیین کنید"),
   managementFollowUp: z.boolean(),
 });

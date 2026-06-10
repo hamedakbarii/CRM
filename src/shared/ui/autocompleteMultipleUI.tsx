@@ -42,8 +42,7 @@ const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 export interface IAutoCompleteMultipleProps<TApi, TOption>
-  extends BaseTextFieldProps,
-  IReactFormHookProps {
+  extends BaseTextFieldProps, IReactFormHookProps {
   label?: string;
   textFieldRef?: React.Ref<any> | undefined;
   loading?: boolean;
@@ -64,11 +63,11 @@ export interface IAutoCompleteMultipleProps<TApi, TOption>
   fontSize?: string;
   onChange: (value: TOption[]) => void;
   filterOptions?:
-  | ((options: TOption[], state: FilterOptionsState<TOption>) => TOption[])
-  | undefined;
+    | ((options: TOption[], state: FilterOptionsState<TOption>) => TOption[])
+    | undefined;
   onLoadMore?: (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => Promise<IApiResponse<TApi> | undefined>;
   onTextFieldKeyDown?: React.KeyboardEventHandler<HTMLDivElement> | undefined;
   maxTagsToShow?: number;
@@ -81,9 +80,9 @@ const AutocompleteMultipleUI = <
     string | number | boolean,
     string | number,
     string | null
-  >
+  >,
 >(
-  props: IAutoCompleteMultipleProps<TApi, TOption>
+  props: IAutoCompleteMultipleProps<TApi, TOption>,
 ) => {
   const {
     textFieldRef,
@@ -111,7 +110,7 @@ const AutocompleteMultipleUI = <
     onTextFieldKeyDown,
     onLoadMore,
     maxTagsToShow = 2,
-    fontSize = "16px"
+    fontSize = "16px",
   } = props;
 
   const [inputValue, setInputValue] = useState("");
@@ -135,7 +134,7 @@ const AutocompleteMultipleUI = <
         setTotalPages(res.pagination.totalPages);
       }
     },
-    (err) => console.error("Load more error:", err)
+    (err) => console.error("Load more error:", err),
   );
 
   const handleScroll = useEffectEvent(
@@ -164,15 +163,15 @@ const AutocompleteMultipleUI = <
           PageSize: pageSize,
         });
       }
-    }
+    },
   );
 
   const filter = (
     options: TOption[],
-    state: FilterOptionsState<TOption>
+    state: FilterOptionsState<TOption>,
   ): TOption[] => {
     return options.filter((x) =>
-      x.label?.toLowerCase().includes(state.inputValue?.toLowerCase())
+      x.label?.toLowerCase().includes(state.inputValue?.toLowerCase()),
     );
   };
 
@@ -200,7 +199,7 @@ const AutocompleteMultipleUI = <
   useEffect(() => {
     throttledScrollRef.current = throttle(
       (node: HTMLUListElement | null) => handleScroll(node),
-      300
+      300,
     );
 
     return () => {
@@ -230,6 +229,7 @@ const AutocompleteMultipleUI = <
       value={value}
       filterOptions={filterOptions || filter}
       onChange={(_, newValue) => {
+        console.log("onChange called:", newValue); // دیباگ
         onChange(newValue);
       }}
       inputValue={inputValue}
@@ -258,7 +258,7 @@ const AutocompleteMultipleUI = <
         const remainingCount = tagValue.length - maxTagsToShow;
 
         return (
-          <Box sx={{ display: 'flex', flexWrap: 'wrap', gap: 0.5 }}>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
             {visibleTags.map((option, index) => {
               const { key, ...tagProps } = getTagProps({ index });
               return (
@@ -272,10 +272,7 @@ const AutocompleteMultipleUI = <
               );
             })}
             {remainingCount > 0 && (
-              <Chip
-                label={`+${remainingCount}`}
-                size="small"
-              />
+              <Chip label={`+${remainingCount}`} size="small" />
             )}
           </Box>
         );
@@ -287,12 +284,12 @@ const AutocompleteMultipleUI = <
             overflow: "auto",
           },
           sx: {
-            '& .MuiAutocomplete-option': {
-              '& span': {
+            "& .MuiAutocomplete-option": {
+              "& span": {
                 fontSize: fontSize ? fontSize : "12px important",
                 // color: 'red !important'
-              }
-            }
+              },
+            },
           },
           onScroll: (event: React.UIEvent<HTMLUListElement>) => {
             throttledScrollRef.current?.(event.currentTarget);
