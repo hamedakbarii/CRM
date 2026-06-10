@@ -19,10 +19,6 @@ const NewCustomerPage = lazy(
 const EditCustomerPage = lazy(
   () => import("@/shared/modules/customers/pages/[customerId]"),
 );
-const EditProductPage = lazy(
-  () =>
-    import("@/shared/modules/customers/pages/details/components/Products/editProduct"),
-);
 const TasksPage = lazy(() => import("@/shared/modules/tasks/ui"));
 const NewTaskPage = lazy(() => import("@/shared/modules/tasks/pages/new/ui"));
 const EditTaskPage = lazy(
@@ -102,14 +98,6 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <EditCustomerPage />
-          </Suspense>
-        ),
-      },
-      {
-        path: EmployeeRoutes.EditProduct,
-        element: (
-          <Suspense fallback={loadingFallback}>
-            <EditProductPage />
           </Suspense>
         ),
       },
