@@ -210,7 +210,7 @@ const StageCard = ({
     <div className="flex flex-col items-center gap-6">
       <div
         className={cn(
-          "rounded-full size-10 flex justify-center items-center z-10",
+          "rounded-full size-9 flex justify-center items-center z-10",
           themeColor,
         )}
       >
@@ -219,7 +219,7 @@ const StageCard = ({
 
       <div
         className={cn(
-          "p-2 rounded-sm space-y-3 min-w-[180px] max-w-3xs h-[120px]",
+          "p-2 rounded-sm space-y-3 min-w-[180px] max-w-3xs h-[80px]",
           themeColor,
         )}
       >
@@ -228,7 +228,7 @@ const StageCard = ({
             ? `تاریخ انجام: ${ToShamsiDate(updatedAt, "fullDate")}`
             : "در دست اقدام..."}
         </p>
-        <div className="h-[50%] flex flex-col items-center justify-center gap-2 bg-gray-50 rounded-md p-2 py-3">
+        <div className="h-[40%] flex flex-col items-center justify-center gap-2 bg-gray-50 rounded-md p-2 py-3">
           <p className="text-center text-xs font-normal">{label}</p>
 
           <PopoverCol title={description} className="text-xs text-slate-500" />

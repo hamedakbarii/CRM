@@ -52,7 +52,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
         <div className="w-full grid grid-cols-4 gap-2 my-5">
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نوع مرکز:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.centerType !== null
                 ? CenterTypesLabel[normalizedCustomer?.centerType]
                 : "ثبت نشده"}
@@ -60,7 +60,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نوع سرور:</p>
-            <p className="font-semibold">
+            <p className="">
               {customer?.serverType !== null
                 ? ServerTypesLabel[normalizedCustomer?.serverType]
                 : "ثبت نشده"}
@@ -68,7 +68,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نوع سرویس:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.serviceType !== null
                 ? ServiceTypesLabel[normalizedCustomer?.serviceType]
                 : "ثبت نشده"}
@@ -79,7 +79,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             <TooltipUI
               title={normalizedCustomer?.parsizLicenseId ?? "ثبت نشده"}
             >
-              <span className="font-semibold">
+              <span className="">
                 {normalizedCustomer?.parsizLicenseId
                   ? `${normalizedCustomer?.parsizLicenseId.slice(0, 10)}...`
                   : "ثبت نشده"}
@@ -88,7 +88,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>تاریخ خرید نرم افزار:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.purchaseDate
                 ? ToShamsiDate(normalizedCustomer?.purchaseDate, "fullDate")
                 : "ثبت نشده"}
@@ -105,7 +105,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
                   : "ثبت نشده"
               }
               maxLengthValue={20}
-              className="font-semibold"
+              className=""
             />
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
@@ -119,12 +119,12 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
                   : "ثبت نشده"
               }
               maxLengthValue={20}
-              className="font-semibold"
+              className=""
             />
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>وضعیت استقرار:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.deploymentType !== null
                 ? DeploymentTypesLabel[normalizedCustomer?.deploymentType]
                 : "ثبت نشده"}
@@ -132,19 +132,19 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>IP دستگاه POS:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.posDeviceIPAddress ?? "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>شماره ترمینال:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.terminalNumber ?? "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p>نام شرکت PSB:</p>
-            <p className="font-semibold">
+            <p className="">
               {normalizedCustomer?.psbCompanyName ?? "ثبت نشده"}
             </p>
           </div>

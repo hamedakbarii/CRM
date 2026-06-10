@@ -132,7 +132,10 @@ export default function EditProductModal({
         centerType: initialData.centerType ?? null,
         centerDetailsType: initialData.centerDetailsType ?? [],
         departmentType: initialData.departmentType ?? [],
-        softwareStatus: initialData.softwareStatus ?? [],
+        // softwareStatus: initialData.softwareStatus ?? [],
+        softwareStatus:
+          initialData.softwareStatus?.map((item: any) => item.softwareStatus) ??
+          [],
         managementFollowUp: initialData.managementFollowUp ?? false,
       });
     }
