@@ -58,7 +58,6 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
     states: { customerActivitiesList },
   } = useCustomerActivitiesCtx();
 
-  // ✅ اصلاح: بررسی هم customerActivitiesList و هم extraData
   if (
     !customerActivitiesList ||
     !customerActivitiesList.extraData ||
@@ -72,15 +71,13 @@ const ActivityDetail = ({ status }: { status?: ActivityStatus }) => {
   if (status === ActivityStatus.Close) {
     return (
       <p className="text-xs sm:md">
-         تعداد فعالیت انجام شده : {closeCount ?? 0}
+        تعداد فعالیت انجام شده : {closeCount ?? 0}
       </p>
     );
   }
 
   return (
-    <p className="text-xs sm:md">
-      تعداد فعالیت انجام نشده: {openCount ?? 0}
-    </p>
+    <p className="text-xs sm:md">تعداد فعالیت انجام نشده: {openCount ?? 0}</p>
   );
 };
 

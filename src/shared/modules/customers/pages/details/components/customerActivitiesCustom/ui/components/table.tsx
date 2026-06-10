@@ -64,10 +64,54 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
+      key: "customerActivityId",
+      dataIndex: "customerActivityId",
+      title: "عملیات",
+      width: 120,
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerActivity(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+                getCustomerActivityById(r.customerActivityId);
+              }}
+            >
+              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerActivity(r);
+                handleRemove(r.customerActivityId);
+              }}
+            >
+              <ICONS.Remove className="text-rose-200 size-4 cursor-pointer group-hover:text-rose-600" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 120,
+      width: 200,
       render: (v, r) => (
         <button
           type="button"
@@ -119,50 +163,6 @@ export const Table = () => {
             label={v?.length > 0 ? "دارد" : "ندارد"}
             varriant={v?.length > 0 ? "success" : "error"}
           />
-        </div>
-      ),
-    },
-    {
-      key: "customerActivityId",
-      dataIndex: "customerActivityId",
-      title: "عملیات",
-      width: 120,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerActivity(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                getCustomerActivityById(r.customerActivityId);
-              }}
-            >
-              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerActivity(r);
-                handleRemove(r.customerActivityId);
-              }}
-            >
-              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
         </div>
       ),
     },

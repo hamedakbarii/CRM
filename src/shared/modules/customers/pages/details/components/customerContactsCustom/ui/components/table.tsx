@@ -62,6 +62,50 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerContactsResponse["list"][number]>[] = [
     {
+      key: "id",
+      dataIndex: "id",
+      title: "عملیات",
+      width: 100,
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerContact(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+                getCustomerContactById(r.id);
+              }}
+            >
+              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerContact(r);
+                handleRemove(r.id);
+              }}
+            >
+              <ICONS.Remove className="text-rose-200 group-hover:text-rose-600 size-4 cursor-pointer" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
+    {
       key: "phone",
       dataIndex: "phone",
       title: "شماره تلفن",
@@ -75,7 +119,7 @@ export const Table = () => {
           </span>
         </TooltipUI>
       ),
-      width: 100,
+      width: 150,
     },
     {
       key: "fullName",
@@ -83,13 +127,13 @@ export const Table = () => {
       title: "نام",
       width: 90,
     },
-    {
-      key: "email",
-      dataIndex: "email",
-      title: "ایمیل",
-      width: 100,
-      render: (v: string | null) => (v ? v : "-"),
-    },
+    // {
+    //   key: "email",
+    //   dataIndex: "email",
+    //   title: "ایمیل",
+    //   width: 100,
+    //   render: (v: string | null) => (v ? v : "-"),
+    // },
     {
       key: "position",
       dataIndex: "position",
@@ -108,50 +152,6 @@ export const Table = () => {
             label={v ? "بله" : "خیر"}
             varriant={v ? "success" : "error"}
           />
-        </div>
-      ),
-    },
-    {
-      key: "id",
-      dataIndex: "id",
-      title: "عملیات",
-      width: 100,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerContact(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                getCustomerContactById(r.id);
-              }}
-            >
-              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerContact(r);
-                handleRemove(r.id);
-              }}
-            >
-              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
         </div>
       ),
     },

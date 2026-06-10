@@ -23,7 +23,7 @@ const CustomerContactsCustom = ({
           <Actions />
         </div>
         <hr className="text-gray-300" />
-        <div className="p-2 h-5/6">
+        <div className="p-2">
           <Table />
         </div>
       </div>

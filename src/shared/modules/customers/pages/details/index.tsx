@@ -180,7 +180,7 @@ const CustomerDetails = ({
             : undefined
         }
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
-        className="h-150"
+        className="h-120"
       />
       <Stack className="!flex-col lg:!flex-row gap-3">
         <CustomerActivitiesCustom

@@ -228,7 +228,7 @@ const StageCard = ({
             ? `تاریخ انجام: ${ToShamsiDate(updatedAt, "fullDate")}`
             : "در دست اقدام..."}
         </p>
-        <div className="h-[40%] flex flex-col items-center justify-center gap-2 bg-gray-50 rounded-md p-2 py-3">
+        <div className="h-[50%] flex flex-col items-center justify-center bg-gray-50 rounded-md">
           <p className="text-center text-xs font-normal">{label}</p>
 
           <PopoverCol title={description} className="text-xs text-slate-500" />
