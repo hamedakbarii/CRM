@@ -7,7 +7,6 @@ import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { AddCustomerSchema } from "../../../shared/schema";
 import {
   CenterTypes,
   CenterTypesLabel,
@@ -29,8 +28,9 @@ import { Checkbox, FormControlLabel } from "@mui/material";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editProduct } from "../../../../services";
 import toast from "@/shared/ui/toast";
+import { EditProductSchema } from "./schema";
 
-type IForm = z.infer<typeof AddCustomerSchema>;
+type IForm = z.infer<typeof EditProductSchema>;
 
 interface EditProductModalProps {
   onClose: () => void;
@@ -76,7 +76,7 @@ export default function EditProductModal({
     }));
 
   const form = useForm<IForm>({
-    resolver: zodResolver(AddCustomerSchema),
+    resolver: zodResolver(EditProductSchema),
     defaultValues: {
       centerType: initialData?.centerType ?? null,
       centerDetailsType: initialData?.centerDetailsType ?? [],
@@ -141,6 +141,10 @@ export default function EditProductModal({
   const onerror = (err: any) => {
     console.log(err);
   };
+
+  useEffect(() => {
+    console.log("--data:", initialData);
+  }, [initialData]);
 
   return (
     <DialogUI onClose={onClose} maxWidth="md" open={open}>
@@ -245,8 +249,12 @@ export default function EditProductModal({
             <SubmitButtons
               loading={isPending}
               disabled={isPending}
-              cancelLabel="برگشت"
-              // onCancel={() => navigate("/tasks")}
+              cancelLabel="لغو"
+              onSubmit={() => {
+                const values = form.getValues();
+                onSubmit(values);
+              }}
+              onCancel={onClose}
             />
           </div>
         </form>
