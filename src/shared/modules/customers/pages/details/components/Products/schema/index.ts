@@ -8,7 +8,7 @@ import {
   IDepartmentTypesLabel,
 } from "@/shared/constants/enums/departmentTypes";
 import {
-  ISoftwareStatusLabel,
+  // ISoftwareStatusLabel,
   SoftwareStatus,
 } from "@/shared/constants/enums/softwareStatus";
 import { z } from "zod";
@@ -31,13 +31,16 @@ export const EditProductSchema = z.object({
       }),
     )
     .nullable(),
-  softwareStatus: z
-    .array(
-      z.object({
-        label: z.custom<ISoftwareStatusLabel>(),
-        value: z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
-      }),
-    )
-    .min(1, "وضعیت نرم افزار را تعیین کنید"),
+  // softwareStatus: z
+  //   .array(
+  //     z.object({
+  //       label: z.custom<ISoftwareStatusLabel>(),
+  //       value: z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
+  //     }),
+  //   )
+  //   .min(1, "وضعیت نرم افزار را تعیین کنید"),
+  softwareStatus: z.array(
+    z.enum(SoftwareStatus, "وضعیت نرم افزار را تعیین کنید"),
+  ),
   managementFollowUp: z.boolean(),
 });

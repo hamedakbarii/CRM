@@ -216,7 +216,11 @@ export default function EditProductModal({
                   {...field}
                   label="وضعیت نرم افزار"
                   selectOption={softwareStatusOptions}
-                  value={field.value ?? []}
+                  value={
+                    softwareStatusOptions.filter((opt) =>
+                      field.value?.includes(opt.value),
+                    ) || []
+                  }
                   limitTags={3}
                   required
                 />
