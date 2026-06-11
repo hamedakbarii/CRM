@@ -23,10 +23,10 @@ export const Info = ({ customer }: InfoProps) => {
     return <p className="p-3 text-center">اطلاعات مشتری یافت نشد</p>;
 
   return (
-    <div className="relative flex flex-col md:flex-row justify-evenly text-[14px] lg:text-[16px]">
+    <div className="relative flex flex-col md:flex-row justify-evenly text-[14px] lg:text-[16px] py-5">
       <div className="flex justify-center">
         {customer.picture ? (
-          <div className="relative size-32 rounded-full overflow-hidden">
+          <div className="relative size-24 rounded-full overflow-hidden">
             <img
               src={getImageSrc(customer.picture ?? "")}
               alt={customer.centerName}
@@ -40,70 +40,69 @@ export const Info = ({ customer }: InfoProps) => {
 
       <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full md:w-5/6">
         <div className="flex items-center gap-x-1.5">
-          <p>نام خلاصه مرکز:</p>
-          <p className="">{customer.displayName ?? "ثبت نشده"}</p>
+          <p className="text-gray-500">نام خلاصه مرکز:</p>
+          <p>{customer.displayName ?? "ثبت نشده"}</p>
         </div>
         <div className="flex items-center gap-x-1.5">
-          <p>استان:</p>
-          <p className="">{customer.iranProvinceName ?? "ثبت نشده"}</p>
+          <p className="text-gray-500">استان:</p>
+          <p>{customer.iranProvinceName ?? "ثبت نشده"}</p>
         </div>
         <div className="flex items-center gap-x-1.5">
-          <p>شهر:</p>
-          <p className="">{customer.iranCityName ?? "ثبت نشده"}</p>
+          <p className="text-gray-500">شهر:</p>
+          <p>{customer.iranCityName ?? "ثبت نشده"}</p>
         </div>
 
         <div className="flex items-center gap-x-1.5">
-          <p>نیاز به پیگیری مدیریت:</p>
+          <p className="text-gray-500">نیاز به پیگیری مدیریت:</p>
           <BadgeUI
+            className="p-1"
             label={customer.managementFollowUp ? "دارد" : "ندارد"}
             varriant={customer.managementFollowUp ? "error" : "success"}
           />
         </div>
         <div className="flex items-center gap-x-1.5">
-          <p>وضعیت:</p>
+          <p className="text-gray-500">وضعیت:</p>
           <BadgeUI
+            className="p-1"
             label={customer.status ? "فعال" : "غیرفعال"}
             varriant={customer.status ? "success" : "error"}
           />
         </div>
-        {/* TODO: Use the Collapse component from MUI (for animation purposes) */}
 
-        <>
-          <div className="flex items-center gap-x-1.5">
-            <p>نقش:</p>
-            <p className="">
-              {customer.accountType
-                ? AccountTypeLabel[customer.accountType]
-                : "ثبت نشده"}
-            </p>
-          </div>
+        <div className="flex items-center gap-x-1.5">
+          <p className="text-gray-500">نقش:</p>
+          <p>
+            {customer.accountType
+              ? AccountTypeLabel[customer.accountType]
+              : "ثبت نشده"}
+          </p>
+        </div>
 
-          <div className="flex items-center gap-x-1.5">
-            <p>تلفن‌ها:</p>
-            <p className="">
-              {customer.phones
-                ? customer.phones.map((p) => toPersianDigits(p)).join(", ")
-                : "ثبت نشده"}
-            </p>
-          </div>
-          <div className="flex items-center gap-x-1.5">
-            <p>آدرس:</p>
-            <p className="">{customer.address ?? "ثبت نشده"}</p>
-          </div>
+        <div className="flex items-center gap-x-1.5">
+          <p className="text-gray-500">تلفن‌ها:</p>
+          <p>
+            {customer.phones
+              ? customer.phones.map((p) => toPersianDigits(p)).join(", ")
+              : "ثبت نشده"}
+          </p>
+        </div>
+        <div className="flex items-center gap-x-1.5">
+          <p className="text-gray-500">آدرس:</p>
+          <p>{customer.address ?? "ثبت نشده"}</p>
+        </div>
 
-          <div className="flex items-center gap-x-1.5">
-            <p>شماره پیامک اختصاصی:</p>
-            <p className="">{customer.smsPrivateLineNumber ?? "ثبت نشده"}</p>
-          </div>
-          <div className="flex items-center gap-x-1.5">
-            <p>نام کاربری پیامک:</p>
-            <p className="">{customer.smsUserName ?? "ثبت نشده"}</p>
-          </div>
-          <div className="flex items-center gap-x-1.5">
-            <p>رمز عبور پیامک:</p>
-            <p className="">{customer.smsPassword ?? "ثبت نشده"}</p>
-          </div>
-        </>
+        <div className="flex items-center gap-x-1.5">
+          <p className="text-gray-500">شماره پیامک اختصاصی:</p>
+          <p>{customer.smsPrivateLineNumber ?? "ثبت نشده"}</p>
+        </div>
+        <div className="flex items-center gap-x-1.5">
+          <p className="text-gray-500">نام کاربری پیامک:</p>
+          <p>{customer.smsUserName ?? "ثبت نشده"}</p>
+        </div>
+        <div className="flex items-center gap-x-1.5">
+          <p className="text-gray-500">رمز عبور پیامک:</p>
+          <p>{customer.smsPassword ?? "ثبت نشده"}</p>
+        </div>
       </div>
     </div>
   );

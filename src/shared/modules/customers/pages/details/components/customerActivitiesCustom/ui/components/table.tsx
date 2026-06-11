@@ -160,6 +160,7 @@ export const Table = () => {
       render: (v) => (
         <div className="flex justify-center">
           <BadgeUI
+            className="p-0.5"
             label={v?.length > 0 ? "دارد" : "ندارد"}
             varriant={v?.length > 0 ? "success" : "error"}
           />

@@ -129,7 +129,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     const revCol = [...columns];
 
     const result = _(revCol.splice(0, index).filter((x) => x.sticky)).sumBy(
-      (x) => x.width ?? 50
+      (x) => x.width ?? 50,
     );
 
     return result;
@@ -205,16 +205,42 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
       <TableContainer className={classValue} {...tableContainerProps}>
         <Table
           className="!relative"
-          sx={{ width: tableWidth }}
+          sx={{
+            width: tableWidth,
+            "& .MuiTableCell-root": {
+              padding: "0px 8px !important",
+              lineHeight: 1.2,
+              height: "30px !important",
+            },
+          }}
           size="small"
           stickyHeader
           {...tableProps}
         >
           {caption && <caption className="!mx-0 !px-0">{caption}</caption>}
           {showHeader && (
-            <TableHead {...headProps}>
+            <TableHead
+              {...headProps}
+              sx={{
+                "& .MuiTableCell-root": {
+                  padding: "0px 8px !important",
+                  lineHeight: 1.2,
+                  height: "30px !important",
+                },
+              }}
+            >
               {loading ? (
-                <TableRow {...headRowProps} className="!w-full">
+                <TableRow
+                  {...headRowProps}
+                  className="!w-full"
+                  sx={{
+                    "& .MuiTableCell-root": {
+                      padding: "0px 8px !important",
+                      lineHeight: 1.2,
+                      height: "30px !important",
+                    },
+                  }}
+                >
                   {Array.from({ length: 5 }).map((_, index) => (
                     <TableCell
                       key={index}
@@ -223,6 +249,13 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                       className="!px-1"
                       style={{
                         backgroundColor: theme.palette.primary.light,
+                      }}
+                      sx={{
+                        "& .MuiTableCell-root": {
+                          padding: "0px 8px !important",
+                          lineHeight: 1.2,
+                          // height: "30px !important",
+                        },
                       }}
                     >
                       <Skeleton
@@ -246,6 +279,13 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                         top: 0,
                         zIndex: x.sticky ? 10 : 2,
                         backgroundColor: theme.palette.primary.light,
+                        padding: 0,
+
+                        "& .MuiTableCell-root": {
+                          padding: "0px 8px !important",
+                          lineHeight: 1.2,
+                          height: "30px !important",
+                        },
                       }}
                       variant="head"
                       className={"!px-1 group"}
@@ -263,7 +303,16 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
             </TableHead>
           )}
 
-          <TableBody {...bodyProps}>
+          <TableBody
+            {...bodyProps}
+            sx={{
+              "& .MuiTableCell-root": {
+                padding: "0px 8px !important",
+                lineHeight: 1.2,
+                height: "30px !important",
+              },
+            }}
+          >
             {loading ? (
               Array.from({ length: 5 }).map((_, index) => (
                 <TableRow
@@ -272,11 +321,25 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                   sx={{
                     "&.Mui-selected": {
                       backgroundColor: "#afe1ff !important",
+                      "& .MuiTableCell-root": {
+                        padding: "0px 8px !important",
+                        lineHeight: 1.2,
+                        height: "30px !important",
+                      },
                     },
                   }}
                 >
                   {Array.from({ length: 5 }).map((_, index) => (
-                    <TableCell key={index}>
+                    <TableCell
+                      key={index}
+                      sx={{
+                        "& .MuiTableCell-root": {
+                          padding: "0px 8px !important",
+                          lineHeight: 1.2,
+                          height: "30px !important",
+                        },
+                      }}
+                    >
                       <Skeleton
                         variant="rectangular"
                         className="!w-1/2 !h-7 mx-auto rounded-sm"
@@ -297,6 +360,13 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                   sx={{
                     "&.Mui-selected": {
                       backgroundColor: "#afe1ff !important",
+                      height: "30px !important",
+
+                      "& .MuiTableCell-root": {
+                        padding: "0px 8px !important",
+                        lineHeight: 1.2,
+                        height: "30px !important",
+                      },
                     },
                   }}
                   onClick={() => handleClick(row)}
@@ -316,15 +386,21 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                           : undefined,
                         position: cell.sticky ? "sticky" : undefined,
                         backgroundColor: "inherit",
+
+                        "& .MuiTableCell-root": {
+                          padding: "0px 8px !important",
+                          lineHeight: 1.2,
+                          height: "30px !important",
+                        },
                       }}
                       {...cell.bodyprops}
                     >
                       {cell.render
                         ? cell.render(
-                          row[cell.dataIndex ?? ""],
-                          row,
-                          searchedData?.indexOf(row)
-                        )
+                            row[cell.dataIndex ?? ""],
+                            row,
+                            searchedData?.indexOf(row),
+                          )
                         : row[cell.dataIndex ?? ""]}
                     </TableCell>
                   ))}

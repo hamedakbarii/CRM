@@ -51,35 +51,35 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
         {/* Info */}
         <div className="w-full grid grid-cols-4 gap-2 my-5">
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>نوع مرکز:</p>
-            <p className="">
+            <p className="text-gray-500">نوع مرکز:</p>
+            <p>
               {normalizedCustomer?.centerType !== null
                 ? CenterTypesLabel[normalizedCustomer?.centerType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>نوع سرور:</p>
-            <p className="">
+            <p className="text-gray-500">نوع سرور:</p>
+            <p>
               {customer?.serverType !== null
                 ? ServerTypesLabel[normalizedCustomer?.serverType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>نوع سرویس:</p>
-            <p className="">
+            <p className="text-gray-500">نوع سرویس:</p>
+            <p>
               {normalizedCustomer?.serviceType !== null
                 ? ServiceTypesLabel[normalizedCustomer?.serviceType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>شناسه مرکز در پارسیزطب:</p>
+            <p className="text-gray-500">شناسه مرکز در پارسیزطب:</p>
             <TooltipUI
               title={normalizedCustomer?.parsizLicenseId ?? "ثبت نشده"}
             >
-              <span className="">
+              <span>
                 {normalizedCustomer?.parsizLicenseId
                   ? `${normalizedCustomer?.parsizLicenseId.slice(0, 10)}...`
                   : "ثبت نشده"}
@@ -87,15 +87,15 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             </TooltipUI>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>تاریخ خرید نرم افزار:</p>
-            <p className="">
+            <p className="text-gray-500">تاریخ خرید نرم افزار:</p>
+            <p>
               {normalizedCustomer?.purchaseDate
                 ? ToShamsiDate(normalizedCustomer?.purchaseDate, "fullDate")
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>جزئیات مرکز:</p>
+            <p className="text-grasy-500">جزئیات مرکز:</p>
             <PopoverCol
               title={
                 normalizedCustomer?.centerDetailsType
@@ -105,11 +105,10 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
                   : "ثبت نشده"
               }
               maxLengthValue={20}
-              className=""
             />
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>جزئیات بخش های مرکز:</p>
+            <p className="text-gray-500">جزئیات بخش های مرکز:</p>
             <PopoverCol
               title={
                 normalizedCustomer?.departmentType
@@ -119,34 +118,27 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
                   : "ثبت نشده"
               }
               maxLengthValue={20}
-              className=""
             />
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>وضعیت استقرار:</p>
-            <p className="">
+            <p className="text-gray-500">وضعیت استقرار:</p>
+            <p>
               {normalizedCustomer?.deploymentType !== null
                 ? DeploymentTypesLabel[normalizedCustomer?.deploymentType]
                 : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>IP دستگاه POS:</p>
-            <p className="">
-              {normalizedCustomer?.posDeviceIPAddress ?? "ثبت نشده"}
-            </p>
+            <p className="text-gray-500">IP دستگاه POS:</p>
+            <p>{normalizedCustomer?.posDeviceIPAddress ?? "ثبت نشده"}</p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>شماره ترمینال:</p>
-            <p className="">
-              {normalizedCustomer?.terminalNumber ?? "ثبت نشده"}
-            </p>
+            <p className="text-gray-500">شماره ترمینال:</p>
+            <p>{normalizedCustomer?.terminalNumber ?? "ثبت نشده"}</p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p>نام شرکت PSB:</p>
-            <p className="">
-              {normalizedCustomer?.psbCompanyName ?? "ثبت نشده"}
-            </p>
+            <p className="text-gray-500">نام شرکت PSB:</p>
+            <p>{normalizedCustomer?.psbCompanyName ?? "ثبت نشده"}</p>
           </div>
         </div>
 
