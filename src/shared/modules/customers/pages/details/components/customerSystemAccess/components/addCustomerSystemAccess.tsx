@@ -211,6 +211,7 @@ export default function AddCustomerSystemAccess({
                 label="آدرس"
                 fullWidth
                 type="text"
+                required
               />
             )}
           />

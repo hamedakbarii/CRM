@@ -67,7 +67,7 @@ export const Table = () => {
       key: "customerActivityId",
       dataIndex: "customerActivityId",
       title: "عملیات",
-      width: 120,
+      width: 90,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">
@@ -142,15 +142,19 @@ export const Table = () => {
       key: "completionTime",
       dataIndex: "completionTime",
       title: "تاریخ انجام",
-      width: 120,
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
+      width: 100,
+      render: (v) => (
+        <span className="text-gray-500">{v ? ToShamsiDate(v) : "-"}</span>
+      ),
     },
     {
       key: "completionHour",
       dataIndex: "completionHour",
       title: "زمان انجام",
       width: 120,
-      render: (v) => (v ? toPersianTimes(v) : "-"),
+      render: (v) => (
+        <span className="text-gray-500">{v ? toPersianTimes(v) : "-"}</span>
+      ),
     },
     {
       key: "description",

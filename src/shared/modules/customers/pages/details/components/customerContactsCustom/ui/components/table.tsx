@@ -84,7 +84,7 @@ export const Table = () => {
                 getCustomerContactById(r.id);
               }}
             >
-              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
+              <ICONS.Edit className="text-sky-300 size-4 cursor-pointer group-hover:text-sky-600" />
             </ButtonUI>
           </TooltipUI>
           <TooltipUI title="حذف">
@@ -99,7 +99,7 @@ export const Table = () => {
                 handleRemove(r.id);
               }}
             >
-              <ICONS.Remove className="text-rose-200 group-hover:text-rose-600 size-4 cursor-pointer" />
+              <ICONS.Remove className="text-rose-300 group-hover:text-rose-600 size-4 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
         </div>

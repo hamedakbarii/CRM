@@ -50,6 +50,35 @@ export const Table = () => {
 
   const columns: IColumn<IGetSupportContractsResponse["list"][number]>[] = [
     {
+      key: "id",
+      dataIndex: "id",
+      title: "عملیات",
+      width: 120,
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedSupportContract(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+                getSupportContractById(r.id);
+              }}
+            >
+              <ICONS.Edit className="text-sky-300 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
+    {
       key: "productName",
       dataIndex: "productName",
       title: "محصول",
@@ -71,38 +100,10 @@ export const Table = () => {
       render: (v: boolean) => (
         <div className="flex justify-center">
           <BadgeUI
+            className="p-0.5 text-xs"
             label={v ? "فعال" : "غیرفعال"}
             varriant={v ? "success" : "error"}
           />
-        </div>
-      ),
-    },
-    {
-      key: "id",
-      dataIndex: "id",
-      title: "عملیات",
-      width: 120,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedSupportContract(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                getSupportContractById(r.id);
-              }}
-            >
-              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
         </div>
       ),
     },
