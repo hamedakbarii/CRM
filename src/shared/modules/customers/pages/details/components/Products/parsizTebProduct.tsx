@@ -1,6 +1,6 @@
 import { Card } from "@mui/material";
 import { SoftwareStatusStage } from "../softwareStatusStage";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CenterTypesLabel } from "@/shared/constants/enums/centerTypes";
 import { ServerTypesLabel } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypesLabel } from "@/shared/constants/enums/serviceTypes";
@@ -31,6 +31,10 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
     }
 
     return customer?.parsizTebProducts ?? null;
+  }, [customer]);
+
+  useEffect(() => {
+    console.log("customer", customer);
   }, [customer]);
 
   return (
@@ -153,9 +157,11 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             setIsShowEditProductModal(false);
           }}
           open={isShowEditProductModal}
-          initialData={normalizedCustomer}
+          initialData={customer?.parsizTebProducts}
           customerId={customer?.customerId}
-          productId={normalizedCustomer?.id}
+          productId={
+            normalizedCustomer?.id ?? normalizedCustomer?.productId ?? undefined
+          }
         />
       )}
     </div>

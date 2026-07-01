@@ -62,7 +62,7 @@ const editCustomer = async (
 
 const editProduct = async (body: any, config?: AxiosRequestConfig<any>) => {
   const res = await http.put<IResBase<null>>(
-    `CustomerParsizTeb/ParsizTeb/${body.id}`,
+    `V1/CustomerParsizTeb/ParsizTeb/${body.id}`,
     body,
     config,
   );
