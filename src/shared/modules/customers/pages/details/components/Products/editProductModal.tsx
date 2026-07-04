@@ -32,6 +32,7 @@ import { EditProductSchema } from "./schema";
 import { IGetCustomerResponse } from "@/shared/modules/customers/services/models/getCustomer";
 import { ProductInfo } from "../../../shared/ui/productInfo";
 import { ATMInfo } from "../../../shared/ui/atmInfo";
+import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 
 type IForm = z.infer<typeof EditProductSchema>;
 
@@ -210,31 +211,51 @@ export default function EditProductModal({
         id: 0,
       })) ?? [];
 
-    const payments = Array.isArray(data?.payments)
-      ? data.payments.map((payment: any) => ({
+    const formValuesAny = formValues as any;
+    const purchaseDate = formValuesAny.purchaseDate
+      ? `${formValuesAny.purchaseDate.year}/${formValuesAny.purchaseDate.month}/${formValuesAny.purchaseDate.day}`
+      : undefined;
+
+    const payments = Array.isArray(formValuesAny.payments)
+      ? formValuesAny.payments.map((payment: any) => ({
           psbName: payment?.psbName ?? "",
           description: payment?.description ?? "",
           posDeviceIPAddress: payment?.posDeviceIPAddress ?? "",
           terminalNumber: payment?.terminalNumber ?? "",
           paymentMethod: payment?.paymentMethod ?? 1,
         }))
-      : [];
+      : Array.isArray(data?.payments)
+        ? data.payments.map((payment: any) => ({
+            psbName: payment?.psbName ?? "",
+            description: payment?.description ?? "",
+            posDeviceIPAddress: payment?.posDeviceIPAddress ?? "",
+            terminalNumber: payment?.terminalNumber ?? "",
+            paymentMethod: payment?.paymentMethod ?? 1,
+          }))
+        : [];
 
     return {
       customerId,
       products: [
         {
           centerName: data?.centerName ?? "",
-          parsiztebId: data?.parsiztebId ?? "",
+          parsiztebId: formValuesAny.parsiztebId ?? data?.parsiztebId ?? "",
           backend_Version: data?.backend_Version ?? "",
           front_Version: data?.front_Version ?? "",
           lastDeployDate: data?.lastDeployDate ?? new Date().toISOString(),
-          parsizLicenseId: data?.parsizLicenseId ?? 0,
+          parsizLicenseId: Number(
+            formValuesAny.parsizLicenseId ?? data?.parsizLicenseId ?? 0,
+          ),
           centerType: formValues.centerType || 0,
-          serviceType: data?.serviceType ?? 0,
-          serverType: data?.serverType ?? 0,
-          deploymentType: data?.deploymentType ?? 0,
-          purchaseDate: data?.purchaseDate ?? new Date().toISOString(),
+          serviceType: formValuesAny.serviceType ?? data?.serviceType ?? 0,
+          serverType: formValuesAny.serverType ?? data?.serverType ?? 0,
+          deploymentType:
+            formValuesAny.deploymentType ?? data?.deploymentType ?? 0,
+          purchaseDate: purchaseDate
+            ? new Date(
+                `${formValuesAny.purchaseDate.year}-${String(formValuesAny.purchaseDate.month).padStart(2, "0")}-${String(formValuesAny.purchaseDate.day).padStart(2, "0")}`,
+              ).toISOString()
+            : (data?.purchaseDate ?? new Date().toISOString()),
           smsPrivateLineNumber: data?.smsPrivateLineNumber ?? "",
           smsUserName: data?.smsUserName ?? "",
           smsPassword: data?.smsPassword ?? "",
@@ -256,6 +277,13 @@ export default function EditProductModal({
         departmentType: [],
         softwareStatus: [],
         managementFollowUp: false,
+        purchaseDate: null,
+        parsiztebId: null,
+        parsizLicenseId: null,
+        serviceType: null,
+        serverType: null,
+        deploymentType: null,
+        payments: null,
       };
     }
 
@@ -292,6 +320,15 @@ export default function EditProductModal({
           : undefined,
       ) as IForm["softwareStatus"],
       managementFollowUp: data.managementFollowUp ?? false,
+      purchaseDate: data.purchaseDate
+        ? convertISOToDayValue(data.purchaseDate)
+        : null,
+      parsiztebId: data.parsiztebId ?? null,
+      parsizLicenseId: data.parsizLicenseId ?? null,
+      serviceType: data.serviceType ?? null,
+      serverType: data.serverType ?? null,
+      deploymentType: data.deploymentType ?? null,
+      payments: Array.isArray(data.payments) ? data.payments : null,
     };
   }, [data]);
 
@@ -371,6 +408,15 @@ export default function EditProductModal({
             : undefined,
         ),
         managementFollowUp: data.managementFollowUp ?? false,
+        purchaseDate: data.purchaseDate
+          ? convertISOToDayValue(data.purchaseDate)
+          : null,
+        parsiztebId: data.parsiztebId ?? null,
+        parsizLicenseId: data.parsizLicenseId ?? null,
+        serviceType: data.serviceType ?? null,
+        serverType: data.serverType ?? null,
+        deploymentType: data.deploymentType ?? null,
+        payments: Array.isArray(data.payments) ? data.payments : null,
       };
 
       reset(normalizedData as IForm);
