@@ -52,7 +52,7 @@ export const ProductInfo = ({ disabled }: ProductInfoProps) => {
   } = useFormContext<IForm>();
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 h-full">
+    <div className="grid grid-cols-2 gap-3 h-full w-full">
       <div className="!space-y-1">
         <FormField
           control={control}

@@ -30,6 +30,8 @@ import { editProduct, getCustomer } from "../../../../services";
 import toast from "@/shared/ui/toast";
 import { EditProductSchema } from "./schema";
 import { IGetCustomerResponse } from "@/shared/modules/customers/services/models/getCustomer";
+import { ProductInfo } from "../../../shared/ui/productInfo";
+import { ATMInfo } from "../../../shared/ui/atmInfo";
 
 type IForm = z.infer<typeof EditProductSchema>;
 
@@ -478,6 +480,14 @@ export default function EditProductModal({
               )}
             />
           </div> */}
+
+          <div className="w-full col-span-2">
+            <ProductInfo />
+          </div>
+
+          <div className="w-full col-span-2">
+            <ATMInfo />
+          </div>
 
           <div className="col-span-2">
             <SubmitButtons

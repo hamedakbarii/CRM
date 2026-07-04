@@ -281,18 +281,18 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       value: TabKind.BaseInfo,
       disabled: isPending,
     },
-    {
-      key: TabKind.ProductInfo,
-      label: TabKindLabel[TabKind.ProductInfo],
-      value: TabKind.ProductInfo,
-      disabled: isPending,
-    },
-    {
-      key: TabKind.ATMInfo,
-      label: TabKindLabel[TabKind.ATMInfo],
-      value: TabKind.ATMInfo,
-      disabled: isPending,
-    },
+    // {
+    //   key: TabKind.ProductInfo,
+    //   label: TabKindLabel[TabKind.ProductInfo],
+    //   value: TabKind.ProductInfo,
+    //   disabled: isPending,
+    // },
+    // {
+    //   key: TabKind.ATMInfo,
+    //   label: TabKindLabel[TabKind.ATMInfo],
+    //   value: TabKind.ATMInfo,
+    //   disabled: isPending,
+    // },
     {
       key: TabKind.SmsInfo,
       label: TabKindLabel[TabKind.SmsInfo],
