@@ -138,16 +138,6 @@ export default function EditProductModal({
       : undefined;
   }, [productId, data]);
 
-  // لاگ برای دیباگ
-  useEffect(() => {
-    console.log("🔍 EditProductModal props:", {
-      customerId: resolvedCustomerId,
-      productId: resolvedProductId,
-      open,
-      hasInitialData: !!initialData,
-    });
-  }, [resolvedCustomerId, resolvedProductId, open, initialData]);
-
   const centerTypesOptions = useMemo(
     () =>
       Object.entries(CenterTypes)
@@ -489,7 +479,7 @@ export default function EditProductModal({
             />
           </div> */}
 
-          <div className="absolute bottom-4 right-1/2 translate-x-1/2">
+          <div className="col-span-2">
             <SubmitButtons
               loading={isPending}
               disabled={isPending}

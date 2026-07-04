@@ -9,7 +9,7 @@ import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { TagInputUI } from "@/shared/ui/tagInputUI";
 import { FormField } from "@/shared/ui/formField";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
-import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+// import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
@@ -19,22 +19,22 @@ import {
 } from "@/shared/constants/enums/accountType";
 import { AddCustomerSchema } from "../schema";
 import { ICONS } from "@/shared/constants/icons";
-import {
-  CenterTypes,
-  CenterTypesLabel,
-} from "@/shared/constants/enums/centerTypes";
-import {
-  CenterDetailsTypes,
-  CenterDetailsTypesLabel,
-} from "@/shared/constants/enums/centerDetailsTypes";
-import {
-  DepartmentTypes,
-  DepartmentTypesLabel,
-} from "@/shared/constants/enums/departmentTypes";
-import {
-  SoftwareStatus,
-  SoftwareStatusLabel,
-} from "@/shared/constants/enums/softwareStatus";
+// import {
+//   CenterTypes,
+//   CenterTypesLabel,
+// } from "@/shared/constants/enums/centerTypes";
+// import {
+//   CenterDetailsTypes,
+//   CenterDetailsTypesLabel,
+// } from "@/shared/constants/enums/centerDetailsTypes";
+// import {
+//   DepartmentTypes,
+//   DepartmentTypesLabel,
+// } from "@/shared/constants/enums/departmentTypes";
+// import {
+//   SoftwareStatus,
+//   SoftwareStatusLabel,
+// } from "@/shared/constants/enums/softwareStatus";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
@@ -47,36 +47,36 @@ interface BaseInfoProps {
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
-const centerTypesOptions = Object.entries(CenterTypes)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: CenterTypesLabel[v as CenterTypes],
-    value: v as CenterTypes,
-  }));
-const centerDetailsTypesOptions = Object.entries(CenterDetailsTypes)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: CenterDetailsTypesLabel[v as CenterDetailsTypes],
-    value: v as CenterDetailsTypes,
-  }));
-const departmentTypesOptions = Object.entries(DepartmentTypes)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: DepartmentTypesLabel[v as DepartmentTypes],
-    value: v as DepartmentTypes,
-  }));
+// const centerTypesOptions = Object.entries(CenterTypes)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: CenterTypesLabel[v as CenterTypes],
+//     value: v as CenterTypes,
+//   }));
+// const centerDetailsTypesOptions = Object.entries(CenterDetailsTypes)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: CenterDetailsTypesLabel[v as CenterDetailsTypes],
+//     value: v as CenterDetailsTypes,
+//   }));
+// const departmentTypesOptions = Object.entries(DepartmentTypes)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: DepartmentTypesLabel[v as DepartmentTypes],
+//     value: v as DepartmentTypes,
+//   }));
 const accountTypeOptions = Object.entries(AccountType)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: AccountTypeLabel[v as AccountType],
     value: v as AccountType,
   }));
-const softwareStatusOptions = Object.entries(SoftwareStatus)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: SoftwareStatusLabel[v as SoftwareStatus],
-    value: v as SoftwareStatus,
-  }));
+// const softwareStatusOptions = Object.entries(SoftwareStatus)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: SoftwareStatusLabel[v as SoftwareStatus],
+//     value: v as SoftwareStatus,
+//   }));
 type IForm = z.infer<typeof AddCustomerSchema>;
 
 export const BaseInfo = ({ disabled }: BaseInfoProps) => {
@@ -187,7 +187,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
-          name="centerName"
+          name="displayName"
           errors={errors}
           renderField={(field) => (
             <TextFieldUI
@@ -237,7 +237,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-      <div className="col-span-2 sm:col-span-1">
+      {/* <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="centerType"
@@ -255,9 +255,9 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-      </div>
+      </div> */}
 
-      <div className="col-span-2 sm:col-span-1">
+      {/* <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="centerDetailsType"
@@ -273,8 +273,8 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-      </div>
-
+      </div> */}
+      {/* 
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -290,7 +290,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-      </div>
+      </div> */}
 
       <div className="col-span-2 sm:col-span-1">
         <FormField
@@ -426,7 +426,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-      <div className="col-span-2 sm:col-span-1">
+      {/* <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
           name="softwareStatus"
@@ -443,7 +443,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
             />
           )}
         />
-      </div>
+      </div> */}
 
       <div className="col-span-2 sm:col-span-1">
         <FormField
