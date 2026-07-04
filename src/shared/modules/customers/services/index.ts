@@ -60,11 +60,28 @@ const editCustomer = async (
   return res.data;
 };
 
-const editProduct = async (body: any, config?: AxiosRequestConfig<any>) => {
+const editProduct = async (
+  bodyOrId: any,
+  bodyOrConfig?: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const isLegacySignature =
+    typeof bodyOrId === "number" || typeof bodyOrId === "string";
+
+  const body = isLegacySignature
+    ? { id: bodyOrId, ...(bodyOrConfig ?? {}) }
+    : bodyOrId;
+
+  const requestConfig = isLegacySignature
+    ? (config ?? bodyOrConfig)
+    : bodyOrConfig;
+
+  const resolvedId = body?.customerId ?? body?.id ?? body?.products?.[0]?.id;
+
   const res = await http.put<IResBase<null>>(
-    `V1/CustomerParsizTeb/ParsizTeb/${body.id}`,
+    `V1/CustomerParsizTeb/ParsizTeb/${resolvedId}`,
     body,
-    config,
+    requestConfig,
   );
   return res.data;
 };

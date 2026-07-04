@@ -1,5 +1,5 @@
 // editProductModal.tsx
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
@@ -24,11 +24,12 @@ import {
   SoftwareStatus,
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
-import { Checkbox, FormControlLabel } from "@mui/material";
+// import { Checkbox, FormControlLabel } from "@mui/material";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { editProduct } from "../../../../services";
+import { editProduct, getCustomer } from "../../../../services";
 import toast from "@/shared/ui/toast";
 import { EditProductSchema } from "./schema";
+import { IGetCustomerResponse } from "@/shared/modules/customers/services/models/getCustomer";
 
 type IForm = z.infer<typeof EditProductSchema>;
 
@@ -89,20 +90,63 @@ export default function EditProductModal({
   customerId,
   productId,
 }: EditProductModalProps) {
+  const [customer, setCustomer] = useState<IGetCustomerResponse | null>(null);
+
+  const {
+    // isPending: isLoading,
+    // isError,
+    onSubmit: getCustomerById,
+  } = useAbortableCall(
+    async (id: number, { signal }) => {
+      const { data } = await getCustomer(id, { signal });
+      if (!data) return null;
+      return data;
+    },
+    (data) => {
+      setCustomer(data);
+    },
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
+  );
+
+  useEffect(() => {
+    if (!open || !customerId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCustomer(null);
+      return;
+    }
+
+    void getCustomerById(customerId);
+  }, [open, customerId]);
+
   const data = useMemo(() => {
-    if (!initialData) return null;
-    return Array.isArray(initialData) ? initialData[0] : initialData;
-  }, [initialData]);
+    const source = customer?.parsizTebProducts ?? initialData;
+    if (!source) return null;
+    return Array.isArray(source) ? source[0] : source;
+  }, [customer, initialData]);
+
+  const resolvedCustomerId = useMemo(() => {
+    const candidate = customerId ?? customer?.customerId ?? data?.customerId;
+    return typeof candidate === "number" && Number.isFinite(candidate)
+      ? candidate
+      : undefined;
+  }, [customerId, data]);
+
+  const resolvedProductId = useMemo(() => {
+    const candidate = productId ?? data?.id ?? data?.productId;
+    return typeof candidate === "number" && Number.isFinite(candidate)
+      ? candidate
+      : undefined;
+  }, [productId, data]);
 
   // لاگ برای دیباگ
   useEffect(() => {
     console.log("🔍 EditProductModal props:", {
-      customerId,
-      productId,
+      customerId: resolvedCustomerId,
+      productId: resolvedProductId,
       open,
       hasInitialData: !!initialData,
     });
-  }, [customerId, productId, open, initialData]);
+  }, [resolvedCustomerId, resolvedProductId, open, initialData]);
 
   const centerTypesOptions = useMemo(
     () =>
@@ -150,11 +194,9 @@ export default function EditProductModal({
 
   const transformFormDataToServerFormat = (
     formValues: IForm,
-    productId: number,
     customerId?: number,
+    productId?: number,
   ) => {
-    console.log("customerId ====>>>>> ", customerId);
-
     if (customerId === undefined || customerId === null) {
       toast.warning("⚠️ شناسه مشتری موجود نیست");
       return;
@@ -176,31 +218,39 @@ export default function EditProductModal({
         id: 0,
       })) ?? [];
 
+    const payments = Array.isArray(data?.payments)
+      ? data.payments.map((payment: any) => ({
+          psbName: payment?.psbName ?? "",
+          description: payment?.description ?? "",
+          posDeviceIPAddress: payment?.posDeviceIPAddress ?? "",
+          terminalNumber: payment?.terminalNumber ?? "",
+          paymentMethod: payment?.paymentMethod ?? 1,
+        }))
+      : [];
+
     return {
-      id: productId,
-      customerId: customerId,
+      customerId,
       products: [
         {
-          id: productId,
+          centerName: data?.centerName ?? "",
+          parsiztebId: data?.parsiztebId ?? "",
+          backend_Version: data?.backend_Version ?? "",
+          front_Version: data?.front_Version ?? "",
+          lastDeployDate: data?.lastDeployDate ?? new Date().toISOString(),
+          parsizLicenseId: data?.parsizLicenseId ?? 0,
           centerType: formValues.centerType || 0,
-          centerDetailsType: centerDetailsType,
-          departmentType: departmentType,
-          softwareStatus: softwareStatus,
-          managementFollowUp: formValues.managementFollowUp,
-          centerName: "",
-          parsiztebId: "",
-          backend_Version: "",
-          front_Version: "",
-          lastDeployDate: new Date().toISOString(),
-          parsizLicenseId: 0,
-          serviceType: 0,
-          serverType: 0,
-          deploymentType: 0,
-          purchaseDate: new Date().toISOString(),
-          smsPrivateLineNumber: "",
-          smsUserName: "",
-          smsPassword: "",
-          payments: [],
+          serviceType: data?.serviceType ?? 0,
+          serverType: data?.serverType ?? 0,
+          deploymentType: data?.deploymentType ?? 0,
+          purchaseDate: data?.purchaseDate ?? new Date().toISOString(),
+          smsPrivateLineNumber: data?.smsPrivateLineNumber ?? "",
+          smsUserName: data?.smsUserName ?? "",
+          smsPassword: data?.smsPassword ?? "",
+          centerDetailsType,
+          departmentType,
+          payments,
+          id: productId ?? 0,
+          softwareStatus,
         },
       ],
     };
@@ -268,30 +318,20 @@ export default function EditProductModal({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!productId) {
-        toast.error("شناسه محصول یافت نشد");
-        console.error("❌ productId is undefined or null");
-        return;
-      }
-
-      if (!customerId) {
+      if (!resolvedCustomerId) {
         toast.warning("⚠️ شناسه مشتری موجود نیست");
         return;
       }
 
-      console.log("📤 Sending data with:", { customerId, productId });
-
       const requestData = transformFormDataToServerFormat(
         values,
-        productId,
-        customerId,
+        resolvedCustomerId,
+        resolvedProductId,
       );
 
-      console.log("📦 Request data:", JSON.stringify(requestData, null, 2));
+      if (!requestData) return;
 
-      const { message } = await editProduct(requestData, {
-        signal,
-      });
+      const { message } = await editProduct(requestData, { signal });
 
       return message;
     },
@@ -301,7 +341,6 @@ export default function EditProductModal({
     },
     (error) => {
       console.error("ERROR_EDIT_PRODUCT", error);
-      toast.error("خطا در ویرایش محصول");
     },
   );
 
@@ -429,7 +468,7 @@ export default function EditProductModal({
             />
           </div>
 
-          <div className="col-span-2 sm:col-span-1">
+          {/* <div className="col-span-2 sm:col-span-1">
             <FormField
               control={control}
               name="managementFollowUp"
@@ -448,7 +487,7 @@ export default function EditProductModal({
                 />
               )}
             />
-          </div>
+          </div> */}
 
           <div className="absolute bottom-4 right-1/2 translate-x-1/2">
             <SubmitButtons
