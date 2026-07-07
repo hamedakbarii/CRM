@@ -1,13 +1,11 @@
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 
 import { createCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import {
-  getCustomersSelectList,
-} from "@/shared/services";
+// import { getCustomersSelectList } from "@/shared/services";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
@@ -15,7 +13,7 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+// import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
@@ -25,11 +23,11 @@ import {
   AddCustomerNoteSchema,
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import {
-  // IFile,
-  ILoadMoreParams
-} from "@/shared/constants/types";
+// import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+// import {
+//   // IFile,
+//   ILoadMoreParams,
+// } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
 interface AddCustomerNoteProps {
@@ -44,7 +42,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     states: { customerInfo },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
-  
+
   const {
     control,
     formState: { errors },
@@ -53,78 +51,81 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     setValue,
   } = useForm<IForm>({
     defaultValues: {
-      customer: customerInfo ? {
-        label: customerInfo.name,
-        value: customerInfo.id,
-      } : {
-        label: "",
-        value: 0,
-      },
-      employee: userInfo ? {
-        label: userInfo.name ?? "کارمند",
-        value: userInfo.employeeId  ?? 0,
-      } : {
-        label: "",
-        value: 0,
-      },
+      customer: customerInfo
+        ? {
+            label: customerInfo.name ?? "مشتری",
+            value: customerInfo.id ?? 1,
+          }
+        : {
+            label: "مشتری",
+            value: 1,
+          },
+      employee: userInfo
+        ? {
+            label: userInfo.name ?? "کارمند",
+            value: userInfo.employeeId ?? 1,
+          }
+        : {
+            label: "کارمند",
+            value: 1,
+          },
       content: "",
       files: null,
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
 
-  const [customerOptions, setCustomerOptions] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >([]);
-  
+  // const [customerOptions, setCustomerOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
+  // >([]);
 
   useEffect(() => {
     if (userInfo) {
       setValue("employee", {
-        label: userInfo.name,
-        value: userInfo.employeeId || 0,
+        label: userInfo.name ?? "کارمند",
+        value: userInfo.employeeId ?? 1,
       });
     }
   }, [userInfo, setValue]);
 
   // تنظیم مقدار مشتری در صورت وجود
   useEffect(() => {
-    if (customerInfo && customerInfo.id) {
+    if (customerInfo) {
       setValue("customer", {
-        label: customerInfo.name,
-        value: customerInfo.id,
+        label: customerInfo.name ?? "مشتری",
+        value: customerInfo.id ?? 1,
       });
     }
   }, [customerInfo, setValue]);
 
-  const loadCustomerOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal
-  ) => {
-    if (customerInfo) return;
+  // const loadCustomerOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   if (customerInfo) return;
 
-    const { data } = await getCustomersSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal }
-    );
-    if (!data) return;
+  //   const { data } = await getCustomersSelectList(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
+  //   if (!data) return;
 
-    const newOptions = data.list.map((d) => ({
-      label: d.name,
-      value: d.id,
-      picture: d.picture?.startsWith("/") ? d.picture : null,
-    }));
+  //   const newOptions = data.list.map((d) => ({
+  //     label: d.name,
+  //     value: d.id,
+  //     picture: d.picture?.startsWith("/") ? d.picture : null,
+  //   }));
 
-    setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
-    );
+  //   setCustomerOptions((prev) =>
+  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+  //   );
 
-    return data;
-  };
+  //   return data;
+  // };
 
   const handleClose = () => {
     reset();
@@ -140,15 +141,15 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
           content: values.content,
           files: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileExtension: f.fileExtension,
-              fileName: f.fileName,
-            }))
+                file: f.file,
+                fileExtension: f.fileExtension,
+                fileName: f.fileName,
+              }))
             : undefined,
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -159,12 +160,18 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       getCustomerNotesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
-  // ایجاد تابع onSubmit برای handleSubmit
-  const onSubmit = (values: IForm) => {
+  const onsubmit = (values: IForm) => {
+    console.log("here");
+    console.log("values", values);
+
     submitRequest(values);
+  };
+
+  const onerror = (errors: any) => {
+    console.error("FORM_ERRORS", errors);
   };
 
   return (
@@ -176,41 +183,9 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       maxWidth="md"
     >
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onsubmit, onerror)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="customer"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending || Boolean(customerInfo)}
-                label="مشتری"
-                selectOption={customerOptions}
-                onLoadMore={loadCustomerOptions}
-              />
-            )}
-          />
-        </div>
-        <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="employee"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={true}
-                label="کارمند"
-                selectOption={[]}
-                placeholder={userInfo?.name || "کارمند"}
-              />
-            )}
-          />
-        </div>
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
           <p className="font-semibold">پیوست:</p>
           <FormField
@@ -235,7 +210,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                         if (!field.value) return;
 
                         const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
+                          (f) => f.id !== file.id,
                         );
 
                         if (newFiles.length === 0) return field.onChange(null);

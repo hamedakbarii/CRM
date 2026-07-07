@@ -37,7 +37,7 @@ export const WriteTaskComment = ({
 
   const [showActionButton, setShowActionButton] = useState(!!content);
   const contentValue = watch("content");
-  const blurTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hasValidContent = contentValue && contentValue.trim().length > 0;
 
