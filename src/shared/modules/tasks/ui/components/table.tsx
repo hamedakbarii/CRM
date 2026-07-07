@@ -566,6 +566,7 @@ export const Table = () => {
           value={taskStatus}
           onChange={setTaskStatus}
           maxTagsToShow={1}
+          fontSize="12px !important"
         />
       ),
       onSearch: handleSearch,
@@ -612,6 +613,7 @@ export const Table = () => {
           value={priorities}
           onChange={setPriorities}
           maxTagsToShow={1}
+          fontSize="12px !important"
         />
       ),
       width: 70,
@@ -648,6 +650,7 @@ export const Table = () => {
           }}
           maxTagsToShow={1}
           onLoadMore={loadTaskBoardOptions}
+          fontSize="12px !important"
         />
       ),
       render: (v) => v,
@@ -669,6 +672,7 @@ export const Table = () => {
           onChange={setUsers}
           onLoadMore={loadUserOptions}
           maxTagsToShow={1}
+          fontSize="12px !important"
         />
       ),
       onSearch: handleSearch,
@@ -715,6 +719,7 @@ export const Table = () => {
           onChange={setCustomers}
           onLoadMore={loadCustomerOptions}
           maxTagsToShow={1}
+          fontSize="12px !important"
         />
       ),
       onSearch: handleSearch,
@@ -742,6 +747,7 @@ export const Table = () => {
           onChange={setTaskLabels}
           onLoadMore={loadTaskLabelOptions}
           maxTagsToShow={1}
+          fontSize="12px !important"
         />
       ),
       onSearch: handleSearch,

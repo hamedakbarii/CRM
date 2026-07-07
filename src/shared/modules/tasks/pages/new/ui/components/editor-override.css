@@ -11,7 +11,7 @@
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
-.tf-editor-area:empty:before {
+/* .tf-editor-area:empty:before {
   content: "لطفا وارد کنید...";
   color: #9ca3af;
   pointer-events: none;
@@ -22,7 +22,7 @@
   content: "لطفا وارد کنید...";
   color: #9ca3af;
   pointer-events: none;
-}
+} */
 
 .custom-editor-wrapper img:hover {
   /* transform: scale(1.01); */

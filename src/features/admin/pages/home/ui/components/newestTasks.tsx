@@ -24,7 +24,11 @@ import {
 } from "@/shared/constants/enums/taskType";
 import { NewestTasksActions } from "./actions/newestTasksActions";
 import { TasksProvider } from "@/shared/modules/tasks/ui/context";
-import { TaskStatus, TaskStatusColor } from "@/shared/constants/enums/taskStatus";
+import {
+  TaskStatus,
+  TaskStatusColor,
+} from "@/shared/constants/enums/taskStatus";
+
 export const NewestTasks = () => {
   const navigate = useNavigate();
   const {
@@ -40,9 +44,9 @@ export const NewestTasks = () => {
           {
             OrderBy: OrderBy.Newest,
             PageNumber: 1,
-            PageSize: 6,
+            PageSize: 8,
           },
-          { signal }
+          { signal },
         );
         if (!data) return null;
         return data;
@@ -50,12 +54,12 @@ export const NewestTasks = () => {
       (data) => {
         setTasksList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_TASKS_LIST", error),
     );
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
     let text = `تسک ${toPersianDigits(task.id)}: ${task.title}`;
@@ -85,7 +89,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full  !m-0"
+          className="shadow-none! bg-transparent! min-w-fit! text-slate-700! rounded-full!  m-0! p-0!"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -99,7 +103,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative text-center m-0! p-0!"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -146,7 +150,6 @@ export const NewestTasks = () => {
 
   return (
     <TasksProvider>
-      {" "}
       <Card
         title="آخرین تسک‌ها"
         className="w-full md:w-1/2"
@@ -160,7 +163,7 @@ export const NewestTasks = () => {
             data={tasksList?.list ?? []}
             showHeader={false}
             tableFooter={
-              <div className="flex justify-center  w-full my-auto">
+              <div className="flex justify-center w-full my-auto">
                 <button
                   onClick={() => {
                     const path = `${AdminRoutes.Tasks}`;
@@ -174,7 +177,8 @@ export const NewestTasks = () => {
                       navigate(path);
                     }
                   }}
-                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70">
+                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
+                >
                   نمایش همه
                 </button>
               </div>

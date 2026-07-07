@@ -35,7 +35,7 @@ export const NewestCustomers = () => {
         const { data } = await getCustomers(
           {
             PageNumber: 1,
-            PageSize: 6,
+            PageSize: 9,
           },
           { signal },
         );
@@ -143,7 +143,7 @@ export const NewestCustomers = () => {
             data={customersList?.list ?? []}
             showHeader={false}
             tableFooter={
-              <div className="flex justify-center  w-full my-auto">
+              <div className="flex justify-center w-full my-auto">
                 <button
                   onClick={() => {
                     const path = `${AdminRoutes.Customers}`;

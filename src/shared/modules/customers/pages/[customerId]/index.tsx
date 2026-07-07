@@ -36,7 +36,7 @@ const EditCustomerPage = () => {
     (data) => {
       setCustomer(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER", error),
   );
 
   useEffect(() => {
@@ -44,7 +44,6 @@ const EditCustomerPage = () => {
       getCustomerById(Number(customerId));
     }
   }, []);
-
 
   return (
     <Container>

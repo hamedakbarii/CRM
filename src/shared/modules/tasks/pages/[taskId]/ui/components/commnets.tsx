@@ -105,10 +105,6 @@ const TaskCommnets = ({
     }
   }, [inView, comments]);
 
-  useEffect(() => {
-    console.log("--comments:", comments);
-  }, []);
-
   return (
     <div ref={ref} className="space-y-6 max-h-full w-full lg:w-2/3">
       <div className="relative space-y-1">
@@ -154,7 +150,7 @@ const TaskCommnets = ({
         </ButtonUI>
       </div> */}
       {isPending && (
-        <div className="flex items-center justify-center min-h-[300px] gap-2 border border-gray-300 rounded-sm">
+        <div className="flex items-center justify-center min-h-75 gap-2 border border-gray-300 rounded-sm">
           <ICONS.Loader className="size-5 animate-spin" />
           در حال دریافت لیست نظرات...
         </div>
@@ -170,14 +166,14 @@ const TaskCommnets = ({
               />
             ))
           ) : (
-            <div className="flex items-center justify-center min-h-[260px] gap-2 border border-gray-300 rounded-sm">
+            <div className="flex items-center justify-center min-h-65 gap-2 border border-gray-300 rounded-sm">
               نظری یافت نشد
             </div>
           )}
         </div>
       )}
       {isError && (
-        <div className="flex items-center justify-center min-h-[300px]  gap-2 border border-gray-300 rounded-sm">
+        <div className="flex items-center justify-center min-h-75 gap-2 border border-gray-300 rounded-sm">
           <ICONS.ServerCrash className="size-5 text-rose-600" />
           مشکلی پیش آمده بعداً تلاش کنید.
         </div>

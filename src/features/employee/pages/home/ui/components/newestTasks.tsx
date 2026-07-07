@@ -29,6 +29,7 @@ import {
   TaskStatus,
   TaskStatusColor,
 } from "@/shared/constants/enums/taskStatus";
+
 export const NewestTasks = () => {
   const navigate = useNavigate();
   const {
@@ -45,7 +46,7 @@ export const NewestTasks = () => {
             OrderBy: OrderBy.Id,
             OrderType: OrderTypes.Descending,
             PageNumber: 1,
-            PageSize: 6,
+            PageSize: 9,
           },
           { signal },
         );
@@ -93,7 +94,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !m-0"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !m-0 !p-0"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -107,7 +108,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative text-center !m-0 !p-0"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
