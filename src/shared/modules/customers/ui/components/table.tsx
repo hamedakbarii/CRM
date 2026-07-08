@@ -102,7 +102,7 @@ export const Table = () => {
       width: 180,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-sm"
           onClick={() => {
             onNavigate({
               title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
