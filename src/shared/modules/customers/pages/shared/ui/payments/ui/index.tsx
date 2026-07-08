@@ -42,7 +42,7 @@ export const Payments = ({ disabled }: PaymentsProps) => {
   const confirm = useConfirm();
 
   const [selectedPayment, setSelectedPayment] = useState<IPaymentItem | null>(
-    null
+    null,
   );
   const [actions, setActions] = useState({
     add: false,
@@ -52,7 +52,7 @@ export const Payments = ({ disabled }: PaymentsProps) => {
   const onAdd = (item: IPaymentItem) => {
     const stalelist = getValues("payments");
     const exist = stalelist?.some(
-      (p) => p.paymentMethod === item.paymentMethod
+      (p) => p.paymentMethod === item.paymentMethod,
     );
     if (exist) return;
 
@@ -71,7 +71,7 @@ export const Payments = ({ disabled }: PaymentsProps) => {
       if (!payments) return setValue("payments", null);
 
       const newArray = payments.filter(
-        (p) => p.paymentMethod !== selectedPayment.paymentMethod
+        (p) => p.paymentMethod !== selectedPayment.paymentMethod,
       );
 
       setValue("payments", newArray);
@@ -114,7 +114,7 @@ export const Payments = ({ disabled }: PaymentsProps) => {
         <ICONS.Remove
           className={cn(
             "size-5",
-            selectedPayment && !disabled && "text-rose-600 "
+            selectedPayment && !disabled && "text-rose-600 ",
           )}
         />
       ),
@@ -163,8 +163,8 @@ export const Payments = ({ disabled }: PaymentsProps) => {
         errors={errors}
         name="payments"
         renderField={(field) => (
-          <div className="space-y-3 h-11/12">
-            <div className="space-y-1 flex items-center gap-2">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
               {actionButtons.map((a) => (
                 <TooltipUI key={a.label} title={a.label} placement="bottom">
                   <ButtonUI
@@ -178,13 +178,15 @@ export const Payments = ({ disabled }: PaymentsProps) => {
               ))}
             </div>
 
-            <MuiTable
-              rowKey="paymentMethod"
-              columns={columns}
-              data={field.value ?? []}
-              selectedRow={selectedPayment}
-              onClick={setSelectedPayment}
-            />
+            {/* <div className="max-h-[200px] overflow-hidden"> */}
+              <MuiTable
+                rowKey="paymentMethod"
+                columns={columns}
+                data={field.value ?? []}
+                selectedRow={selectedPayment}
+                onClick={setSelectedPayment}
+              />
+            {/* </div> */}
           </div>
         )}
       />

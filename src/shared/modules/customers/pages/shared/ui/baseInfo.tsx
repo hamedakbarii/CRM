@@ -187,7 +187,7 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
-          name="displayName"
+          name="centerName"
           errors={errors}
           renderField={(field) => (
             <TextFieldUI

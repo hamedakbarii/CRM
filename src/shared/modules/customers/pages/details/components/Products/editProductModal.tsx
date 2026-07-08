@@ -433,7 +433,7 @@ export default function EditProductModal({
       <FormProvider {...form}>
         <form
           onSubmit={handleSubmit(onSubmit as any, onError)}
-          className="grid grid-cols-2 sm:grid-cols-2 gap-3 p-4 relative"
+          className="grid grid-cols-2 sm:grid-cols-2 gap-3 px-6 pt-10 relative"
         >
           <div className="col-span-2 sm:col-span-1">
             <FormField

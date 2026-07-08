@@ -264,6 +264,10 @@ export const CreateCustomerForm = () => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
+  const onerror = (err: any) => {
+    console.log("err ==>", err);
+  };
+
   const [isSyncing, setIsSyncing] = useState(true);
 
   const centerNameValue = form.watch("centerName");
@@ -344,18 +348,18 @@ export const CreateCustomerForm = () => {
       value: TabKind.BaseInfo,
       disabled: isPending,
     },
-    {
-      key: TabKind.ProductInfo,
-      label: TabKindLabel[TabKind.ProductInfo],
-      value: TabKind.ProductInfo,
-      disabled: isPending,
-    },
-    {
-      key: TabKind.ATMInfo,
-      label: TabKindLabel[TabKind.ATMInfo],
-      value: TabKind.ATMInfo,
-      disabled: isPending,
-    },
+    // {
+    //   key: TabKind.ProductInfo,
+    //   label: TabKindLabel[TabKind.ProductInfo],
+    //   value: TabKind.ProductInfo,
+    //   disabled: isPending,
+    // },
+    // {
+    //   key: TabKind.ATMInfo,
+    //   label: TabKindLabel[TabKind.ATMInfo],
+    //   value: TabKind.ATMInfo,
+    //   disabled: isPending,
+    // },
     {
       key: TabKind.SmsInfo,
       label: TabKindLabel[TabKind.SmsInfo],
@@ -382,7 +386,10 @@ export const CreateCustomerForm = () => {
 
   return (
     <FormProvider {...form}>
-      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-3 pb-10">
+      <form
+        onSubmit={form.handleSubmit(onSubmit, onerror)}
+        className="space-y-3 pb-10"
+      >
         <TabUI
           tabs={tabs}
           value={tab}
