@@ -281,7 +281,7 @@ export const AutocompleteUI = <
               key={key}
               {...rest}
               className={cn(
-                "",
+                "text-[14px]",
                 props.className,
                 option.picture && "flex items-center gap-3",
               )}
@@ -320,6 +320,8 @@ export const AutocompleteUI = <
           onKeyDown={onTextFieldKeyDown}
           placeholder={placeholder}
           autoFocus={autoFocus}
+          style={{ fontSize: "14px" }}
+          className="text-[14px]!"
         />
       )}
     />

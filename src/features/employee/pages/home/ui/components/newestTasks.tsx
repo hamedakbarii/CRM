@@ -108,7 +108,7 @@ export const NewestTasks = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative text-center !m-0 !p-0"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative text-center m-0! p-0! text-[13px]"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);

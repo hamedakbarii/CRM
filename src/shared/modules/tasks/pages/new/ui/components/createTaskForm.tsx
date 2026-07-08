@@ -280,9 +280,9 @@ const CreateTaskForm = () => {
 
       const dueDate = date
         ? moment(
-          `${date.year}/${date.month}/${date.day}`,
-          "jYYYY/jMM/jDD",
-        ).toISOString()
+            `${date.year}/${date.month}/${date.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : null;
 
       const { message } = await createTask(
@@ -294,17 +294,19 @@ const CreateTaskForm = () => {
           dueDate: dueDate ?? undefined,
           employeeId: values.employee.value,
           type: values.taskType,
-          taskLabelId: values?.taskLabels ? values?.taskLabels.map((l) => l.value) : undefined,
+          taskLabelId: values?.taskLabels
+            ? values?.taskLabels.map((l) => l.value)
+            : undefined,
           customerIds: values.customers
             ? values.customers.map((c) => c.value)
             : undefined,
           description: values.description ?? undefined,
           file: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileName: f.fileName,
-              fileExtension: f.fileExtension,
-            }))
+                file: f.file,
+                fileName: f.fileName,
+                fileExtension: f.fileExtension,
+              }))
             : undefined,
         },
         { signal },
@@ -351,7 +353,7 @@ const CreateTaskForm = () => {
           name="taskType"
           errors={errors}
           renderField={(field) => (
-            <div className="!space-y-1 w-full md:max-w-50 flex items-center gap-1.5">
+            <div className="space-y-1! w-full md:max-w-50 flex items-center gap-1.5">
               {/* TODO: Refactor with SelectUI component */}
               <span className="text-sm font-semibold">نوع:</span>
               <Select
@@ -360,9 +362,14 @@ const CreateTaskForm = () => {
                 fullWidth
                 size="small"
                 required
+                className="text-[14px]!"
               >
                 {taskTypeOptions.map((o) => (
-                  <MenuItem key={o.label} value={o.value}>
+                  <MenuItem
+                    key={o.label}
+                    value={o.value}
+                    className="text-[14px]!"
+                  >
                     <div className="flex items-center gap-2">
                       {o.picture}
                       <p>{o.label}</p>
@@ -374,7 +381,7 @@ const CreateTaskForm = () => {
           )}
         />
 
-        <div className="!space-y-1 w-full">
+        <div className="space-y-1! w-full">
           <FormField
             control={control}
             name="title"
@@ -384,13 +391,14 @@ const CreateTaskForm = () => {
                 {...field}
                 disabled={isPending}
                 label="عنوان"
-                placeholder="Task1"
+                placeholder="تسک"
                 required
+                fullWidth
               />
             )}
           />
         </div>
-        <div className="!space-y-1 w-full md:max-w-xs">
+        <div className="space-y-1! w-full md:max-w-xs">
           <FormField
             control={control}
             name="employee"
@@ -401,7 +409,7 @@ const CreateTaskForm = () => {
                 fullWidth
                 disabled={isPending}
                 label="کاربر"
-                placeholder="user1.."
+                placeholder="کاربر.."
                 selectOption={employeeOptions}
                 required
                 onLoadMore={loadEmployeeOptions}
@@ -412,7 +420,7 @@ const CreateTaskForm = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
-        <div className="!space-y-1 w-full xl:max-w-2xs">
+        <div className="space-y-1! w-full xl:max-w-2xs">
           <FormField
             control={control}
             name="taskStatus"
@@ -429,7 +437,11 @@ const CreateTaskForm = () => {
                   required
                 >
                   {taskStatusOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
+                    <MenuItem
+                      key={o.label}
+                      value={o.value}
+                      className="text-[14px]!"
+                    >
                       <div className="flex items-center gap-2">
                         <span
                           className="inline-block size-3.5 rounded-full"
@@ -448,7 +460,7 @@ const CreateTaskForm = () => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="priority"
@@ -465,7 +477,11 @@ const CreateTaskForm = () => {
                   required
                 >
                   {priorityOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
+                    <MenuItem
+                      key={o.label}
+                      value={o.value}
+                      className="text-[14px]!"
+                    >
                       <div className="flex items-center gap-2">
                         <p>{o.label}</p>
                       </div>
@@ -476,7 +492,7 @@ const CreateTaskForm = () => {
             )}
           />
         </div>
-        <div className="!space-y-1 w-full xl:max-w-2xs">
+        <div className="space-y-1! w-full xl:max-w-2xs">
           <FormField
             control={control}
             name="taskBoard"
@@ -505,7 +521,7 @@ const CreateTaskForm = () => {
             )}
           />
         </div>
-        <div className="!space-y-1 w-full xl:max-w-2xs">
+        <div className="space-y-1! w-full xl:max-w-2xs">
           <FormField
             control={control}
             name="taskLabels"
@@ -519,14 +535,13 @@ const CreateTaskForm = () => {
                 placeholder="Front-End"
                 selectOption={taskLabelOptions}
                 onLoadMore={loadTaskLabelOptions}
-                // value={field.value ?? []}
                 value={Array.isArray(field.value) ? field.value : []}
-              // required
+                fontSize="14px"
               />
             )}
           />
         </div>
-        <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
+        <div className="space-y-1! w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
           <FormField
             control={control}
             name="customers"
@@ -541,6 +556,7 @@ const CreateTaskForm = () => {
                 value={field.value ?? []}
                 selectOption={customerOptions}
                 onLoadMore={loadCustomerOptions}
+                fontSize="14px"
               />
             )}
           />
@@ -549,7 +565,7 @@ const CreateTaskForm = () => {
 
       <div>
         <p className="font-semibold">توضیحات:</p>
-        <div className="w-full mt-[-30px]">
+        <div className="w-full -mt-7.5">
           <FormField
             control={control}
             name="description"
@@ -644,7 +660,7 @@ const CreateTaskForm = () => {
           />
         </div>
         <div className="flex items-center gap-2">
-          <div className="!space-y-1 w-full max-w-xs">
+          <div className="space-y-1! w-full max-w-xs">
             <FormField
               control={control}
               name="dueDate"
@@ -661,7 +677,7 @@ const CreateTaskForm = () => {
               )}
             />
           </div>
-          <div className="!space-y-1 flex items-center">
+          <div className="space-y-1! flex items-center">
             <FormField
               control={control}
               name="isTested"

@@ -17,12 +17,12 @@ export const StatusHelper = () => {
       {taskStatusHelperList.map((s) => (
         <div key={s.color} className="flex flex-row items-center gap-1.5">
           <span
-            className="inline-block size-4 rounded-full"
+            className="inline-block size-3 rounded-full"
             style={{
               backgroundColor: s.color,
             }}
           ></span>
-          <p className="text-sm">{s.label}</p>
+          <p className="text-xs">{s.label}</p>
         </div>
       ))}
     </div>

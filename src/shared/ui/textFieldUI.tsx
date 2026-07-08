@@ -12,18 +12,17 @@ import {
 import { IReactFormHookProps } from "@/shared/constants/types";
 
 export interface ITextFieldUiKitProps
-  extends BaseTextFieldProps,
-  IReactFormHookProps {
+  extends BaseTextFieldProps, IReactFormHookProps {
   onChange?: (value: string) => void;
   queryKey?: string;
   debounced?: boolean;
   delay?: number;
   slotProps?: any;
   InputProps?:
-  | Partial<FilledInputProps>
-  | Partial<OutlinedInputProps>
-  | Partial<InputProps>
-  | undefined;
+    | Partial<FilledInputProps>
+    | Partial<OutlinedInputProps>
+    | Partial<InputProps>
+    | undefined;
 }
 
 export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
@@ -68,7 +67,7 @@ export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
           {
             skipNull: true,
             skipEmptyString: true,
-          }
+          },
         );
 
         navigate(url);
@@ -84,7 +83,7 @@ export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
 
   if ((debounced && !queryKey) || (!debounced && queryKey)) {
     console.warn(
-      "You're using the TextFieldUI debounce feature incorrectly (you must provide both 'debounced' and 'queryKey')"
+      "You're using the TextFieldUI debounce feature incorrectly (you must provide both 'debounced' and 'queryKey')",
     );
   }
 
@@ -92,7 +91,7 @@ export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
     <TextField
       defaultValue={defaultValue}
       size="small"
-      className="w-full"
+      className="w-full text-[10px]!"
       slotProps={{ input: InputProps, ...slotProps }}
       onChange={onChangeHandler}
       label={

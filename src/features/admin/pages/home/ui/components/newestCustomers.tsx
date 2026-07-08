@@ -98,7 +98,7 @@ export const NewestCustomers = () => {
       width: 180,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-[13px]"
           onClick={() => {
             onNavigate({
               title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${

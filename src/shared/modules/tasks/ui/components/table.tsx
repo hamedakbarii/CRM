@@ -471,7 +471,7 @@ export const Table = () => {
             onChange={setEmployees}
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
-            fontSize="12px !important"
+            fontSize="13px !important"
           />
         ) : null,
       onSearch: handleSearch,
@@ -566,7 +566,7 @@ export const Table = () => {
           value={taskStatus}
           onChange={setTaskStatus}
           maxTagsToShow={1}
-          fontSize="12px !important"
+          fontSize="13px !important"
         />
       ),
       onSearch: handleSearch,
@@ -613,7 +613,7 @@ export const Table = () => {
           value={priorities}
           onChange={setPriorities}
           maxTagsToShow={1}
-          fontSize="12px !important"
+          fontSize="13px !important"
         />
       ),
       width: 70,
@@ -650,7 +650,7 @@ export const Table = () => {
           }}
           maxTagsToShow={1}
           onLoadMore={loadTaskBoardOptions}
-          fontSize="12px !important"
+          fontSize="13px !important"
         />
       ),
       render: (v) => v,
@@ -672,7 +672,7 @@ export const Table = () => {
           onChange={setUsers}
           onLoadMore={loadUserOptions}
           maxTagsToShow={1}
-          fontSize="12px !important"
+          fontSize="13px !important"
         />
       ),
       onSearch: handleSearch,
@@ -696,11 +696,11 @@ export const Table = () => {
             onChange={setEmployees}
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
-            fontSize="12px !important"
+            fontSize="13px !important"
           />
         ) : null,
       onSearch: handleSearch,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={30} />,
     },
     {
       key: "customerName",
@@ -719,7 +719,7 @@ export const Table = () => {
           onChange={setCustomers}
           onLoadMore={loadCustomerOptions}
           maxTagsToShow={1}
-          fontSize="12px !important"
+          fontSize="13px !important"
         />
       ),
       onSearch: handleSearch,
@@ -747,7 +747,7 @@ export const Table = () => {
           onChange={setTaskLabels}
           onLoadMore={loadTaskLabelOptions}
           maxTagsToShow={1}
-          fontSize="12px !important"
+          fontSize="13px !important"
         />
       ),
       onSearch: handleSearch,
