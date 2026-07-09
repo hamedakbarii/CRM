@@ -5,7 +5,7 @@ import { CenterTypesLabel } from "@/shared/constants/enums/centerTypes";
 import { ServerTypesLabel } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypesLabel } from "@/shared/constants/enums/serviceTypes";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+// import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
@@ -34,7 +34,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
   }, [customer]);
 
   useEffect(() => {
-    console.log("customer", customer);
+    console.log("customer", customer?.parsizTebProducts);
   }, [customer]);
 
   return (
@@ -65,7 +65,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           <div className="flex items-center justify-center gap-x-1.5">
             <p className="text-gray-500">نوع سرور:</p>
             <p>
-              {customer?.serverType !== null
+              {normalizedCustomer?.serverType !== null
                 ? ServerTypesLabel[normalizedCustomer?.serverType]
                 : "ثبت نشده"}
             </p>
@@ -85,7 +85,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             >
               <span>
                 {normalizedCustomer?.parsizLicenseId
-                  ? `${normalizedCustomer?.parsizLicenseId.slice(0, 10)}...`
+                  ? `${normalizedCustomer?.parsizLicenseId}`
                   : "ثبت نشده"}
               </span>
             </TooltipUI>
@@ -93,9 +93,9 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           <div className="flex items-center justify-center gap-x-1.5">
             <p className="text-gray-500">تاریخ خرید نرم افزار:</p>
             <p>
-              {normalizedCustomer?.purchaseDate
+              {/* {normalizedCustomer?.purchaseDate
                 ? ToShamsiDate(normalizedCustomer?.purchaseDate, "fullDate")
-                : "ثبت نشده"}
+                : "ثبت نشده"} */}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
