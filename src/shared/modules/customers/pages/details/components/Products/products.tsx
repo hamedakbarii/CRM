@@ -1,5 +1,5 @@
 import { Tab, Tabs, Box } from "@mui/material";
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import ParsizTebProduct from "./parsizTebProduct";
 
 interface ProductsProps {
@@ -22,22 +22,22 @@ export default function Products({
       title: "ParsizTeb",
       isContractSupport: customer?.parsizTebProducts?.isContractSupport,
     },
-    {
-      id: 1,
-      title: "DrMeet",
-    },
-    {
-      id: 2,
-      title: "Automation",
-    },
-    {
-      id: 3,
-      title: "Accounting",
-    },
-    {
-      id: 4,
-      title: "Obak",
-    },
+    // {
+    //   id: 1,
+    //   title: "DrMeet",
+    // },
+    // {
+    //   id: 2,
+    //   title: "Automation",
+    // },
+    // {
+    //   id: 3,
+    //   title: "Accounting",
+    // },
+    // {
+    //   id: 4,
+    //   title: "Obak",
+    // },
   ];
 
   const handleChange = (event: React.SyntheticEvent, newValue: number) => {
@@ -46,10 +46,17 @@ export default function Products({
     setSelectedTab(newValue);
   };
 
-  //   Effects
-  // useEffect(() => {
-  //   console.log("--customer:", customer);
-  // }, [customer]);
+  const normalizedCustomer = useMemo(() => {
+    if (Array.isArray(customer?.parsizTebProducts)) {
+      return customer.parsizTebProducts[0] ?? null;
+    }
+
+    return customer?.parsizTebProducts ?? null;
+  }, [customer]);
+
+  useEffect(() => {
+    console.log("--customer:", customer);
+  }, [customer]);
 
   return (
     <Box>
@@ -65,7 +72,7 @@ export default function Products({
                       <div>{tab.title}</div>
                       <div>
                         <div>
-                          {tab.isContractSupport ? (
+                          {normalizedCustomer.isContractSupport ? (
                             <div className="bg-green-500 w-3 h-3 rounded-full"></div>
                           ) : (
                             <div className="bg-red-500 w-3 h-3 rounded-full"></div>

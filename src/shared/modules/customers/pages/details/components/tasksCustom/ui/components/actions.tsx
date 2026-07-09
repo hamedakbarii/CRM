@@ -13,6 +13,7 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
+import { useEffect } from "react";
 // import localStorageUtils from "@/shared/lib/utils/localStorage";
 // import { localStoragesName } from "@/shared/constants/enums";
 
@@ -25,6 +26,10 @@ export const Actions = () => {
     states: { isLoading, customer },
     handlers: { getTasksList },
   } = useTasksCtx();
+
+  useEffect(() => {
+    console.log("customer==>", customer);
+  }, [customer]);
 
   const actionButtons = [
     {

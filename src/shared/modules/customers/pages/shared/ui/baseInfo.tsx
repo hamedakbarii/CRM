@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import { useFormContext } from "react-hook-form";
 import { Checkbox, FormControlLabel } from "@mui/material";
 
@@ -9,7 +9,6 @@ import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { TagInputUI } from "@/shared/ui/tagInputUI";
 import { FormField } from "@/shared/ui/formField";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
-// import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
@@ -19,22 +18,7 @@ import {
 } from "@/shared/constants/enums/accountType";
 import { AddCustomerSchema } from "../schema";
 import { ICONS } from "@/shared/constants/icons";
-// import {
-//   CenterTypes,
-//   CenterTypesLabel,
-// } from "@/shared/constants/enums/centerTypes";
-// import {
-//   CenterDetailsTypes,
-//   CenterDetailsTypesLabel,
-// } from "@/shared/constants/enums/centerDetailsTypes";
-// import {
-//   DepartmentTypes,
-//   DepartmentTypesLabel,
-// } from "@/shared/constants/enums/departmentTypes";
-// import {
-//   SoftwareStatus,
-//   SoftwareStatusLabel,
-// } from "@/shared/constants/enums/softwareStatus";
+
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
@@ -47,37 +31,25 @@ interface BaseInfoProps {
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
-// const centerTypesOptions = Object.entries(CenterTypes)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: CenterTypesLabel[v as CenterTypes],
-//     value: v as CenterTypes,
-//   }));
-// const centerDetailsTypesOptions = Object.entries(CenterDetailsTypes)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: CenterDetailsTypesLabel[v as CenterDetailsTypes],
-//     value: v as CenterDetailsTypes,
-//   }));
-// const departmentTypesOptions = Object.entries(DepartmentTypes)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: DepartmentTypesLabel[v as DepartmentTypes],
-//     value: v as DepartmentTypes,
-//   }));
 const accountTypeOptions = Object.entries(AccountType)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: AccountTypeLabel[v as AccountType],
     value: v as AccountType,
   }));
-// const softwareStatusOptions = Object.entries(SoftwareStatus)
-//   .filter(([, v]) => typeof v === "number")
-//   .map(([, v]) => ({
-//     label: SoftwareStatusLabel[v as SoftwareStatus],
-//     value: v as SoftwareStatus,
-//   }));
+
 type IForm = z.infer<typeof AddCustomerSchema>;
+
+interface IFileType {
+  id: number;
+  fileName: string;
+  file: File | string;
+  fileExtension: string;
+}
+
+interface IProvinceOption extends IAutoCompleteUIOptions<string, number> {
+  cities?: Array<{ id: number; name: string }>;
+}
 
 export const BaseInfo = ({ disabled }: BaseInfoProps) => {
   const {
@@ -87,83 +59,151 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     watch,
   } = useFormContext<IForm>();
 
-  const [provinceOptions, setProvinceOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const [provinceOptions, setProvinceOptions] = useState<IProvinceOption[]>([]);
   const [cityOptions, setCityOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [provinces, setProvinces] =
     useState<IGetProvinceSelectListResponse | null>(null);
 
-  const loadProvinceOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getProvinceSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) {
-      setProvinces(null);
-      return;
-    }
+  const loadProvinceOptions = useCallback(
+    async (
+      params: ILoadMoreParams,
+      signal?: AbortSignal,
+    ): Promise<IGetProvinceSelectListResponse | undefined> => {
+      try {
+        const { data } = await getProvinceSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal },
+        );
 
-    const newOptions = data.list.map((item) => ({
-      label: item.name,
-      value: item.id,
-    }));
+        if (!data) {
+          setProvinces(null);
+          return undefined;
+        }
 
-    setProvinces(data);
-    setProvinceOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
+        const newOptions: IProvinceOption[] = data.list.map((item) => ({
+          label: item.name,
+          value: item.id,
+          cities: item.cities,
+        }));
 
-    return data;
-  };
+        setProvinces(data);
+        setProvinceOptions((prev) =>
+          params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+        );
 
-  const loadCityOptions = (
-    province: IAutoCompleteUIOptions<string, number> | null,
-    autoSelectFirst: boolean = true,
-  ) => {
-    if (!province || !provinces) {
+        return data;
+      } catch (error) {
+        console.error("Error loading provinces:", error);
+        return undefined;
+      }
+    },
+    [],
+  );
+
+  const loadCityOptions = useCallback(
+    (
+      province: IAutoCompleteUIOptions<string, number> | null,
+      autoSelectFirst: boolean = true,
+    ) => {
+      // Always reset city first
       setValue("city", null);
-      setCityOptions([]);
-      return;
-    }
 
-    const targetProvince = provinces.list.find((p) => p.id === province.value);
-    if (!targetProvince) {
-      setCityOptions([]);
-      return;
-    }
+      if (!province) {
+        setCityOptions([]);
+        return;
+      }
 
-    const options = targetProvince.cities.map((c) => ({
-      label: c.name,
-      value: c.id,
-    }));
-
-    setCityOptions(options);
-
-    if (autoSelectFirst && options.length > 0) {
-      const currentCity = watch("city");
-      const isCurrentCityInOptions = options.some(
-        (opt) => opt.value === currentCity?.value,
+      // Find province from provinceOptions (which includes cities)
+      const targetProvince = provinceOptions.find(
+        (p) => p.value === province.value,
       );
 
-      if (!isCurrentCityInOptions) {
-        setValue("city", options[0]);
+      if (!targetProvince || !targetProvince.cities) {
+        setCityOptions([]);
+        return;
       }
+
+      const options = targetProvince.cities.map((c) => ({
+        label: c.name,
+        value: c.id,
+      }));
+
+      setCityOptions(options);
+
+      // Check if current city exists in new options
+      const currentCity = watch("city");
+      const isCurrentCityValid =
+        currentCity && options.some((opt) => opt.value === currentCity.value);
+
+      if (isCurrentCityValid) {
+        setValue("city", currentCity);
+      } else if (autoSelectFirst && options.length > 0) {
+        setValue("city", options[0] as IAutoCompleteUIOptions<string, number>);
+      }
+    },
+    [provinceOptions, setValue, watch],
+  );
+
+  // Sync city options when province changes
+  useEffect(() => {
+    const subscription = watch((value, { name }) => {
+      if (name === "province") {
+        loadCityOptions(
+          value.province as IAutoCompleteUIOptions<string, number> | null,
+          false,
+        );
+      }
+    });
+    return () => subscription.unsubscribe();
+  }, [watch, loadCityOptions]);
+
+  const handleFileChange = useCallback(
+    (event: React.ChangeEvent<HTMLInputElement>, field: any) => {
+      const acceptedFile = event.target.files?.[0];
+      if (!acceptedFile) return;
+
+      const fileArray = Array.isArray(field.value) ? [...field.value] : [];
+      const newFile: IFileType = {
+        id: Date.now(),
+        fileName: acceptedFile.name,
+        file: acceptedFile,
+        fileExtension: `.${(acceptedFile.name.split(".").pop() || "png").toLowerCase()}`,
+      };
+
+      fileArray.push(newFile);
+      field.onChange(fileArray);
+
+      // Reset file input
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+    },
+    [],
+  );
+
+  const handleRemoveFile = useCallback((fileId: number, field: any) => {
+    if (!Array.isArray(field.value)) return;
+
+    const newFiles = field.value.filter((f: IFileType) => f.id !== fileId);
+    if (newFiles.length === 0) {
+      field.onChange(null);
+    } else {
+      field.onChange(newFiles);
     }
-  };
+  }, []);
 
   return (
-    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3 ">
-      <div className="col-span-2  w-full ">
+    <div className="grid grid-cols-2 sm:grid-cols-2 gap-3">
+      <div className="col-span-2 w-full">
         <FormField
           control={control}
           name="logo"
@@ -219,82 +259,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
-          name="accountType"
-          errors={errors}
-          renderField={(field) => (
-            <AutocompleteUI
-              {...field}
-              disabled={disabled}
-              label="نوع حساب"
-              required
-              selectOption={accountTypeOptions}
-              value={
-                accountTypeOptions.find((o) => o.value === field.value) || null
-              }
-              onChange={(o) => field.onChange(o ? o.value : AccountType.Real)}
-            />
-          )}
-        />
-      </div>
-
-      {/* <div className="col-span-2 sm:col-span-1">
-        <FormField
-          control={control}
-          name="centerType"
-          errors={errors}
-          renderField={(field) => (
-            <AutocompleteUI
-              {...field}
-              disabled={disabled}
-              label="نوع مرکز"
-              selectOption={centerTypesOptions}
-              value={
-                centerTypesOptions.find((o) => o.value === field.value) || null
-              }
-              onChange={(o) => field.onChange(o ? o.value : CenterTypes.Clinic)}
-            />
-          )}
-        />
-      </div> */}
-
-      {/* <div className="col-span-2 sm:col-span-1">
-        <FormField
-          control={control}
-          name="centerDetailsType"
-          errors={errors}
-          renderField={(field) => (
-            <AutocompleteMultipleUI
-              {...field}
-              disabled={disabled}
-              label="جزئیات مرکز"
-              value={field.value ?? []}
-              selectOption={centerDetailsTypesOptions}
-              limitTags={6}
-            />
-          )}
-        />
-      </div> */}
-      {/* 
-      <div className="col-span-2 sm:col-span-1">
-        <FormField
-          control={control}
-          name="departmentType"
-          errors={errors}
-          renderField={(field) => (
-            <AutocompleteMultipleUI
-              {...field}
-              disabled={disabled}
-              label="جزئیات بخش های مرکز"
-              selectOption={departmentTypesOptions}
-              value={field.value ?? []}
-            />
-          )}
-        />
-      </div> */}
-
-      <div className="col-span-2 sm:col-span-1">
-        <FormField
-          control={control}
           name="province"
           errors={errors}
           renderField={(field) => (
@@ -324,6 +288,27 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
               disabled={disabled}
               label="شهر"
               selectOption={cityOptions}
+            />
+          )}
+        />
+      </div>
+
+      <div className="col-span-2 sm:col-span-1">
+        <FormField
+          control={control}
+          name="accountType"
+          errors={errors}
+          renderField={(field) => (
+            <AutocompleteUI
+              {...field}
+              disabled={disabled}
+              label="نوع حساب"
+              required
+              selectOption={accountTypeOptions}
+              value={
+                accountTypeOptions.find((o) => o.value === field.value) || null
+              }
+              onChange={(o) => field.onChange(o ? o.value : AccountType.Real)}
             />
           )}
         />
@@ -426,25 +411,6 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
         />
       </div>
 
-      {/* <div className="col-span-2 sm:col-span-1">
-        <FormField
-          control={control}
-          name="softwareStatus"
-          errors={errors}
-          renderField={(field) => (
-            <AutocompleteMultipleUI
-              {...field}
-              disabled={disabled}
-              label="وضعیت نرم افزار"
-              selectOption={softwareStatusOptions}
-              value={field.value ?? []}
-              limitTags={3}
-              required
-            />
-          )}
-        />
-      </div> */}
-
       <div className="col-span-2 sm:col-span-1">
         <FormField
           control={control}
@@ -494,15 +460,19 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
           errors={errors}
           renderField={(field) => (
             <div className="flex flex-wrap items-center gap-2">
-              {field.value &&
-                Array.isArray(field.value) &&
-                field.value.map((file) => (
+              {Array.isArray(field.value) &&
+                field.value.map((file: IFileType) => (
                   <div
                     key={file.id}
                     className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
                   >
-                    {file.file.startsWith("/") ? (
-                      <a href={BASE_URL + file.file} target="_blank">
+                    {typeof file.file === "string" &&
+                    file.file.startsWith("/") ? (
+                      <a
+                        href={BASE_URL + file.file}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
                         <PopoverCol
                           title={file.fileName}
                           className="w-fit"
@@ -518,15 +488,9 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                     )}
                     <button
                       type="button"
-                      onClick={() => {
-                        if (!field.value || !Array.isArray(field.value)) return;
-                        const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id,
-                        );
-                        if (newFiles.length === 0) return field.onChange(null);
-                        field.onChange(newFiles);
-                      }}
+                      onClick={() => handleRemoveFile(file.id, field)}
                       className="hover:text-rose-400 cursor-pointer"
+                      disabled={disabled}
                     >
                       <ICONS.Close className="size-4" />
                     </button>
@@ -534,42 +498,18 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
                 ))}
               <div>
                 <input
+                  ref={fileInputRef}
                   type="file"
                   name="file-input"
                   id="file-input"
                   className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
-                  onChange={async (e) => {
-                    const acceptedFile = e.target.files?.[0];
-                    if (!acceptedFile) return;
-
-                    const result: any = {
-                      fileName: acceptedFile.name,
-                      fileExtension: acceptedFile.type,
-                      file: acceptedFile,
-                      path: acceptedFile.name,
-                    };
-                    const lastItem =
-                      field.value && Array.isArray(field.value)
-                        ? field.value.at(-1)
-                        : undefined;
-                    const fileArray =
-                      field.value && Array.isArray(field.value)
-                        ? [...field.value]
-                        : [];
-                    const newFile = {
-                      id: lastItem ? lastItem.id + 1 : 1,
-                      fileName: result.fileName,
-                      file: result.file,
-                      fileExtension: `.${(
-                        result.file.split(".").pop() || "png"
-                      ).toLocaleLowerCase()}`,
-                    };
-                    fileArray.push(newFile);
-                    field.onChange(fileArray);
-                  }}
+                  onChange={(e) => handleFileChange(e, field)}
+                  disabled={disabled}
                 />
                 <label
-                  className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                  className={`cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300 ${
+                    disabled ? "opacity-50 cursor-not-allowed" : ""
+                  }`}
                   htmlFor="file-input"
                 >
                   <span>انتخاب فایل</span>
@@ -582,3 +522,5 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
     </div>
   );
 };
+
+export default BaseInfo;

@@ -23,7 +23,7 @@ const AddTaskSchema = z.object({
         .number("بورد تسک را انتخاب کنید")
         .min(1, "بورد تسک را انتخاب کنید"),
     },
-    "بورد تسک را انتخاب کنید"
+    "بورد تسک را انتخاب کنید",
   ),
   dueDate: z.custom<DayValue>().nullable(),
   description: z.string().nullable(),
@@ -32,34 +32,33 @@ const AddTaskSchema = z.object({
       z.object({
         label: z.string("بورد تسک را انتخاب کنید"),
         value: z.number("بورد تسک را انتخاب کنید"),
-      })
-    ).nullable(),
+      }),
+    )
+    .nullable(),
   customers: z
     .array(
       z.object({
         label: z.string("مشتری را انتخاب کنید"),
         value: z.number("مشتری را انتخاب کنید"),
-      })
+      }),
     )
     .nullable(),
   employee: z.object(
     {
       label: z
-        .string("مشتری را انتخاب کنید")
-        .min(1, "حداقل یک مشتری انتخاب کنید"),
+        .string("کاربر را انتخاب کنید")
+        .min(1, "حداقل یک کاربر انتخاب کنید"),
       value: z
         .number("مشتری را انتخاب کنید")
-        .min(1, "حداقل یک مشتری انتخاب کنید"),
+        .min(1, "حداقل یک کاربر انتخاب کنید"),
     },
-    "حداقل یک مشتری انتخاب کنید"
+    "حداقل یک کاربر انتخاب کنید",
   ),
   files: z
     .array(
       z.object({
         id: z.number().min(1, "شناسه فایل معتبر نیست"),
-        file: z
-          .string("فایل الزامی است")
-          .min(1, "فایل نمی‌تواند خالی باشد"),
+        file: z.string("فایل الزامی است").min(1, "فایل نمی‌تواند خالی باشد"),
         fileName: z
           .string("نام فایل الزامی است")
           .min(1, "نام فایل را وارد کنید")
@@ -67,7 +66,7 @@ const AddTaskSchema = z.object({
         fileExtension: z
           .string("پسوند فایل الزامی است")
           .min(1, "پسوند فایل را وارد کنید"),
-      })
+      }),
     )
     .nullable()
     .optional(),
