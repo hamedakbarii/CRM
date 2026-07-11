@@ -65,9 +65,10 @@ export const BaseInfo = ({ disabled }: BaseInfoProps) => {
   const [cityOptions, setCityOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   const [provinces, setProvinces] =
     useState<IGetProvinceSelectListResponse | null>(null);
+
+  console.log(provinces);
 
   const loadProvinceOptions = useCallback(
     async (

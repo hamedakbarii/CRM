@@ -38,6 +38,7 @@ interface ICustomerTableItem {
   id: number;
   name: string;
   isSelected: boolean;
+  customerContractCount: number;
 }
 
 export const SendSms = ({ onClose }: SendSmsProps) => {
@@ -124,12 +125,14 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
           id: item.id,
           name: item.name,
           isSelected: true,
+          customerContractCount: item.customerContractCount,
         }));
         newSelectedRows = data.map((item) => item.id);
       } else {
         const selectedCustomerOption = {
           id: selectedCustomer.customerId,
           name: selectedCustomer.userName,
+          customerContractCount: selectedCustomer.customerContractCount,
           isSelected: true,
         };
 
@@ -141,6 +144,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
               id: item.id,
               name: item.name,
               isSelected: false,
+              customerContractCount: item.customerContractCount,
             })),
         ];
         newSelectedRows = [selectedCustomer.customerId];
@@ -255,6 +259,15 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     },
   );
 
+  const totalContacts = customersData.reduce(
+    (sum, customer) => sum + (customer.customerContractCount || 0),
+    0,
+  );
+
+  // useEffect(() => {
+  //   console.log("--customersData:", customersData);
+  // }, [[customersData]]);
+
   return (
     <DialogUI
       open
@@ -346,8 +359,18 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                     >
                       نام نمایشی
                     </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{
+                        padding: "0 4px",
+                        height: "24px",
+                      }}
+                    >
+                      تعداد مخاطب
+                    </TableCell>
                   </TableRow>
                 </TableHead>
+
                 <TableBody>
                   {isLoading ? (
                     Array.from({ length: 5 }).map((_, index) => (
@@ -402,6 +425,11 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                         <TableCell align="center" sx={{ padding: "2px 4px" }}>
                           {row.name}
                         </TableCell>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <span>
+                            {toPersianDigits(row.customerContractCount)}
+                          </span>
+                        </TableCell>
                       </TableRow>
                     ))
                   ) : (
@@ -420,11 +448,18 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
             </TableContainer>
 
             <div className="flex justify-between items-center mt-2">
-              <div>
-                <p className="text-xs text-gray-500 py-2">
-                  {toPersianDigits(selectedRows.length)} از{" "}
-                  {toPersianDigits(customersData.length)} مشتری انتخاب شده
-                </p>
+              <div className="flex flex-col">
+                <div>
+                  <p className="text-xs text-gray-500">
+                    {toPersianDigits(selectedRows.length)} از{" "}
+                    {toPersianDigits(customersData.length)} مشتری انتخاب شده
+                  </p>
+                </div>
+                <div>
+                  <p className="text-xs text-gray-500">
+                    {toPersianDigits(totalContacts)} مخاطب
+                  </p>
+                </div>
               </div>
 
               <div className="text-xs">

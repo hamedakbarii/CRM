@@ -14,7 +14,7 @@ import { TabUI } from "@/shared/ui/tab";
 
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
-import { ATMInfo } from "../../shared/ui/atmInfo";
+// import { ATMInfo } from "../../shared/ui/atmInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
 
 import { ITabChildren } from "@/shared/ui/tab";
@@ -24,7 +24,7 @@ import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsT
 import { SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
-import { SmsInfo } from "../../shared/ui/smsInfo";
+// import { SmsInfo } from "../../shared/ui/smsInfo";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import { EditCustomerFormProps, TabKind, TabKindLabel } from "../types";
 import { EditCustomerFormSchema } from "../schema";
@@ -265,10 +265,10 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
         return <BaseInfo disabled={isPending} />;
       case TabKind.ProductInfo:
         return <ProductInfo disabled={isPending} />;
-      case TabKind.ATMInfo:
-        return <ATMInfo disabled={isPending} />;
-      case TabKind.SmsInfo:
-        return <SmsInfo disabled={isPending} />;
+      // case TabKind.ATMInfo:
+      //   return <ATMInfo disabled={isPending} />;
+      // case TabKind.SmsInfo:
+      //   return <SmsInfo disabled={isPending} />;
       case TabKind.UserInfo:
         return <UserInfo disabled={isPending} />;
     }
@@ -281,18 +281,6 @@ export const EditCustomerForm = ({ customer }: EditCustomerFormProps) => {
       value: TabKind.BaseInfo,
       disabled: isPending,
     },
-    // {
-    //   key: TabKind.ProductInfo,
-    //   label: TabKindLabel[TabKind.ProductInfo],
-    //   value: TabKind.ProductInfo,
-    //   disabled: isPending,
-    // },
-    // {
-    //   key: TabKind.ATMInfo,
-    //   label: TabKindLabel[TabKind.ATMInfo],
-    //   value: TabKind.ATMInfo,
-    //   disabled: isPending,
-    // },
     {
       key: TabKind.SmsInfo,
       label: TabKindLabel[TabKind.SmsInfo],

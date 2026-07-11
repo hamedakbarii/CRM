@@ -36,6 +36,7 @@ interface IGetCustomersResponse {
 }
 
 interface IList {
+  customerContractCount: number;
   customerId: number;
   displayName: string;
   centerName: string;
