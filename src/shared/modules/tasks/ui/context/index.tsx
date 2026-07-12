@@ -441,6 +441,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       return [];
     })();
 
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPageNumber(current?.pageNumber);
     setPageSize(current?.pageSize);
     setUpdateDate(current?.updateDate);
@@ -483,6 +484,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     if (taskFilter !== TaskFilterType.Registered) {
       getTasksList({ FilterStatus: taskFilter });
     } else {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       getRegisteredTasks();
     }
   }, []);

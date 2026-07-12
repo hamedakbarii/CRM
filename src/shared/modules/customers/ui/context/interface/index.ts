@@ -54,6 +54,7 @@ interface IStates {
   duePurchesDateRange: DayRange;
   contactName: string;
   contactPhone: string;
+  filterType: any;
 }
 interface IActions {
   setDuePurchesDateRange: (value: DayRange) => void;
@@ -86,6 +87,7 @@ interface IActions {
     value: IAutoCompleteUIOptions<IDepartmentTypesLabel, DepartmentTypes>[],
   ) => void;
   setCustomerFilter: (value: CustomerFilterTypeEnum) => void;
+  setFilterType: (value: any) => void;
 }
 interface IHandlers {
   getCustomersList: (values?: {
