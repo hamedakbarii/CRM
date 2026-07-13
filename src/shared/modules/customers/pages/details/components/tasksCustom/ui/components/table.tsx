@@ -30,6 +30,7 @@ import {
 } from "@/shared/constants/enums/taskType";
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
+
 export const Table = () => {
   const {
     states: { tabItems },
@@ -45,7 +46,7 @@ export const Table = () => {
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
-    task: IGetTasksResponse["list"][number]
+    task: IGetTasksResponse["list"][number],
   ) => {
     e.stopPropagation();
 
@@ -53,7 +54,7 @@ export const Table = () => {
     if (task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
-    text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`
+    text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`;
     text += `\n نام محصول: ${task.taskBoardName}`;
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
     text += `\nلینک تسک: ${BASE_URL}tasks/${task.id}`;

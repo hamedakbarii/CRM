@@ -123,7 +123,7 @@ const CustomerDetails = ({
       <Card
         title={
           <>
-            اطلاعات مشتری (<strong>{customer?.displayName}</strong>)
+            اطلاعات مشتری (<strong>{customer?.centerName}</strong>)
           </>
         }
         actions={

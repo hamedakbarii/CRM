@@ -14,6 +14,7 @@ import { IGetCustomerResponse } from "@/shared/modules/customers/services/models
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import EditProductModal from "./editProductModal";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 interface productItemProps {
   title: string;
@@ -93,17 +94,17 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           <div className="flex items-center justify-center gap-x-1.5">
             <p className="text-gray-500">تاریخ خرید نرم افزار:</p>
             <p>
-              {/* {normalizedCustomer?.purchaseDate
+              {normalizedCustomer?.purchaseDate
                 ? ToShamsiDate(normalizedCustomer?.purchaseDate, "fullDate")
-                : "ثبت نشده"} */}
+                : "ثبت نشده"}
             </p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
-            <p className="text-grasy-500">جزئیات مرکز:</p>
+            <p className="text-gray-500">جزئیات مرکز:</p>
             <PopoverCol
               title={
-                normalizedCustomer?.centerDetailsType
-                  ? normalizedCustomer?.centerDetailsType
+                normalizedCustomer?.centerDetailsType?.length > 0
+                  ? normalizedCustomer.centerDetailsType
                       .map((t) => CenterDetailsTypesLabel[t])
                       .join(", ")
                   : "ثبت نشده"
@@ -115,7 +116,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
             <p className="text-gray-500">جزئیات بخش های مرکز:</p>
             <PopoverCol
               title={
-                normalizedCustomer?.departmentType
+                normalizedCustomer?.departmentType?.length > 0
                   ? normalizedCustomer.departmentType
                       .map((t) => DepartmentTypesLabel[t])
                       .join(", ")

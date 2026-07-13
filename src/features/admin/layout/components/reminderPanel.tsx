@@ -86,7 +86,6 @@ export default function ReminderPanel() {
         }
 
         const result: ApiResponse = await response.json();
-        // console.log(result.data);
 
         setNotifications(result.data.list || []);
         setCurrentPage(result.data.pagination.pageNumber);
@@ -153,15 +152,15 @@ export default function ReminderPanel() {
     setAnchorEl(event.currentTarget);
   };
 
-  useEffect(() => {
-    if (!isConnected) return;
+  // useEffect(() => {
+  //   if (!isConnected) return;
 
-    const interval = setInterval(() => {
-      loadNotifications(currentPage);
-    }, 30000);
+  //   const interval = setInterval(() => {
+  //     loadNotifications(currentPage);
+  //   }, 30000);
 
-    return () => clearInterval(interval);
-  }, [isConnected, loadNotifications]);
+  //   return () => clearInterval(interval);
+  // }, [isConnected, loadNotifications]);
 
   useEffect(() => {
     loadNotifications(currentPage);

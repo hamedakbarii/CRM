@@ -45,11 +45,13 @@ export const Info = ({ customer }: InfoProps) => {
         </div>
         <div className="flex items-center gap-x-1.5">
           <p className="text-gray-500">استان:</p>
-          <p>{customer.iranProvinceName ?? "ثبت نشده"}</p>
+          <p>
+            {customer.iranProvinceName ? customer.iranProvinceName : "ثبت نشده"}
+          </p>
         </div>
         <div className="flex items-center gap-x-1.5">
           <p className="text-gray-500">شهر:</p>
-          <p>{customer.iranCityName ?? "ثبت نشده"}</p>
+          <p>{customer.iranCityName ? customer.iranCityName : "ثبت نشده"}</p>
         </div>
 
         <div className="flex items-center gap-x-1.5">

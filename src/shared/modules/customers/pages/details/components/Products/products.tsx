@@ -72,7 +72,7 @@ export default function Products({
                       <div>{tab.title}</div>
                       <div>
                         <div>
-                          {normalizedCustomer.isContractSupport ? (
+                          {normalizedCustomer?.isContractSupport ? (
                             <div className="bg-green-500 w-3 h-3 rounded-full"></div>
                           ) : (
                             <div className="bg-red-500 w-3 h-3 rounded-full"></div>

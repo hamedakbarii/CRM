@@ -11,9 +11,9 @@ interface productItemProps {
 }
 
 export default function ProductItem({ title, customer }: productItemProps) {
-  useEffect(() => {
-    console.log("--cp", customer);
-  }, [customer]);
+  // useEffect(() => {
+  //   console.log("--cp", customer);
+  // }, [customer]);
 
   return (
     <div className="bg-gray-100 p-4 rounded-lg">
@@ -23,11 +23,11 @@ export default function ProductItem({ title, customer }: productItemProps) {
         <p
           className={cn(
             "p-2 border border-gray-300 rounded-sm text-center text-lg font-semibold text-white",
-            customer.isContractSupport ? "bg-green-600" : "bg-rose-600",
+            customer?.isContractSupport ? "bg-green-600" : "bg-rose-600",
           )}
         >
           {`استحقاق دریافت پشتیبانی: ${
-            customer.isContractSupport ? "دارد" : "ندارد"
+            customer?.isContractSupport ? "دارد" : "ندارد"
           }`}
         </p>
 
