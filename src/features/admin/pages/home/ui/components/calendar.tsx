@@ -195,12 +195,14 @@ const Calendar = () => {
         title="فعالیت ‌های"
         className="size-full"
         filter={
-          <EmployeeFilter
-            isLoading={pendToGetEmployees}
-            employeesData={employees}
-            onSelect={handleEmployeeSelect}
-            selectedEmployeeId={selectedEmployeeId}
-          />
+          <div className="w-[500px] pt-1">
+            <EmployeeFilter
+              isLoading={pendToGetEmployees}
+              employeesData={employees}
+              onSelect={handleEmployeeSelect}
+              selectedEmployeeId={selectedEmployeeId}
+            />
+          </div>
         }
         actions={<CalendarActions />}
       >
