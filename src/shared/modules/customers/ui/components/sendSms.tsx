@@ -264,9 +264,20 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     0,
   );
 
+  const selectedContacts = customersData.reduce((sum, customer) => {
+    if (selectedRows.includes(customer.id)) {
+      return sum + (customer.customerContractCount || 0);
+    }
+    return sum;
+  }, 0);
+
   // useEffect(() => {
   //   console.log("--customersData:", customersData);
   // }, [[customersData]]);
+
+  useEffect(() => {
+    console.log("selectedRows", selectedRows);
+  }, [selectedRows]);
 
   return (
     <DialogUI
@@ -448,7 +459,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
             </TableContainer>
 
             <div className="flex justify-between items-center mt-2">
-              <div className="flex flex-col">
+              <div className="flex flex-col gap-2">
                 <div>
                   <p className="text-xs text-gray-500">
                     {toPersianDigits(selectedRows.length)} از{" "}
@@ -457,7 +468,8 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                 </div>
                 <div>
                   <p className="text-xs text-gray-500">
-                    {toPersianDigits(totalContacts)} مخاطب
+                    {toPersianDigits(selectedContacts)} از{" "}
+                    {toPersianDigits(totalContacts)} مخاطب انتخاب شده
                   </p>
                 </div>
               </div>

@@ -164,6 +164,7 @@ export default function EditProductModal({
 
   useEffect(() => {
     if (!open || !customerId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomer(null);
       return;
     }
