@@ -1,11 +1,10 @@
 import { Card } from "@mui/material";
 import { SoftwareStatusStage } from "../softwareStatusStage";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { CenterTypesLabel } from "@/shared/constants/enums/centerTypes";
 import { ServerTypesLabel } from "@/shared/constants/enums/serverTypes";
 import { ServiceTypesLabel } from "@/shared/constants/enums/serviceTypes";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-// import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { CenterDetailsTypesLabel } from "@/shared/constants/enums/centerDetailsTypes";
 import { DepartmentTypesLabel } from "@/shared/constants/enums/departmentTypes";
@@ -34,9 +33,19 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
     return customer?.parsizTebProducts ?? null;
   }, [customer]);
 
-  useEffect(() => {
-    console.log("customer", customer?.parsizTebProducts);
-  }, [customer]);
+  // useEffect(() => {
+  //   console.log("customer", customer?.parsizTebProducts);
+  // }, [customer]);
+
+  const formatDateSafely = (date: string | null | undefined) => {
+    if (!date) return "ثبت نشده";
+
+    try {
+      return ToShamsiDate(date, "fullDate");
+    } catch {
+      return "تاریخ نامعتبر";
+    }
+  };
 
   return (
     <div className="bg-gray-100 p-4 rounded-lg flex justify-between items-start flex-row-reverse">
@@ -93,11 +102,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p className="text-gray-500">تاریخ خرید نرم افزار:</p>
-            <p>
-              {normalizedCustomer?.purchaseDate
-                ? ToShamsiDate(normalizedCustomer?.purchaseDate, "fullDate")
-                : "ثبت نشده"}
-            </p>
+            <p>{formatDateSafely(normalizedCustomer?.purchaseDate)}</p>
           </div>
           <div className="flex items-center justify-center gap-x-1.5">
             <p className="text-gray-500">جزئیات مرکز:</p>

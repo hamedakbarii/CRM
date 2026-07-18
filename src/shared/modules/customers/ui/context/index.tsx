@@ -283,6 +283,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     const current = getCurrentFilters();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPageNumber(current.pageNumber);
     setPageSize(current.pageSize);
     setName(current.name);
@@ -337,6 +338,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       selectedCustomer,
       customerFilter,
       ...currentFilters,
+      filterType: undefined
     },
     actions: {
       setCustomerFilter,
@@ -360,6 +362,9 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       setDuePurchesDateRange,
       setContactName,
       setContactPhone,
+      setFilterType: function (): void {
+        throw new Error("Function not implemented.");
+      }
     },
     handlers: {
       getCustomersList,

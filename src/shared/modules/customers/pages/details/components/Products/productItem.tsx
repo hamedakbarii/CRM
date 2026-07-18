@@ -1,7 +1,7 @@
 import { cn } from "@/shared/lib";
 import { Card } from "@mui/material";
 import { SoftwareStatusStage } from "../softwareStatusStage";
-import { useEffect } from "react";
+// import { useEffect } from "react";
 
 interface productItemProps {
   title: string;
