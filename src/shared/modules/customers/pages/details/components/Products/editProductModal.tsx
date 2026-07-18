@@ -24,7 +24,6 @@ import {
   SoftwareStatus,
   SoftwareStatusLabel,
 } from "@/shared/constants/enums/softwareStatus";
-// import { Checkbox, FormControlLabel } from "@mui/material";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { editProduct, getCustomer } from "../../../../services";
 import toast from "@/shared/ui/toast";
@@ -43,6 +42,62 @@ interface EditProductModalProps {
   customerId?: number;
   productId?: number;
 }
+
+const isValidDate = (date: any): boolean => {
+  if (!date) return false;
+
+  try {
+    const d = new Date(date);
+    if (isNaN(d.getTime())) return false;
+
+    const year = d.getFullYear();
+    // محدوده سال‌های معتبر (1900 تا 2100)
+    if (year < 1900 || year > 2100) return false;
+
+    return true;
+  } catch {
+    return false;
+  }
+};
+
+const safeConvertISOToDayValue = (date: any) => {
+  if (!date) return null;
+
+  try {
+    if (!isValidDate(date)) {
+      console.warn("Invalid date detected:", date);
+      return null;
+    }
+
+    const result = convertISOToDayValue(date);
+    return result;
+  } catch (error) {
+    console.error("Error converting date:", date, error);
+    return null;
+  }
+};
+
+const getValidPurchaseDateForServer = (formValues: any, existingData: any) => {
+  // اگر کاربر تاریخ جدیدی انتخاب کرده
+  if (formValues.purchaseDate) {
+    const { year, month, day } = formValues.purchaseDate;
+    const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+    const date = new Date(dateStr);
+
+    if (!isNaN(date.getTime())) {
+      const yearNum = date.getFullYear();
+      if (yearNum >= 1900 && yearNum <= 2100) {
+        return date.toISOString();
+      }
+    }
+  }
+
+  if (existingData?.purchaseDate && isValidDate(existingData.purchaseDate)) {
+    return existingData.purchaseDate;
+  }
+
+  return new Date().toISOString();
+};
 
 const normalizeOptions = <T extends number>(
   items: unknown,
@@ -95,11 +150,7 @@ export default function EditProductModal({
 }: EditProductModalProps) {
   const [customer, setCustomer] = useState<IGetCustomerResponse | null>(null);
 
-  const {
-    // isPending: isLoading,
-    // isError,
-    onSubmit: getCustomerById,
-  } = useAbortableCall(
+  const { onSubmit: getCustomerById } = useAbortableCall(
     async (id: number, { signal }) => {
       const { data } = await getCustomer(id, { signal });
       if (!data) return null;
@@ -113,7 +164,6 @@ export default function EditProductModal({
 
   useEffect(() => {
     if (!open || !customerId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setCustomer(null);
       return;
     }
@@ -212,9 +262,8 @@ export default function EditProductModal({
       })) ?? [];
 
     const formValuesAny = formValues as any;
-    const purchaseDate = formValuesAny.purchaseDate
-      ? `${formValuesAny.purchaseDate.year}/${formValuesAny.purchaseDate.month}/${formValuesAny.purchaseDate.day}`
-      : undefined;
+
+    const purchaseDate = getValidPurchaseDateForServer(formValuesAny, data);
 
     const payments = Array.isArray(formValuesAny.payments)
       ? formValuesAny.payments.map((payment: any) => ({
@@ -251,11 +300,7 @@ export default function EditProductModal({
           serverType: formValuesAny.serverType ?? data?.serverType ?? 0,
           deploymentType:
             formValuesAny.deploymentType ?? data?.deploymentType ?? 0,
-          purchaseDate: purchaseDate
-            ? new Date(
-                `${formValuesAny.purchaseDate.year}-${String(formValuesAny.purchaseDate.month).padStart(2, "0")}-${String(formValuesAny.purchaseDate.day).padStart(2, "0")}`,
-              ).toISOString()
-            : (data?.purchaseDate ?? new Date().toISOString()),
+          purchaseDate: purchaseDate, // استفاده از تاریخ معتبر
           smsPrivateLineNumber: data?.smsPrivateLineNumber ?? "",
           smsUserName: data?.smsUserName ?? "",
           smsPassword: data?.smsPassword ?? "",
@@ -285,6 +330,12 @@ export default function EditProductModal({
         deploymentType: null,
         payments: null,
       };
+    }
+
+    const safePurchaseDate = safeConvertISOToDayValue(data.purchaseDate);
+
+    if (data.purchaseDate && !safePurchaseDate) {
+      console.warn("⚠️ Invalid purchase date detected:", data.purchaseDate);
     }
 
     return {
@@ -320,9 +371,7 @@ export default function EditProductModal({
           : undefined,
       ) as IForm["softwareStatus"],
       managementFollowUp: data.managementFollowUp ?? false,
-      purchaseDate: data.purchaseDate
-        ? convertISOToDayValue(data.purchaseDate)
-        : null,
+      purchaseDate: safePurchaseDate,
       parsiztebId: data.parsiztebId ?? null,
       parsizLicenseId: data.parsizLicenseId ?? null,
       serviceType: data.serviceType ?? null,
@@ -375,6 +424,15 @@ export default function EditProductModal({
 
   useEffect(() => {
     if (open && data) {
+      const safePurchaseDate = safeConvertISOToDayValue(data.purchaseDate);
+
+      if (data.purchaseDate && !safePurchaseDate) {
+        console.warn(
+          "⚠️ Invalid purchase date during reset:",
+          data.purchaseDate,
+        );
+      }
+
       const normalizedData = {
         centerType: data.centerType ?? null,
         centerDetailsType: normalizeOptions(
@@ -408,9 +466,7 @@ export default function EditProductModal({
             : undefined,
         ),
         managementFollowUp: data.managementFollowUp ?? false,
-        purchaseDate: data.purchaseDate
-          ? convertISOToDayValue(data.purchaseDate)
-          : null,
+        purchaseDate: safePurchaseDate,
         parsiztebId: data.parsiztebId ?? null,
         parsizLicenseId: data.parsizLicenseId ?? null,
         serviceType: data.serviceType ?? null,
@@ -505,27 +561,6 @@ export default function EditProductModal({
               )}
             />
           </div>
-
-          {/* <div className="col-span-2 sm:col-span-1">
-            <FormField
-              control={control}
-              name="managementFollowUp"
-              errors={errors}
-              renderField={(field) => (
-                <FormControlLabel
-                  label="نیاز به پیگیری مدیریت"
-                  control={
-                    <Checkbox
-                      {...field}
-                      size="small"
-                      checked={field.value}
-                      onChange={(_, checked) => field.onChange(checked)}
-                    />
-                  }
-                />
-              )}
-            />
-          </div> */}
 
           <div className="w-full col-span-2">
             <ProductInfo />
