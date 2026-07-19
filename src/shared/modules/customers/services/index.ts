@@ -130,6 +130,12 @@ const getProductModules = async (config: AxiosRequestConfig) => {
   );
   return res.data;
 };
+
+const getSmsData = async (params: any) => {
+  const res = await http.post<IResBase<any>>("V1/Sms/CalculateSmsCost", params);
+  return res?.data;
+};
+
 export {
   getCustomers,
   getCustomer,
@@ -141,4 +147,5 @@ export {
   getProductModules,
   getInvoices,
   editProduct,
+  getSmsData,
 };
