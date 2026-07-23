@@ -20,7 +20,10 @@ import { useState, useEffect } from "react";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { User, UserLabelFa } from "@/shared/constants/enums/user";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
-import { PermissionLabelFa } from "@/shared/constants/enums/permission";
+import {
+  Permission,
+  PermissionLabelFa,
+} from "@/shared/constants/enums/permission";
 
 interface EditUserProps {
   onClose: () => void;
@@ -49,7 +52,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
     IAutoCompleteUIOptions<string, User>[]
   >([]);
   const [permissionsOptions, setPermissionsOptions] = useState<
-    IAutoCompleteUIOptions<string, User>[]
+    IAutoCompleteUIOptions<string, Permission>[]
   >([]);
 
   const {
@@ -87,7 +90,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       .filter(([key]) => isNaN(Number(key)) === false)
       .map(([key, label]) => ({
         label: label,
-        value: Number(key) as User,
+        value: Number(key) as Permission,
       }));
 
     setPermissionsOptions(options);
@@ -250,7 +253,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
         <div className="!space-y-1 ">
           <FormField
             control={control}
-            name="roles"
+            name="permissions"
             errors={errors}
             renderField={(field) => (
               <AutocompleteMultipleUI
@@ -262,7 +265,9 @@ export const EditUser = ({ onClose }: EditUserProps) => {
                     permissionsOptions.find((opt) => opt.value === val),
                   )
                   .filter(
-                    (item): item is IAutoCompleteUIOptions<string, User> =>
+                    (
+                      item,
+                    ): item is IAutoCompleteUIOptions<string, Permission> =>
                       item !== undefined,
                   )}
                 onChange={(newValue) => {
