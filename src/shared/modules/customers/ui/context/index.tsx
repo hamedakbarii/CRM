@@ -7,6 +7,7 @@ import {
   CustomerFilterTypeEnum,
   ICtxValue,
   ICustomerFilterState,
+  IProductsList,
 } from "./interface";
 import { IGetCustomersResponse } from "../../services/models/getCustomers";
 import { IGetCustomerResponse } from "../../services/models/getCustomer";
@@ -28,6 +29,7 @@ import { ServerTypes } from "@/shared/constants/enums/serverTypes";
 import { localStoragesName } from "@/shared/constants/enums";
 import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
 import moment from "jalali-moment";
+import { getProductsSelectList } from "@/shared/services";
 
 const CustomersContext = createContext<ICtxValue | null>(null);
 
@@ -50,6 +52,7 @@ const defaultFilterState: ICustomerFilterState = {
   duePurchesDateRange: { from: null, to: null },
   contactName: "",
   contactPhone: "",
+  productId: null,
 };
 
 const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
@@ -82,6 +85,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       storedData?.filters?.[CustomerFilterTypeEnum.ManagementFollowUp] ??
       defaultFilterState,
   });
+  const [productsList, setProductsList] = useState<IProductsList>();
+  const [selectedProduct, setSelectedProduct] = useState<any>();
 
   // Callbacks
   const getCurrentFilters = useCallback(
@@ -132,6 +137,10 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   );
   const setContactPhone = useCallback(
     (value: string) => updateCurrentFilters({ contactPhone: value }),
+    [updateCurrentFilters],
+  );
+  const setProductId = useCallback(
+    (value: number | null) => updateCurrentFilters({ productId: value }),
     [updateCurrentFilters],
   );
   const setSoftwareStatus = useCallback(
@@ -185,10 +194,14 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     onSubmit: getCustomersListRaw,
   } = useAbortableCall(
     async (
-      values: { reset?: boolean; filterStatus?: CustomerFilterTypeEnum },
+      values: {
+        reset?: boolean;
+        filterStatus?: CustomerFilterTypeEnum;
+        productId: number;
+      },
       { signal },
     ) => {
-      const { reset, filterStatus } = values;
+      const { reset, filterStatus, productId } = values;
       const currentFilter = reset
         ? CustomerFilterTypeEnum.All
         : (filterStatus ?? customerFilter);
@@ -264,6 +277,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
         HasExpiringSupport,
         contactName: current.contactName || undefined,
         contactPhone: current.contactPhone || undefined,
+        productId: productId ?? current.productId ?? undefined,
       };
 
       setSelectedCustomer(null);
@@ -273,6 +287,15 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     (data) => setCustomersList(data),
     (error) => console.log("ERROR_IN_GETTING_CUSTOMERS_LIST", error),
   );
+
+  const getProductsList = async () => {
+    try {
+      const data = await getProductsSelectList({});
+      return data?.data;
+    } catch (err) {
+      console.log(err);
+    }
+  };
 
   const getCustomersList = useCallback(
     (values?: Parameters<typeof getCustomersListRaw>[0]) => {
@@ -338,7 +361,9 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       selectedCustomer,
       customerFilter,
       ...currentFilters,
-      filterType: undefined
+      filterType: undefined,
+      productsList,
+      selectedProduct,
     },
     actions: {
       setCustomerFilter,
@@ -362,14 +387,18 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       setDuePurchesDateRange,
       setContactName,
       setContactPhone,
+      setProductsList,
       setFilterType: function (): void {
         throw new Error("Function not implemented.");
-      }
+      },
+      setSelectedProduct,
+      setProductId,
     },
     handlers: {
       getCustomersList,
       getCustomerById,
       handlePersistParams,
+      getProductsList,
     },
   };
 

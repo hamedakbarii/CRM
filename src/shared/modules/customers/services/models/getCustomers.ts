@@ -55,6 +55,15 @@ interface IList {
   lastSoftwareStatus: SoftwareStatus;
   guideName: string | null;
   guidePhone: string | null;
+  contractSupport: {
+    contractSupportId: number;
+    startDate: string;
+    endDate: string;
+    isActive: boolean;
+    contractName: string;
+    customerName: string;
+    contractId: number;
+  };
 }
 
 export { IGetCustomersParams, IGetCustomersResponse };

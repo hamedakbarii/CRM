@@ -55,7 +55,10 @@ interface IStates {
   contactName: string;
   contactPhone: string;
   filterType: any;
+  productsList: IProductsList | undefined;
+  selectedProduct: any;
 }
+
 interface IActions {
   setDuePurchesDateRange: (value: DayRange) => void;
   setCustomer: Dispatch<SetStateAction<IGetCustomerResponse | null>>;
@@ -88,7 +91,10 @@ interface IActions {
   ) => void;
   setCustomerFilter: (value: CustomerFilterTypeEnum) => void;
   setFilterType: (value: any) => void;
+  setProductsList: (value: IProductsList) => void;
+  setSelectedProduct: any;
 }
+
 interface IHandlers {
   getCustomersList: (values?: {
     reset?: boolean;
@@ -96,6 +102,7 @@ interface IHandlers {
   }) => void;
   getCustomerById: (id: number) => void;
   handlePersistParams: () => void;
+  getProductsList: () => void;
 }
 
 interface ICustomerParams {
@@ -156,6 +163,12 @@ interface ICustomerFilterState {
   duePurchesDateRange: DayRange;
   contactName: string;
   contactPhone: string;
+  productId: number | null;
+}
+
+interface IProductsList {
+  id: number;
+  name: string;
 }
 
 export {
@@ -163,4 +176,5 @@ export {
   ICustomerParams,
   CustomerFilterTypeEnum,
   ICustomerFilterState,
+  IProductsList,
 };

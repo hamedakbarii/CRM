@@ -23,14 +23,7 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
-import {
-  CenterTypes,
-  CenterTypesLabel,
-} from "@/shared/constants/enums/centerTypes";
-import {
-  ServerTypes,
-  ServerTypesLabel,
-} from "@/shared/constants/enums/serverTypes";
+
 import { CustomerFilterTypeEnum } from "../context/interface";
 import { toPersianDigit } from "@/shared/lib/helper/stringHelper";
 
@@ -38,7 +31,9 @@ export const Table = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
+
   const location = useLocation();
+
   const {
     states: {
       isLoading,
@@ -65,10 +60,6 @@ export const Table = () => {
   useEffect(() => {
     if (location.pathname === AdminRoutes.Customers) getCustomersList({});
   }, [pageNumber, pageSize, location.pathname]);
-
-  // useEffect(() => {
-  //   console.log("--customersList:", customersList);
-  // }, [customersList]);
 
   const HasExpiringSupportColumns: IColumn<
     IGetCustomersResponse["list"][number]
@@ -122,42 +113,12 @@ export const Table = () => {
       ),
     },
     {
-      key: "centerType",
-      dataIndex: "centerType",
-      title: "نوع مرکز",
-      width: 80,
-      render: (v: CenterTypes) =>
-        v ? CenterTypesLabel[v] : CenterTypesLabel[v],
-    },
-    {
-      key: "serverType",
-      dataIndex: "serverType",
-      title: "نوع سرور",
-      width: 80,
-      render: (v: ServerTypes) =>
-        v ? ServerTypesLabel[v] : ServerTypesLabel[v],
-    },
-    {
       key: "iranCityName",
       dataIndex: "iranCityName",
       title: "شهر",
       width: 80,
       render: (v) => (v ? v : "-"),
     },
-    // {
-    //   key: "guideName",
-    //   dataIndex: "guideName",
-    //   title: "نام راهبر",
-    //   width: 80,
-    //   render: (v) => <p className="py-1.5">{v ? v : "-"} </p>,
-    // },
-    // {
-    //   key: "guidePhone",
-    //   dataIndex: "guidePhone",
-    //   title: "تلفن راهبر",
-    //   width: 80,
-    //   render: (v) => (v ? toPersianDigits(v) : "-"),
-    // },
     {
       key: "purchaseDate",
       dataIndex: "purchaseDate",
@@ -275,42 +236,12 @@ export const Table = () => {
       ),
     },
     {
-      key: "centerType",
-      dataIndex: "centerType",
-      title: "نوع مرکز",
-      width: 80,
-      render: (v: CenterTypes) =>
-        v ? CenterTypesLabel[v] : CenterTypesLabel[v],
-    },
-    {
-      key: "serverType",
-      dataIndex: "serverType",
-      title: "نوع سرور",
-      width: 80,
-      render: (v: ServerTypes) =>
-        v ? ServerTypesLabel[v] : ServerTypesLabel[v],
-    },
-    {
       key: "iranCityName",
       dataIndex: "iranCityName",
       title: "شهر",
       width: 80,
       render: (v) => (v ? v : "-"),
     },
-    // {
-    //   key: "guideName",
-    //   dataIndex: "guideName",
-    //   title: "نام راهبر",
-    //   width: 80,
-    //   render: (v) => <p className="py-1.5">{v ? v : "-"} </p>,
-    // },
-    // {
-    //   key: "guidePhone",
-    //   dataIndex: "guidePhone",
-    //   title: "تلفن راهبر",
-    //   width: 80,
-    //   render: (v) => (v ? toPersianDigits(v) : "-"),
-    // },
     {
       key: "purchaseDate",
       dataIndex: "purchaseDate",
