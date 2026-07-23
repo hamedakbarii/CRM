@@ -175,7 +175,9 @@ export const Sidebar = () => {
       disabled={isLoading}
       onSearch={() => {
         handlePersistParams();
-        getCustomersList({});
+        getCustomersList({
+          productId: null
+        });
       }}
     >
       <div className="overflow-auto flex flex-col gap-2">

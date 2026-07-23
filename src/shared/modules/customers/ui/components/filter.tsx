@@ -1,5 +1,5 @@
 // Filter.tsx
-import { MenuItem, Select, Button } from "@mui/material";
+import { MenuItem, Select } from "@mui/material";
 import { useCustomersCtx } from "../context/hooks";
 import { CustomerFilterTypeEnum } from "../context/interface";
 import { useEffect, useState } from "react";
@@ -35,14 +35,14 @@ export default function Filter() {
   const handleSearch = () => {
     getCustomersList({
       filterStatus: localFilter,
-      productId: localProduct!,
+      productId: localProduct,
     });
   };
 
   const fetchProductsList = async () => {
     try {
-      const data = await getProductsList();
-      setProductsList(data?.list);
+      const data = (await getProductsList()) as any;
+      setProductsList(data);
     } catch (e) {
       console.log(e);
     }
@@ -94,14 +94,14 @@ export default function Filter() {
           displayEmpty
           renderValue={(value) => {
             if (!value) return <em>انتخاب محصول</em>;
-            const product = productsList?.find((p) => p.id === value);
+            const product = productsList?.list?.find((p) => p.id === value);
             return product?.name || "";
           }}
         >
           <MenuItem value="" disabled>
             <em>انتخاب محصول</em>
           </MenuItem>
-          {productsList?.map((o) => (
+          {productsList?.list?.map((o) => (
             <MenuItem key={o.id} value={o.id}>
               <div className="flex items-center gap-2">
                 <p>{o.name}</p>
@@ -111,6 +111,7 @@ export default function Filter() {
         </Select>
 
         <ButtonUI
+          style={{ backgroundColor: "gray" }}
           variant="contained"
           color="secondary"
           onClick={handleSearch}

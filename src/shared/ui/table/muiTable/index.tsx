@@ -207,6 +207,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
           className="!relative"
           sx={{
             width: tableWidth,
+
             "& .MuiTableCell-root": {
               padding: "0px 8px !important",
               lineHeight: 1.2,

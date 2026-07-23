@@ -101,7 +101,10 @@ export const Actions = () => {
           className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
         />
       ),
-      onClick: () => getCustomersList({ reset: true }),
+      onClick: () => getCustomersList({
+        reset: true,
+        productId: null
+      }),
       disabled: isLoading,
     },
   ];

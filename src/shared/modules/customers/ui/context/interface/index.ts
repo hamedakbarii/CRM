@@ -93,12 +93,14 @@ interface IActions {
   setFilterType: (value: any) => void;
   setProductsList: (value: IProductsList) => void;
   setSelectedProduct: any;
+  setProductId: (value: number | null) => void;
 }
 
 interface IHandlers {
   getCustomersList: (values?: {
     reset?: boolean;
     filterStatus?: CustomerFilterTypeEnum;
+    productId: number | null;
   }) => void;
   getCustomerById: (id: number) => void;
   handlePersistParams: () => void;
@@ -167,8 +169,12 @@ interface ICustomerFilterState {
 }
 
 interface IProductsList {
-  id: number;
-  name: string;
+  list: [
+    {
+      id: number;
+      name: string;
+    },
+  ];
 }
 
 export {

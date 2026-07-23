@@ -32,7 +32,9 @@ export const Sidebar = () => {
   >([]);
 
   useEffect(() => {
-    getCustomersList({});
+    getCustomersList({
+      productId: null
+    });
   }, []);
 
   useEffect(() => {

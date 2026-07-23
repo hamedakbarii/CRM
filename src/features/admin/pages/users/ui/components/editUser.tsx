@@ -18,22 +18,23 @@ import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
 import { useState, useEffect } from "react";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import { User, UserLabelFa } from "@/shared/constants/enums/user"; // ایمپورت Enum و لیبل‌ها
+import { User, UserLabelFa } from "@/shared/constants/enums/user";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+import { PermissionLabelFa } from "@/shared/constants/enums/permission";
 
 interface EditUserProps {
   onClose: () => void;
 }
 
-// اصلاح اسکیما برای پذیرش آرایه User
 const EditUserSchema = AddUserSchema.omit({
   password: true,
   email: true,
-  roles: true, // حذف فیلد قبلی roles
+  roles: true,
 }).extend({
   email: z.email("ایمیل نامعتبر است").min(1, "ایمیل الزامیست"),
   password: z.string().nullable().optional(),
   roles: z.array(z.nativeEnum(User)).nullable().optional(),
+  permissions: z.array(z.number()).nullable().optional(),
 });
 
 type IForm = z.infer<typeof EditUserSchema>;
@@ -45,6 +46,9 @@ export const EditUser = ({ onClose }: EditUserProps) => {
   } = useUsersCtx();
 
   const [rolesOptions, setrolesOptions] = useState<
+    IAutoCompleteUIOptions<string, User>[]
+  >([]);
+  const [permissionsOptions, setPermissionsOptions] = useState<
     IAutoCompleteUIOptions<string, User>[]
   >([]);
 
@@ -62,6 +66,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       password: null,
       file: user?.picture ? user.picture : null,
       roles: user?.roles ? (user.roles as User[]) : [],
+      permissions: user?.permissions,
     },
     resolver: zodResolver(EditUserSchema),
   });
@@ -76,10 +81,22 @@ export const EditUser = ({ onClose }: EditUserProps) => {
 
     setrolesOptions(options);
   };
+
+  const loadPermissionsOptions = async () => {
+    const options = Object.entries(PermissionLabelFa)
+      .filter(([key]) => isNaN(Number(key)) === false)
+      .map(([key, label]) => ({
+        label: label,
+        value: Number(key) as User,
+      }));
+
+    setPermissionsOptions(options);
+  };
+
   useEffect(() => {
-    console.log(user);
     const fetchData = async () => {
       await loadrolesOptions();
+      await loadPermissionsOptions();
     };
     fetchData();
   }, []);
@@ -117,18 +134,19 @@ export const EditUser = ({ onClose }: EditUserProps) => {
           password: values.password ?? undefined,
           phoneNumber: values.phoneNumber ?? undefined,
           roles: rolesToSend,
+          permissions: values.permissions,
           picture:
             picture && pictureExtension
               ? {
-                picture,
-                pictureExtension,
-                type: FolderFileTypes.User,
-              }
+                  picture,
+                  pictureExtension,
+                  type: FolderFileTypes.User,
+                }
               : undefined,
         },
         {
           signal,
-        }
+        },
       );
       return message;
     },
@@ -137,7 +155,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       getUsersList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_USER_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_USER_FORM", error),
   );
 
   return (
@@ -214,14 +232,12 @@ export const EditUser = ({ onClose }: EditUserProps) => {
                 disabled={isPending}
                 label="نقش‌ها"
                 selectOption={rolesOptions}
-                // تبدیل آرایه Enum به آرایه آبجکت‌ها برای نمایش
                 value={(field.value ?? [])
                   .map((val) => rolesOptions.find((opt) => opt.value === val))
                   .filter(
                     (item): item is IAutoCompleteUIOptions<string, User> =>
-                      item !== undefined
+                      item !== undefined,
                   )}
-                // دریافت آرایه آبجکت‌ها و تبدیل به آرایه Enum
                 onChange={(newValue) => {
                   const values = newValue.map((item) => item.value);
                   field.onChange(values);
@@ -230,6 +246,34 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             )}
           />
         </div>
+
+        <div className="!space-y-1 ">
+          <FormField
+            control={control}
+            name="roles"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteMultipleUI
+                disabled={isPending}
+                label="مجوزها"
+                selectOption={permissionsOptions}
+                value={(field.value ?? [])
+                  .map((val) =>
+                    permissionsOptions.find((opt) => opt.value === val),
+                  )
+                  .filter(
+                    (item): item is IAutoCompleteUIOptions<string, User> =>
+                      item !== undefined,
+                  )}
+                onChange={(newValue) => {
+                  const values = newValue.map((item) => item.value);
+                  field.onChange(values);
+                }}
+              />
+            )}
+          />
+        </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}

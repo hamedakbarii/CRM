@@ -54,11 +54,16 @@ export const Table = () => {
     const { message } = res;
 
     toast.success(message);
-    getCustomersList({});
+    getCustomersList({
+      productId: null,
+    });
   };
 
   useEffect(() => {
-    if (location.pathname === AdminRoutes.Customers) getCustomersList({});
+    if (location.pathname === AdminRoutes.Customers)
+      getCustomersList({
+        productId: null,
+      });
   }, [pageNumber, pageSize, location.pathname]);
 
   const HasExpiringSupportColumns: IColumn<
@@ -187,6 +192,7 @@ export const Table = () => {
   ];
 
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
+    // 1. تصویر
     {
       key: "picture",
       dataIndex: "picture",
@@ -196,7 +202,6 @@ export const Table = () => {
         const imageSrc = v?.startsWith("data:")
           ? v
           : `data:image/jpeg;base64,${v}`;
-
         return (
           <div className="flex justify-center">
             {v ? (
@@ -214,6 +219,8 @@ export const Table = () => {
         );
       },
     },
+
+    // 2. نام مرکز
     {
       key: "centerName",
       dataIndex: "centerName",
@@ -224,9 +231,7 @@ export const Table = () => {
           className="hover:underline cursor-pointer text-sm"
           onClick={() => {
             onNavigate({
-              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
-                r.centerName
-              }`,
+              title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName}`,
               path: `${AdminRoutes.Customers}/details/${r.customerId}`,
             });
           }}
@@ -235,6 +240,8 @@ export const Table = () => {
         </button>
       ),
     },
+
+    // 3. شهر
     {
       key: "iranCityName",
       dataIndex: "iranCityName",
@@ -242,20 +249,90 @@ export const Table = () => {
       width: 80,
       render: (v) => (v ? v : "-"),
     },
+
+    // 4. پارسیزطب
     {
-      key: "purchaseDate",
-      dataIndex: "purchaseDate",
-      title: "تاریخ خرید",
-      width: 80,
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
+      key: "parsiztab",
+      dataIndex: "contracts",
+      title: "پارسیزطب",
+      width: 100,
+      render: (contracts) => {
+        if (!contracts || !contracts.length) return "-";
+        const parsiz = contracts.find((c) => c.productName === "پارسیزطب");
+        if (!parsiz) return "-";
+        return (
+          <div className="flex items-center justify-center">
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${parsiz.isActive ? "bg-green-500" : "bg-red-500"}`}
+            ></span>
+          </div>
+        );
+      },
     },
+
+    // 5. دکترمیت
     {
-      key: "lastSoftwareStatus",
-      dataIndex: "lastSoftwareStatus",
-      title: "آخرین تغییر وضعیت",
-      width: 180,
-      render: (v: SoftwareStatus) => (v ? SoftwareStatusLabel[v] : "-"),
+      key: "doctormit",
+      dataIndex: "contracts",
+      title: "دکترمیت",
+      width: 100,
+      render: (contracts) => {
+        if (!contracts || !contracts.length) return "-";
+        const doctormit = contracts.find((c) => c.productName === "دکترمیت");
+        if (!doctormit) return "-";
+        return (
+          <div className="flex items-center justify-center">
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${doctormit.isActive ? "bg-green-500" : "bg-red-500"}`}
+            ></span>
+          </div>
+        );
+      },
     },
+
+    // 6. اتوماسیون
+    {
+      key: "automation",
+      dataIndex: "contracts",
+      title: "اتوماسیون",
+      width: 100,
+      render: (contracts) => {
+        if (!contracts || !contracts.length) return "-";
+        const automation = contracts.find(
+          (c) => c.productName === "اتوماسیون پارسیز",
+        );
+        if (!automation) return "-";
+        return (
+          <div className="flex items-center justify-center">
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${automation.isActive ? "bg-green-500" : "bg-red-500"}`}
+            ></span>
+          </div>
+        );
+      },
+    },
+
+    // 7. حسابداری
+    {
+      key: "accounting",
+      dataIndex: "contracts",
+      title: "حسابداری",
+      width: 100,
+      render: (contracts) => {
+        if (!contracts || !contracts.length) return "-";
+        const accountant = contracts.find((c) => c.productName === "حسابداری");
+        if (!accountant) return "-";
+        return (
+          <div className="flex items-center justify-center">
+            <span
+              className={`w-2.5 h-2.5 rounded-full ${accountant.isActive ? "bg-green-500" : "bg-red-500"}`}
+            ></span>
+          </div>
+        );
+      },
+    },
+
+    // 8. نیاز به پیگیری مدیریت
     {
       key: "managementFollowUp",
       dataIndex: "managementFollowUp",
@@ -271,21 +348,8 @@ export const Table = () => {
         </div>
       ),
     },
-    {
-      key: "isContractSupport",
-      dataIndex: "isContractSupport",
-      title: "پشتیبانی",
-      width: 120,
-      render: (v: boolean) => (
-        <div className="flex justify-center">
-          <BadgeUI
-            varriant={v ? "success" : "error"}
-            label={v ? "دارد" : "ندارد"}
-            className="px-1 py-1 text-xs"
-          />
-        </div>
-      ),
-    },
+
+    // 9. وضعیت
     {
       key: "status",
       dataIndex: "status",

@@ -197,7 +197,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       values: {
         reset?: boolean;
         filterStatus?: CustomerFilterTypeEnum;
-        productId: number;
+        productId?: number | null;
       },
       { signal },
     ) => {

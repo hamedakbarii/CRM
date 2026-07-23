@@ -172,7 +172,7 @@ export function VirtualizedMuiTable<T>({
         <TableCell
           key={col.key}
           align={col.align ?? "center"}
-          style={{ width: col.width }}
+          style={col.width ? { width: col.width } : undefined}
           {...col.headProps}
           onClick={() => handleSort(col)}
           sx={{
@@ -195,7 +195,7 @@ export function VirtualizedMuiTable<T>({
       <TableCell
         key={col.key}
         align={col.align ?? "center"}
-        style={{ width: col.width || "100%" }}
+        style={col.width ? { width: col.width } : undefined}
         onClick={() => {
           setSelectedRowKey(currentKey);
           onClick?.(row);
