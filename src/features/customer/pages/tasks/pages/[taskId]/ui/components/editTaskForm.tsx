@@ -300,6 +300,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               : undefined,
           description: values.description ?? undefined,
           files: files.length > 0 ? files : undefined,
+          reasonForReferral: "",
         },
         { signal },
       );

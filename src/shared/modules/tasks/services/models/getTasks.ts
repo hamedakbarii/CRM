@@ -25,12 +25,22 @@ interface IGetTasksParams {
   LabelIds?: number[];
   PageNumber?: number;
   PageSize?: number;
-  IsReviewed?: boolean
+  IsReviewed?: boolean;
 }
 
 interface IGetTasksResponse {
   list: IList[];
   pagination: IPagination;
+  extraData: {
+    totalTasks: number;
+    completed: number;
+    deleted: number;
+    incomplete: number;
+    inProgress: number;
+    needsToBeRevisedAgain: number;
+    pending: number;
+    waitForUpdate: number;
+  };
 }
 
 interface IList {

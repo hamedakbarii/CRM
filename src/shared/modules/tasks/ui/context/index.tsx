@@ -280,7 +280,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     (value: boolean) => updateCurrentFilters({ showMyTask: value }),
     [updateCurrentFilters],
   );
-   const { isPending: isGetTasksListLoading, onSubmit: getTasksListRaw } =
+  const { isPending: isGetTasksListLoading, onSubmit: getTasksListRaw } =
     useAbortableCall(
       async (
         values: {

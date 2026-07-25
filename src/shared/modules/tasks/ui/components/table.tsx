@@ -295,6 +295,7 @@ export const Table = () => {
   };
 
   const handleSearch = () => {
+    setPageNumber(1);
     handlePersistParams();
     getTasksList({});
   };

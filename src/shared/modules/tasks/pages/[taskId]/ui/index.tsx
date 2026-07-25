@@ -50,6 +50,7 @@ const EditTaskPage = () => {
           در حال دریافت اطلاعات تسک...
         </div>
       )}
+
       {task && (
         <Stack className="relative pb-20">
           <Stack className="">
@@ -65,6 +66,7 @@ const EditTaskPage = () => {
           </Stack>
         </Stack>
       )}
+
       {isError && (
         <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
           <ICONS.ServerCrash className="size-5 text-rose-600" />

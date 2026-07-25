@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { getIranCitySelectList } from "@/shared/services";
 
@@ -42,6 +42,7 @@ import {
 } from "@/shared/constants/enums/departmentTypes";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import { MenuItem, Select } from "@mui/material";
 
 const accountTypeOptions = Object.entries(AccountType)
   .filter(([, v]) => typeof v === "number")
@@ -106,36 +107,40 @@ export const Sidebar = () => {
       accountType,
       centerType,
       iranCity,
-      guideName,
       softwareStatus,
       serviceType,
       serverType,
-      uniqueId,
       status,
       managementFollowUp,
       centerDetailsTypes,
       departmentTypes,
       duePurchesDateRange,
-      contactName,
-      contactPhone,
+      productsList,
+      selectedProduct,
+      // guideName,
+      // uniqueId,
+      // contactName,
+      // contactPhone,
     },
     actions: {
       setName,
       setAccountType,
       setCenterType,
       setIranCity,
-      setGuideName,
       setSoftwareStatus,
       setServiceType,
       setServerType,
-      setUniqueId,
       setStatus,
       setManagementFollowUp,
       setCenterDetailsTypes,
       setDepartmentTypes,
       setDuePurchesDateRange,
-      setContactName,
-      setContactPhone,
+      setProductId,
+      setSelectedProduct,
+      // setUniqueId,
+      // setGuideName,
+      // setContactName,
+      // setContactPhone,
     },
     handlers: { getCustomersList, handlePersistParams },
   } = useCustomersCtx();
@@ -143,6 +148,18 @@ export const Sidebar = () => {
   const [iranCityOptions, setIranCityOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+
+  const [localProduct, setLocalProduct] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (selectedProduct) {
+      const productId = selectedProduct.value || selectedProduct.id;
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setLocalProduct(productId);
+    } else {
+      setLocalProduct(null);
+    }
+  }, [selectedProduct]);
 
   const loadIranCityOptions = async (
     params: ILoadMoreParams,
@@ -170,13 +187,27 @@ export const Sidebar = () => {
     return data;
   };
 
+  const handleProductChange = (productId: number | null) => {
+    setLocalProduct(productId);
+    setProductId(productId);
+
+    if (productId && productsList?.list) {
+      const product = productsList.list.find(
+        (p) => p.value === productId || p.id === productId,
+      );
+      setSelectedProduct(product || null);
+    } else {
+      setSelectedProduct(null);
+    }
+  };
+
   return (
     <SidebarFilter
       disabled={isLoading}
       onSearch={() => {
         handlePersistParams();
         getCustomersList({
-          productId: null
+          productId: null,
         });
       }}
     >
@@ -187,22 +218,36 @@ export const Sidebar = () => {
           value={name}
           onChange={setName}
         />
-        <AutocompleteUI
-          disabled={isLoading}
-          label="نوع حساب"
-          selectOption={accountTypeOptions}
-          value={
-            accountTypeOptions.find((o) => o.value === accountType) || null
-          }
-          onChange={(o) => setAccountType(o ? o.value : null)}
-        />
-        <AutocompleteUI
-          disabled={isLoading}
-          label="نوع مرکز"
-          selectOption={centerTypesOptions}
-          value={centerTypesOptions.find((o) => o.value === centerType) || null}
-          onChange={(o) => setCenterType(o ? o.value : null)}
-        />
+
+        <Select
+          fullWidth
+          size="small"
+          value={localProduct || ""}
+          onChange={(e) => {
+            const value = e.target.value ? Number(e.target.value) : null;
+            handleProductChange(value);
+          }}
+          displayEmpty
+          renderValue={(value) => {
+            if (!value) return <em className="text-gray-500">انتخاب محصول</em>;
+            const product = productsList?.list?.find(
+              (p) => (p.value || p.id) === value,
+            );
+            return product?.name || "";
+          }}
+        >
+          <MenuItem value="">
+            <em className="text-gray-400">انتخاب محصول</em>
+          </MenuItem>
+          {productsList?.list?.map((o) => (
+            <MenuItem key={o.value || o.id} value={o.value || o.id}>
+              <div className="flex items-center gap-2">
+                <p>{o.name}</p>
+              </div>
+            </MenuItem>
+          ))}
+        </Select>
+
         <AutocompleteUI
           disabled={isLoading}
           label="شهر"
@@ -211,97 +256,97 @@ export const Sidebar = () => {
           onChange={setIranCity}
           onLoadMore={loadIranCityOptions}
         />
-        <TextFieldUI
-          disabled={isLoading}
-          label="نام راهبر"
-          value={guideName}
-          onChange={setGuideName}
-        />
-        <AutocompleteUI
-          disabled={isLoading}
-          label="وضعیت نرم افزار"
-          selectOption={softwareStatusOptions}
-          value={
-            softwareStatusOptions.find((o) => o.value === softwareStatus) ||
-            null
-          }
-          onChange={(o) => setSoftwareStatus(o ? o.value : null)}
-        />
-        <AutocompleteUI
-          disabled={isLoading}
-          label="نوع سرویس"
-          selectOption={serviceTypesOptions}
-          value={
-            serviceTypesOptions.find((o) => o.value === serviceType) || null
-          }
-          onChange={(o) => setServiceType(o ? o.value : null)}
-        />
-        <DatePickerUI
-          fullWidth
-          disabled={isLoading}
-          mode="range"
-          label="بازه خرید نرم افزار"
-          value={duePurchesDateRange}
-          onChange={(v) => setDuePurchesDateRange(v as DayRange)}
-        />
-        <AutocompleteUI
-          disabled={isLoading}
-          label="نوع سرور"
-          selectOption={serverTypesOptions}
-          value={serverTypesOptions.find((o) => o.value === serverType) || null}
-          onChange={(o) => setServerType(o ? o.value : null)}
-        />
-        <TextFieldUI
-          disabled={isLoading}
-          label="شناسه یکتا"
-          value={uniqueId}
-          onChange={setUniqueId}
-        />
-        <AutocompleteUI
-          disabled={isLoading}
-          label="وضعیت"
-          selectOption={statusOptions}
-          value={statusOptions.find((o) => o.value === status) || null}
-          onChange={(o) => setStatus(o ? o.value : null)}
-        />
 
-        <AutocompleteUI
-          disabled={isLoading}
-          label="نیاز به پیگیری مدیر"
-          selectOption={managementFollowUpOptions}
-          value={
-            managementFollowUpOptions.find(
-              (o) => o.value === managementFollowUp,
-            ) || null
-          }
-          onChange={(o) => setManagementFollowUp(o ? o.value : null)}
-        />
-        <AutocompleteMultipleUI
-          disabled={isLoading}
-          label="جزئیات مرکز"
-          selectOption={centerDetailsTypesOptions}
-          value={centerDetailsTypes}
-          onChange={setCenterDetailsTypes}
-        />
-        <AutocompleteMultipleUI
-          disabled={isLoading}
-          label="جزئیات بخش های مرکز"
-          selectOption={departmentTypesOptions}
-          value={departmentTypes}
-          onChange={setDepartmentTypes}
-        />
-        <TextFieldUI
-          disabled={isLoading}
-          label="نام مخاطب"
-          value={contactName}
-          onChange={setContactName}
-        />
-        <TextFieldUI
-          disabled={isLoading}
-          label="شماره تلفن مخاطب"
-          value={contactPhone}
-          onChange={setContactPhone}
-        />
+        {localProduct && (
+          <>
+            <AutocompleteUI
+              disabled={isLoading}
+              label="نوع حساب"
+              selectOption={accountTypeOptions}
+              value={
+                accountTypeOptions.find((o) => o.value === accountType) || null
+              }
+              onChange={(o) => setAccountType(o ? o.value : null)}
+            />
+            <AutocompleteUI
+              disabled={isLoading}
+              label="نوع مرکز"
+              selectOption={centerTypesOptions}
+              value={
+                centerTypesOptions.find((o) => o.value === centerType) || null
+              }
+              onChange={(o) => setCenterType(o ? o.value : null)}
+            />
+            <AutocompleteUI
+              disabled={isLoading}
+              label="وضعیت نرم افزار"
+              selectOption={softwareStatusOptions}
+              value={
+                softwareStatusOptions.find((o) => o.value === softwareStatus) ||
+                null
+              }
+              onChange={(o) => setSoftwareStatus(o ? o.value : null)}
+            />
+            <AutocompleteUI
+              disabled={isLoading}
+              label="نوع سرویس"
+              selectOption={serviceTypesOptions}
+              value={
+                serviceTypesOptions.find((o) => o.value === serviceType) || null
+              }
+              onChange={(o) => setServiceType(o ? o.value : null)}
+            />
+            <DatePickerUI
+              fullWidth
+              disabled={isLoading}
+              mode="range"
+              label="بازه خرید نرم افزار"
+              value={duePurchesDateRange}
+              onChange={(v) => setDuePurchesDateRange(v as DayRange)}
+            />
+            <AutocompleteUI
+              disabled={isLoading}
+              label="نوع سرور"
+              selectOption={serverTypesOptions}
+              value={
+                serverTypesOptions.find((o) => o.value === serverType) || null
+              }
+              onChange={(o) => setServerType(o ? o.value : null)}
+            />
+            <AutocompleteUI
+              disabled={isLoading}
+              label="وضعیت"
+              selectOption={statusOptions}
+              value={statusOptions.find((o) => o.value === status) || null}
+              onChange={(o) => setStatus(o ? o.value : null)}
+            />
+            <AutocompleteUI
+              disabled={isLoading}
+              label="نیاز به پیگیری مدیر"
+              selectOption={managementFollowUpOptions}
+              value={
+                managementFollowUpOptions.find(
+                  (o) => o.value === managementFollowUp,
+                ) || null
+              }
+              onChange={(o) => setManagementFollowUp(o ? o.value : null)}
+            />
+            <AutocompleteMultipleUI
+              disabled={isLoading}
+              label="جزئیات مرکز"
+              selectOption={centerDetailsTypesOptions}
+              value={centerDetailsTypes}
+              onChange={setCenterDetailsTypes}
+            />
+            <AutocompleteMultipleUI
+              disabled={isLoading}
+              label="جزئیات بخش های مرکز"
+              selectOption={departmentTypesOptions}
+              value={departmentTypes}
+              onChange={setDepartmentTypes}
+            />
+          </>
+        )}
       </div>
     </SidebarFilter>
   );

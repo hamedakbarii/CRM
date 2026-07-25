@@ -171,6 +171,7 @@ interface ICustomerFilterState {
 interface IProductsList {
   list: [
     {
+      value: number;
       id: number;
       name: string;
     },

@@ -16,7 +16,7 @@ import {
 
 const getTasks = async (
   params: IGetTasksParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetTasksResponse>>("V1/Task", {
     ...config,
@@ -32,7 +32,7 @@ const getTasks = async (
 const getTask = async (id: number, config?: AxiosRequestConfig<any>) => {
   const res = await http.get<IResBase<IGetTaskResponse>>(
     `V1/Task/${id}`,
-    config
+    config,
   );
 
   return res.data;
@@ -40,7 +40,7 @@ const getTask = async (id: number, config?: AxiosRequestConfig<any>) => {
 
 const createTask = async (
   body: ICreateTaskBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>("V1/Task", body, config);
   return res.data;
@@ -48,12 +48,12 @@ const createTask = async (
 
 const editTask = async (
   body: IEditTaskBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
     `V1/Task/${body.id}`,
     body,
-    config
+    config,
   );
   return res.data;
 };
@@ -65,29 +65,29 @@ const deleteTask = async (id: number, config?: AxiosRequestConfig<any>) => {
 
 const attachFile = async (
   body: IAttachFileBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>(
     `V1/Task/${body.taskId}/File`,
-    config
+    config,
   );
   return res.data;
 };
 
 const deleteAttachedFile = async (
   body: IDeleteAttachedFileBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.delete(
     `V1/Task/${body.taskId}/${body.fileId}`,
-    config
+    config,
   );
   return res.data;
 };
 
 const getTaskComments = async (
   params: IGetTaskCommentsParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetTaskCommentsResponse>>(
     "V1/TaskComment",
@@ -97,7 +97,7 @@ const getTaskComments = async (
       paramsSerializer: {
         indexes: null,
       },
-    }
+    },
   );
 
   return res.data;
@@ -105,7 +105,7 @@ const getTaskComments = async (
 
 const createTaskComment = async (
   body: ICreateTaskCommentBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>("V1/TaskComment", body, config);
   return res.data;
@@ -113,19 +113,19 @@ const createTaskComment = async (
 
 const editTaskComment = async (
   body: IEditTaskCommentBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
     `V1/TaskComment/${body.id}`,
     body,
-    config
+    config,
   );
   return res.data;
 };
 
 const deleteTaskComment = async (
   id: number,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.delete<IResBase<null>>(`V1/TaskComment/${id}`, config);
   return res.data;

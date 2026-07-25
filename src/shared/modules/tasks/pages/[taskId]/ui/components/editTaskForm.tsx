@@ -18,6 +18,8 @@ import {
   ListItem,
   ListItemText,
   ListItemIcon,
+  Stack,
+  Typography,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -29,7 +31,10 @@ import {
   getTaskLabelSelectList,
 } from "@/shared/services";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
-import { convertISOToDayValue, toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  convertISOToDayValue,
+  toPersianDigits,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -61,6 +66,8 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import NewEditor from "../../../new/ui/components/NewEditor";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import { TextAreaUI } from "@/shared/ui/textAreaUI";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -115,6 +122,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [pendingEmployeeChange, setPendingEmployeeChange] = useState<{
+    newEmployee: any;
+    oldEmployee: any;
+  } | null>(null);
+  const [showCommentModal, setShowCommentModal] = useState<boolean>(false);
+
+  // const [isShowArchivedCommentModal, setIsShowArchivedCommentModal] =
+  //   useState<boolean>(false);
 
   const {
     states: { tabItems },
@@ -166,20 +181,21 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         : undefined,
       customers: task
         ? task.customers.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : null,
       taskLabels: task
         ? task.lables.map((c) => ({
-          label: c.name,
-          value: c.id,
-        }))
+            label: c.name,
+            value: c.id,
+          }))
         : undefined,
       taskType: task ? task.type : TaskTypes.Bug,
       description: task?.description ?? "",
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
+      reasonForReferral: "",
     },
     resolver: zodResolver(AddTaskSchema),
   });
@@ -290,11 +306,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       if (!task) return;
       if (isAdmin) {
         toast.error(`دسترسی شما به این بخش محدود شده است`);
-        return
+        return;
       }
-
-
-
 
       if (newFiles.length > 0) {
         await uploadTaskFiles(task.id, newFiles);
@@ -302,9 +315,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const dueDate = values.dueDate
         ? moment(
-          `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
-          "jYYYY/jMM/jDD",
-        ).toISOString()
+            `${values.dueDate.year}/${values.dueDate.month}/${values.dueDate.day}`,
+            "jYYYY/jMM/jDD",
+          ).toISOString()
         : null;
 
       const { message, data } = await editTask(
@@ -323,6 +336,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               ? values.customers.map((c) => c.value)
               : undefined,
           description: values.description ?? undefined,
+          reasonForReferral: values.reasonForReferral,
         },
         { signal },
       );
@@ -349,6 +363,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           fileName: f.fileName,
           fileExtension: f.fileExtension,
         })) ?? [];
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setServerFiles(initialServerFiles);
     setNewFiles([]);
   }, [task]);
@@ -363,23 +378,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
-    //     const taskInfo = `
-    //  تسک شماره: ${task?.id ?? "-"}
-    //  عنوان: ${values.title ?? "-"}
-    //  انجام دهنده : مهندس ${values.employee?.label ?? "-"}
-    //  اولویت تسک : ${PriorityLabel[values.priority]}
-    // ${values.customers?.length ? `مشتریان: ${values.customers.map((c) => c.label).join(", ")}` : ""} 
-    // لینک: ${window.location.href}
-
-    //   `.trim();
-    let taskInfo = `تسک ${toPersianDigits(task?.id ?? 0)} : ${values.title ?? "-"}`
+    let taskInfo = `تسک ${toPersianDigits(task?.id ?? 0)} : ${values.title ?? "-"}`;
     if (values.customers?.length) {
-      taskInfo += `\n${values.customers?.length ? `مشتری: ${values.customers.map((c) => c.label).join(", ")}` : ""} `
+      taskInfo += `\n${values.customers?.length ? `مشتری: ${values.customers.map((c) => c.label).join(", ")}` : ""} `;
     }
-    taskInfo += `\n نام محصول :  ${task?.taskBoardName}`
-    taskInfo += `\n سطح اولویت : ${PriorityLabel[values.priority]}`
-    taskInfo += `\n انجام دهنده : مهندس ${values.employee?.label ?? "-"}`
-    taskInfo += `\n لینک تسک: ${window.location.href}`
+    taskInfo += `\n نام محصول :  ${task?.taskBoardName}`;
+    taskInfo += `\n سطح اولویت : ${PriorityLabel[values.priority]}`;
+    taskInfo += `\n انجام دهنده : مهندس ${values.employee?.label ?? "-"}`;
+    taskInfo += `\n لینک تسک: ${window.location.href}`;
     try {
       if (navigator.clipboard?.writeText) {
         await navigator.clipboard.writeText(taskInfo);
@@ -475,9 +481,22 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     setOpenFileDialog(false);
   };
 
-  useEffect(() => {
-    console.log("--task:", task);
-  }, [task]);
+  const handleConfirmEmployeeChange = () => {
+    if (pendingEmployeeChange) {
+      // ست کردن کارمند جدید در فرم
+      setValue("employee", pendingEmployeeChange.newEmployee);
+      // مقدار reasonForReferral را از فرم می‌گیریم
+      const reason = getValues("reasonForReferral");
+      if (reason) {
+        // دلیل تغییر ذخیره می‌شود و در زمان submit ارسال می‌گردد
+        setShowCommentModal(false);
+        setPendingEmployeeChange(null);
+        toast.success("تغییر کارمند ثبت شد");
+      } else {
+        toast.error("لطفاً دلیل تغییر را وارد کنید");
+      }
+    }
+  };
 
   return (
     <div className="flex flex-col pt-4">
@@ -543,6 +562,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               )}
             />
           </div>
+
+          {/* Employee */}
           <div className="!space-y-1 w-full md:max-w-xs">
             <FormField
               control={control}
@@ -559,6 +580,15 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   selectOption={employeeOptions}
                   required
                   onLoadMore={loadEmployeeOptions}
+                  onChange={(newValue) => {
+                    if (newValue?.value !== field.value?.value) {
+                      setPendingEmployeeChange({
+                        newEmployee: newValue,
+                        oldEmployee: field.value,
+                      });
+                      setShowCommentModal(true);
+                    }
+                  }}
                 />
               )}
             />
@@ -566,6 +596,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
+          {/* Status */}
           <div className="!space-y-1 w-full xl:max-w-2xs">
             <FormField
               control={control}
@@ -601,6 +632,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               )}
             />
           </div>
+
+          {/* Priority */}
           <div className="!space-y-1">
             <FormField
               control={control}
@@ -628,6 +661,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               )}
             />
           </div>
+
+          {/* TaskBoard */}
           <div className="!space-y-1 w-full xl:max-w-2xs">
             <FormField
               control={control}
@@ -659,6 +694,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               )}
             />
           </div>
+
+          {/* TaskLabels */}
           <div className="!space-y-1 w-full xl:max-w-2xs">
             <FormField
               control={control}
@@ -674,11 +711,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   placeholder="Front-End"
                   selectOption={taskLabelOptions}
                   onLoadMore={loadTaskLabelOptions}
-                // required
+                  // required
                 />
               )}
             />
           </div>
+
+          {/* Customer */}
           <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
             <FormField
               control={control}
@@ -700,6 +739,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         </div>
 
+        {/* Description */}
         <div className="space-y-2">
           <p className="font-semibold">توضیحات:</p>
           <div className="space-y-2 w-full mt-[-25px]">
@@ -714,25 +754,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         </div>
 
+        {/* Attachment */}
         <div className="flex flex-col justify-center items-start gap-3">
           <div className="space-y-1 flex items-center gap-2">
             <p className="font-semibold">پیوست:</p>
             <div className="flex items-center gap-2 flex-wrap">
-              <TooltipUI title={isAdmin ? "ادمین نمیتواند فایلی را اضافه کن" : null}>
+              <TooltipUI
+                title={isAdmin ? "ادمین نمیتواند فایلی را اضافه کن" : null}
+              >
                 <ButtonUI
                   variant="contained"
                   size="small"
                   className="bg-gray-600!"
                   onClick={() => {
-                    if (isAdmin) return
-                    handleOpenFileDialog()
+                    if (isAdmin) return;
+                    handleOpenFileDialog();
                   }}
                   disabled={isPending}
                 >
                   انتخاب فایل
                 </ButtonUI>
               </TooltipUI>
-
 
               {serverFiles.map((file) => (
                 <FilePreview
@@ -783,6 +825,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               />
             </div>
 
+            {/* isTest */}
             <div className="!space-y-1 flex items-center">
               <FormField
                 control={control}
@@ -803,6 +846,8 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   />
                 )}
               />
+
+              {/* isReviewed */}
               <FormField
                 control={control}
                 name="isReviewed"
@@ -822,6 +867,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   />
                 )}
               />
+
+              {/* Archived */}
+              {/* <FormField
+                control={control}
+                name="isArchived"
+                errors={errors}
+                renderField={(field) => (
+                  <FormControlLabel
+                    disabled={isPending}
+                    label="بایگانی"
+                    control={
+                      <Checkbox
+                        {...field}
+                        checked={field.value}
+                        size="small"
+                        onChange={(_, c) => field.onChange(c)}
+                      />
+                    }
+                  />
+                )}
+              /> */}
             </div>
           </div>
         </div>
@@ -907,6 +973,88 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </Button>
         </DialogActions>
       </Dialog>
+
+      {showCommentModal && (
+        <DialogUI
+          onClose={() => {
+            if (!isPending) {
+              setShowCommentModal(false);
+              setPendingEmployeeChange(null);
+              // reset کردن reasonForReferral
+              setValue("reasonForReferral", "");
+            }
+          }}
+          open={showCommentModal}
+          title="تغییر کارمند"
+          maxWidth="sm"
+          fullWidth
+        >
+          <div className="p-4">
+            <Stack spacing={2}>
+              <Typography variant="body2" color="textSecondary">
+                {pendingEmployeeChange && (
+                  <>
+                    در حال تغییر کارمند از{" "}
+                    <strong>
+                      {pendingEmployeeChange.oldEmployee?.label || "نامشخص"}
+                    </strong>{" "}
+                    به{" "}
+                    <strong>
+                      {pendingEmployeeChange.newEmployee?.label || "نامشخص"}
+                    </strong>
+                  </>
+                )}
+                <br />
+                لطفاً دلیل این تغییر را وارد کنید:
+              </Typography>
+
+              <FormField
+                control={control}
+                name="reasonForReferral"
+                errors={errors}
+                renderField={(field) => (
+                  <TextAreaUI
+                    placeholder="دلیل تغییر کارمند را وارد کنید..."
+                    {...field}
+                    disabled={isPending}
+                    rows={3}
+                    fullWidth
+                  />
+                )}
+              />
+
+              <div className="flex justify-center gap-2 mt-2">
+                <ButtonUI
+                  variant="contained"
+                  onClick={handleConfirmEmployeeChange}
+                  // disabled={!getValues("reasonForReferral")}
+                  className="bg-gray-700!"
+                >
+                  ثبت
+                </ButtonUI>
+                <ButtonUI
+                  className="bg-red-500!"
+                  onClick={() => {
+                    setShowCommentModal(false);
+                    setPendingEmployeeChange(null);
+                    setValue("reasonForReferral", "");
+                  }}
+                >
+                  انصراف
+                </ButtonUI>
+              </div>
+            </Stack>
+          </div>
+        </DialogUI>
+      )}
+
+      {/* {isShowArchivedCommentModal && (
+        <ArchivedCommentModal
+          onClose={() => setIsShowArchivedCommentModal(false)}
+          title="علت بایگانی"
+          open={isShowArchivedCommentModal}
+        />
+      )} */}
     </div>
   );
 };

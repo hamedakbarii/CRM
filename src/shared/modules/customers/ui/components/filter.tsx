@@ -2,7 +2,7 @@
 import { MenuItem, Select } from "@mui/material";
 import { useCustomersCtx } from "../context/hooks";
 import { CustomerFilterTypeEnum } from "../context/interface";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 
@@ -23,8 +23,8 @@ const customerFilterOptions = Object.entries(CustomerFilterTypeEnum)
 export default function Filter() {
   const {
     states: { isLoading, productsList },
-    actions: { setProductsList, setProductId },
-    handlers: { getCustomersList, getProductsList },
+    actions: { setProductId },
+    handlers: { getCustomersList },
   } = useCustomersCtx();
 
   const [localFilter, setLocalFilter] = useState<CustomerFilterTypeEnum>(
@@ -38,19 +38,6 @@ export default function Filter() {
       productId: localProduct,
     });
   };
-
-  const fetchProductsList = async () => {
-    try {
-      const data = (await getProductsList()) as any;
-      setProductsList(data);
-    } catch (e) {
-      console.log(e);
-    }
-  };
-
-  useEffect(() => {
-    fetchProductsList();
-  }, []);
 
   const isAllCustomers = localFilter === CustomerFilterTypeEnum.All;
 

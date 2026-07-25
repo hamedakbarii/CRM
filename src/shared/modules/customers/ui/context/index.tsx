@@ -350,6 +350,20 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     handlePersistParams();
   }, [handlePersistParams]);
 
+  const fetchProductsList = async () => {
+    try {
+      const data = (await getProductsList()) as any;
+      setProductsList(data);
+    } catch (e) {
+      console.log(e);
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchProductsList();
+  }, []);
+
   const currentFilters = getCurrentFilters();
   const isLoading = isGetCustomersListLoading || isGetCustomerByIdLoading;
 

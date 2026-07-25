@@ -11,9 +11,14 @@ import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
+import { useTasksCtx } from "./context/hooks";
 // import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 
 const TasksPageContent = () => {
+  const {
+    states: { tasksList },
+  } = useTasksCtx();
+
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -34,6 +39,10 @@ const TasksPageContent = () => {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
+
+  useEffect(() => {
+    console.log("tasklist", tasksList);
+  }, [tasksList]);
 
   return (
     <Grid container spacing={2} className="min-h-[calc(100vh-130px)] relative">
@@ -60,7 +69,11 @@ const TasksPageContent = () => {
             <Actions />
           </div>
 
-          <div className="flex gap-1">
+          <div className="flex items-center gap-1">
+            <div className="flex items-center gap-2">
+              <p className="text-gray-500">تعداد تسک ها:</p>
+              <span>{tasksList?.extraData?.totalTasks}</span>
+            </div>
             <ResetFilterButton></ResetFilterButton>
             <div className="flex-1 w-full min-w-[280px]">
               <Filter />

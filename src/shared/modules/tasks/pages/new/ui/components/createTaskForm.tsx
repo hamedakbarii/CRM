@@ -274,8 +274,6 @@ const CreateTaskForm = () => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      console.log("--values:", values);
-
       const date = values.dueDate;
 
       const dueDate = date
@@ -347,6 +345,7 @@ const CreateTaskForm = () => {
       onSubmit={handleSubmit(onSubmit)}
       className="relative h-full pt-1.5 space-y-3 overflow-y-auto"
     >
+      {/* type */}
       <div className="flex flex-col md:flex-row gap-4">
         <FormField
           control={control}
@@ -354,7 +353,6 @@ const CreateTaskForm = () => {
           errors={errors}
           renderField={(field) => (
             <div className="space-y-1! w-full md:max-w-50 flex items-center gap-1.5">
-              {/* TODO: Refactor with SelectUI component */}
               <span className="text-sm font-semibold">نوع:</span>
               <Select
                 {...field}
@@ -381,6 +379,7 @@ const CreateTaskForm = () => {
           )}
         />
 
+        {/* title */}
         <div className="space-y-1! w-full">
           <FormField
             control={control}
@@ -398,6 +397,8 @@ const CreateTaskForm = () => {
             )}
           />
         </div>
+
+        {/* employee */}
         <div className="space-y-1! w-full md:max-w-xs">
           <FormField
             control={control}
@@ -420,6 +421,7 @@ const CreateTaskForm = () => {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
+        {/* status */}
         <div className="space-y-1! w-full xl:max-w-2xs">
           <FormField
             control={control}
@@ -697,6 +699,8 @@ const CreateTaskForm = () => {
                 />
               )}
             />
+
+            {/* should check */}
             <FormField
               control={control}
               name="isReviewed"
