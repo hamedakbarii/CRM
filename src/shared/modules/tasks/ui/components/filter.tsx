@@ -26,7 +26,7 @@ export const Filter = () => {
   const {
     states: { isLoading, taskFilter },
     actions: { setTaskFilter },
-    handlers: { getTasksList, getRegisteredTasks },
+    handlers: { getTasksList },
   } = useTasksCtx();
 
   const onChange = (taskFilter: TaskFilterType) => {
@@ -107,10 +107,11 @@ export const Filter = () => {
           taskFilter,
         });
 
-        getRegisteredTasks();
+        // getRegisteredTasks();
+        getTasksList({ FilterStatus: TaskFilterType.Registered });
         break;
       }
-      default:
+      default: {
         const currentParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
         ) as ITaskParams | undefined;
@@ -121,6 +122,7 @@ export const Filter = () => {
         });
         getTasksList({});
         break;
+      }
     }
     setTaskFilter(taskFilter);
   };

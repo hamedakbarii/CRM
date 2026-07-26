@@ -32,9 +32,12 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageSize, setPageSize] = useState(storedParams?.pageSize ?? 25);
   const [name, setName] = useState(storedParams?.name ?? "");
   const [ticketStatus, setTicketStatus] = useState(storedParams?.status ?? "");
-  const [customer, setCustomer] = useState<IAutoCompleteUIOptions<string, number, never, string | null> | null>(
-    storedParams?.customer ?? null,
-  );
+  const [customer, setCustomer] = useState<IAutoCompleteUIOptions<
+    string,
+    number,
+    never,
+    string | null
+  > | null>(storedParams?.customer ?? null);
   const [createDateRange, setCreateDateRange] = useState<DayRange>(
     storedParams?.createDateRange ?? {
       from: null,
@@ -68,24 +71,28 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
         const FromCreateDate = !reset
           ? fromCreateDate
             ? moment(
-              `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${fromCreateDate.year}/${fromCreateDate.month}/${fromCreateDate.day}`,
+                "jYYYY/jMM/jDD",
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
         const UpToCreateDate = !reset
           ? upToCreateDate
             ? moment(
-              `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
-              "jYYYY/jMM/jDD",
-            ).format("YYYY-M-D")
+                `${upToCreateDate.year}/${upToCreateDate.month}/${upToCreateDate.day}`,
+                "jYYYY/jMM/jDD",
+              ).format("YYYY-M-D")
             : undefined
           : undefined;
 
         const { data } = await getTickets(
           {
             Q: !reset ? (name ? name : undefined) : undefined,
-            TicketStatus: !reset ? (ticketStatus ? ticketStatus : undefined) : undefined,
+            TicketStatus: !reset
+              ? ticketStatus
+                ? ticketStatus
+                : undefined
+              : undefined,
             CustomerId: !reset
               ? customer
                 ? customer.value
@@ -96,7 +103,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
             PageNumber: !reset ? pageNumber : 1,
             PageSize: !reset ? pageSize : 25,
           },
-          { signal }
+          { signal },
         );
 
         if (!data) return null;
@@ -105,7 +112,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTicketsList(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TICKETS_LIST", error)
+      (error) => console.log("ERROR_IN_GETTING_TICKETS_LIST", error),
     );
 
   const { isPending: isGetTicketByIdLoading, onSubmit: getTicketById } =
@@ -118,7 +125,7 @@ const TicketsProvider = ({ children }: { children: React.ReactNode }) => {
       (data) => {
         setTicket(data);
       },
-      (error) => console.log("ERROR_IN_GETTING_TICKET", error)
+      (error) => console.log("ERROR_IN_GETTING_TICKET", error),
     );
 
   const handlePersistParams = () => {

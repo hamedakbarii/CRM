@@ -39,11 +39,18 @@ const AnswerTicketPage = lazy(
 const NewTicket = lazy(
   () => import("@/features/employee/pages/tickets/pages/new/ui"),
 );
+const SalesProspect = lazy(
+  () => import("@/features/employee/pages/SalesProspect/ui"),
+);
+const NewSalesProspect = lazy(
+  () => import("@/features/employee/pages/SalesProspect/ui/components/add"),
+);
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { TicketsProvider } from "@/features/employee/pages/tickets/ui/context";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
+import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
 
 const loadingFallback = <div>Loading...</div>; // Define your fallback UI
 
@@ -169,6 +176,26 @@ const employeeRoutes: RouteObject[] = [
               <NewTicket />
             </Suspense>
           </TicketsProvider>
+        ),
+      },
+      {
+        path: EmployeeRoutes.SalesProspect,
+        element: (
+          <SalesProspectProvider>
+            <Suspense fallback={loadingFallback}>
+              <SalesProspect />
+            </Suspense>
+          </SalesProspectProvider>
+        ),
+      },
+      {
+        path: EmployeeRoutes.NewSalesProspect,
+        element: (
+          <SalesProspectProvider>
+            <Suspense fallback={loadingFallback}>
+              <NewSalesProspect />
+            </Suspense>
+          </SalesProspectProvider>
         ),
       },
     ],

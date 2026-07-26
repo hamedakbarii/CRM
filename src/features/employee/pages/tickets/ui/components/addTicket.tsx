@@ -32,9 +32,11 @@ type IForm = z.infer<typeof AddTicketSchema>;
 
 export const AddTicket = ({ onClose }: AddTicketProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
+
   const {
     handlers: { getTicketsList },
   } = useTicketsCtx();
+
   const {
     control,
     formState: { errors },
@@ -57,7 +59,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     if (!userInfo?.customerId) return;
 
@@ -68,7 +70,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -78,7 +80,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -93,11 +95,12 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
     async (values: IForm, { signal }) => {
       // if (!userInfo?.employeeId) return;
 
-      const files = values.files?.map(file => ({
-        picture: file.base64,
-        pictureExtension: `.${file.path.split(".").pop()?.toLowerCase() || "png"}`,
-        type: FolderFileTypes.Ticket,
-      })) || [];
+      const files =
+        values.files?.map((file) => ({
+          picture: file.base64,
+          pictureExtension: `.${file.path.split(".").pop()?.toLowerCase() || "png"}`,
+          type: FolderFileTypes.Ticket,
+        })) || [];
 
       // let picture: string | undefined;
       // let pictureExtension: string | undefined;
@@ -113,7 +116,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
           title: values.title,
           description: values.description,
           contractSupportId: values.contractSupport.value,
-          file: files
+          file: files,
           // values.file && picture && pictureExtension
           //   ? {
           //     picture,
@@ -124,7 +127,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -135,7 +138,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       getTicketsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
@@ -168,10 +171,12 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
                   //   ...file,
                   //   type: file.path.split(".").pop()?.toLowerCase() || "png",
                   // }))}
-                  value={field.value?.map((file) => ({
-                    ...file,
-                    type: file.path.split(".").pop()?.toLowerCase() || "png",
-                  })) || []}
+                  value={
+                    field.value?.map((file) => ({
+                      ...file,
+                      type: file.path.split(".").pop()?.toLowerCase() || "png",
+                    })) || []
+                  }
                 />
               </div>
             )}

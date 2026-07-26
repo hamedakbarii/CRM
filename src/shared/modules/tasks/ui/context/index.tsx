@@ -384,8 +384,16 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
             current.priorities?.length > 0
               ? current.priorities.map((p) => p.value)
               : undefined,
-          OrderBy: values.OrderBy ?? current.orderBy ?? undefined,
-          OrderType: values.OrderType ?? current.orderType ?? undefined,
+          // OrderBy: values.OrderBy ?? current.orderBy ?? undefined,
+          // OrderType: values.OrderType ?? current.orderType ?? undefined,
+          OrderBy:
+            currentFilter === TaskFilterType.Registered
+              ? 5 // OrderBy.Id
+              : (values.OrderBy ?? current.orderBy ?? undefined),
+          OrderType:
+            currentFilter === TaskFilterType.Registered
+              ? 2 // OrderTypes.Descending
+              : (values.OrderType ?? current.orderType ?? undefined),
           EmployeeIds:
             currentFilter === TaskFilterType.Mine
               ? userInfo?.employeeId
