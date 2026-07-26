@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import { ICtxValue } from "./interface";
 import { getAllSalesProspect } from "../../services";
 import {
@@ -7,6 +7,7 @@ import {
 } from "../../services/types";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { UserInfo } from "@/shared/modules/customers/pages/shared/ui/userInfo";
+import { getProductsSelectList } from "@/shared/services";
 
 const SalesProspectCtx = createContext<ICtxValue | null>(null);
 
@@ -17,6 +18,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     useState<IGetSalesProspectResponse>({} as IGetSalesProspectResponse);
   const [selectedSalesProspect, setSelectedSalesProspect] =
     useState<IGetSalesProspectList | null>(null);
+  const [productsList, setProductsList] = useState<any>();
 
   const {
     isPending: isGetSalesProspectListLoading,
@@ -51,7 +53,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       );
 
       if (!response) return null;
-      return response as IGetSalesProspectResponse;
+      return response as unknown as IGetSalesProspectResponse;
     },
     (data) => {
       if (!data) return;
@@ -59,6 +61,20 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     },
     (error) => console.log("ERROR_IN_GETTING_TICKETS_LIST", error),
   );
+
+  const getProductsList = async () => {
+    try {
+      const data = await getProductsSelectList({});
+      setProductsList(data?.data);
+      return data?.data;
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useEffect(() => {
+    getProductsList();
+  }, []);
 
   const addSalesProspect = async () => {};
 
@@ -71,6 +87,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       salesProspectList,
       selectedSalesProspect,
       isLoading,
+      productsList,
     },
     actions: { setPageNumber, setPageSize, setSelectedSalesProspect },
     handlers: {

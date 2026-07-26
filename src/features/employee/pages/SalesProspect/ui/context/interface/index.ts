@@ -16,6 +16,7 @@ interface IStates {
   salesProspectList: IGetSalesProspectResponse;
   selectedSalesProspect: IGetSalesProspectList | null;
   isLoading: boolean;
+  productsList: any;
 }
 
 interface IActions {

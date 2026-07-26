@@ -9,10 +9,18 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { useSalesProspectCtx } from "../context/hooks";
-import { Checkbox, FormControlLabel } from "@mui/material";
+import {
+  Checkbox,
+  FormControl,
+  FormControlLabel,
+  // InputLabel,
+  MenuItem,
+  Select,
+} from "@mui/material";
 
 export default function AddSaleProspect() {
   const {
+    states: { productsList },
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
 
@@ -36,13 +44,13 @@ export default function AddSaleProspect() {
       webAddress: "",
       marketerName: "",
       currentSoftwareName: "",
-      productId: null,
-      source: null,
-      salesProspectsStatus: null,
-      employeeId: null,
-      numberOfPersonnel: null,
+      productId: 1,
+      source: undefined,
+      salesProspectsStatus: undefined,
+      employeeId: undefined,
+      numberOfPersonnel: undefined,
       hasAnySoftwareYet: false,
-      rank: null,
+      rank: undefined,
     },
     resolver: zodResolver(AddSalesProspectSchema),
   });
@@ -90,6 +98,7 @@ export default function AddSaleProspect() {
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-2 gap-4 p-6">
+          {/* title */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -101,11 +110,13 @@ export default function AddSaleProspect() {
                   disabled={isPending}
                   fullWidth
                   label="عنوان"
+                  required
                 />
               )}
             />
           </div>
 
+          {/* targetFullName */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -117,11 +128,13 @@ export default function AddSaleProspect() {
                   disabled={isPending}
                   fullWidth
                   label="نام کامل هدف"
+                  required
                 />
               )}
             />
           </div>
 
+          {/* targetCompany */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -138,6 +151,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* cellPhoneNumber */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -154,6 +168,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* telephoneNumber */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -170,6 +185,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* emailAddress */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -187,6 +203,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* address */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -203,6 +220,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* post */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -219,6 +237,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* webAddress */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -235,23 +254,41 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* product */}
           <div className="space-y-1!">
             <FormField
               control={control}
               name="productId"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="شناسه محصول"
-                  type="number"
-                />
+                <FormControl fullWidth size="small">
+                  {/* <InputLabel id="sales-prospect-product-label">
+                    محصول
+                  </InputLabel> */}
+                  <Select
+                    required
+                    {...field}
+                    labelId="sales-prospect-product-label"
+                    label=""
+                    value={field.value ?? ""}
+                    onChange={(e) => field.onChange(Number(e.target.value))}
+                    displayEmpty
+                  >
+                    {/* <MenuItem value="">
+                      <em>انتخاب محصول</em>
+                    </MenuItem> */}
+                    {productsList?.list?.map((o) => (
+                      <MenuItem key={o.id} value={o.id}>
+                        {o.name}
+                      </MenuItem>
+                    ))}
+                  </Select>
+                </FormControl>
               )}
             />
           </div>
 
+          {/* source */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -269,6 +306,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* salesProspectsStatus */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -286,6 +324,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* employee */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -303,6 +342,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* numberOfPersonnel */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -320,6 +360,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* currentSoftwareName */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -336,6 +377,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* rank */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -353,6 +395,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* marketerName */}
           <div className="space-y-1!">
             <FormField
               control={control}
@@ -369,6 +412,7 @@ export default function AddSaleProspect() {
             />
           </div>
 
+          {/* hasAnySoftwareYet */}
           <div className="space-y-1!">
             <FormField
               control={control}
