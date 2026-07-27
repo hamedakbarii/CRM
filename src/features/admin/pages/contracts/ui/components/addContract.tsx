@@ -26,6 +26,7 @@ export const AddContract = ({ onClose }: AddContractProps) => {
   const {
     handlers: { getContractsList },
   } = useContractsCtx();
+  
   const {
     control,
     formState: { errors },

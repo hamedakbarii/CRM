@@ -106,7 +106,7 @@ const CreateTaskForm = () => {
     defaultValues: {
       title: "",
       taskType: storedTaskType ?? TaskTypes.Bug,
-      taskStatus: TaskStatus.Todo,
+      taskStatus: TaskStatus.Pending,
       priority: Priority.Medium,
       dueDate: null,
       customers: null,

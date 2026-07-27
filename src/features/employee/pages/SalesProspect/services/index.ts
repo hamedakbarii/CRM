@@ -30,4 +30,27 @@ const createSalesProspect = async (
   return res.data;
 };
 
-export { getAllSalesProspect, createSalesProspect };
+const getSalesProspectById = async (id: number) => {
+  const res = await http.get(`V1/SalesProspect/${id}`);
+  return res.data;
+};
+
+const updateSalesProspect = async (
+  id: number,
+  body: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.put<IResBase<IGetSalesProspectResponse>>(
+    `V1/SalesProspect/${id}`,
+    body,
+    config,
+  );
+  return res.data;
+};
+
+export {
+  getAllSalesProspect,
+  createSalesProspect,
+  getSalesProspectById,
+  updateSalesProspect,
+};

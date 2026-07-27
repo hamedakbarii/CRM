@@ -3,6 +3,11 @@ import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useEffect } from "react";
 import { useSalesProspectCtx } from "../context/hooks";
 import { IGetSalesProspectList } from "../../services/types";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 
 export const Table = () => {
   const {
@@ -10,6 +15,10 @@ export const Table = () => {
     actions: { setPageNumber, setPageSize, setSelectedSalesProspect },
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
+
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
 
   useEffect(() => {
     getSalesProspectList({});
@@ -21,6 +30,19 @@ export const Table = () => {
       dataIndex: "title",
       title: "عنوان",
       width: 150,
+      render: (v, r) => (
+        <button
+          className="hover:underline cursor-pointer text-sm"
+          onClick={() => {
+            onNavigate({
+              title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesProspectDetails]} ${r.targetFullName}`,
+              path: `${EmployeeRoutes.SalesProspect}/details/${r.id}`,
+            });
+          }}
+        >
+          {v}
+        </button>
+      ),
     },
     {
       key: "targetFullName",

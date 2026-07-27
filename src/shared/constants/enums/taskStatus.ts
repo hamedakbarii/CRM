@@ -2,7 +2,7 @@ enum TaskStatus {
   /**
    * برای انجام
    */
-  Todo,
+  Pending,
   /**
    * درحال انجام
    */
@@ -12,6 +12,10 @@ enum TaskStatus {
    */
   Incomplete,
   /**
+   * نیاز به اصلاح مجدد
+   */
+  NeedsToBeRevisedAgain,
+  /**
    * انجام شده
    */
   Completed,
@@ -20,27 +24,29 @@ enum TaskStatus {
    */
   Deleted,
   /**
-   * نیاز به اصلاح مجدد
+   * در انتظار آپدیت
    */
-  NeedsToBeRevisedAgain,
+  WaitForUpdate,
 }
 
 const TaskStatusLabel = {
-  [TaskStatus.Todo]: "برای انجام",
+  [TaskStatus.Pending]: "برای انجام",
   [TaskStatus.InProgress]: "درحال انجام",
   [TaskStatus.Incomplete]: "ناقص",
   [TaskStatus.NeedsToBeRevisedAgain]: "نیاز به اصلاح مجدد",
   [TaskStatus.Completed]: "انجام شده",
   [TaskStatus.Deleted]: "حذف",
+  [TaskStatus.WaitForUpdate]: "در انتظار آپدیت",
 } as const;
 
 const TaskStatusColor = {
-  [TaskStatus.Todo]: "#d1d5dc",
+  [TaskStatus.Pending]: "#d1d5dc",
   [TaskStatus.InProgress]: "#51a2ff",
   [TaskStatus.Incomplete]: "#ffb900",
   [TaskStatus.NeedsToBeRevisedAgain]: "#8A2BE2",
   [TaskStatus.Completed]: "#7bf1a8 ",
   [TaskStatus.Deleted]: "#ff637e",
+  [TaskStatus.WaitForUpdate]: "#000",
 } as const;
 
 type ITaskStatusLabel = (typeof TaskStatusLabel)[TaskStatus];

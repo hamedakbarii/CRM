@@ -43,9 +43,11 @@ export const Searchbar = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
-  const storedSearchBarType = localStorageUtils.getItem(localStoragesName.searchBarTypeKey);
+  const storedSearchBarType = localStorageUtils.getItem(
+    localStoragesName.searchBarTypeKey,
+  );
   const [searchType, setSearchType] = useState<SearchType>(() => {
-    return storedSearchBarType ? storedSearchBarType : "customer"
+    return storedSearchBarType ? storedSearchBarType : "customer";
   });
   const [query, setQuery] = useState("");
   const [customers, setCustomers] =
@@ -74,8 +76,9 @@ export const Searchbar = () => {
 
   const handleNavigateToCustomer = (customer: CustomerListType) => {
     onNavigate({
-      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${customer.name
-        }`,
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails]} ${
+        customer.name
+      }`,
       path: `${EmployeeRoutes.Customers}/details/${customer.id}`,
     });
     setShowList(false);
@@ -261,8 +264,8 @@ export const Searchbar = () => {
                       backgroundColor:
                         TaskStatusColor[t.taskStatus as TaskStatus],
                       color:
-                        t.taskStatus === TaskStatus.Todo ||
-                          t.taskStatus === TaskStatus.Incomplete
+                        t.taskStatus === TaskStatus.Pending ||
+                        t.taskStatus === TaskStatus.Incomplete
                           ? "#333"
                           : "#fff",
                     }}
@@ -326,8 +329,11 @@ export const Searchbar = () => {
               value={searchType}
               onChange={(e) => {
                 setSearchType(() => {
-                  localStorageUtils.setItem(localStoragesName.searchBarTypeKey, e.target.value as SearchType)
-                  return e.target.value as SearchType
+                  localStorageUtils.setItem(
+                    localStoragesName.searchBarTypeKey,
+                    e.target.value as SearchType,
+                  );
+                  return e.target.value as SearchType;
                 });
                 setQuery("");
                 setCustomers(null);
@@ -402,7 +408,7 @@ export const Searchbar = () => {
             "w-full h-87.5 min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3",
             ((searchType === "customer" && customers?.list.length) ||
               (searchType === "task" && tasks?.list.length)) &&
-            "items-start",
+              "items-start",
           )}
         >
           {renderResults()}

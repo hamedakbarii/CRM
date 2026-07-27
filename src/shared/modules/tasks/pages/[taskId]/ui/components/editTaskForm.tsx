@@ -170,7 +170,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   } = useForm<IForm>({
     defaultValues: {
       title: task?.title ?? "",
-      taskStatus: task?.taskStatus ?? TaskStatus.Todo,
+      taskStatus: task?.taskStatus ?? TaskStatus.Pending,
       priority: task?.priority ?? Priority.Medium,
       dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
       taskBoard: task

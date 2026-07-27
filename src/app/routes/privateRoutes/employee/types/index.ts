@@ -63,6 +63,10 @@ enum EmployeeRoutes {
    * سرنخ جدید
    */
   NewSalesProspect = "/SalesProspect/New",
+  /**
+   * سرنخ جدید
+   */
+  SalesProspectDetails = "/SalesProspect/details/:salesProspectId",
 }
 
 const EmployeeRoutesLabel = {
@@ -82,6 +86,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.NewTicket]: "تیکت جدید",
   [EmployeeRoutes.SalesProspect]: "سرنخ",
   [EmployeeRoutes.NewSalesProspect]: "ایجاد سرنخ",
+  [EmployeeRoutes.SalesProspectDetails]: "جزئیات سرنخ",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];

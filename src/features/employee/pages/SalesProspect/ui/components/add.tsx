@@ -17,6 +17,13 @@ import {
   MenuItem,
   Select,
 } from "@mui/material";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
+import { useState } from "react";
+import { ILoadMoreParams } from "@/shared/constants/types";
+import { getEmployeeSelectList } from "@/shared/services";
 
 export default function AddSaleProspect() {
   const {
@@ -24,14 +31,45 @@ export default function AddSaleProspect() {
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
 
-  type IForm = z.infer<typeof AddSalesProspectSchema>;
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const loadEmployeeOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getEmployeeSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.employeeName,
+      value: d.employeeId,
+    }));
+
+    setEmployeeOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  type IFormValues = z.input<typeof AddSalesProspectSchema>;
+  type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
 
   const {
     control,
     formState: { errors },
     handleSubmit,
     // reset,
-  } = useForm<IForm>({
+  } = useForm<IFormValues, any, IFormOutput>({
     defaultValues: {
       title: "",
       targetFullName: "",
@@ -56,7 +94,7 @@ export default function AddSaleProspect() {
   });
 
   const { isPending, onSubmit } = useAbortableCall(
-    async (values: IForm, { signal }) => {
+    async (values: IFormOutput, { signal }) => {
       const { message } = await createSalesProspect(
         {
           title: values.title,
@@ -325,18 +363,19 @@ export default function AddSaleProspect() {
           </div>
 
           {/* employee */}
-          <div className="space-y-1!">
+          <div className="!space-y-1">
             <FormField
               control={control}
               name="employeeId"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
+                <AutocompleteUI
                   {...field}
                   disabled={isPending}
-                  fullWidth
-                  label="شناسه کارمند"
-                  type="number"
+                  label="کارمند"
+                  selectOption={employeeOptions}
+                  onLoadMore={loadEmployeeOptions}
+                  required
                 />
               )}
             />
