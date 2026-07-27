@@ -346,8 +346,8 @@ export default function SalesProspectDetails() {
       </form>
 
       <div className="flex flex-col gap-10 my-10">
-        <SalesProspectActivities title="فعالیت های سرنخ" className="" />
-        <SalesProspectNotes title="یادداشت های سرنخ" />
+        <SalesProspectActivities title="فعالیت های سرنخ" data={data} />
+        <SalesProspectNotes title="یادداشت های سرنخ" data={data} />
       </div>
     </div>
   );

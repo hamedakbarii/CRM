@@ -1,6 +1,6 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 
-export const Table = () => {
+export const Table = ({ data }: any) => {
   const columns: IColumn<any["list"][number]>[] = [
     {
       key: "employeeFullName",
@@ -9,8 +9,6 @@ export const Table = () => {
     },
   ];
 
-  const salesProspectNotesList = [];
-
   return (
     <div className="h-full">
       <MuiTable
@@ -18,7 +16,7 @@ export const Table = () => {
         rowKey="customerNoteId"
         columns={columns}
         // selectedRow={selectedCustomerNote}
-        data={salesProspectNotesList ?? []}
+        data={data ?? []}
         // pageNumber={salesProspectActivitiesList?.pagination.pageNumber}
         // totalPages={salesProspectActivitiesList?.pagination.totalPages}
         // totalCount={salesProspectActivitiesList?.pagination.totalCount}

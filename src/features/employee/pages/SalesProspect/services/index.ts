@@ -48,9 +48,35 @@ const updateSalesProspect = async (
   return res.data;
 };
 
+const addSalesProspectActivity = async (
+  body: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
+    `V1/SalesProspect/AddActivity`,
+    body,
+    config,
+  );
+  return res.data;
+};
+
+const addSalesProspectNote = async (
+  body: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
+    `V1/SalesProspect/AddNote`,
+    body,
+    config,
+  );
+  return res.data;
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
   getSalesProspectById,
   updateSalesProspect,
+  addSalesProspectActivity,
+  addSalesProspectNote,
 };
