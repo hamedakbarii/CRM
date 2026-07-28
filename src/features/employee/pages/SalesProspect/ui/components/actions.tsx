@@ -23,11 +23,6 @@ export default function Actions() {
     handlers: { onNavigate },
   } = useTabCtx();
 
-  // const [actions, setActions] = useState({
-  //   add: false,
-  //   edit: false,
-  // });
-
   const actionButtons = [
     {
       label: "افزودن",
@@ -79,8 +74,6 @@ export default function Actions() {
           </ButtonUI>
         </TooltipUI>
       ))}
-
-      {/* {actions.add && <AddSaleProspect />} */}
     </div>
   );
 }

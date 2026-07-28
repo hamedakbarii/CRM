@@ -33,13 +33,19 @@ const AddSalesProspectSchema = z.object({
   marketerName: z.string("نام بازاریاب را وارد کنید").optional(),
 });
 
+const DateObjectSchema = z.object({
+  year: z.number(),
+  month: z.number(),
+  day: z.number(),
+});
+
 const AddSalesProspectActivitiesSchema = z.object({
   title: z.string("عنوان را وارد کنید").optional(),
   message: z.string("پیام را وارد کنید").optional(),
   employeeId: z.number("شناسه کارمند را وارد کنید").optional(),
-  dateOfCompletion: z.string("تاریخ اتمام را وارد کنید").optional(),
-  endDate: z.string("تاریخ پایان را وارد کنید").optional(),
-  reminderDate: z.string("تاریخ یادآوری را وارد کنید").optional(),
+  dateOfCompletion: DateObjectSchema.optional(),
+  endDate: DateObjectSchema.optional(),
+  reminderDate: DateObjectSchema.optional(),
   activityType: z.number("نوع فعالیت را وارد کنید").optional(),
   activityTitle: z.string("عنوان فعالیت را وارد کنید").optional(),
 });

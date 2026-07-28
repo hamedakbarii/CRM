@@ -1,0 +1,260 @@
+import { AddSalesProspectActivitiesSchema } from "@/features/employee/pages/SalesProspect/schema";
+import { addSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
+import { ILoadMoreParams } from "@/shared/constants/types";
+import { getEmployeeSelectList } from "@/shared/services";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import { FormField } from "@/shared/ui/formField";
+import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import toast from "@/shared/ui/toast";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
+import { useParams } from "react-router-dom";
+import z from "zod";
+import { useSalesProspectActivitiesCtx } from "../context/hooks";
+import { useForm } from "react-hook-form";
+
+type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
+
+export default function AddActivity() {
+  const {
+    // states: { actions },
+    actions: { setActions },
+  } = useSalesProspectActivitiesCtx();
+
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const [employees, setEmployees] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const { salesProspectId } = useParams<{ salesProspectId: string }>();
+
+  const loadEmployeeOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getEmployeeSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.employeeName,
+      value: u.employeeId,
+    }));
+
+    setEmployeeOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    reset,
+  } = useForm<IForm>({
+    defaultValues: {
+      title: "",
+      message: "",
+      employeeId: undefined,
+      dateOfCompletion: undefined,
+      endDate: undefined,
+      reminderDate: undefined,
+      activityType: undefined,
+      activityTitle: "",
+    },
+    resolver: zodResolver(AddSalesProspectActivitiesSchema),
+  });
+
+  const today = utils("fa").getToday();
+
+  const onSubmit = async (values: IForm) => {
+    if (!salesProspectId) {
+      toast.error("شناسه سرنخ یافت نشد");
+      return;
+    }
+
+    try {
+      const response = await addSalesProspectActivity(Number(salesProspectId), {
+        title: values.title,
+        message: values.message,
+        employeeId: values.employeeId,
+        dateOfCompletion: values.dateOfCompletion,
+        endDate: values.endDate,
+        reminderDate: values.reminderDate,
+        activityType: values.activityType,
+        activityTitle: values.activityTitle,
+      } as unknown as any);
+
+      if (response?.message) {
+        toast.success(response.message);
+      } else {
+        toast.success("فعالیت با موفقیت ثبت شد");
+      }
+
+      reset();
+      setActions((prev) => ({ ...prev, add: false }));
+    } catch (error) {
+      console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
+      toast.error("ثبت فعالیت با خطا مواجه شد");
+    }
+  };
+
+  return (
+    <DialogUI
+      open
+      title="افزودن فعالیت"
+      onClose={() => {
+        setActions((prev) => ({ ...prev, add: false }));
+        reset();
+      }}
+    >
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} label="عنوان" required />
+            )}
+          />
+        </div>
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="message"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} label="پیام" required />
+            )}
+          />
+        </div>
+
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="employeeId"
+            errors={errors}
+            renderField={() => (
+              <AutocompleteMultipleUI
+                // disabled={isLoading}
+                fullWidth
+                label="کارمند"
+                selectOption={employeeOptions}
+                value={employees}
+                onChange={setEmployees}
+                onLoadMore={loadEmployeeOptions}
+              />
+            )}
+          />
+        </div>
+
+        {/* dateOfCompletion */}
+        <div className="space-y-1">
+          <FormField
+            control={control}
+            name="dateOfCompletion"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                fullWidth
+                // disabled={isPending}
+                label="تاریخ تکمیل"
+                mode="single"
+                minimummDate={today}
+                required
+                onChange={(date) => field.onChange(date as any)}
+                value={field.value as any}
+              />
+            )}
+          />
+        </div>
+
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="endDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                fullWidth
+                // disabled={isPending}
+                label="تاریخ پایان"
+                mode="single"
+                minimummDate={today}
+                required
+                onChange={(date) => field.onChange(date as any)}
+                value={field.value as any}
+              />
+            )}
+          />
+        </div>
+
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="reminderDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                fullWidth
+                // disabled={isPending}
+                label="تاریخ یادآوری"
+                mode="single"
+                minimummDate={today}
+                required
+                onChange={(date) => field.onChange(date as any)}
+                value={field.value as any}
+              />
+            )}
+          />
+        </div>
+
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="activityType"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} label="نوع فعالیت" type="number" />
+            )}
+          />
+        </div>
+
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="activityTitle"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} label="عنوان فعالیت" />
+            )}
+          />
+        </div>
+
+        <SubmitButtons
+          onCancel={() => {
+            setActions((prev) => ({ ...prev, add: false }));
+            reset();
+          }}
+        />
+      </form>
+    </DialogUI>
+  );
+}

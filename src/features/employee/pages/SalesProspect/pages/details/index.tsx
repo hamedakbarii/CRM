@@ -8,10 +8,10 @@ import { FormField } from "@/shared/ui/formField";
 import { useForm } from "react-hook-form";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { zodResolver } from "@hookform/resolvers/zod";
-import toast from "react-hot-toast";
 import { Checkbox, FormControlLabel } from "@mui/material";
 import z from "zod";
 import { AddSalesProspectSchema } from "../../schema";
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -53,21 +53,23 @@ export default function SalesProspectDetails() {
     resolver: zodResolver(AddSalesProspectSchema),
   });
 
-  const getById = async () => {
-    setIsLoading(true);
-    try {
-      const response = await getSalesProspectById(id);
-      setData(response?.data);
-    } catch (error) {
-      console.error("ERROR_IN_FETCHING_SALES_PROSPECT", error);
-    }
-    setIsLoading(false);
-  };
-
   useEffect(() => {
+    const getById = async () => {
+      if (!id) return;
+
+      setIsLoading(true);
+      try {
+        const response = await getSalesProspectById(Number(id));
+        setData(response?.data);
+      } catch (error) {
+        console.error("ERROR_IN_FETCHING_SALES_PROSPECT", error);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
     getById();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     if (data) {
@@ -75,39 +77,36 @@ export default function SalesProspectDetails() {
     }
   }, [data, reset]);
 
-  const onSubmit = async (values: IFormOutput) => {
-    try {
-      const response = await updateSalesProspect(id, {
-        title: values.title,
-        targetFullName: values.targetFullName,
-        targetCompany: values.targetCompany,
-        cellPhoneNumber: values.cellPhoneNumber,
-        telephoneNumber: values.telephoneNumber,
-        emailAddress: values.emailAddress,
-        address: values.address,
-        post: values.post,
-        webAddress: values.webAddress,
-        marketerName: values.marketerName,
-        currentSoftwareName: values.currentSoftwareName,
-        productId: values.productId,
-        source: values.source,
-        salesProspectsStatus: values.salesProspectsStatus,
-        employeeId: values.employeeId,
-        numberOfPersonnel: values.numberOfPersonnel,
-        rank: values.rank,
-        hasAnySoftwareYet: values.hasAnySoftwareYet,
-      });
-
-      if (response?.message) {
-        toast.success(response.message);
-      } else {
-        toast.success("تغییرات با موفقیت ثبت شد");
-      }
-    } catch (error) {
-      console.error("ERROR_IN_UPDATING_SALES_PROSPECT", error);
-      toast.error("ثبت تغییرات با خطا مواجه شد");
-    }
-  };
+  const { onSubmit } = useAbortableCall(
+    async (values: IFormOutput, { signal }) => {
+      const response = await updateSalesProspect(
+        id,
+        {
+          title: values.title,
+          targetFullName: values.targetFullName,
+          targetCompany: values.targetCompany,
+          cellPhoneNumber: values.cellPhoneNumber,
+          telephoneNumber: values.telephoneNumber,
+          emailAddress: values.emailAddress,
+          address: values.address,
+          post: values.post,
+          webAddress: values.webAddress,
+          marketerName: values.marketerName,
+          currentSoftwareName: values.currentSoftwareName,
+          productId: values.productId,
+          source: values.source,
+          salesProspectsStatus: values.salesProspectsStatus,
+          employeeId: values.employeeId,
+          numberOfPersonnel: values.numberOfPersonnel,
+          rank: values.rank,
+          hasAnySoftwareYet: values.hasAnySoftwareYet,
+          values,
+        },
+        { signal },
+      );
+      return response;
+    },
+  );
 
   if (isLoading) {
     return (

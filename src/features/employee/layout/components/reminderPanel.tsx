@@ -62,6 +62,10 @@ export default function ReminderPanel() {
   const BASE_URL_API = import.meta.env.VITE_REACT_APP_API_BASE_URL;
   const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
+  useEffect(() => {
+    console.log(totalCount);
+  }, []);
+
   const notifOnClickHandler = async (notif) => {
     setNotifId(notif.customId);
     try {
@@ -176,7 +180,7 @@ export default function ReminderPanel() {
 
   useEffect(() => {
     connect();
-  }, [totalCount]);
+  }, []);
 
   useEffect(() => {
     const fetchActivity = async () => {
@@ -190,7 +194,7 @@ export default function ReminderPanel() {
       }
     };
     fetchActivity();
-  }, [notifId]);
+  }, []);
 
   return (
     <div>
