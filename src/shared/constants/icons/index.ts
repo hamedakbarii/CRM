@@ -132,7 +132,8 @@ import {
   Download,
   FileBox,
   Pin,
-  Paperclip
+  Paperclip,
+  Carrot,
 } from "lucide-react";
 
 export const ICONS = {
@@ -270,4 +271,5 @@ export const ICONS = {
   Activity: FileClockIcon,
   Ticket: Ticket,
   Paperclip: Paperclip,
+  Carrot,
 };

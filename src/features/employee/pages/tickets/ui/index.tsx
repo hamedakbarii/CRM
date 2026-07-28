@@ -1,6 +1,5 @@
 import { Grid, Stack } from "@mui/material";
 
-// import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
 
 import { TicketsProvider } from "./context";
@@ -8,16 +7,11 @@ import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
-// import {
-//   CustomerRoutes,
-//   CustomerRoutesLabel,
-// } from "@/app/routes/privateRoutes/customer/types";
 import { useEffect, useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
 
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
-// import { Filter } from "lucide-react";
 
 const TicketsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);

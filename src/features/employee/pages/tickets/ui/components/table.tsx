@@ -9,7 +9,10 @@ import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
 import moment from "jalali-moment";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { EmployeeRoutes, EmployeeRoutesLabel } from "@/app/routes/privateRoutes/employee/types";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { useNavigate } from "react-router-dom";
 
@@ -26,7 +29,8 @@ export const Table = () => {
   } = useTabCtx();
   const navigate = useNavigate();
 
-  const [reversedTicketsList, setReversedTicketsList] = useState<IGetTicketsResponse | null>(null);
+  const [reversedTicketsList, setReversedTicketsList] =
+    useState<IGetTicketsResponse | null>(null);
 
   useEffect(() => {
     getTicketsList({});
@@ -35,6 +39,7 @@ export const Table = () => {
   useEffect(() => {
     if (ticketsList && ticketsList.list) {
       const reversedList = [...ticketsList.list].reverse();
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setReversedTicketsList({
         ...ticketsList,
         list: reversedList,
@@ -53,10 +58,13 @@ export const Table = () => {
       render: (v) => (
         <div className="flex justify-center">
           {v === false && (
-            <span className="w-3 h-3 rounded-full bg-blue-500 animate-pulse" title="خوانده نشده" />
+            <span
+              className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"
+              title="خوانده نشده"
+            />
           )}
         </div>
-      )
+      ),
     },
     {
       key: "customerPicture",
@@ -65,8 +73,8 @@ export const Table = () => {
       width: 150,
       render: (v) => {
         const getImageSrc = (src: string) => {
-          if (!src) return '';
-          if (src.startsWith('data:image')) return src;
+          if (!src) return "";
+          if (src.startsWith("data:image")) return src;
           return `data:image/jpeg;base64,${src}`;
         };
 
@@ -81,13 +89,24 @@ export const Table = () => {
         ) : (
           <div className="flex justify-center items-center">
             <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-400">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+              <svg
+                xmlns="http://www.w3.org/2000/svg"
+                className="h-5 w-5"
+                fill="none"
+                viewBox="0 0 24 24"
+                stroke="currentColor"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"
+                />
               </svg>
             </div>
           </div>
         );
-      }
+      },
     },
     {
       key: "createdAt",
@@ -98,27 +117,33 @@ export const Table = () => {
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
-        />)
+        />
+      ),
     },
     {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
       width: 400,
-      render: (v, r) => <div className="transition-all duration-300 hover:underline" onClick={() => {
-        const path = `${EmployeeRoutes.Tickets}/${r.id}`;
-        const exist = tabItems.find((t) => t.path === path);
-        if (!exist) {
-          onNavigate({
-            title: `${EmployeeRoutesLabel[EmployeeRoutes.TicketsAnswer]} ${v}`,
-            path,
-          });
-        } else {
-          navigate(path);
-        }
-      }}>
-        <span>{v}</span>
-      </div>
+      render: (v, r) => (
+        <div
+          className="transition-all duration-300 hover:underline"
+          onClick={() => {
+            const path = `${EmployeeRoutes.Tickets}/${r.id}`;
+            const exist = tabItems.find((t) => t.path === path);
+            if (!exist) {
+              onNavigate({
+                title: `${EmployeeRoutesLabel[EmployeeRoutes.TicketsAnswer]} ${v}`,
+                path,
+              });
+            } else {
+              navigate(path);
+            }
+          }}
+        >
+          <span>{v}</span>
+        </div>
+      ),
     },
     {
       key: "customerName",
@@ -136,13 +161,31 @@ export const Table = () => {
         <div className="flex justify-center items-center">
           {/* <PopoverCol title={''} maxLengthValue={50} />, */}
           <BadgeUI
-            label={v === 0 ? 'باز' : v === 1 ? "درحال انجام" : v === 2 ? 'انجام شده' : v === 3 ? 'بسته شده' : '-'}
+            label={
+              v === 0
+                ? "باز"
+                : v === 1
+                  ? "درحال انجام"
+                  : v === 2
+                    ? "انجام شده"
+                    : v === 3
+                      ? "بسته شده"
+                      : "-"
+            }
             varriant={
-              v === 0 ? 'primary' : v === 1 ? 'error' : v === 2 ? 'success' : v === 3 ? 'inherit' : 'inherit'
+              v === 0
+                ? "primary"
+                : v === 1
+                  ? "error"
+                  : v === 2
+                    ? "success"
+                    : v === 3
+                      ? "inherit"
+                      : "inherit"
             }
           />
         </div>
-      )
+      ),
     },
     {
       key: "description",
@@ -160,19 +203,10 @@ export const Table = () => {
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
-        />)
+        />
+      ),
     },
-
   ];
-
-  // useEffect(() => {
-  //   console.log('Original ticketsList ==>', ticketsList?.list);
-  // }, [ticketsList]);
-
-  useEffect(() => {
-    console.log('--tickets:', reversedTicketsList?.list);
-  }, [reversedTicketsList]);
-
 
   return (
     <div className="h-full">

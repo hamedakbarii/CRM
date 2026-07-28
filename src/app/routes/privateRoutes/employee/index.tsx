@@ -48,6 +48,9 @@ const NewSalesProspect = lazy(
 const NewSalesProspectDetails = lazy(
   () => import("@/features/employee/pages/SalesProspect/pages/details/index"),
 );
+const ProductsAndServices = lazy(
+  () => import("@/features/employee/pages/productsAndServices/ui"),
+);
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
@@ -207,6 +210,16 @@ const employeeRoutes: RouteObject[] = [
           <SalesProspectProvider>
             <Suspense fallback={loadingFallback}>
               <NewSalesProspectDetails />
+            </Suspense>
+          </SalesProspectProvider>
+        ),
+      },
+      {
+        path: EmployeeRoutes.ProductsAndServices,
+        element: (
+          <SalesProspectProvider>
+            <Suspense fallback={loadingFallback}>
+              <ProductsAndServices />
             </Suspense>
           </SalesProspectProvider>
         ),
