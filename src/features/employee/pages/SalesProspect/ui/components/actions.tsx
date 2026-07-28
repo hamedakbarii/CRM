@@ -6,15 +6,15 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import { cn } from "@/shared/lib";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-import { useState } from "react";
+// import { useState } from "react";
 import { useSalesProspectCtx } from "../context/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import AddSaleProspect from "./add";
+// import AddSaleProspect from "./add";
 
 export default function Actions() {
   const {
-    states: { isLoading, selectedSalesProspect },
+    states: { isLoading },
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
 
@@ -23,10 +23,10 @@ export default function Actions() {
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const [actions, setActions] = useState({
-    add: false,
-    edit: false,
-  });
+  // const [actions, setActions] = useState({
+  //   add: false,
+  //   edit: false,
+  // });
 
   const actionButtons = [
     {
@@ -55,37 +55,6 @@ export default function Actions() {
       disabled: isLoading,
     },
     {
-      label: "ویرایش",
-      icon: (
-        <ICONS.Edit
-          className={cn(
-            "size-5",
-            selectedSalesProspect && !isLoading && "text-sky-600",
-          )}
-        />
-      ),
-      onClick: () => {
-        if (!selectedSalesProspect) return;
-
-        setActions((prev) => ({ ...prev, edit: true }));
-        // getSalesProspectById(selectedSalesProspect.id);
-      },
-      disabled: !selectedSalesProspect || isLoading,
-    },
-    // {
-    //   label: "حذف",
-    //   icon: (
-    //     <ICONS.Remove
-    //       className={cn(
-    //         "size-5",
-    //         selectedTicket && !isLoading && "text-rose-600 "
-    //       )}
-    //     />
-    //   ),
-    //   onClick: handleRemove,
-    //   disabled: !selectedTicket || isLoading,
-    // },
-    {
       label: "بازنشانی",
       icon: (
         <ICONS.Refresh
@@ -111,7 +80,7 @@ export default function Actions() {
         </TooltipUI>
       ))}
 
-      {actions.add && <AddSaleProspect />}
+      {/* {actions.add && <AddSaleProspect />} */}
     </div>
   );
 }

@@ -269,7 +269,7 @@ export default function AddSaleProspect() {
                   {...field}
                   disabled={isPending}
                   fullWidth
-                  label="پست"
+                  label="سمت"
                 />
               )}
             />

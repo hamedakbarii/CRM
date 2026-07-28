@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useParams } from "react-router-dom";
 import { getSalesProspectById, updateSalesProspect } from "../../services";
 import SalesProspectActivities from "./components/salesProspectActivities";
 import SalesProspectNotes from "./components/salesProspectNotes";
@@ -17,9 +17,10 @@ type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
 
 export default function SalesProspectDetails() {
-  const [saleProspectId, setSaleProspectId] = useState<number>();
   const [data, setData] = useState<any>();
-  const location = useLocation();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
+  const params = useParams();
+  const id = params.salesProspectId;
 
   const buildDefaultValues = (source: any): IFormValues => ({
     title: source?.title ?? "",
@@ -52,21 +53,21 @@ export default function SalesProspectDetails() {
     resolver: zodResolver(AddSalesProspectSchema),
   });
 
-  useEffect(() => {
-    const id = location.pathname.split("/").pop();
-    setSaleProspectId(Number(id));
-  }, [location]);
-
   const getById = async () => {
-    if (saleProspectId === undefined) return;
-    const response = await getSalesProspectById(saleProspectId);
-    setData(response?.data);
+    setIsLoading(true);
+    try {
+      const response = await getSalesProspectById(id);
+      setData(response?.data);
+    } catch (error) {
+      console.error("ERROR_IN_FETCHING_SALES_PROSPECT", error);
+    }
+    setIsLoading(false);
   };
 
   useEffect(() => {
-    void getById();
+    getById();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [saleProspectId]);
+  }, []);
 
   useEffect(() => {
     if (data) {
@@ -75,10 +76,8 @@ export default function SalesProspectDetails() {
   }, [data, reset]);
 
   const onSubmit = async (values: IFormOutput) => {
-    if (saleProspectId === undefined) return;
-
     try {
-      const response = await updateSalesProspect(saleProspectId, {
+      const response = await updateSalesProspect(id, {
         title: values.title,
         targetFullName: values.targetFullName,
         targetCompany: values.targetCompany,
@@ -110,6 +109,14 @@ export default function SalesProspectDetails() {
     }
   };
 
+  if (isLoading) {
+    return (
+      <div>
+        <p>loading...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col gap-2 p-2 h-full overflow-auto">
       <div className="flex gap-2">
@@ -118,11 +125,11 @@ export default function SalesProspectDetails() {
       </div>
 
       <form
-        className="border border-gray-300 p-2 m-2 rounded-md grid grid-cols-3 gap-5 justify-center"
+        className="border border-gray-300 rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
         onSubmit={handleSubmit(onSubmit)}
       >
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">عنوان:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">عنوان:</p>
           <FormField
             control={control}
             name="title"
@@ -133,8 +140,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">نام کامل هدف:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">نام کامل هدف:</p>
           <FormField
             control={control}
             name="targetFullName"
@@ -145,8 +152,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">نام شرکت هدف:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">نام شرکت هدف:</p>
           <FormField
             control={control}
             name="targetCompany"
@@ -157,8 +164,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">شماره تلفن همراه:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">شماره تلفن همراه:</p>
           <FormField
             control={control}
             name="cellPhoneNumber"
@@ -169,8 +176,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">شماره تلفن ثابت:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">شماره تلفن ثابت:</p>
           <FormField
             control={control}
             name="telephoneNumber"
@@ -181,8 +188,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">آدرس ایمیل:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">آدرس ایمیل:</p>
           <FormField
             control={control}
             name="emailAddress"
@@ -193,8 +200,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">آدرس:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">آدرس:</p>
           <FormField
             control={control}
             name="address"
@@ -205,8 +212,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">پست:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">پست:</p>
           <FormField
             control={control}
             name="post"
@@ -217,8 +224,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">آدرس وبسایت:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">آدرس وبسایت:</p>
           <FormField
             control={control}
             name="webAddress"
@@ -229,8 +236,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">نام بازاریاب:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">نام بازاریاب:</p>
           <FormField
             control={control}
             name="marketerName"
@@ -241,8 +248,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">نام نرم افزار فعلی:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">نام نرم افزار فعلی:</p>
           <FormField
             control={control}
             name="currentSoftwareName"
@@ -253,8 +260,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">تعداد پرسنل:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">تعداد پرسنل:</p>
           <FormField
             control={control}
             name="numberOfPersonnel"
@@ -265,8 +272,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">محصول:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">محصول:</p>
           <FormField
             control={control}
             name="productId"
@@ -277,8 +284,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">منبع:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">منبع:</p>
           <FormField
             control={control}
             name="source"
@@ -289,8 +296,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">وضعیت سرنخ:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">وضعیت سرنخ:</p>
           <FormField
             control={control}
             name="salesProspectsStatus"
@@ -301,8 +308,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">نام کارمند:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">نام کارمند:</p>
           <FormField
             control={control}
             name="employeeId"
@@ -313,8 +320,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">رتبه:</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm w-36">رتبه:</p>
           <FormField
             control={control}
             name="rank"
@@ -325,8 +332,8 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <p className="text-gray-500">آیا نرم‌افزار فعلی دارد؟</p>
+        <div className="flex items-center gap-1">
+          <p className="text-gray-500 text-sm">آیا نرم‌افزار فعلی دارد؟</p>
           <FormField
             control={control}
             name="hasAnySoftwareYet"
@@ -334,7 +341,7 @@ export default function SalesProspectDetails() {
             renderField={(field) => (
               <FormControlLabel
                 control={<Checkbox {...field} checked={Boolean(field.value)} />}
-                label="بله"
+                label=""
               />
             )}
           />
