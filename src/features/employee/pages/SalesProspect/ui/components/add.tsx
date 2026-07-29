@@ -4,7 +4,12 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { AddSalesProspectSchema } from "../../schema";
 import toast from "react-hot-toast";
-import { createSalesProspect } from "../../services";
+import {
+  createSalesProspect,
+  getSalesProspectRanksSelectList,
+  getSalesProspectSourceSelectList,
+  getSalesProspectStatusSelectList,
+} from "../../services";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -34,6 +39,15 @@ export default function AddSaleProspect() {
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [sourceOptions, setSourceOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [statusOptions, setStatusOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [rankOptions, setRankOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
@@ -57,6 +71,114 @@ export default function AddSaleProspect() {
     setEmployeeOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
+
+    return data;
+  };
+  const loadSalesProspectSourceOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectSourceSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setSourceOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+  const loadSalesProspectStatusOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectStatusSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    console.log("data", data);
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    // setStatusOptions((prev) =>
+    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    // );
+
+    setStatusOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+  const loadSalesProspectRanksOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectRanksSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    console.log("data", data);
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    // setRankOptions((prev) =>
+    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    // );
+
+    setRankOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
 
     return data;
   };
@@ -135,9 +257,9 @@ export default function AddSaleProspect() {
   return (
     <div>
       <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-2 gap-4 p-6">
+        <div className="grid grid-cols-3 gap-4 p-6">
           {/* title */}
-          <div className="space-y-1!">
+          <div className="space-y-1! ">
             <FormField
               control={control}
               name="title"
@@ -333,12 +455,14 @@ export default function AddSaleProspect() {
               name="source"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
+                <AutocompleteUI
                   {...field}
-                  disabled={isPending}
-                  fullWidth
+                  value={
+                    sourceOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  selectOption={sourceOptions}
                   label="منبع"
-                  type="number"
+                  onLoadMore={loadSalesProspectSourceOptions}
                 />
               )}
             />
@@ -351,12 +475,14 @@ export default function AddSaleProspect() {
               name="salesProspectsStatus"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
+                <AutocompleteUI
                   {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="وضعیت سرنخ"
-                  type="number"
+                  value={
+                    statusOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  selectOption={statusOptions}
+                  label="وضعیت"
+                  onLoadMore={loadSalesProspectStatusOptions}
                 />
               )}
             />
@@ -423,12 +549,14 @@ export default function AddSaleProspect() {
               name="rank"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
+                <AutocompleteUI
                   {...field}
-                  disabled={isPending}
-                  fullWidth
+                  selectOption={rankOptions}
+                  value={
+                    rankOptions.find((x) => x.value === field.value) ?? null
+                  }
                   label="رتبه"
-                  type="number"
+                  onLoadMore={loadSalesProspectRanksOptions}
                 />
               )}
             />

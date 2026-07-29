@@ -420,7 +420,7 @@ export default function SalesProspectDetails() {
         </div>
 
         <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">پست:</p>
+          <p className="text-gray-500 text-sm w-36">سمت:</p>
           <FormField
             control={control}
             name="post"
