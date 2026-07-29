@@ -51,6 +51,9 @@ const NewSalesProspectDetails = lazy(
 const ProductsAndServices = lazy(
   () => import("@/features/employee/pages/productsAndServices/ui"),
 );
+const ProductsAndServicesDetails = lazy(
+  () => import("@/features/employee/pages/productsAndServices/pages/details"),
+);
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
@@ -58,7 +61,7 @@ import { TicketsProvider } from "@/features/employee/pages/tickets/ui/context";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
 import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
 
-const loadingFallback = <div>Loading...</div>; // Define your fallback UI
+const loadingFallback = <div>Loading...</div>;
 
 const employeeRoutes: RouteObject[] = [
   {
@@ -217,11 +220,17 @@ const employeeRoutes: RouteObject[] = [
       {
         path: EmployeeRoutes.ProductsAndServices,
         element: (
-          <SalesProspectProvider>
-            <Suspense fallback={loadingFallback}>
-              <ProductsAndServices />
-            </Suspense>
-          </SalesProspectProvider>
+          <Suspense fallback={loadingFallback}>
+            <ProductsAndServices />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.ProductsAndServicesDetails,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ProductsAndServicesDetails />
+          </Suspense>
         ),
       },
     ],

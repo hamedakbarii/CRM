@@ -2,6 +2,11 @@ import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useProductsAndServicesCtx } from "../context/hooks";
 import { useEffect, useState } from "react";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 
 interface IProductRow {
   id: number;
@@ -28,6 +33,10 @@ export const Table = () => {
     actions: { setPageNumber, setPageSize },
   } = useProductsAndServicesCtx();
 
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+
   const [data, setData] = useState<IProductRow[]>([]);
   const [pagination, setPagination] = useState<IPaginationState | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -44,6 +53,19 @@ export const Table = () => {
       dataIndex: "name",
       title: "نام",
       width: 150,
+      render: (v, r) => (
+        <button
+          className="hover:underline"
+          onClick={() => {
+            onNavigate({
+              title: `${EmployeeRoutesLabel[EmployeeRoutes.ProductsAndServicesDetails]} ${r.name}`,
+              path: `${EmployeeRoutes.ProductsAndServices}/details/${r.id}`,
+            });
+          }}
+        >
+          {v}
+        </button>
+      ),
     },
     {
       key: "description",
@@ -112,6 +134,10 @@ export const Table = () => {
   useEffect(() => {
     void fetchData();
   }, [pageNumber, pageSize]);
+
+  useEffect(() => {
+    console.log(data);
+  }, [data]);
 
   return (
     <div className="h-full">

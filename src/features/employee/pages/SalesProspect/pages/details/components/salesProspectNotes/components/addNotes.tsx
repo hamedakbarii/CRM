@@ -9,12 +9,13 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectNotesCtx } from "../context/hooks";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 type IForm = z.infer<typeof AddSalesProspectNoteSchema>;
 
@@ -32,6 +33,7 @@ export default function AddNotes() {
   >([]);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
@@ -64,6 +66,7 @@ export default function AddNotes() {
     formState: { errors },
     handleSubmit,
     reset,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       message: "",
@@ -101,6 +104,34 @@ export default function AddNotes() {
       toast.error("ثبت یادداشت با خطا مواجه شد");
     }
   };
+
+  useEffect(() => {
+    if (userInfo?.employeeId) {
+      console.log(userInfo);
+
+      const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
+        label: userInfo.name,
+        value: userInfo.employeeId,
+      };
+
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEmployees([defaultEmployee]);
+
+      setValue("employeeId", userInfo.employeeId);
+    }
+  }, [userInfo, setValue]);
+
+  useEffect(() => {
+    if (userInfo?.employeeId && employees.length === 0) {
+      const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
+        label: userInfo.name,
+        value: userInfo.employeeId,
+      };
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEmployees([defaultEmployee]);
+      setValue("employeeId", userInfo.employeeId);
+    }
+  }, [userInfo, employees.length, setValue]);
 
   return (
     <DialogUI

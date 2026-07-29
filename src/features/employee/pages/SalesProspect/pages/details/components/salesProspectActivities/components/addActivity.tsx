@@ -12,11 +12,12 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -35,6 +36,8 @@ export default function AddActivity() {
   >([]);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
+  const today = utils("fa").getToday();
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
@@ -67,6 +70,7 @@ export default function AddActivity() {
     formState: { errors },
     handleSubmit,
     reset,
+    setValue,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -80,8 +84,6 @@ export default function AddActivity() {
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema),
   });
-
-  const today = utils("fa").getToday();
 
   const onSubmit = async (values: IForm) => {
     if (!salesProspectId) {
@@ -114,6 +116,34 @@ export default function AddActivity() {
       toast.error("ثبت فعالیت با خطا مواجه شد");
     }
   };
+
+  useEffect(() => {
+    if (userInfo?.employeeId) {
+      console.log(userInfo);
+
+      const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
+        label: userInfo.name,
+        value: userInfo.employeeId,
+      };
+
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEmployees([defaultEmployee]);
+
+      setValue("employeeId", userInfo.employeeId);
+    }
+  }, [userInfo, setValue]);
+
+  useEffect(() => {
+    if (userInfo?.employeeId && employees.length === 0) {
+      const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
+        label: userInfo.name,
+        value: userInfo.employeeId,
+      };
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setEmployees([defaultEmployee]);
+      setValue("employeeId", userInfo.employeeId);
+    }
+  }, [userInfo, employees.length, setValue]);
 
   return (
     <DialogUI

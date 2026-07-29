@@ -17,13 +17,11 @@ export default function Actions() {
       label: "افزودن",
       icon: <ICONS.Add className={cn("size-5 text-green-600")} />,
       onClick: () => setActions((prev) => ({ ...prev, add: true })),
-      // disabled: isLoading,
     },
     {
       label: "بازنشانی",
       icon: <ICONS.Refresh className={cn("size-5  text-sky-600 ")} />,
       onClick: () => getProductsListAsync({ reset: true }),
-      // disabled: isLoading,
     },
   ];
 
@@ -32,7 +30,6 @@ export default function Actions() {
       {actionButtons.map((a) => (
         <TooltipUI key={a.label} title={a.label} placement="bottom">
           <ButtonUI
-            // disabled={a.disabled}
             onClick={a.onClick}
             className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
           >

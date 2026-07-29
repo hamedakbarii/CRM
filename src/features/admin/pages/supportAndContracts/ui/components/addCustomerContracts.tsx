@@ -37,14 +37,11 @@ type IForm = z.infer<typeof AddSupportContractSchema>;
 export const AddSupportContractModal = ({
   onClose,
 }: AddSupportContractProps) => {
-  // فقط از تابع getSupportContractsList استفاده می‌کنیم، customerId در کانتکست وجود ندارد
   const {
     handlers: { getSupportContractsList },
   } = useSupportContractsCtx();
 
-
-
-  const today = utils("fa").getToday()
+  const today = utils("fa").getToday();
   const oneYearLater = { ...today, year: today.year + 1 };
   const {
     control,
@@ -78,10 +75,9 @@ export const AddSupportContractModal = ({
     onClose();
   };
 
-  // بارگذاری لیست مشتریان
   const loadCustomersOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomers(
       {
@@ -89,7 +85,7 @@ export const AddSupportContractModal = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
 
     if (!data) {
@@ -112,7 +108,7 @@ export const AddSupportContractModal = ({
     setCustomerOptions((prev) =>
       params.PageNumber === 1
         ? [...newCustomerOptions]
-        : [...prev, ...newCustomerOptions]
+        : [...prev, ...newCustomerOptions],
     );
 
     return {
@@ -128,7 +124,7 @@ export const AddSupportContractModal = ({
 
   const loadContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getContractSelectList(
       {
@@ -136,7 +132,7 @@ export const AddSupportContractModal = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -146,7 +142,7 @@ export const AddSupportContractModal = ({
     }));
 
     setContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -154,7 +150,7 @@ export const AddSupportContractModal = ({
 
   const loadProductsOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getProductsSelectList(
       {
@@ -162,7 +158,7 @@ export const AddSupportContractModal = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -172,7 +168,7 @@ export const AddSupportContractModal = ({
     }));
 
     setProductsOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -180,7 +176,6 @@ export const AddSupportContractModal = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      // مشتری باید از فرم گرفته شود
       const customerId = values.customer?.value;
       if (!customerId) {
         toast.error("لطفاً مشتری را انتخاب کنید");
@@ -206,11 +201,11 @@ export const AddSupportContractModal = ({
       // اعتبارسنجی تاریخ
       const startDateMoment = moment(
         `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       );
       const endDateMoment = moment(
         `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       );
 
       if (!startDateMoment.isValid() || !endDateMoment.isValid()) {
@@ -224,24 +219,24 @@ export const AddSupportContractModal = ({
       }
 
       const startDate = moment(
-       `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
-       "jYYYY/jM/jD"  
-     )
-       .hour(12)
-       .minute(0)
-       .second(0)
-       .utcOffset(4, false)  
-       .toISOString();
-     
-     const endDate = moment(
-       `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
-       "jYYYY/jM/jD"  
-     )
-       .hour(12)
-       .minute(0)
-       .second(0)
-       .utcOffset(4, false)  
-       .toISOString();
+        `${fromDate.year}/${fromDate.month}/${fromDate.day}`,
+        "jYYYY/jM/jD",
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .utcOffset(4, false)
+        .toISOString();
+
+      const endDate = moment(
+        `${upToDate.year}/${upToDate.month}/${upToDate.day}`,
+        "jYYYY/jM/jD",
+      )
+        .hour(12)
+        .minute(0)
+        .second(0)
+        .utcOffset(4, false)
+        .toISOString();
 
       const createData = {
         contractId: values.contract.value,
@@ -269,7 +264,7 @@ export const AddSupportContractModal = ({
     (error) => {
       console.error("ERROR_IN_ADDING_SUPPORT_CONTRACT_FORM", error);
       toast.error("خطا در ایجاد قرارداد");
-    }
+    },
   );
 
   return (

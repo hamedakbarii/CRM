@@ -2,6 +2,7 @@ import { AxiosRequestConfig } from "axios";
 import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
 import { IGetSalesProspectResponse } from "./types";
+import { ISelectListParams } from "@/shared/constants/types";
 
 const getAllSalesProspect = async (
   params: any,
@@ -72,6 +73,39 @@ const addSalesProspectNote = async (
   return res.data;
 };
 
+const getSalesProspectSourceSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<any>>("V1/SalesProspect/Sources", {
+    ...config,
+    params,
+  });
+  return res.data;
+};
+
+const getSalesProspectStatusSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<any>>("V1/SalesProspect/Status", {
+    ...config,
+    params,
+  });
+  return res.data;
+};
+
+const getSalesProspectRanksSelectList = async (
+  params: ISelectListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<any>>("V1/SalesProspect/Ranks", {
+    ...config,
+    params,
+  });
+  return res.data;
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -79,4 +113,7 @@ export {
   updateSalesProspect,
   addSalesProspectActivity,
   addSalesProspectNote,
+  getSalesProspectSourceSelectList,
+  getSalesProspectStatusSelectList,
+  getSalesProspectRanksSelectList,
 };

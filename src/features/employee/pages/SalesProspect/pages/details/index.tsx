@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getSalesProspectById, updateSalesProspect } from "../../services";
+import {
+  getSalesProspectById,
+  getSalesProspectRanksSelectList,
+  getSalesProspectSourceSelectList,
+  getSalesProspectStatusSelectList,
+  updateSalesProspect,
+} from "../../services";
 import SalesProspectActivities from "./components/salesProspectActivities";
 import SalesProspectNotes from "./components/salesProspectNotes";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
@@ -12,6 +18,16 @@ import { Checkbox, FormControlLabel } from "@mui/material";
 import z from "zod";
 import { AddSalesProspectSchema } from "../../schema";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { ILoadMoreParams } from "@/shared/constants/types";
+import {
+  getEmployeeSelectList,
+  getProductsSelectList,
+} from "@/shared/services";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
+import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -19,8 +35,29 @@ type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
 export default function SalesProspectDetails() {
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
+
+  const [productsOptions, setProductsOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [sourceOptions, setSourceOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [statusOptions, setStatusOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [rankOptions, setRankOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const [employees, setEmployees] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
   const params = useParams();
-  const id = params.salesProspectId;
+  const id = Number(params.salesProspectId);
 
   const buildDefaultValues = (source: any): IFormValues => ({
     title: source?.title ?? "",
@@ -35,13 +72,176 @@ export default function SalesProspectDetails() {
     marketerName: source?.marketerName ?? "",
     currentSoftwareName: source?.currentSoftwareName ?? "",
     productId: source?.product?.id ?? undefined,
-    source: source?.source?.id ?? undefined,
-    salesProspectsStatus: source?.salesProspectsStatus?.id ?? undefined,
+    source: source?.source?.key ?? undefined,
+    salesProspectsStatus: source?.salesProspectsStatus?.key ?? undefined,
     employeeId: source?.employee?.employeeId ?? undefined,
     numberOfPersonnel: source?.numberOfPersonnel ?? undefined,
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
   });
+
+  const loadProductsOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getProductsSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((d) => ({
+      label: d.name,
+      value: d.id,
+    }));
+
+    setProductsOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+
+  const loadSalesProspectSourceOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectSourceSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setSourceOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
+  const loadSalesProspectStatusOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectStatusSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    console.log("data", data);
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    // setStatusOptions((prev) =>
+    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    // );
+
+    setStatusOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
+  const loadSalesProspectRanksOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectRanksSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    console.log("data", data);
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    // setRankOptions((prev) =>
+    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    // );
+
+    setRankOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
+  const loadEmployeeOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getEmployeeSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.list.map((u) => ({
+      label: u.employeeName,
+      value: u.employeeId,
+    }));
+
+    setEmployeeOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
 
   const {
     control,
@@ -61,6 +261,14 @@ export default function SalesProspectDetails() {
       try {
         const response = await getSalesProspectById(Number(id));
         setData(response?.data);
+        const item = response.data;
+
+        setSourceOptions([
+          {
+            label: item.source.label,
+            value: item.source.key,
+          },
+        ]);
       } catch (error) {
         console.error("ERROR_IN_FETCHING_SALES_PROSPECT", error);
       } finally {
@@ -273,38 +481,68 @@ export default function SalesProspectDetails() {
 
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">محصول:</p>
-          <FormField
-            control={control}
-            name="productId"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="number" />
-            )}
-          />
+          <div className="!space-y-1 w-full">
+            <FormField
+              control={control}
+              name="productId"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  value={
+                    productsOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  selectOption={productsOptions}
+                  label=""
+                  onLoadMore={loadProductsOptions}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">منبع:</p>
-          <FormField
-            control={control}
-            name="source"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="number" />
-            )}
-          />
+          <div className="!space-y-1 w-full">
+            <FormField
+              control={control}
+              name="source"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  value={
+                    sourceOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  selectOption={sourceOptions}
+                  label=""
+                  onLoadMore={loadSalesProspectSourceOptions}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">وضعیت سرنخ:</p>
-          <FormField
-            control={control}
-            name="salesProspectsStatus"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="number" />
-            )}
-          />
+          <div className="!space-y-1 w-full">
+            <FormField
+              control={control}
+              name="salesProspectsStatus"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  value={
+                    statusOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  selectOption={statusOptions}
+                  label=""
+                  onLoadMore={loadSalesProspectStatusOptions}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-1">
@@ -314,21 +552,39 @@ export default function SalesProspectDetails() {
             name="employeeId"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="number" />
+              <AutocompleteMultipleUI
+                {...field}
+                fullWidth
+                label="کارمند"
+                selectOption={employeeOptions}
+                value={employees}
+                onChange={setEmployees}
+                onLoadMore={loadEmployeeOptions}
+              />
             )}
           />
         </div>
 
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">رتبه:</p>
-          <FormField
-            control={control}
-            name="rank"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="number" />
-            )}
-          />
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="rank"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  selectOption={rankOptions}
+                  value={
+                    rankOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  label=""
+                  onLoadMore={loadSalesProspectRanksOptions}
+                />
+              )}
+            />
+          </div>
         </div>
 
         <div className="flex items-center gap-1">

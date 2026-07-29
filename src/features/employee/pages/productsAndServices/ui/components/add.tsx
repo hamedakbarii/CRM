@@ -153,7 +153,7 @@ export default function Add({ onClose }: { onClose: () => void }) {
         </div>
 
         <div>
-          <SubmitButtons />
+          <SubmitButtons onCancel={onClose} />
         </div>
       </form>
     </DialogUI>
