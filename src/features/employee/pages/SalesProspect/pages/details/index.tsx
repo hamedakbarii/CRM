@@ -27,7 +27,6 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
-import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -49,10 +48,6 @@ export default function SalesProspectDetails() {
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-
-  const [employees, setEmployees] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -335,6 +330,7 @@ export default function SalesProspectDetails() {
         className="border border-gray-300 rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
         onSubmit={handleSubmit(onSubmit)}
       >
+        {/* title */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">عنوان:</p>
           <FormField
@@ -347,6 +343,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* targetFullName */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">نام کامل هدف:</p>
           <FormField
@@ -359,6 +356,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* targetCompany */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">نام شرکت هدف:</p>
           <FormField
@@ -371,6 +369,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* cellPhoneNumber */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">شماره تلفن همراه:</p>
           <FormField
@@ -383,6 +382,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* telephoneNumber */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">شماره تلفن ثابت:</p>
           <FormField
@@ -395,6 +395,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* email */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">آدرس ایمیل:</p>
           <FormField
@@ -407,6 +408,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* address */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">آدرس:</p>
           <FormField
@@ -419,6 +421,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* post */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">سمت:</p>
           <FormField
@@ -431,6 +434,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* website */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">آدرس وبسایت:</p>
           <FormField
@@ -443,6 +447,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* marketerName */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">نام بازاریاب:</p>
           <FormField
@@ -455,6 +460,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* currentSoftwareName */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">نام نرم افزار فعلی:</p>
           <FormField
@@ -467,6 +473,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* personel count */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">تعداد پرسنل:</p>
           <FormField
@@ -479,6 +486,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* product */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">محصول:</p>
           <div className="!space-y-1 w-full">
@@ -501,6 +509,7 @@ export default function SalesProspectDetails() {
           </div>
         </div>
 
+        {/* source */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">منبع:</p>
           <div className="!space-y-1 w-full">
@@ -523,6 +532,7 @@ export default function SalesProspectDetails() {
           </div>
         </div>
 
+        {/* salesProspectStatus */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">وضعیت سرنخ:</p>
           <div className="!space-y-1 w-full">
@@ -552,13 +562,14 @@ export default function SalesProspectDetails() {
             name="employeeId"
             errors={errors}
             renderField={(field) => (
-              <AutocompleteMultipleUI
+              <AutocompleteUI
                 {...field}
                 fullWidth
                 label="کارمند"
+                value={
+                  employeeOptions.find((x) => x.value === field.value) ?? null
+                }
                 selectOption={employeeOptions}
-                value={employees}
-                onChange={setEmployees}
                 onLoadMore={loadEmployeeOptions}
               />
             )}
@@ -608,7 +619,7 @@ export default function SalesProspectDetails() {
       </form>
 
       <div className="flex flex-col gap-10 my-10">
-        <SalesProspectActivities title="فعالیت های سرنخ" data={data} />
+        <SalesProspectActivities data={data} />
         <SalesProspectNotes title="یادداشت های سرنخ" data={data} />
       </div>
     </div>

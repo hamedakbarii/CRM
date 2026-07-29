@@ -3,6 +3,7 @@ import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
 import { IGetSalesProspectResponse } from "./types";
 import { ISelectListParams } from "@/shared/constants/types";
+import { IGetEmployeeSelectListParams } from "@/shared/services/models/getEmployeeSelectList";
 
 const getAllSalesProspect = async (
   params: any,
@@ -106,6 +107,21 @@ const getSalesProspectRanksSelectList = async (
   return res.data;
 };
 
+const getActivityStatus = async (
+  params: IGetEmployeeSelectListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  try {
+    const res = await http.get("V1/SalesProspect/ActivityStatus", {
+      ...config,
+      params,
+    });
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -116,4 +132,5 @@ export {
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
   getSalesProspectRanksSelectList,
+  getActivityStatus,
 };

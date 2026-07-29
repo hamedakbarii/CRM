@@ -1,9 +1,14 @@
 import { AddSalesProspectActivitiesSchema } from "@/features/employee/pages/SalesProspect/schema";
-import { addSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
+import {
+  addSalesProspectActivity,
+  getActivityStatus,
+} from "@/features/employee/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
-import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -23,7 +28,6 @@ type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
 export default function AddActivity() {
   const {
-    // states: { actions },
     actions: { setActions },
   } = useSalesProspectActivitiesCtx();
 
@@ -32,6 +36,9 @@ export default function AddActivity() {
   >([]);
 
   const [employees, setEmployees] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [activityStatusOptions, setActivityStatusOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -59,6 +66,32 @@ export default function AddActivity() {
     }));
 
     setEmployeeOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
+  const loadActivityStatusOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getActivityStatus(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((u) => ({
+      label: u.label,
+      value: u.key,
+    }));
+
+    setActivityStatusOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
@@ -155,6 +188,7 @@ export default function AddActivity() {
       }}
     >
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
+        {/* title */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -165,6 +199,25 @@ export default function AddActivity() {
             )}
           />
         </div>
+
+        {/* activityType */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="activityType"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                label="نوع فعالیت"
+                selectOption={activityStatusOptions}
+                onLoadMore={loadActivityStatusOptions}
+              />
+            )}
+          />
+        </div>
+
+        {/* message */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -176,19 +229,18 @@ export default function AddActivity() {
           />
         </div>
 
+        {/* employee */}
         <div className="space-y-1!">
           <FormField
             control={control}
             name="employeeId"
             errors={errors}
-            renderField={() => (
-              <AutocompleteMultipleUI
-                // disabled={isLoading}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
                 fullWidth
                 label="کارمند"
                 selectOption={employeeOptions}
-                value={employees}
-                onChange={setEmployees}
                 onLoadMore={loadEmployeeOptions}
               />
             )}
@@ -216,6 +268,7 @@ export default function AddActivity() {
           />
         </div>
 
+        {/* endDate */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -236,6 +289,7 @@ export default function AddActivity() {
           />
         </div>
 
+        {/* reminderDate */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -256,24 +310,14 @@ export default function AddActivity() {
           />
         </div>
 
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="activityType"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} label="نوع فعالیت" type="number" />
-            )}
-          />
-        </div>
-
+        {/* activityTitle */}
         <div className="space-y-1!">
           <FormField
             control={control}
             name="activityTitle"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} label="عنوان فعالیت" />
+              <TextFieldUI {...field} label="عنوان فعالیت" type="number" />
             )}
           />
         </div>

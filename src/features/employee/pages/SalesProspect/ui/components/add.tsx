@@ -608,7 +608,6 @@ export default function AddSaleProspect() {
             loading={isPending}
             disabled={isPending}
             cancelLabel="لغو"
-            // onCancel={handleClose}
           />
         </div>
       </form>

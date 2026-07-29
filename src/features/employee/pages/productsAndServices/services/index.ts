@@ -20,6 +20,15 @@ const getProductsList = async (params?: IGetProductsListParams) => {
   }
 };
 
+const getProductById = async (id: number) => {
+  try {
+    const res = await http.get(`V1/Product/${id}`);
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
 const addProductOrService = async (params: any, signal: AbortSignal) => {
   try {
     const res = await http.post<IResBase<any>>("V1/Product", params, {
@@ -31,4 +40,4 @@ const addProductOrService = async (params: any, signal: AbortSignal) => {
   }
 };
 
-export { getProductsList, addProductOrService };
+export { getProductsList, addProductOrService, getProductById };
