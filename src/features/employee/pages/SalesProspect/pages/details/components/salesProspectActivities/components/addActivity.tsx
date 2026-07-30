@@ -1,4 +1,3 @@
-import { AddSalesProspectActivitiesSchema } from "@/features/employee/pages/SalesProspect/schema";
 import {
   addSalesProspectActivity,
   getActivityStatus,
@@ -18,12 +17,14 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
+import type { Resolver } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { AddSalesProspectActivitiesSchema } from "../schema";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -143,9 +144,8 @@ export default function AddActivity() {
       reminderDate: undefined,
       activityType: undefined,
       activityStatus: undefined,
-      activityTitle: "",
     },
-    resolver: zodResolver(AddSalesProspectActivitiesSchema),
+    resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
 
   const onSubmit = async (values: IForm) => {
@@ -236,9 +236,15 @@ export default function AddActivity() {
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
-                {...field}
                 label="نوع فعالیت"
                 selectOption={activityTypesOptions}
+                value={
+                  activityTypesOptions.find((o) => o.value === field.value) ||
+                  null
+                }
+                onChange={(newVal) =>
+                  field.onChange(newVal ? newVal.value : undefined)
+                }
                 onLoadMore={loadActivityTypesOptions}
               />
             )}
@@ -253,9 +259,15 @@ export default function AddActivity() {
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
-                {...field}
                 label="وضعیت فعالیت"
                 selectOption={activityStatusOptions}
+                value={
+                  activityStatusOptions.find((o) => o.value === field.value) ||
+                  null
+                }
+                onChange={(newVal) =>
+                  field.onChange(newVal ? newVal.value : undefined)
+                }
                 onLoadMore={loadActivityStatusOptions}
               />
             )}
@@ -270,10 +282,17 @@ export default function AddActivity() {
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
-                {...field}
                 fullWidth
                 label="کارمند"
-                selectOption={employeeOptions}
+                selectOption={[...employees, ...employeeOptions]}
+                value={
+                  [...employees, ...employeeOptions].find(
+                    (o) => o.value === field.value,
+                  ) || null
+                }
+                onChange={(newVal) =>
+                  field.onChange(newVal ? newVal.value : undefined)
+                }
                 onLoadMore={loadEmployeeOptions}
               />
             )}
