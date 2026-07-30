@@ -4,6 +4,7 @@ import { IResBase } from "@/app/config/intereptor/base";
 import { IGetSalesProspectResponse } from "./types";
 import { ISelectListParams } from "@/shared/constants/types";
 import { IGetEmployeeSelectListParams } from "@/shared/services/models/getEmployeeSelectList";
+import toast from "react-hot-toast";
 
 const getAllSalesProspect = async (
   params: any,
@@ -51,12 +52,13 @@ const updateSalesProspect = async (
 };
 
 const addSalesProspectActivity = async (
+  id: number,
   body: any,
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<IGetSalesProspectResponse>>(
     `V1/SalesProspect/AddActivity`,
-    body,
+    { salesProspectId: id, ...(body ?? {}) },
     config,
   );
   return res.data;
@@ -122,6 +124,38 @@ const getActivityStatus = async (
   }
 };
 
+const getActivityTypes = async (
+  params: IGetEmployeeSelectListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  try {
+    const res = await http.get("V1/SalesProspect/ActivityTypes", {
+      ...config,
+      params,
+    });
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+const deleteSalesProps = async (
+  id,
+  params: IGetEmployeeSelectListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  try {
+    const res = await http.delete(`V1/SalesProspect/${id}`, {
+      ...config,
+      params,
+    });
+    toast(res?.data);
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -133,4 +167,6 @@ export {
   getSalesProspectStatusSelectList,
   getSalesProspectRanksSelectList,
   getActivityStatus,
+  getActivityTypes,
+  deleteSalesProps,
 };

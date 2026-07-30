@@ -29,8 +29,13 @@ import {
 import { useState } from "react";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 export default function AddSaleProspect() {
+  const {
+    handlers: { onCloseTab },
+  } = useTabCtx();
+
   const {
     states: { productsList },
     handlers: { getSalesProspectList },
@@ -217,7 +222,7 @@ export default function AddSaleProspect() {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
-      const { message } = await createSalesProspect(
+      const { data } = await createSalesProspect(
         {
           title: values.title,
           targetFullName: values.targetFullName,
@@ -243,13 +248,14 @@ export default function AddSaleProspect() {
         },
       );
 
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
-
+    (data) => {
+      if (data && typeof data === "string") toast.success(data);
+      else if (data && (data as any)) toast.success(data as any);
+      const path = `${location.pathname}${location.search}`;
+      onCloseTab(path);
       getSalesProspectList({});
-      // handleClose();
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
@@ -496,10 +502,13 @@ export default function AddSaleProspect() {
               errors={errors}
               renderField={(field) => (
                 <AutocompleteUI
-                  {...field}
                   disabled={isPending}
                   label="کارمند"
                   selectOption={employeeOptions}
+                  value={
+                    employeeOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  onChange={(option) => field.onChange(option?.value)}
                   onLoadMore={loadEmployeeOptions}
                   required
                 />

@@ -2,9 +2,10 @@ import { cn } from "@/shared/lib";
 import { Table } from "./components/table";
 import { SalesProspectActivitiesProvider } from "./context";
 import { Actions } from "./components/actions";
+import { IGetSalesProspectByIdResponse } from "../../../../services/types";
 
 interface ISalesProspectActivitiesProps {
-  data: any;
+  data: IGetSalesProspectByIdResponse;
 }
 
 export default function SalesProspectActivities({
@@ -22,7 +23,7 @@ export default function SalesProspectActivities({
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            <Table data={data} />
+            <Table data={data?.openedActivities} />
           </div>
         </div>
 
@@ -34,7 +35,7 @@ export default function SalesProspectActivities({
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            <Table data={data} />
+            <Table data={data?.closedActivities} />
           </div>
         </div>
       </div>

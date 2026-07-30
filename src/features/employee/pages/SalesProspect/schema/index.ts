@@ -15,10 +15,10 @@ const AddSalesProspectSchema = z.object({
   targetCompany: z.string("نام شرکت هدف را وارد کنید").optional(),
   cellPhoneNumber: z.string("شماره تلفن را وارد کنید").optional(),
   telephoneNumber: z.string("تلفن ثابت را وارد کنید").optional(),
-  emailAddress: z
-    .string("ایمیل را وارد کنید")
-    .email("ایمیل معتبر وارد کنید")
-    .optional(),
+  emailAddress: z.preprocess(
+    (value) => (value === "" ? undefined : value),
+    z.string().email("ایمیل معتبر وارد کنید").optional(),
+  ),
   address: z.string("آدرس را وارد کنید").optional(),
   post: z.string("پست را وارد کنید").optional(),
   webAddress: z.string("آدرس وب را وارد کنید").optional(),
@@ -47,6 +47,7 @@ const AddSalesProspectActivitiesSchema = z.object({
   endDate: DateObjectSchema.optional(),
   reminderDate: DateObjectSchema.optional(),
   activityType: z.number("نوع فعالیت را وارد کنید").optional(),
+  activityStatus: z.number("وضعیت فعالیت را وارد کنید").optional(),
   activityTitle: z.string("عنوان فعالیت را وارد کنید").optional(),
 });
 

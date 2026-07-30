@@ -1,4 +1,6 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
+import { useSalesProspectActivitiesCtx } from "../context/hooks";
+import { useEffect } from "react";
 
 interface INotes {
   list: {
@@ -14,6 +16,11 @@ interface INotes {
 }
 
 export const Table = ({ data }: { data: any }) => {
+  const {
+    states: { selectedActivity },
+    actions: { setSelectedActivity },
+  } = useSalesProspectActivitiesCtx();
+
   const columns: IColumn<INotes["list"][number]>[] = [
     {
       key: "title",
@@ -57,6 +64,10 @@ export const Table = ({ data }: { data: any }) => {
     },
   ];
 
+  useEffect(() => {
+    console.log("SelectedActivity", selectedActivity);
+  }, [setSelectedActivity]);
+
   return (
     <div className="h-full">
       <MuiTable
@@ -69,7 +80,7 @@ export const Table = ({ data }: { data: any }) => {
         // totalPages={salesProspectActivitiesList?.pagination.totalPages}
         // totalCount={salesProspectActivitiesList?.pagination.totalCount}
         // pageSize={salesProspectActivitiesList?.pagination.pageSize}
-        // onClick={setSelectedCustomerNote}
+        onClick={setSelectedActivity}
         // onPaginationLoad={(pn, ps) => {
         //   setPageNumber(pn + 1);
         //   setPageSize(ps);

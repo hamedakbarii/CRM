@@ -27,12 +27,13 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
+import { IGetSalesProspectByIdResponse } from "../../services/types";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
 
 export default function SalesProspectDetails() {
-  const [data, setData] = useState<any>();
+  const [data, setData] = useState<IGetSalesProspectByIdResponse>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const [productsOptions, setProductsOptions] = useState<
@@ -243,6 +244,7 @@ export default function SalesProspectDetails() {
     formState: { errors },
     handleSubmit,
     reset,
+    watch,
   } = useForm<IFormValues, any, IFormOutput>({
     defaultValues: buildDefaultValues(data),
     resolver: zodResolver(AddSalesProspectSchema),
@@ -311,6 +313,8 @@ export default function SalesProspectDetails() {
     },
   );
 
+  const hasAnySoftware = watch("hasAnySoftwareYet");
+
   if (isLoading) {
     return (
       <div>
@@ -332,7 +336,7 @@ export default function SalesProspectDetails() {
       >
         {/* title */}
         <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">عنوان:</p>
+          <p className="text-gray-500 text-sm w-36">موضوع:</p>
           <FormField
             control={control}
             name="title"
@@ -345,7 +349,7 @@ export default function SalesProspectDetails() {
 
         {/* targetFullName */}
         <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام کامل هدف:</p>
+          <p className="text-gray-500 text-sm w-36">نام کامل :</p>
           <FormField
             control={control}
             name="targetFullName"
@@ -358,7 +362,7 @@ export default function SalesProspectDetails() {
 
         {/* targetCompany */}
         <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام شرکت هدف:</p>
+          <p className="text-gray-500 text-sm w-36">نام سازمان:</p>
           <FormField
             control={control}
             name="targetCompany"
@@ -460,19 +464,6 @@ export default function SalesProspectDetails() {
           />
         </div>
 
-        {/* currentSoftwareName */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام نرم افزار فعلی:</p>
-          <FormField
-            control={control}
-            name="currentSoftwareName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
-
         {/* personel count */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">تعداد پرسنل:</p>
@@ -555,6 +546,7 @@ export default function SalesProspectDetails() {
           </div>
         </div>
 
+        {/* employee */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">نام کارمند:</p>
           <FormField
@@ -576,6 +568,7 @@ export default function SalesProspectDetails() {
           />
         </div>
 
+        {/* rank */}
         <div className="flex items-center gap-1">
           <p className="text-gray-500 text-sm w-36">رتبه:</p>
           <div className="w-full">
@@ -598,19 +591,38 @@ export default function SalesProspectDetails() {
           </div>
         </div>
 
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm">آیا نرم‌افزار فعلی دارد؟</p>
-          <FormField
-            control={control}
-            name="hasAnySoftwareYet"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                control={<Checkbox {...field} checked={Boolean(field.value)} />}
-                label=""
+        {/* currentSoftware */}
+        <div className="w-full flex">
+          <div className="w-64 flex items-center gap-1">
+            <p className="text-gray-500 text-sm">آیا نرم‌افزار فعلی دارد؟</p>
+            <FormField
+              control={control}
+              name="hasAnySoftwareYet"
+              errors={errors}
+              renderField={(field) => (
+                <FormControlLabel
+                  control={
+                    <Checkbox {...field} checked={Boolean(field.value)} />
+                  }
+                  label=""
+                />
+              )}
+            />
+          </div>
+
+          {hasAnySoftware === true && (
+            <div className="w-full flex items-center gap-1">
+              <p className="text-gray-500 text-sm w-36">نام نرم افزار فعلی:</p>
+              <FormField
+                control={control}
+                name="currentSoftwareName"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI {...field} fullWidth label="" />
+                )}
               />
-            )}
-          />
+            </div>
+          )}
         </div>
 
         <div className="flex justify-center items-center w-full col-span-3">
@@ -619,8 +631,8 @@ export default function SalesProspectDetails() {
       </form>
 
       <div className="flex flex-col gap-10 my-10">
-        <SalesProspectActivities data={data} />
-        <SalesProspectNotes title="یادداشت های سرنخ" data={data} />
+        {data && <SalesProspectActivities data={data} />}
+        {data && <SalesProspectNotes title="یادداشت های سرنخ" data={data} />}
       </div>
     </div>
   );

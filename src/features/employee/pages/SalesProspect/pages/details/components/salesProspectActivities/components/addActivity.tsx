@@ -2,6 +2,7 @@ import { AddSalesProspectActivitiesSchema } from "@/features/employee/pages/Sale
 import {
   addSalesProspectActivity,
   getActivityStatus,
+  getActivityTypes,
 } from "@/features/employee/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
@@ -34,11 +35,13 @@ export default function AddActivity() {
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-
   const [employees, setEmployees] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [activityStatusOptions, setActivityStatusOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [activityTypesOptions, setActivityTypesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -97,6 +100,32 @@ export default function AddActivity() {
 
     return data;
   };
+  const loadActivityTypesOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getActivityTypes(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((u) => ({
+      label: u.label,
+      value: u.key,
+    }));
+
+    setActivityTypesOptions((prev) =>
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+    );
+
+    return data;
+  };
 
   const {
     control,
@@ -113,6 +142,7 @@ export default function AddActivity() {
       endDate: undefined,
       reminderDate: undefined,
       activityType: undefined,
+      activityStatus: undefined,
       activityTitle: "",
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema),
@@ -124,6 +154,8 @@ export default function AddActivity() {
       return;
     }
 
+    console.log("values", values);
+
     try {
       const response = await addSalesProspectActivity(Number(salesProspectId), {
         title: values.title,
@@ -133,8 +165,8 @@ export default function AddActivity() {
         endDate: values.endDate,
         reminderDate: values.reminderDate,
         activityType: values.activityType,
-        activityTitle: values.activityTitle,
-      } as unknown as any);
+        activityStatus: values.activityStatus,
+      });
 
       if (response?.message) {
         toast.success(response.message);
@@ -152,8 +184,6 @@ export default function AddActivity() {
 
   useEffect(() => {
     if (userInfo?.employeeId) {
-      console.log(userInfo);
-
       const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
         label: userInfo.name,
         value: userInfo.employeeId,
@@ -194,13 +224,11 @@ export default function AddActivity() {
             control={control}
             name="title"
             errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} label="عنوان" required />
-            )}
+            renderField={(field) => <TextFieldUI {...field} label="عنوان" />}
           />
         </div>
 
-        {/* activityType */}
+        {/* activityTypes*/}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -210,21 +238,26 @@ export default function AddActivity() {
               <AutocompleteUI
                 {...field}
                 label="نوع فعالیت"
-                selectOption={activityStatusOptions}
-                onLoadMore={loadActivityStatusOptions}
+                selectOption={activityTypesOptions}
+                onLoadMore={loadActivityTypesOptions}
               />
             )}
           />
         </div>
 
-        {/* message */}
+        {/* activityStatus */}
         <div className="space-y-1!">
           <FormField
             control={control}
-            name="message"
+            name="activityStatus"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} label="پیام" required />
+              <AutocompleteUI
+                {...field}
+                label="وضعیت فعالیت"
+                selectOption={activityStatusOptions}
+                onLoadMore={loadActivityStatusOptions}
+              />
             )}
           />
         </div>
@@ -247,27 +280,6 @@ export default function AddActivity() {
           />
         </div>
 
-        {/* dateOfCompletion */}
-        <div className="space-y-1">
-          <FormField
-            control={control}
-            name="dateOfCompletion"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                fullWidth
-                // disabled={isPending}
-                label="تاریخ تکمیل"
-                mode="single"
-                minimummDate={today}
-                required
-                onChange={(date) => field.onChange(date as any)}
-                value={field.value as any}
-              />
-            )}
-          />
-        </div>
-
         {/* endDate */}
         <div className="space-y-1!">
           <FormField
@@ -281,7 +293,6 @@ export default function AddActivity() {
                 label="تاریخ پایان"
                 mode="single"
                 minimummDate={today}
-                required
                 onChange={(date) => field.onChange(date as any)}
                 value={field.value as any}
               />
@@ -302,7 +313,6 @@ export default function AddActivity() {
                 label="تاریخ یادآوری"
                 mode="single"
                 minimummDate={today}
-                required
                 onChange={(date) => field.onChange(date as any)}
                 value={field.value as any}
               />
@@ -310,15 +320,13 @@ export default function AddActivity() {
           />
         </div>
 
-        {/* activityTitle */}
+        {/* message */}
         <div className="space-y-1!">
           <FormField
             control={control}
-            name="activityTitle"
+            name="message"
             errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} label="عنوان فعالیت" type="number" />
-            )}
+            renderField={(field) => <TextFieldUI {...field} label="توضیحات" />}
           />
         </div>
 
