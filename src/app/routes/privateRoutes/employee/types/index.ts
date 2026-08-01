@@ -70,11 +70,11 @@ enum EmployeeRoutes {
   /**
    * محصولات و خدمات
    */
-  ProductsAndServices = "/productsandservices/",
+  ProductsAndServices = "/productsandservices",
   /**
    * جزئیات محصولات و خدمات
    */
-  ProductsAndServicesDetails = "/productsandservices/details/:id",
+  ProductsAndServicesDetails = "/productsandservices/details/:ProductsAndServicesId",
 }
 
 const EmployeeRoutesLabel = {
@@ -96,7 +96,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.NewSalesProspect]: "ایجاد سرنخ",
   [EmployeeRoutes.SalesProspectDetails]: "جزئیات سرنخ",
   [EmployeeRoutes.ProductsAndServices]: "محصولات و خدمات",
-  [EmployeeRoutes.ProductsAndServicesDetails]: "جزئیات محصولات و خدمات ",
+  [EmployeeRoutes.ProductsAndServicesDetails]: "جزئیات محصولات و خدمات",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];

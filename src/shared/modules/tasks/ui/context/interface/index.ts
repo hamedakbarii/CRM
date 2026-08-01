@@ -91,6 +91,8 @@ enum TaskFilterType {
   Mine,
   Done,
   IsReviewed,
+  InProgress,
+  Incomplete,
   OverdueTasks,
   Registered,
 }
@@ -98,6 +100,8 @@ const TaskFilterTypeLabel = {
   [TaskFilterType.All]: "همه",
   [TaskFilterType.Mine]: "تسک های من",
   [TaskFilterType.IsReviewed]: "تسک های نیاز به بررسی",
+  [TaskFilterType.InProgress]: "تسک های درحال انجام",
+  [TaskFilterType.Incomplete]: "تسک های ناقص",
   [TaskFilterType.Done]: "تسک های انجام شده + حذف شده",
   [TaskFilterType.OverdueTasks]: "تسک های سررسید شده",
   [TaskFilterType.Registered]: "آخرین تسک های ثبت شده",

@@ -78,7 +78,6 @@ const safeConvertISOToDayValue = (date: any) => {
 };
 
 const getValidPurchaseDateForServer = (formValues: any, existingData: any) => {
-  // اگر کاربر تاریخ جدیدی انتخاب کرده
   if (formValues.purchaseDate) {
     const { year, month, day } = formValues.purchaseDate;
     const dateStr = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
@@ -293,15 +292,18 @@ export default function EditProductModal({
           backend_Version: data?.backend_Version ?? "",
           front_Version: data?.front_Version ?? "",
           lastDeployDate: data?.lastDeployDate ?? new Date().toISOString(),
-          parsizLicenseId: Number(
-            formValuesAny.parsizLicenseId ?? data?.parsizLicenseId ?? 0,
-          ),
+          parsizLicenseId: (() => {
+            const val = Number(
+              formValuesAny.parsizLicenseId ?? data?.parsizLicenseId ?? 0,
+            );
+            return val === 0 ? null : val;
+          })(),
           centerType: formValues.centerType || 0,
           serviceType: formValuesAny.serviceType ?? data?.serviceType ?? 0,
           serverType: formValuesAny.serverType ?? data?.serverType ?? 0,
           deploymentType:
             formValuesAny.deploymentType ?? data?.deploymentType ?? 0,
-          purchaseDate: purchaseDate, // استفاده از تاریخ معتبر
+          purchaseDate: purchaseDate,
           smsPrivateLineNumber: data?.smsPrivateLineNumber ?? "",
           smsUserName: data?.smsUserName ?? "",
           smsPassword: data?.smsPassword ?? "",
@@ -486,7 +488,12 @@ export default function EditProductModal({
   };
 
   return (
-    <DialogUI onClose={onClose} maxWidth="md" open={open}>
+    <DialogUI
+      onClose={onClose}
+      maxWidth="md"
+      open={open}
+      title="ویرایش اطلاعات محصول"
+    >
       <FormProvider {...form}>
         <form
           onSubmit={handleSubmit(onSubmit as any, onError)}

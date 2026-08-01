@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { getProductById } from "../../services";
 import { useParams } from "react-router-dom";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 export default function ProductsAndServicesDetails() {
   const params = useParams();
-  const id = params.id;
+  const id = params.ProductsAndServicesId;
   const [data, setData] = useState<any>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -27,6 +28,10 @@ export default function ProductsAndServicesDetails() {
     }
   }, [params]);
 
+  useEffect(() => {
+    console.log("--data", data);
+  }, [data]);
+
   if (isLoading) {
     return <p>Loading...</p>;
   }
@@ -38,7 +43,16 @@ export default function ProductsAndServicesDetails() {
         <span>({data?.name})</span>
       </div>
 
-      <div></div>
+      <div className="grid grid-cols-2 gap-10 border border-gray-300 rounded-lg p-10 mt-10">
+        <p>نام دسته بندی: {data?.categoryName ? data?.categoryName : "-"}</p>
+        <p>نوع: {data?.type?.label}</p>
+        <p>مبلغ: {toPersianDigits(data?.amount)}</p>
+        <p>مبلغ با تخفیف: {toPersianDigits(data?.amountWithDiscount)}</p>
+        <p>مبلغ نهایی: {toPersianDigits(data?.finalAmount)}</p>
+        <p>کد: {toPersianDigits(data?.code)}</p>
+        <p>مالیات: {toPersianDigits(data?.tax ? data?.tax : "-")}</p>
+        <p>توضیحات: {data?.description}</p>
+      </div>
     </div>
   );
 }

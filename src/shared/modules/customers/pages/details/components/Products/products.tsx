@@ -1,5 +1,5 @@
 import { Tab, Tabs, Box } from "@mui/material";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import ParsizTebProduct from "./parsizTebProduct";
 
 interface ProductsProps {
@@ -52,10 +52,6 @@ export default function Products({
     }
 
     return customer?.parsizTebProducts ?? null;
-  }, [customer]);
-
-  useEffect(() => {
-    console.log("--customer:", customer);
   }, [customer]);
 
   return (

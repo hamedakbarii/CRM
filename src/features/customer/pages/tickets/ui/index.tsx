@@ -17,7 +17,6 @@ import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
-// import { Filter } from "lucide-react";
 
 const TicketsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -64,14 +63,14 @@ const TicketsPage = () => {
             className={cn(
               "relative transition-all duration-300",
 
-              isSidebarOpen ? "block" : "hidden md:hidden lg:hidden"
+              isSidebarOpen ? "block" : "hidden md:hidden lg:hidden",
             )}
           >
             <div className="flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
               <div
                 className={cn(
                   "flex justify-end mb-2",
-                  isMobile ? "flex" : "hidden"
+                  isMobile ? "flex" : "hidden",
                 )}
               >
                 <ButtonUI

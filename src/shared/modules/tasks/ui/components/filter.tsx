@@ -40,7 +40,6 @@ export const Filter = () => {
           employeeIdFilter: undefined,
           taskFilter,
         });
-        // console.log(staleParams);
         getTasksList({ FilterStatus: TaskFilterType.All });
         break;
       }
@@ -84,6 +83,32 @@ export const Filter = () => {
         getTasksList({ FilterStatus: TaskFilterType.IsReviewed });
         break;
       }
+      case TaskFilterType.InProgress: {
+        const staleParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...staleParams,
+
+          employeeIdFilter: undefined,
+          taskFilter,
+        });
+        getTasksList({ FilterStatus: TaskFilterType.InProgress });
+        break;
+      }
+      case TaskFilterType.Incomplete: {
+        const staleParams = localStorageUtils.getItem(
+          localStoragesName.taskParamsKey,
+        ) as ITaskParams | undefined;
+        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+          ...staleParams,
+
+          employeeIdFilter: undefined,
+          taskFilter,
+        });
+        getTasksList({ FilterStatus: TaskFilterType.Incomplete });
+        break;
+      }
       case TaskFilterType.OverdueTasks: {
         const staleParams = localStorageUtils.getItem(
           localStoragesName.taskParamsKey,
@@ -107,7 +132,6 @@ export const Filter = () => {
           taskFilter,
         });
 
-        // getRegisteredTasks();
         getTasksList({ FilterStatus: TaskFilterType.Registered });
         break;
       }

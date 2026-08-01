@@ -146,8 +146,50 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       taskLabels: [],
       showMyTask: false,
     },
+    [TaskFilterType.InProgress]: (storedData as any)?.filters?.[
+      TaskFilterType.InProgress
+    ] ?? {
+      pageNumber: 1,
+      pageSize: 100,
+      updateDate: null,
+      name: "",
+      taskBoard: [],
+      taskId: "",
+      dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null },
+      users: [],
+      taskStatus: [],
+      priorities: [],
+      orderBy: null,
+      orderType: null,
+      employees: [],
+      customers: [],
+      taskLabels: [],
+      showMyTask: false,
+    },
+    [TaskFilterType.Incomplete]: (storedData as any)?.filters?.[
+      TaskFilterType.Incomplete
+    ] ?? {
+      pageNumber: 1,
+      pageSize: 100,
+      updateDate: null,
+      name: "",
+      taskBoard: [],
+      taskId: "",
+      dueDateRange: { from: null, to: null },
+      createDateRange: { from: null, to: null },
+      users: [],
+      taskStatus: [],
+      priorities: [],
+      orderBy: null,
+      orderType: null,
+      employees: [],
+      customers: [],
+      taskLabels: [],
+      showMyTask: false,
+    },
     [TaskFilterType.OverdueTasks]: (storedData as any)?.filters?.[
-      TaskFilterType.IsReviewed
+      TaskFilterType.OverdueTasks
     ] ?? {
       pageNumber: 1,
       pageSize: 100,
@@ -377,9 +419,13 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
           TaskStatus:
             currentFilter === TaskFilterType.Done
               ? [TaskStatus.Completed, TaskStatus.Deleted]
-              : current.taskStatus?.length > 0
-                ? current.taskStatus.map((s) => s.value)
-                : undefined,
+              : currentFilter === TaskFilterType.InProgress
+                ? [TaskStatus.InProgress]
+                : currentFilter === TaskFilterType.Incomplete
+                  ? [TaskStatus.Incomplete]
+                  : current.taskStatus?.length > 0
+                    ? current.taskStatus.map((s) => s.value)
+                    : undefined,
           Priority:
             current.priorities?.length > 0
               ? current.priorities.map((p) => p.value)
@@ -428,7 +474,6 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
 
   const getTasksList = useCallback(
     (values) => {
-      // console.trace("GET_TASKS_LIST", values);
       getTasksListRaw(values);
     },
     [getTasksListRaw],

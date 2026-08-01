@@ -3,7 +3,6 @@ import Container from "@/shared/modules/container";
 import { TasksProvider } from "./context";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import { Sidebar } from "./components/sidebar";
-// import { SidebarToggleButton } from "../../../ui/sidebarToggleButton";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 import { Filter } from "./components/filter";
@@ -12,7 +11,6 @@ import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
 import { useTasksCtx } from "./context/hooks";
-// import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 
 const TasksPageContent = () => {
   const {
@@ -22,10 +20,6 @@ const TasksPageContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
-  // const toggleSidebar = useCallback(
-  //   () => setIsSidebarOpen((prev) => !prev),
-  //   [],
-  // );
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
   useEffect(() => {
@@ -39,10 +33,6 @@ const TasksPageContent = () => {
     window.addEventListener("resize", checkScreenSize);
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
-
-  useEffect(() => {
-    console.log("tasklist", tasksList);
-  }, [tasksList]);
 
   return (
     <Grid container spacing={2} className="min-h-[calc(100vh-130px)] relative">
@@ -63,9 +53,6 @@ const TasksPageContent = () => {
       >
         <Stack className="flex! flex-row! justify-between pl-2 items-center">
           <div className="flex gap-1 items-center">
-            {/* <div className="relative">
-              <SidebarToggleButton onClick={toggleSidebar} />
-            </div> */}
             <Actions />
           </div>
 
@@ -74,7 +61,9 @@ const TasksPageContent = () => {
               <p className="text-gray-500">تعداد تسک ها:</p>
               <span>{tasksList?.extraData?.totalTasks}</span>
             </div>
+
             <ResetFilterButton></ResetFilterButton>
+
             <div className="flex-1 w-full min-w-[280px]">
               <Filter />
             </div>
