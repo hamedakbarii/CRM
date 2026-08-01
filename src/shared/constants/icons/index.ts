@@ -134,6 +134,7 @@ import {
   Pin,
   Paperclip,
   Carrot,
+  Key,
 } from "lucide-react";
 
 export const ICONS = {
@@ -272,4 +273,5 @@ export const ICONS = {
   Ticket: Ticket,
   Paperclip: Paperclip,
   Carrot,
+  Key,
 };

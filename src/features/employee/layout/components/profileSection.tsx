@@ -10,6 +10,7 @@ import { ICONS } from "@/shared/constants/icons";
 import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { EmployeeRoutes } from "@/app/routes/privateRoutes/employee/types";
+import ChangePasswordModal from "./changePasswordModal";
 
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
@@ -23,6 +24,8 @@ const ProfileSection = () => {
 
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
   const [openWorkPlace, setOpenWorkPlace] = useState(false);
+  const [isShowChangePasswordModal, setIsShowChangePasswordModal] =
+    useState(false);
   const open = Boolean(anchorEl);
 
   const handleLogoutClick = useCallback(() => {
@@ -102,7 +105,9 @@ const ProfileSection = () => {
         ) : (
           <ICONS.User />
         )}
+
         <hr className="mb-2 text-gray-200/80" />
+
         <Tooltip title="Alt+O">
           <MenuItem
             onClick={handleChangeWorkplaceClick}
@@ -112,7 +117,21 @@ const ProfileSection = () => {
             <p className="text-sm">تغییر نقش</p>
           </MenuItem>
         </Tooltip>
+
+        <hr className="mb-2 text-gray-200/80" />
+
+        <MenuItem
+          onClick={() => {
+            setIsShowChangePasswordModal(true);
+          }}
+          className="!w-full flex justify-between gap-2"
+        >
+          <ICONS.Key className="size-5" />
+          <p className="text-sm">تغییر پسوورد</p>
+        </MenuItem>
+
         <hr className="my-2 text-gray-200/80" />
+
         <Tooltip title="Alt+Q">
           <MenuItem
             onClick={handleLogoutClick}
@@ -123,6 +142,12 @@ const ProfileSection = () => {
           </MenuItem>
         </Tooltip>
       </Menu>
+
+      {isShowChangePasswordModal && (
+        <ChangePasswordModal
+          onClose={() => setIsShowChangePasswordModal(false)}
+        />
+      )}
 
       {openWorkPlace && (
         <WorkPlaceModal
