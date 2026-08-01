@@ -4,7 +4,6 @@ import { IResBase } from "@/app/config/intereptor/base";
 import { IGetSalesProspectResponse } from "./types";
 import { ISelectListParams } from "@/shared/constants/types";
 import { IGetEmployeeSelectListParams } from "@/shared/services/models/getEmployeeSelectList";
-import toast from "react-hot-toast";
 
 const getAllSalesProspect = async (
   params: any,
@@ -57,7 +56,7 @@ const addSalesProspectActivity = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/AddActivity`,
+    `V1/SalesProspect/AddActivity?id=${id}`,
     { salesProspectId: id, ...(body ?? {}) },
     config,
   );
@@ -140,19 +139,18 @@ const getActivityTypes = async (
 };
 
 const deleteSalesProps = async (
-  id,
-  params: IGetEmployeeSelectListParams,
+  id: number,
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.delete(`V1/SalesProspect/${id}`, {
-      ...config,
-      params,
-    });
-    toast(res?.data);
+    const res = await http.delete<IResBase<null>>(
+      `V1/SalesProspect/${id}`,
+      config,
+    );
     return res?.data;
   } catch (err) {
     console.log(err);
+    throw err;
   }
 };
 

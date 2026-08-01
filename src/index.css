@@ -21,6 +21,7 @@
       transform: rotate(3deg);
     }
   }
+
   @keyframes alert {
     0%,
     100% {
@@ -75,14 +76,14 @@ body {
   font-size: 1.1rem !important;
   font-weight: 600;
 }
-.fc-event{
+.fc-event {
   background-color: transparent !important;
   border: 0 !important;
 }
-/* موبایل */
+
 @media (max-width: 768px) {
   .fc {
-    height: 500px !important; /* ارتفاع ثابت */
+    height: 500px !important;
   }
 
   .fc-toolbar {
@@ -117,7 +118,6 @@ body {
   }
 }
 
-/* تبلت */
 @media (min-width: 769px) and (max-width: 1024px) {
   .fc {
     height: 600px !important;
@@ -130,5 +130,3 @@ body {
   top: 100px;
   z-index: 10000 !important;
 } */
-
-

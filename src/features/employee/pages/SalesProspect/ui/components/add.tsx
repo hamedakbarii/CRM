@@ -18,7 +18,6 @@ import {
   Checkbox,
   FormControl,
   FormControlLabel,
-  // InputLabel,
   MenuItem,
   Select,
 } from "@mui/material";
@@ -133,10 +132,6 @@ export default function AddSaleProspect() {
       value: d.key,
     }));
 
-    // setStatusOptions((prev) =>
-    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    // );
-
     setStatusOptions((prev) => {
       const merged =
         params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
@@ -170,10 +165,6 @@ export default function AddSaleProspect() {
       label: d.label,
       value: d.key,
     }));
-
-    // setRankOptions((prev) =>
-    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    // );
 
     setRankOptions((prev) => {
       const merged =
@@ -261,365 +252,364 @@ export default function AddSaleProspect() {
   );
 
   return (
-    <div>
-      <form onSubmit={handleSubmit(onSubmit)}>
-        <div className="grid grid-cols-3 gap-4 p-6">
-          {/* title */}
-          <div className="space-y-1! ">
-            <FormField
-              control={control}
-              name="title"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="عنوان"
-                  required
-                />
-              )}
-            />
-          </div>
-
-          {/* targetFullName */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="targetFullName"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="نام کامل هدف"
-                  required
-                />
-              )}
-            />
-          </div>
-
-          {/* targetCompany */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="targetCompany"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="نام شرکت هدف"
-                />
-              )}
-            />
-          </div>
-
-          {/* cellPhoneNumber */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="cellPhoneNumber"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="شماره همراه"
-                />
-              )}
-            />
-          </div>
-
-          {/* telephoneNumber */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="telephoneNumber"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="شماره ثابت"
-                />
-              )}
-            />
-          </div>
-
-          {/* emailAddress */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="emailAddress"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="ایمیل"
-                  type="email"
-                />
-              )}
-            />
-          </div>
-
-          {/* address */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="address"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="آدرس"
-                />
-              )}
-            />
-          </div>
-
-          {/* post */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="post"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="سمت"
-                />
-              )}
-            />
-          </div>
-
-          {/* webAddress */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="webAddress"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="آدرس وب"
-                />
-              )}
-            />
-          </div>
-
-          {/* product */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="productId"
-              errors={errors}
-              renderField={(field) => (
-                <FormControl fullWidth size="small">
-                  {/* <InputLabel id="sales-prospect-product-label">
-                    محصول
-                  </InputLabel> */}
-                  <Select
-                    required
-                    {...field}
-                    labelId="sales-prospect-product-label"
-                    label=""
-                    value={field.value ?? ""}
-                    onChange={(e) => field.onChange(Number(e.target.value))}
-                    displayEmpty
-                  >
-                    {/* <MenuItem value="">
-                      <em>انتخاب محصول</em>
-                    </MenuItem> */}
-                    {productsList?.list?.map((o) => (
-                      <MenuItem key={o.id} value={o.id}>
-                        {o.name}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
-              )}
-            />
-          </div>
-
-          {/* source */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="source"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  value={
-                    sourceOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  selectOption={sourceOptions}
-                  label="منبع"
-                  onLoadMore={loadSalesProspectSourceOptions}
-                />
-              )}
-            />
-          </div>
-
-          {/* salesProspectsStatus */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="salesProspectsStatus"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  value={
-                    statusOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  selectOption={statusOptions}
-                  label="وضعیت"
-                  onLoadMore={loadSalesProspectStatusOptions}
-                />
-              )}
-            />
-          </div>
-
-          {/* employee */}
-          <div className="!space-y-1">
-            <FormField
-              control={control}
-              name="employeeId"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  disabled={isPending}
-                  label="کارمند"
-                  selectOption={employeeOptions}
-                  value={
-                    employeeOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  onChange={(option) => field.onChange(option?.value)}
-                  onLoadMore={loadEmployeeOptions}
-                  required
-                />
-              )}
-            />
-          </div>
-
-          {/* numberOfPersonnel */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="numberOfPersonnel"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="تعداد پرسنل"
-                  type="number"
-                />
-              )}
-            />
-          </div>
-
-          {/* currentSoftwareName */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="currentSoftwareName"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="نام نرم‌افزار جاری"
-                />
-              )}
-            />
-          </div>
-
-          {/* rank */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="rank"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  selectOption={rankOptions}
-                  value={
-                    rankOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  label="رتبه"
-                  onLoadMore={loadSalesProspectRanksOptions}
-                />
-              )}
-            />
-          </div>
-
-          {/* marketerName */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="marketerName"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="نام بازاریاب"
-                />
-              )}
-            />
-          </div>
-
-          {/* hasAnySoftwareYet */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="hasAnySoftwareYet"
-              errors={errors}
-              renderField={(field) => (
-                <FormControlLabel
-                  disabled={isPending}
-                  control={
-                    <Checkbox
-                      {...field}
-                      checked={Boolean(field.value)}
-                      onChange={(_, checked) => field.onChange(checked)}
-                      size="small"
-                    />
-                  }
-                  label="آیا تاکنون نرم‌افزاری داشته است؟"
-                />
-              )}
-            />
-          </div>
-        </div>
-
-        <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
-          <SubmitButtons
-            loading={isPending}
-            disabled={isPending}
-            cancelLabel="لغو"
+    <form onSubmit={handleSubmit(onSubmit)}>
+      <div className="grid grid-cols-3 gap-4 p-6">
+        {/* title */}
+        <div className="space-y-1! ">
+          <FormField
+            control={control}
+            name="title"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="عنوان"
+                required
+              />
+            )}
           />
         </div>
-      </form>
-    </div>
+
+        {/* targetFullName */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="targetFullName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="نام کامل هدف"
+                required
+              />
+            )}
+          />
+        </div>
+
+        {/* targetCompany */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="targetCompany"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="نام شرکت هدف"
+              />
+            )}
+          />
+        </div>
+
+        {/* cellPhoneNumber */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="cellPhoneNumber"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="شماره همراه"
+              />
+            )}
+          />
+        </div>
+
+        {/* telephoneNumber */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="telephoneNumber"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="شماره ثابت"
+              />
+            )}
+          />
+        </div>
+
+        {/* emailAddress */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="emailAddress"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="ایمیل"
+                type="email"
+              />
+            )}
+          />
+        </div>
+
+        {/* address */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="address"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="آدرس"
+              />
+            )}
+          />
+        </div>
+
+        {/* post */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="post"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="سمت"
+              />
+            )}
+          />
+        </div>
+
+        {/* webAddress */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="webAddress"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="آدرس وب"
+              />
+            )}
+          />
+        </div>
+
+        {/* product */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="productId"
+            errors={errors}
+            renderField={(field) => (
+              <FormControl fullWidth size="small">
+                {/* <InputLabel id="sales-prospect-product-label">
+                    محصول
+                  </InputLabel> */}
+                <Select
+                  required
+                  {...field}
+                  labelId="sales-prospect-product-label"
+                  label=""
+                  value={field.value ?? ""}
+                  onChange={(e) => field.onChange(Number(e.target.value))}
+                  displayEmpty
+                >
+                  {/* <MenuItem value="">
+                      <em>انتخاب محصول</em>
+                    </MenuItem> */}
+                  {productsList?.list?.map((o) => (
+                    <MenuItem key={o.id} value={o.id}>
+                      {o.name}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+          />
+        </div>
+
+        {/* source */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="source"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                value={
+                  sourceOptions.find((x) => x.value === field.value) ?? null
+                }
+                selectOption={sourceOptions}
+                label="منبع"
+                onLoadMore={loadSalesProspectSourceOptions}
+                onChange={(option) => field.onChange(option?.value)}
+              />
+            )}
+          />
+        </div>
+
+        {/* Status */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="salesProspectsStatus"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                value={
+                  statusOptions.find((x) => x.value === field.value) ?? null
+                }
+                selectOption={statusOptions}
+                label="وضعیت"
+                onLoadMore={loadSalesProspectStatusOptions}
+                onChange={(option) => field.onChange(option?.value)}
+              />
+            )}
+          />
+        </div>
+
+        {/* employee */}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="employeeId"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                disabled={isPending}
+                label="کارمند"
+                selectOption={employeeOptions}
+                value={
+                  employeeOptions.find((x) => x.value === field.value) ?? null
+                }
+                onChange={(option) => field.onChange(option?.value)}
+                onLoadMore={loadEmployeeOptions}
+                required
+              />
+            )}
+          />
+        </div>
+
+        {/* numberOfPersonnel */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="numberOfPersonnel"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="تعداد پرسنل"
+                type="number"
+              />
+            )}
+          />
+        </div>
+
+        {/* currentSoftwareName */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="currentSoftwareName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="نام نرم‌افزار جاری"
+              />
+            )}
+          />
+        </div>
+
+        {/* rank */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="rank"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                selectOption={rankOptions}
+                value={rankOptions.find((x) => x.value === field.value) ?? null}
+                label="رتبه"
+                onLoadMore={loadSalesProspectRanksOptions}
+                onChange={(option) => field.onChange(option?.value)}
+              />
+            )}
+          />
+        </div>
+
+        {/* marketerName */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="marketerName"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="نام بازاریاب"
+              />
+            )}
+          />
+        </div>
+
+        {/* hasAnySoftwareYet */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="hasAnySoftwareYet"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                control={
+                  <Checkbox
+                    {...field}
+                    checked={Boolean(field.value)}
+                    onChange={(_, checked) => field.onChange(checked)}
+                    size="small"
+                  />
+                }
+                label="آیا تاکنون نرم‌افزاری داشته است؟"
+              />
+            )}
+          />
+        </div>
+      </div>
+
+      <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+        <SubmitButtons
+          loading={isPending}
+          disabled={isPending}
+          cancelLabel="لغو"
+        />
+      </div>
+    </form>
   );
 }

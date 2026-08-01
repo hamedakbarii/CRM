@@ -325,13 +325,52 @@ export default function SalesProspectDetails() {
 
   return (
     <div className="flex flex-col gap-2 p-2 h-full overflow-auto">
-      <div className="flex gap-2">
-        <p>اطلاعات سرنخ</p>
-        <span>({data?.targetFullName})</span>
+      {/* base info */}
+      <div className="w-full grid grid-cols-7 h-full rounded-sm bg-gray-50 px-4 py-2 my-3">
+        <div>
+          <div>
+            <span className="text-gray-500">نام:</span>
+            <p>{data?.targetFullName}</p>
+          </div>
+          <p>{data?.currentSoftwareName}</p>
+        </div>
+
+        <div className="">
+          <span className="text-gray-500">تلفن:</span>
+          <div>
+            <p>{data?.telephoneNumber ? data?.telephoneNumber : "-"}</p>
+            <p>{data?.cellPhoneNumber ? data?.cellPhoneNumber : "-"}</p>
+          </div>
+        </div>
+
+        <div>
+          <span className="text-gray-500">سازمان:</span>
+          <p>{data?.targetCompany ? data?.targetCompany : "-"}</p>
+        </div>
+
+        <div>
+          <span className="text-gray-500">ایمیل:</span>
+          <p>{data?.emailAddress ? data?.emailAddress : "-"}</p>
+        </div>
+
+        <div>
+          <span className="text-gray-500">وضعیت:</span>
+          <p>{data?.salesProspectsStatus ? data?.salesProspectsStatus : "-"}</p>
+        </div>
+
+        <div>
+          <span className="text-gray-500">رتبه:</span>
+          <p>{data?.rank ? data?.rank : "-"}</p>
+        </div>
+
+        <div>
+          <span className="text-gray-500">کارمند:</span>
+          <p>{data?.employee?.employeeName}</p>
+        </div>
       </div>
 
       <form
-        className="border border-gray-300 rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
+        className="rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
         onSubmit={handleSubmit(onSubmit)}
       >
         {/* title */}

@@ -1,4 +1,4 @@
-import { AddSalesProspectActivitiesSchema } from "@/features/employee/pages/SalesProspect/schema";
+import { AddSalesProspectActivitiesSchema } from "../schema";
 import {
   addSalesProspectActivity,
   getActivityStatus,
@@ -17,12 +17,15 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
+import moment from "jalali-moment";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
-import { useForm } from "react-hook-form";
+import { useForm, type Resolver } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { MenuItem, Select } from "@mui/material";
+import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -44,6 +47,7 @@ export default function EditActivity() {
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
   const today = utils("fa").getToday();
+  const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
 
   const loadEmployeeOptions = async (
@@ -112,10 +116,12 @@ export default function EditActivity() {
       dateOfCompletion: undefined,
       endDate: undefined,
       reminderDate: undefined,
+      endTime: "",
+      reminderTime: "",
       activityType: undefined,
       activityTitle: "",
     },
-    resolver: zodResolver(AddSalesProspectActivitiesSchema),
+    resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
 
   const onSubmit = async (values: IForm) => {
@@ -124,14 +130,30 @@ export default function EditActivity() {
       return;
     }
 
+    const toIsoDateTime = (date: any, time?: string) => {
+      if (!date || !time) return undefined;
+
+      const [hour, minute] = time.split(":").map(Number);
+      const parsedDate = moment.from(
+        `${date.year}/${date.month}/${date.day}`,
+        "fa",
+        "YYYY/MM/DD",
+      );
+
+      if (!parsedDate.isValid()) return undefined;
+
+      parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
+      return parsedDate.toISOString();
+    };
+
     try {
       const response = await addSalesProspectActivity(Number(salesProspectId), {
         title: values.title,
         message: values.message,
         employeeId: values.employeeId,
         dateOfCompletion: values.dateOfCompletion,
-        endDate: values.endDate,
-        reminderDate: values.reminderDate,
+        endDate: toIsoDateTime(values.endDate, values.endTime),
+        reminderDate: toIsoDateTime(values.reminderDate, values.reminderTime),
         activityType: values.activityType,
         activityStatus: values.activityStatus,
       });
@@ -267,45 +289,107 @@ export default function EditActivity() {
         </div>
 
         {/* endDate */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="endDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                fullWidth
-                // disabled={isPending}
-                label="تاریخ پایان"
-                mode="single"
-                minimummDate={today}
-                required
-                onChange={(date) => field.onChange(date as any)}
-                value={field.value as any}
-              />
-            )}
-          />
+        <div className="w-full flex gap-2">
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="endDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  fullWidth
+                  label="تاریخ پایان"
+                  mode="single"
+                  minimummDate={today}
+                  required
+                  onChange={(date) => field.onChange(date as any)}
+                  value={field.value as any}
+                />
+              )}
+            />
+          </div>
+
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="endTime"
+              errors={errors}
+              renderField={(field) => (
+                <Select
+                  {...field}
+                  fullWidth
+                  size="small"
+                  required
+                  displayEmpty
+                  renderValue={(value) =>
+                    value
+                      ? timeOptions.find((t) => t.value === value)?.label
+                      : "انتخاب ساعت"
+                  }
+                >
+                  {timeOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </div>
         </div>
 
         {/* reminderDate */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="reminderDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                fullWidth
-                // disabled={isPending}
-                label="تاریخ یادآوری"
-                mode="single"
-                minimummDate={today}
-                required
-                onChange={(date) => field.onChange(date as any)}
-                value={field.value as any}
-              />
-            )}
-          />
+        <div className="w-full flex gap-2">
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="reminderDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  fullWidth
+                  label="تاریخ یادآوری"
+                  mode="single"
+                  minimummDate={today}
+                  required
+                  onChange={(date) => field.onChange(date as any)}
+                  value={field.value as any}
+                />
+              )}
+            />
+          </div>
+
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="reminderTime"
+              errors={errors}
+              renderField={(field) => (
+                <Select
+                  {...field}
+                  fullWidth
+                  size="small"
+                  required
+                  displayEmpty
+                  renderValue={(value) =>
+                    value
+                      ? timeOptions.find((t) => t.value === value)?.label
+                      : "انتخاب ساعت"
+                  }
+                >
+                  {timeOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </div>
         </div>
 
         {/* activityTitle */}

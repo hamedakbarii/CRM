@@ -7,7 +7,7 @@ const DateObjectSchema = z.object({
 });
 
 const dateField = z.preprocess(
-  (value) => (value === null ? undefined : value),
+  (value) => (value === null || value === "" ? undefined : value),
   DateObjectSchema.optional(),
 );
 
@@ -18,17 +18,21 @@ const AddSalesProspectActivitiesSchema = z.object({
 
   employeeId: z.number().optional(),
 
-  dateOfCompletion: dateField,
+  dateOfCompletion: dateField.optional(),
 
-  endDate: dateField,
+  endDate: dateField.optional(),
 
-  reminderDate: dateField,
+  reminderDate: dateField.optional(),
 
   activityType: z.number().optional(),
 
   activityStatus: z.number().optional(),
 
   activityTitle: z.string().optional(),
+
+  endTime: z.string().optional(),
+
+  reminderTime: z.string().optional(),
 });
 
 export { AddSalesProspectActivitiesSchema };

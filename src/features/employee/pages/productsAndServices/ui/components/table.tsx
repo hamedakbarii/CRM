@@ -47,6 +47,7 @@ export const Table = () => {
       dataIndex: "id",
       title: "ردیف",
       width: 150,
+      render: (v) => toPersianDigits(v),
     },
     {
       key: "name",
@@ -78,6 +79,7 @@ export const Table = () => {
       dataIndex: "code",
       title: "کد",
       width: 150,
+      render: (v) => toPersianDigits(v),
     },
     {
       key: "status",
@@ -136,7 +138,7 @@ export const Table = () => {
   }, [pageNumber, pageSize]);
 
   useEffect(() => {
-    console.log(data);
+    console.log("--data:", data);
   }, [data]);
 
   return (

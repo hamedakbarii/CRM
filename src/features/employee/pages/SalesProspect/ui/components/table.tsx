@@ -11,6 +11,7 @@ import { ICONS } from "@/shared/constants/icons";
 import { deleteSalesProps } from "../../services";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import toast from "@/shared/ui/toast";
 
 export const Table = () => {
   const {
@@ -99,12 +100,20 @@ export const Table = () => {
 
     setIsDeleting(true);
     try {
-      await deleteSalesProps(selectedSalesProspect.id, {});
+      const response = await deleteSalesProps(selectedSalesProspect.id);
+
+      if (response?.message) {
+        toast.success(response.message);
+      } else {
+        toast.success("سرنخ با موفقیت حذف شد");
+      }
+
       setIsShowDeleteModal(false);
       setSelectedSalesProspect(null);
-      await getSalesProspectList({});
+      await getSalesProspectList({ reset: true });
     } catch (err) {
       console.log("ERROR_IN_DELETE_SALES_PROSPECT", err);
+      toast.error("حذف سرنخ با خطا مواجه شد");
     } finally {
       setIsDeleting(false);
     }
@@ -138,7 +147,6 @@ export const Table = () => {
         }}
       />
 
-      {/* دیالوگ تایید حذف */}
       {isShowDeleteModal && (
         <DialogUI
           open={isShowDeleteModal}

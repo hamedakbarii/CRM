@@ -145,7 +145,7 @@ export const AddCustomerActivity = ({
   const [selectedCustomerId, setSelectedCustomerId] = useState<
     number | undefined
   >(
-    customerId // مقدار اولیه از props
+    customerId, // مقدار اولیه از props
   );
 
   // مقداردهی اولیه customer وقتی customerId وجود دارد
@@ -159,7 +159,7 @@ export const AddCustomerActivity = ({
               PageNumber: 1,
               PageSize: 1,
             },
-            {}
+            {},
           );
 
           if (data?.list && data.list.length > 0) {
@@ -182,7 +182,7 @@ export const AddCustomerActivity = ({
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<
     { list: { id: number; name: string }[]; pagination: any } | undefined
   > => {
@@ -194,7 +194,7 @@ export const AddCustomerActivity = ({
             PageNumber: params.PageNumber,
             PageSize: params.PageSize,
           },
-          { signal }
+          { signal },
         ),
         getGroupSelectList(
           {
@@ -202,7 +202,7 @@ export const AddCustomerActivity = ({
             PageNumber: params.PageNumber,
             PageSize: params.PageSize,
           },
-          { signal }
+          { signal },
         ),
       ]);
 
@@ -227,7 +227,7 @@ export const AddCustomerActivity = ({
       }
 
       setEmployeeOrGroupOptions((prev) =>
-        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
       );
 
       const combinedList: { id: number; name: string }[] = [];
@@ -281,7 +281,7 @@ export const AddCustomerActivity = ({
           PageNumber: params.PageNumber,
           PageSize: params.PageSize,
         },
-        { signal }
+        { signal },
       );
 
       if (!data)
@@ -310,7 +310,7 @@ export const AddCustomerActivity = ({
       setSupportContractOptions((prev) =>
         params.PageNumber === 1
           ? [...newSupportContractOptions]
-          : [...prev, ...newSupportContractOptions]
+          : [...prev, ...newSupportContractOptions],
       );
 
       return {
@@ -323,12 +323,12 @@ export const AddCustomerActivity = ({
         },
       };
     },
-    [selectedCustomerId, customerId, setValue]
+    [selectedCustomerId, customerId, setValue],
   );
 
   const loadCustomersOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomers(
       {
@@ -336,7 +336,7 @@ export const AddCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
 
     if (!data) {
@@ -359,7 +359,7 @@ export const AddCustomerActivity = ({
     setCustomerOptions((prev) =>
       params.PageNumber === 1
         ? [...newCustomerOptions]
-        : [...prev, ...newCustomerOptions]
+        : [...prev, ...newCustomerOptions],
     );
 
     return {
@@ -388,7 +388,7 @@ export const AddCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       )
         .hour(12)
         .minute(0)
@@ -397,18 +397,18 @@ export const AddCustomerActivity = ({
 
       const reminderDate = reminderDateObj
         ? moment(
-          `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-          "jYYYY/jMM/jDD"
-        )
-          .hour(12)
-          .minute(0)
-          .second(0)
-          .toISOString()
+            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+            "jYYYY/jMM/jDD",
+          )
+            .hour(12)
+            .minute(0)
+            .second(0)
+            .toISOString()
         : undefined;
 
       const supportContract = values.supportContract;
       if (!supportContract) {
-        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
         return;
       }
       const selectedValue = values.employeeOrGroup.value;
@@ -443,7 +443,7 @@ export const AddCustomerActivity = ({
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -453,7 +453,7 @@ export const AddCustomerActivity = ({
       if (revalidateFn) revalidateFn();
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   const completionHourValue = watch("completionHour");
@@ -475,7 +475,6 @@ export const AddCustomerActivity = ({
     }
   }, [completionHourValue, setValue]);
 
-
   const completionTime = watch("completionTime");
   const prevCompletionTime = useRef(completionTime);
 
@@ -486,9 +485,8 @@ export const AddCustomerActivity = ({
       setValue("reminderDate", completionTime);
       console.log("ccc");
     }
-    console.log("ddd")
+    console.log("ddd");
   }, [completionTime, setValue]);
-
 
   const watchedActivityType = watch("activityType");
   const watchedTitle = watch("title");
@@ -547,7 +545,6 @@ export const AddCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px] sm:min-h-[400px] "
       >
-
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -586,7 +583,6 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -600,7 +596,7 @@ export const AddCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
+                    (o) => o.value === field.value,
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}

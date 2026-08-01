@@ -1,6 +1,5 @@
 import {
   addSalesProspectActivity,
-  getActivityStatus,
   getActivityTypes,
 } from "@/features/employee/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
@@ -17,6 +16,7 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
+import moment from "jalali-moment";
 import type { Resolver } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -25,6 +25,9 @@ import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { AddSalesProspectActivitiesSchema } from "../schema";
+import { MenuItem, Select } from "@mui/material";
+import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
+import { TextAreaUI } from "@/shared/ui/textAreaUI";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -39,15 +42,13 @@ export default function AddActivity() {
   const [employees, setEmployees] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  const [activityStatusOptions, setActivityStatusOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
   const [activityTypesOptions, setActivityTypesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
   const today = utils("fa").getToday();
+  const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
 
   const loadEmployeeOptions = async (
@@ -70,32 +71,6 @@ export default function AddActivity() {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-
-    return data;
-  };
-  const loadActivityStatusOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getActivityStatus(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-
-    if (!data) return;
-
-    const newOptions = data.map((u) => ({
-      label: u.label,
-      value: u.key,
-    }));
-
-    setActivityStatusOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
@@ -134,19 +109,37 @@ export default function AddActivity() {
     handleSubmit,
     reset,
     setValue,
+    // watch,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
       message: "",
       employeeId: undefined,
-      dateOfCompletion: undefined,
       endDate: undefined,
       reminderDate: undefined,
+      endTime: "",
+      reminderTime: "",
       activityType: undefined,
       activityStatus: undefined,
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
+
+  const combineDateAndTime = (date: any, time?: string) => {
+    if (!date || !time) return undefined;
+
+    const [hour, minute] = time.split(":").map(Number);
+    const parsedDate = moment.from(
+      `${date.year}/${date.month}/${date.day}`,
+      "fa",
+      "YYYY/MM/DD",
+    );
+
+    if (!parsedDate.isValid()) return undefined;
+
+    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
+    return parsedDate.toISOString();
+  };
 
   const onSubmit = async (values: IForm) => {
     if (!salesProspectId) {
@@ -154,18 +147,19 @@ export default function AddActivity() {
       return;
     }
 
-    console.log("values", values);
-
     try {
       const response = await addSalesProspectActivity(Number(salesProspectId), {
         title: values.title,
         message: values.message,
         employeeId: values.employeeId,
         dateOfCompletion: values.dateOfCompletion,
-        endDate: values.endDate,
-        reminderDate: values.reminderDate,
+        endDate: combineDateAndTime(values.endDate, values.endTime),
+        reminderDate: combineDateAndTime(
+          values.reminderDate,
+          values.reminderTime,
+        ),
         activityType: values.activityType,
-        activityStatus: values.activityStatus,
+        activityStatus: 0,
       });
 
       if (response?.message) {
@@ -180,6 +174,10 @@ export default function AddActivity() {
       console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
       toast.error("ثبت فعالیت با خطا مواجه شد");
     }
+  };
+
+  const onerror = (err: any) => {
+    console.log("err:", err);
   };
 
   useEffect(() => {
@@ -217,126 +215,196 @@ export default function AddActivity() {
         reset();
       }}
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
+      <form
+        onSubmit={handleSubmit(onSubmit, onerror)}
+        className="flex flex-col gap-2"
+      >
         {/* title */}
         <div className="space-y-1!">
           <FormField
             control={control}
             name="title"
             errors={errors}
-            renderField={(field) => <TextFieldUI {...field} label="عنوان" />}
-          />
-        </div>
-
-        {/* activityTypes*/}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="activityType"
-            errors={errors}
             renderField={(field) => (
-              <AutocompleteUI
-                label="نوع فعالیت"
-                selectOption={activityTypesOptions}
-                value={
-                  activityTypesOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(newVal) =>
-                  field.onChange(newVal ? newVal.value : undefined)
-                }
-                onLoadMore={loadActivityTypesOptions}
-              />
+              <TextFieldUI {...field} label="عنوان" required />
             )}
           />
         </div>
 
-        {/* activityStatus */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="activityStatus"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                label="وضعیت فعالیت"
-                selectOption={activityStatusOptions}
-                value={
-                  activityStatusOptions.find((o) => o.value === field.value) ||
-                  null
-                }
-                onChange={(newVal) =>
-                  field.onChange(newVal ? newVal.value : undefined)
-                }
-                onLoadMore={loadActivityStatusOptions}
+        <div className="w-full flex gap-2">
+          {/* activityStatus */}
+          {/* <div className="w-full">
+              <FormField
+                control={control}
+                name="activityStatus"
+                errors={errors}
+                renderField={(field) => (
+                  <AutocompleteUI
+                    label="وضعیت فعالیت"
+                    selectOption={activityStatusOptions}
+                    value={
+                      activityStatusOptions.find(
+                        (o) => o.value === field.value,
+                      ) || null
+                    }
+                    onChange={(newVal) =>
+                      field.onChange(newVal ? newVal.value : undefined)
+                    }
+                    onLoadMore={loadActivityStatusOptions}
+                  />
+                )}
               />
-            )}
-          />
-        </div>
+            </div> */}
 
-        {/* employee */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="employeeId"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                fullWidth
-                label="کارمند"
-                selectOption={[...employees, ...employeeOptions]}
-                value={
-                  [...employees, ...employeeOptions].find(
-                    (o) => o.value === field.value,
-                  ) || null
-                }
-                onChange={(newVal) =>
-                  field.onChange(newVal ? newVal.value : undefined)
-                }
-                onLoadMore={loadEmployeeOptions}
-              />
-            )}
-          />
+          {/* activityTypes*/}
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="activityType"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  label="نوع فعالیت"
+                  selectOption={activityTypesOptions}
+                  value={
+                    activityTypesOptions.find((o) => o.value === field.value) ||
+                    null
+                  }
+                  onChange={(newVal) =>
+                    field.onChange(newVal ? newVal.value : undefined)
+                  }
+                  onLoadMore={loadActivityTypesOptions}
+                />
+              )}
+            />
+          </div>
+
+          {/* employee */}
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="employeeId"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  fullWidth
+                  label="کارمند"
+                  selectOption={[...employees, ...employeeOptions]}
+                  value={
+                    [...employees, ...employeeOptions].find(
+                      (o) => o.value === field.value,
+                    ) || null
+                  }
+                  onChange={(newVal) =>
+                    field.onChange(newVal ? newVal.value : undefined)
+                  }
+                  onLoadMore={loadEmployeeOptions}
+                />
+              )}
+            />
+          </div>
         </div>
 
         {/* endDate */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="endDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                fullWidth
-                // disabled={isPending}
-                label="تاریخ پایان"
-                mode="single"
-                minimummDate={today}
-                onChange={(date) => field.onChange(date as any)}
-                value={field.value as any}
-              />
-            )}
-          />
+        <div className="w-full flex gap-2">
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="endDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  fullWidth
+                  label="تاریخ پایان"
+                  mode="single"
+                  minimummDate={today}
+                  onChange={(date) => field.onChange(date as any)}
+                  value={field.value as any}
+                />
+              )}
+            />
+          </div>
+
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="endTime"
+              errors={errors}
+              renderField={(field) => (
+                <Select
+                  {...field}
+                  fullWidth
+                  size="small"
+                  required
+                  displayEmpty
+                  renderValue={(value) =>
+                    value
+                      ? timeOptions.find((t) => t.value === value)?.label
+                      : "انتخاب ساعت"
+                  }
+                >
+                  {timeOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </div>
         </div>
 
         {/* reminderDate */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="reminderDate"
-            errors={errors}
-            renderField={(field) => (
-              <DatePickerUI
-                fullWidth
-                // disabled={isPending}
-                label="تاریخ یادآوری"
-                mode="single"
-                minimummDate={today}
-                onChange={(date) => field.onChange(date as any)}
-                value={field.value as any}
-              />
-            )}
-          />
+        <div className="w-full flex gap-2">
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="reminderDate"
+              errors={errors}
+              renderField={(field) => (
+                <DatePickerUI
+                  fullWidth
+                  label="تاریخ یادآوری"
+                  mode="single"
+                  minimummDate={today}
+                  onChange={(date) => field.onChange(date as any)}
+                  value={field.value as any}
+                />
+              )}
+            />
+          </div>
+
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="reminderTime"
+              errors={errors}
+              renderField={(field) => (
+                <Select
+                  {...field}
+                  fullWidth
+                  size="small"
+                  required
+                  displayEmpty
+                  renderValue={(value) =>
+                    value
+                      ? timeOptions.find((t) => t.value === value)?.label
+                      : "انتخاب ساعت"
+                  }
+                >
+                  {timeOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </Select>
+              )}
+            />
+          </div>
         </div>
 
         {/* message */}
@@ -345,7 +413,9 @@ export default function AddActivity() {
             control={control}
             name="message"
             errors={errors}
-            renderField={(field) => <TextFieldUI {...field} label="توضیحات" />}
+            renderField={(field) => (
+              <TextAreaUI {...field} label="توضیحات" minRows={5} multiline />
+            )}
           />
         </div>
 
