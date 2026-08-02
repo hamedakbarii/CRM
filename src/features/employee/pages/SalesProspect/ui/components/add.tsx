@@ -6,6 +6,7 @@ import { AddSalesProspectSchema } from "../../schema";
 import toast from "react-hot-toast";
 import {
   createSalesProspect,
+  getSalesProspectPrefixSelectList,
   getSalesProspectRanksSelectList,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
@@ -64,9 +65,9 @@ export default function AddSaleProspect() {
   const [cityOptions, setCityOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-
-  // const [provinces, setProvinces] =
-  //   useState<IGetProvinceSelectListResponse | null>(null);
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const {
     control,
@@ -83,7 +84,7 @@ export default function AddSaleProspect() {
       telephoneNumber: "",
       emailAddress: "",
       address: "",
-      cityId: undefined,
+      iranCityId: undefined,
       province: undefined,
       post: "",
       webAddress: "",
@@ -96,6 +97,7 @@ export default function AddSaleProspect() {
       numberOfPersonnel: undefined,
       hasAnySoftwareYet: false,
       rank: undefined,
+      salesProspectPrefix: undefined,
     },
     resolver: zodResolver(AddSalesProspectSchema),
   });
@@ -147,7 +149,7 @@ export default function AddSaleProspect() {
       autoSelectFirst: boolean = true,
     ) => {
       // Always reset city first
-      setValue("cityId", undefined);
+      setValue("iranCityId", undefined);
 
       if (!province) {
         setCityOptions([]);
@@ -172,15 +174,15 @@ export default function AddSaleProspect() {
       setCityOptions(options);
 
       // Check if current city exists in new options
-      const currentCity = watch("cityId");
+      const currentCity = watch("iranCityId");
       const isCurrentCityValid =
         currentCity !== undefined &&
         options.some((opt) => opt.value === currentCity);
 
       if (isCurrentCityValid) {
-        setValue("cityId", currentCity);
+        setValue("iranCityId", currentCity);
       } else if (autoSelectFirst && options.length > 0) {
-        setValue("cityId", options[0].value);
+        setValue("iranCityId", options[0].value);
       }
     },
     [provinceOptions, setValue, watch],
@@ -289,8 +291,6 @@ export default function AddSaleProspect() {
       { signal },
     );
 
-    console.log("data", data);
-
     if (!data) return;
 
     const newOptions = data.map((d) => ({
@@ -299,6 +299,38 @@ export default function AddSaleProspect() {
     }));
 
     setRankOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+  const loadSalesProspectGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
       const merged =
         params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
 
@@ -336,7 +368,8 @@ export default function AddSaleProspect() {
           numberOfPersonnel: values.numberOfPersonnel,
           hasAnySoftwareYet: values.hasAnySoftwareYet,
           rank: values.rank,
-          cityId: values.cityId,
+          iranCityId: values.iranCityId,
+          salesProspectPrefix: values.salesProspectPrefix,
         },
         {
           signal,
@@ -387,8 +420,29 @@ export default function AddSaleProspect() {
                 {...field}
                 disabled={isPending}
                 fullWidth
-                label="نام کامل هدف"
+                label="نام کامل"
                 required
+              />
+            )}
+          />
+        </div>
+
+        {/* gender */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="salesProspectPrefix"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                selectOption={prefixOptions}
+                value={
+                  prefixOptions.find((x) => x.value === field.value) ?? null
+                }
+                label="پیشوند"
+                onLoadMore={loadSalesProspectGenderOptions}
+                onChange={(option) => field.onChange(option?.value)}
               />
             )}
           />
@@ -405,7 +459,7 @@ export default function AddSaleProspect() {
                 {...field}
                 disabled={isPending}
                 fullWidth
-                label="نام شرکت هدف"
+                label="نام سازمان"
               />
             )}
           />
@@ -515,7 +569,7 @@ export default function AddSaleProspect() {
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
-            name="cityId"
+            name="iranCityId"
             errors={errors}
             renderField={(field) => {
               const selected =

@@ -2,7 +2,7 @@ import { AddSalesProspectActivitiesSchema } from "../schema";
 import {
   addSalesProspectActivity,
   getActivityStatus,
-} from "@/features/employee/pages/SalesProspect/services";
+} from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
 import {

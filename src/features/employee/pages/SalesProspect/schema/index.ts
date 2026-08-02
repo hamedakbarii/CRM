@@ -22,7 +22,7 @@ const AddSalesProspectSchema = z.object({
   address: z.string("آدرس را وارد کنید").optional(),
   post: z.string("پست را وارد کنید").optional(),
   webAddress: z.string("آدرس وب را وارد کنید").optional(),
-  cityId: z.number("شناسه شهر را وارد کنید").optional(),
+  iranCityId: z.number("شناسه شهر را وارد کنید").optional(),
   province: z.number("شناسه استان را وارد کنید").optional(),
   productId: numberField,
   source: numberField,
@@ -33,6 +33,8 @@ const AddSalesProspectSchema = z.object({
   hasAnySoftwareYet: z.boolean().optional(),
   currentSoftwareName: z.string("نام نرم‌افزار جاری را وارد کنید").optional(),
   marketerName: z.string("نام بازاریاب را وارد کنید").optional(),
+  gender: numberField,
+  salesProspectPrefix: numberField,
 });
 
 const AddSalesProspectNoteSchema = z.object({

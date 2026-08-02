@@ -107,12 +107,17 @@ function EmployeeLayout() {
   };
 
   const handleMenuClick = (item: IBasicMenu) => {
-    if (item.path)
+    if (item.submenu?.length) {
+      setActiveMenu(item);
+      return;
+    }
+
+    if (item.path) {
       onNavigate({
         title: item.title,
         path: item.path,
       });
-    // setActiveMenu(item);
+    }
   };
 
   useEffect(() => {

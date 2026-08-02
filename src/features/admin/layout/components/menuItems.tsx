@@ -76,6 +76,26 @@ const menuItems: IBasicMenu[] = [
       },
     ],
   },
+  {
+    id: 3,
+    title: "تنظیمات",
+    icon: <ICONS.Settings />,
+    show: true,
+    submenu: [
+      {
+        id: 1,
+        subTitle: AdminRoutesLabel[AdminRoutes.ProductsAndServices],
+        path: AdminRoutes.ProductsAndServices,
+        show: true,
+      },
+      {
+        id: 2,
+        subTitle: AdminRoutesLabel[AdminRoutes.ProductAndServiceCategories],
+        path: AdminRoutes.ProductAndServiceCategories,
+        show: true,
+      },
+    ],
+  },
 ];
 
 export { menuItems };

@@ -60,6 +60,7 @@ import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/
 import { TicketsProvider } from "@/features/employee/pages/tickets/ui/context";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
 import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
+import ProductsAndServicesCategories from "@/features/employee/pages/SalesProspect/pages/category/ui";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -230,6 +231,14 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <ProductsAndServicesDetails />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.ProductsAndServicesCategories,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ProductsAndServicesCategories />
           </Suspense>
         ),
       },

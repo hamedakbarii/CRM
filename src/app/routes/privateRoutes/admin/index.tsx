@@ -42,9 +42,16 @@ const GroupsPage = lazy(() => import("@/features/admin/pages/groups/ui"));
 const CustomerActivitiesPage = lazy(
   () => import("@/features/employee/pages/customerActivity"),
 );
+const ProductsAndServicesPage = lazy(
+  () => import("@/features/admin/pages/SalesProspect/ui"),
+);
+const ProductAndServiceCategories = lazy(
+  () => import("@/features/admin/pages/SalesProspect/pages/category/ui"),
+);
 
 import { AdminRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
+import { SalesProspectProvider } from "@/features/admin/pages/SalesProspect/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -203,6 +210,24 @@ const adminRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <CustomerActivitiesPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.ProductsAndServices,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <SalesProspectProvider>
+              <ProductsAndServicesPage />
+            </SalesProspectProvider>
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.ProductAndServiceCategories,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ProductAndServiceCategories />
           </Suspense>
         ),
       },

@@ -75,6 +75,7 @@ export default function SalesProspectDetails() {
     numberOfPersonnel: source?.numberOfPersonnel ?? undefined,
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
+    gender: source.gender ?? undefined,
   });
 
   const loadProductsOptions = async (
@@ -371,7 +372,7 @@ export default function SalesProspectDetails() {
         onSubmit={handleSubmit(onSubmit)}
       >
         {/* title */}
-       <EditableField
+        <EditableField
           label="موضوع"
           value={data?.title}
           name="title"

@@ -1,5 +1,5 @@
-import { AddSalesProspectNoteSchema } from "@/features/employee/pages/SalesProspect/schema";
-import { addSalesProspectNote } from "@/features/employee/pages/SalesProspect/services";
+import { AddSalesProspectNoteSchema } from "@/features/admin/pages/SalesProspect/schema";
+import { addSalesProspectNote } from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
