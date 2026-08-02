@@ -310,7 +310,7 @@ export default function AddSaleProspect() {
 
     return data;
   };
-  const loadSalesProspectGenderOptions = async (
+  const loadSalesProspectPrefixOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
@@ -440,7 +440,7 @@ export default function AddSaleProspect() {
                   prefixOptions.find((x) => x.value === field.value) ?? null
                 }
                 label="پیشوند"
-                onLoadMore={loadSalesProspectGenderOptions}
+                onLoadMore={loadSalesProspectPrefixOptions}
                 onChange={(option) => field.onChange(option?.value)}
               />
             )}

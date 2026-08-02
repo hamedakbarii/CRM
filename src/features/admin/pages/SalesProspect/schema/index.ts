@@ -33,7 +33,6 @@ const AddSalesProspectSchema = z.object({
   hasAnySoftwareYet: z.boolean().optional(),
   currentSoftwareName: z.string("نام نرم‌افزار جاری را وارد کنید").optional(),
   marketerName: z.string("نام بازاریاب را وارد کنید").optional(),
-  gender: numberField,
   salesProspectPrefix: numberField,
 });
 

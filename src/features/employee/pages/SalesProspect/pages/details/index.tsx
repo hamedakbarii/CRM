@@ -29,6 +29,7 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
 import { EditableField } from "./components/editableField";
+import { EditableAutocomplete } from "./components/EditableAutocomplete";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -75,7 +76,7 @@ export default function SalesProspectDetails() {
     numberOfPersonnel: source?.numberOfPersonnel ?? undefined,
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
-    gender: source.gender ?? undefined,
+    salesProspectPrefix: source?.salesProspectPrefix ?? undefined,
   });
 
   const loadProductsOptions = async (
@@ -324,46 +325,71 @@ export default function SalesProspectDetails() {
   return (
     <div className="flex flex-col gap-2 p-2 h-full overflow-auto">
       {/* base info */}
-      <div className="w-full grid grid-cols-7 h-full rounded-sm bg-gray-50 px-4 py-2 my-3">
-        <div>
-          <div>
-            <span className="text-gray-500">نام:</span>
-            <p>{data?.targetFullName}</p>
-          </div>
-          <p>{data?.currentSoftwareName}</p>
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 my-4">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors col-span-1">
+          <p className="text-xs text-gray-400 font-medium mb-1">نام</p>
+          <p className="text-sm font-medium text-gray-800">
+            {data?.targetFullName || "-"}
+          </p>
+          <p className="text-xs text-gray-500 mt-1">
+            {data?.currentSoftwareName || "-"}
+          </p>
+          <p className="text-sm font-medium text-gray-800">
+            {data?.targetCompany || "-"}
+          </p>
         </div>
 
-        <div className="">
-          <span className="text-gray-500">تلفن:</span>
-          <div>
-            <p>{data?.telephoneNumber ? data?.telephoneNumber : "-"}</p>
-            <p>{data?.cellPhoneNumber ? data?.cellPhoneNumber : "-"}</p>
-          </div>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+          <p className="text-xs text-gray-400 font-medium mb-1">تلفن</p>
+          <p className="text-sm font-medium text-gray-800">
+            {data?.telephoneNumber || "-"}
+          </p>
+          <p className="text-xs text-gray-500 mt-1">
+            {data?.cellPhoneNumber || "-"}
+          </p>
         </div>
 
-        <div>
-          <span className="text-gray-500">سازمان:</span>
-          <p>{data?.targetCompany ? data?.targetCompany : "-"}</p>
+        {/* <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+          <p className="text-xs text-gray-400 font-medium mb-1">سازمان</p>
+          <p className="text-sm font-medium text-gray-800">
+            {data?.targetCompany || "-"}
+          </p>
+        </div> */}
+
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+          <p className="text-xs text-gray-400 font-medium mb-1">ایمیل</p>
+          <p className="text-sm font-medium text-gray-800 truncate">
+            {data?.emailAddress || "-"}
+          </p>
         </div>
 
-        <div>
-          <span className="text-gray-500">ایمیل:</span>
-          <p>{data?.emailAddress ? data?.emailAddress : "-"}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+          <p className="text-xs text-gray-400 font-medium mb-1">وضعیت</p>
+          <span
+            className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
+              data?.salesProspectsStatus?.label === "فعال"
+                ? "bg-green-100 text-green-700"
+                : data?.salesProspectsStatus?.label === "در انتظار"
+                  ? "bg-yellow-100 text-yellow-700"
+                  : "bg-gray-100 text-gray-600"
+            }`}
+          >
+            {data?.salesProspectsStatus?.label || "-"}
+          </span>
         </div>
 
-        <div>
-          <span className="text-gray-500">وضعیت:</span>
-          <p>{data?.salesProspectsStatus ? data?.salesProspectsStatus : "-"}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+          <p className="text-xs text-gray-400 font-medium mb-1">رتبه</p>
+          <p className="text-sm font-medium text-gray-800">
+            {data?.rank?.label || "-"}
+          </p>
         </div>
 
-        <div>
-          <span className="text-gray-500">رتبه:</span>
-          <p>{data?.rank ? data?.rank : "-"}</p>
-        </div>
-
-        <div>
-          <span className="text-gray-500">کارمند:</span>
-          <p>{data?.employee?.employeeName}</p>
+        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+          <p className="text-xs text-gray-400 font-medium mb-1">کارمند</p>
+          <p className="text-sm font-medium text-gray-800">
+            {data?.employee?.employeeName || "-"}
+          </p>
         </div>
       </div>
 
@@ -371,7 +397,6 @@ export default function SalesProspectDetails() {
         className="rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
         onSubmit={handleSubmit(onSubmit)}
       >
-        {/* title */}
         <EditableField
           label="موضوع"
           value={data?.title}
@@ -380,249 +405,146 @@ export default function SalesProspectDetails() {
           errors={errors}
         />
 
-        {/* targetFullName */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام کامل :</p>
-          <FormField
-            control={control}
-            name="targetFullName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="نام کامل"
+          value={data?.targetFullName}
+          name="targetFullName"
+          control={control}
+          errors={errors}
+        />
 
-        {/* targetCompany */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام سازمان:</p>
-          <FormField
-            control={control}
-            name="targetCompany"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="نام سازمان"
+          value={data?.targetCompany}
+          name="targetCompany"
+          control={control}
+          errors={errors}
+        />
 
-        {/* cellPhoneNumber */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">شماره تلفن همراه:</p>
-          <FormField
-            control={control}
-            name="cellPhoneNumber"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="شماره تلفن همراه"
+          value={data?.cellPhoneNumber}
+          name="cellPhoneNumber"
+          control={control}
+          errors={errors}
+        />
 
-        {/* telephoneNumber */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">شماره تلفن ثابت:</p>
-          <FormField
-            control={control}
-            name="telephoneNumber"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="شماره تلفن ثابت"
+          value={data?.telephoneNumber}
+          name="telephoneNumber"
+          control={control}
+          errors={errors}
+        />
 
-        {/* email */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">آدرس ایمیل:</p>
-          <FormField
-            control={control}
-            name="emailAddress"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="email" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="آدرس ایمیل"
+          value={data?.emailAddress}
+          name="emailAddress"
+          control={control}
+          errors={errors}
+          type="email"
+        />
 
-        {/* address */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">آدرس:</p>
-          <FormField
-            control={control}
-            name="address"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="آدرس"
+          value={data?.address}
+          name="address"
+          control={control}
+          errors={errors}
+        />
 
-        {/* post */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">سمت:</p>
-          <FormField
-            control={control}
-            name="post"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="سمت"
+          value={data?.post}
+          name="post"
+          control={control}
+          errors={errors}
+        />
 
-        {/* website */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">آدرس وبسایت:</p>
-          <FormField
-            control={control}
-            name="webAddress"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="آدرس وبسایت"
+          value={data?.webAddress}
+          name="webAddress"
+          control={control}
+          errors={errors}
+        />
 
-        {/* marketerName */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام بازاریاب:</p>
-          <FormField
-            control={control}
-            name="marketerName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="نام بازاریاب"
+          value={data?.marketerName}
+          name="marketerName"
+          control={control}
+          errors={errors}
+        />
 
-        {/* personel count */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">تعداد پرسنل:</p>
-          <FormField
-            control={control}
-            name="numberOfPersonnel"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" type="number" />
-            )}
-          />
-        </div>
+        <EditableField
+          label="تعداد پرسنل"
+          value={data?.numberOfPersonnel}
+          name="numberOfPersonnel"
+          control={control}
+          errors={errors}
+          type="number"
+        />
 
-        {/* product */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">محصول:</p>
-          <div className="!space-y-1 w-full">
-            <FormField
-              control={control}
-              name="productId"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  value={
-                    productsOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  selectOption={productsOptions}
-                  label=""
-                  onLoadMore={loadProductsOptions}
-                />
-              )}
-            />
-          </div>
-        </div>
+        <EditableAutocomplete
+          label="محصول"
+          value={data?.product?.id}
+          name="productId"
+          control={control}
+          errors={errors}
+          options={productsOptions}
+          onLoadMore={loadProductsOptions}
+          getDisplayValue={(val) => {
+            // اگر مقدار محصول در options نبود، از داده اصلی استفاده می‌کنیم
+            return data?.product?.name || String(val);
+          }}
+        />
 
-        {/* source */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">منبع:</p>
-          <div className="!space-y-1 w-full">
-            <FormField
-              control={control}
-              name="source"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  value={
-                    sourceOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  selectOption={sourceOptions}
-                  label=""
-                  onLoadMore={loadSalesProspectSourceOptions}
-                />
-              )}
-            />
-          </div>
-        </div>
+        {/* منبع */}
+        <EditableAutocomplete
+          label="منبع"
+          value={data?.source?.key}
+          name="source"
+          control={control}
+          errors={errors}
+          options={sourceOptions}
+          onLoadMore={loadSalesProspectSourceOptions}
+        />
 
-        {/* salesProspectStatus */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">وضعیت سرنخ:</p>
-          <div className="!space-y-1 w-full">
-            <FormField
-              control={control}
-              name="salesProspectsStatus"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  value={
-                    statusOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  selectOption={statusOptions}
-                  label=""
-                  onLoadMore={loadSalesProspectStatusOptions}
-                />
-              )}
-            />
-          </div>
-        </div>
+        {/* وضعیت سرنخ */}
+        <EditableAutocomplete
+          label="وضعیت سرنخ"
+          value={data?.salesProspectsStatus?.key}
+          name="salesProspectsStatus"
+          control={control}
+          errors={errors}
+          options={statusOptions}
+          onLoadMore={loadSalesProspectStatusOptions}
+        />
 
-        {/* employee */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">نام کارمند:</p>
-          <FormField
-            control={control}
-            name="employeeId"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                fullWidth
-                label="کارمند"
-                value={
-                  employeeOptions.find((x) => x.value === field.value) ?? null
-                }
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
-              />
-            )}
-          />
-        </div>
+        {/* کارمند */}
+        <EditableAutocomplete
+          label="نام کارمند"
+          value={data?.employee?.employeeId}
+          name="employeeId"
+          control={control}
+          errors={errors}
+          options={employeeOptions}
+          onLoadMore={loadEmployeeOptions}
+          getDisplayValue={(val) => data?.employee?.employeeName || String(val)}
+        />
 
-        {/* rank */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">رتبه:</p>
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="rank"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  selectOption={rankOptions}
-                  value={
-                    rankOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  label=""
-                  onLoadMore={loadSalesProspectRanksOptions}
-                />
-              )}
-            />
-          </div>
-        </div>
+        {/* رتبه */}
+        <EditableAutocomplete
+          label="رتبه"
+          value={data?.rank?.label}
+          name="rank"
+          control={control}
+          errors={errors}
+          options={rankOptions}
+          onLoadMore={loadSalesProspectRanksOptions}
+        />
 
         {/* currentSoftware */}
         <div className="w-full flex">

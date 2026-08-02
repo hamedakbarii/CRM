@@ -75,7 +75,7 @@ export default function SalesProspectDetails() {
     numberOfPersonnel: source?.numberOfPersonnel ?? undefined,
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
-    gender: source.gender ?? undefined,
+    salesProspectPrefix: source?.salesProspectPrefix ?? undefined,
   });
 
   const loadProductsOptions = async (
