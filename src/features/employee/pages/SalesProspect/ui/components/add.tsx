@@ -25,10 +25,18 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { getEmployeeSelectList } from "@/shared/services";
+import {
+  getEmployeeSelectList,
+  getProvinceSelectList,
+} from "@/shared/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
+
+interface IProvinceOption extends IAutoCompleteUIOptions<string, number> {
+  cities?: Array<{ id: number; name: string }>;
+}
 
 export default function AddSaleProspect() {
   const {
@@ -52,7 +60,131 @@ export default function AddSaleProspect() {
   const [rankOptions, setRankOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [provinceOptions, setProvinceOptions] = useState<IProvinceOption[]>([]);
+  const [cityOptions, setCityOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
+  // const [provinces, setProvinces] =
+  //   useState<IGetProvinceSelectListResponse | null>(null);
+
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    setValue,
+    watch,
+  } = useForm<IFormValues, any, IFormOutput>({
+    defaultValues: {
+      title: "",
+      targetFullName: "",
+      targetCompany: "",
+      cellPhoneNumber: "",
+      telephoneNumber: "",
+      emailAddress: "",
+      address: "",
+      cityId: undefined,
+      province: undefined,
+      post: "",
+      webAddress: "",
+      marketerName: "",
+      currentSoftwareName: "",
+      productId: 1,
+      source: undefined,
+      salesProspectsStatus: undefined,
+      employeeId: undefined,
+      numberOfPersonnel: undefined,
+      hasAnySoftwareYet: false,
+      rank: undefined,
+    },
+    resolver: zodResolver(AddSalesProspectSchema),
+  });
+
+  const hasAnySoftware = watch("hasAnySoftwareYet");
+
+  const loadProvinceOptions = useCallback(
+    async (
+      params: ILoadMoreParams,
+      signal?: AbortSignal,
+    ): Promise<IGetProvinceSelectListResponse | undefined> => {
+      try {
+        const { data } = await getProvinceSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal },
+        );
+
+        if (!data) {
+          // setProvinces(null);
+          return undefined;
+        }
+
+        const newOptions: IProvinceOption[] = data.list.map((item) => ({
+          label: item.name,
+          value: item.id,
+          cities: item.cities,
+        }));
+
+        // setProvinces(data);
+        setProvinceOptions((prev) =>
+          params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+        );
+
+        return data;
+      } catch (error) {
+        console.error("Error loading provinces:", error);
+        return undefined;
+      }
+    },
+    [],
+  );
+  const loadCityOptions = useCallback(
+    (
+      province: IAutoCompleteUIOptions<string, number> | null,
+      autoSelectFirst: boolean = true,
+    ) => {
+      // Always reset city first
+      setValue("cityId", undefined);
+
+      if (!province) {
+        setCityOptions([]);
+        return;
+      }
+
+      // Find province from provinceOptions (which includes cities)
+      const targetProvince = provinceOptions.find(
+        (p) => p.value === province.value,
+      );
+
+      if (!targetProvince || !targetProvince.cities) {
+        setCityOptions([]);
+        return;
+      }
+
+      const options = targetProvince.cities.map((c) => ({
+        label: c.name,
+        value: c.id,
+      }));
+
+      setCityOptions(options);
+
+      // Check if current city exists in new options
+      const currentCity = watch("cityId");
+      const isCurrentCityValid =
+        currentCity !== undefined &&
+        options.some((opt) => opt.value === currentCity);
+
+      if (isCurrentCityValid) {
+        setValue("cityId", currentCity);
+      } else if (autoSelectFirst && options.length > 0) {
+        setValue("cityId", options[0].value);
+      }
+    },
+    [provinceOptions, setValue, watch],
+  );
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -182,35 +314,6 @@ export default function AddSaleProspect() {
   type IFormValues = z.input<typeof AddSalesProspectSchema>;
   type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
 
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    // reset,
-  } = useForm<IFormValues, any, IFormOutput>({
-    defaultValues: {
-      title: "",
-      targetFullName: "",
-      targetCompany: "",
-      cellPhoneNumber: "",
-      telephoneNumber: "",
-      emailAddress: "",
-      address: "",
-      post: "",
-      webAddress: "",
-      marketerName: "",
-      currentSoftwareName: "",
-      productId: 1,
-      source: undefined,
-      salesProspectsStatus: undefined,
-      employeeId: undefined,
-      numberOfPersonnel: undefined,
-      hasAnySoftwareYet: false,
-      rank: undefined,
-    },
-    resolver: zodResolver(AddSalesProspectSchema),
-  });
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
       const { data } = await createSalesProspect(
@@ -233,6 +336,7 @@ export default function AddSaleProspect() {
           numberOfPersonnel: values.numberOfPersonnel,
           hasAnySoftwareYet: values.hasAnySoftwareYet,
           rank: values.rank,
+          cityId: values.cityId,
         },
         {
           signal,
@@ -373,6 +477,62 @@ export default function AddSaleProspect() {
                 label="آدرس"
               />
             )}
+          />
+        </div>
+
+        {/* province */}
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="province"
+            errors={errors}
+            renderField={(field) => {
+              const selected =
+                provinceOptions?.find((p) => p.value === field.value) ?? null;
+
+              return (
+                <AutocompleteUI
+                  // disabled={disabled}
+                  label="استان"
+                  selectOption={provinceOptions}
+                  value={selected}
+                  onChange={(o) => {
+                    // store the primitive value in the form field, but pass the option to loader
+                    field.onChange(o ? (o.value as number) : undefined);
+                    loadCityOptions(
+                      o as IAutoCompleteUIOptions<string, number> | null,
+                      true,
+                    );
+                  }}
+                  onLoadMore={loadProvinceOptions}
+                />
+              );
+            }}
+          />
+        </div>
+
+        {/* city */}
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="cityId"
+            errors={errors}
+            renderField={(field) => {
+              const selected =
+                cityOptions?.find((c) => c.value === field.value) ?? null;
+
+              return (
+                <AutocompleteUI
+                  // disabled={disabled}
+                  label="شهر"
+                  selectOption={cityOptions}
+                  value={selected}
+                  onChange={(o) =>
+                    field.onChange(o ? (o.value as number) : undefined)
+                  }
+                />
+              );
+            }}
           />
         </div>
 
@@ -526,23 +686,6 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        {/* currentSoftwareName */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="currentSoftwareName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="نام نرم‌افزار جاری"
-              />
-            )}
-          />
-        </div>
-
         {/* rank */}
         <div className="space-y-1!">
           <FormField
@@ -601,6 +744,25 @@ export default function AddSaleProspect() {
             )}
           />
         </div>
+
+        {/* currentSoftwareName */}
+        {hasAnySoftware === true && (
+          <div className="space-y-1!">
+            <FormField
+              control={control}
+              name="currentSoftwareName"
+              errors={errors}
+              renderField={(field) => (
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="نام نرم‌افزار جاری"
+                />
+              )}
+            />
+          </div>
+        )}
       </div>
 
       <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">

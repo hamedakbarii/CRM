@@ -15,7 +15,6 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { BaseInfo } from "../../shared/ui/baseInfo";
 import { ProductInfo } from "../../shared/ui/productInfo";
 import { ATMInfo } from "../../shared/ui/atmInfo";
-// import { SmsInfo } from "../../shared/ui/smsInfo";
 import { UserInfo } from "../../shared/ui/userInfo";
 
 import { AddCustomerSchema } from "../../shared/schema";
@@ -23,7 +22,6 @@ import { ITabChildren } from "@/shared/ui/tab";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { AccountType } from "@/shared/constants/enums/accountType";
 import { SmsInfo } from "../../shared/ui/smsInfo";
-// import { ISoftwareStatusLabel, SoftwareStatus, SoftwareStatusLabel } from "@/shared/constants/enums/softwareStatus";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import {
   ISoftwareStatusLabel,
@@ -86,6 +84,7 @@ export const CreateCustomerForm = () => {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+
   const form = useForm<IForm>({
     defaultValues: {
       centerName: "",

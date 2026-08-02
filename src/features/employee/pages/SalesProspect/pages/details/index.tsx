@@ -28,6 +28,7 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
+import { EditableField } from "./components/editableField";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -156,10 +157,6 @@ export default function SalesProspectDetails() {
       label: d.label,
       value: d.key,
     }));
-
-    // setStatusOptions((prev) =>
-    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    // );
 
     setStatusOptions((prev) => {
       const merged =
@@ -374,17 +371,13 @@ export default function SalesProspectDetails() {
         onSubmit={handleSubmit(onSubmit)}
       >
         {/* title */}
-        <div className="flex items-center gap-1">
-          <p className="text-gray-500 text-sm w-36">موضوع:</p>
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} fullWidth label="" />
-            )}
-          />
-        </div>
+       <EditableField
+          label="موضوع"
+          value={data?.title}
+          name="title"
+          control={control}
+          errors={errors}
+        />
 
         {/* targetFullName */}
         <div className="flex items-center gap-1">
