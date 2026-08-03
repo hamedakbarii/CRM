@@ -1,38 +1,31 @@
 import { z } from "zod";
 
-const DateObjectSchema = z.object({
-  year: z.number(),
-  month: z.number(),
-  day: z.number(),
-});
+// const DateObjectSchema = z.object({
+//   year: z.number(),
+//   month: z.number(),
+//   day: z.number(),
+// });
 
-const dateField = z.preprocess(
-  (value) => (value === null || value === "" ? undefined : value),
-  DateObjectSchema.optional(),
-);
+// const dateField = z.preprocess(
+//   (value) => (value === null || value === "" ? undefined : value),
+//   DateObjectSchema.optional(),
+// );
 
 const AddSalesProspectActivitiesSchema = z.object({
-  title: z.string().optional(),
-
-  message: z.string().optional(),
-
-  employeeId: z.number().optional(),
-
-  dateOfCompletion: dateField.optional(),
-
-  endDate: dateField.optional(),
-
-  reminderDate: dateField.optional(),
-
-  activityType: z.number().optional(),
-
-  activityStatus: z.number().optional(),
-
-  activityTitle: z.string().optional(),
-
-  endTime: z.string().optional(),
-
-  reminderTime: z.string().optional(),
+  title: z
+    .string()
+    .min(1, "عنوان فعالیت الزامی است")
+    .max(100, "عنوان فعالیت نمی‌تواند بیش از 100 کاراکتر باشد"),
+  activityType: z.any().optional(),
+  activityStatus: z.any().optional(),
+  priorityLevel: z.any().optional(),
+  completionTime: z.string().optional(),
+  completionHour: z.string().optional(),
+  reminderDate: z.string().optional(),
+  reminderHour: z.string().optional(),
+  description: z.string().optional(),
+  employeeId: z.any().optional(),
+  reminderSent: z.boolean().default(true),
 });
 
 export { AddSalesProspectActivitiesSchema };

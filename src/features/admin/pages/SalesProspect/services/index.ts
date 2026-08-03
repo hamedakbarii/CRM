@@ -140,7 +140,7 @@ const getActivityTypes = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/SalesProspect/ActivityTypes", {
+    const res = await http.get("V1/SalesProspect/ActivityType", {
       ...config,
       params,
     });

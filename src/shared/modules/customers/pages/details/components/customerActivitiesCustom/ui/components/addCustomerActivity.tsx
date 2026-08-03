@@ -145,7 +145,7 @@ export const AddCustomerActivity = ({
   const [selectedCustomerId, setSelectedCustomerId] = useState<
     number | undefined
   >(
-    customerId // مقدار اولیه از props
+    customerId, // مقدار اولیه از props
   );
 
   // مقداردهی اولیه customer وقتی customerId وجود دارد
@@ -159,7 +159,7 @@ export const AddCustomerActivity = ({
               PageNumber: 1,
               PageSize: 1,
             },
-            {}
+            {},
           );
 
           if (data?.list && data.list.length > 0) {
@@ -182,7 +182,7 @@ export const AddCustomerActivity = ({
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<
     { list: { id: number; name: string }[]; pagination: any } | undefined
   > => {
@@ -194,7 +194,7 @@ export const AddCustomerActivity = ({
             PageNumber: params.PageNumber,
             PageSize: params.PageSize,
           },
-          { signal }
+          { signal },
         ),
         getGroupSelectList(
           {
@@ -202,7 +202,7 @@ export const AddCustomerActivity = ({
             PageNumber: params.PageNumber,
             PageSize: params.PageSize,
           },
-          { signal }
+          { signal },
         ),
       ]);
 
@@ -227,7 +227,7 @@ export const AddCustomerActivity = ({
       }
 
       setEmployeeOrGroupOptions((prev) =>
-        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
       );
 
       const combinedList: { id: number; name: string }[] = [];
@@ -281,7 +281,7 @@ export const AddCustomerActivity = ({
           PageNumber: params.PageNumber,
           PageSize: params.PageSize,
         },
-        { signal }
+        { signal },
       );
 
       if (!data)
@@ -310,7 +310,7 @@ export const AddCustomerActivity = ({
       setSupportContractOptions((prev) =>
         params.PageNumber === 1
           ? [...newSupportContractOptions]
-          : [...prev, ...newSupportContractOptions]
+          : [...prev, ...newSupportContractOptions],
       );
 
       return {
@@ -323,12 +323,12 @@ export const AddCustomerActivity = ({
         },
       };
     },
-    [selectedCustomerId, customerId, setValue]
+    [selectedCustomerId, customerId, setValue],
   );
 
   const loadCustomersOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomers(
       {
@@ -336,7 +336,7 @@ export const AddCustomerActivity = ({
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
 
     if (!data) {
@@ -359,7 +359,7 @@ export const AddCustomerActivity = ({
     setCustomerOptions((prev) =>
       params.PageNumber === 1
         ? [...newCustomerOptions]
-        : [...prev, ...newCustomerOptions]
+        : [...prev, ...newCustomerOptions],
     );
 
     return {
@@ -388,7 +388,7 @@ export const AddCustomerActivity = ({
 
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       )
         .hour(12)
         .minute(0)
@@ -397,18 +397,18 @@ export const AddCustomerActivity = ({
 
       const reminderDate = reminderDateObj
         ? moment(
-          `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-          "jYYYY/jMM/jDD"
-        )
-          .hour(12)
-          .minute(0)
-          .second(0)
-          .toISOString()
+            `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
+            "jYYYY/jMM/jDD",
+          )
+            .hour(12)
+            .minute(0)
+            .second(0)
+            .toISOString()
         : undefined;
 
       const supportContract = values.supportContract;
       if (!supportContract) {
-        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
         return;
       }
       const selectedValue = values.employeeOrGroup.value;
@@ -443,7 +443,7 @@ export const AddCustomerActivity = ({
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -453,7 +453,7 @@ export const AddCustomerActivity = ({
       if (revalidateFn) revalidateFn();
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   const completionHourValue = watch("completionHour");
@@ -479,14 +479,13 @@ export const AddCustomerActivity = ({
   const prevCompletionTime = useRef(completionTime);
 
   useEffect(() => {
-    // فقط وقتی completionTime تغییر کند
     if (completionTime && prevCompletionTime.current !== completionTime) {
       prevCompletionTime.current = completionTime;
       setValue("reminderDate", completionTime);
       console.log("ccc");
     }
-    console.log("ddd")
   }, [completionTime, setValue]);
+
   const watchedActivityType = watch("activityType");
   const watchedTitle = watch("title");
 
@@ -499,7 +498,6 @@ export const AddCustomerActivity = ({
 
   const watchedCustomerValue = watch("customer");
 
-  // این useEffect فقط وقتی کاربر مشتری را تغییر می‌دهد اجرا می‌شود
   useEffect(() => {
     if (watchedCustomerValue && watchedCustomerValue.value) {
       const id =
@@ -507,21 +505,18 @@ export const AddCustomerActivity = ({
           ? watchedCustomerValue.value
           : parseInt(watchedCustomerValue.value);
 
-      // فقط اگر مقدار جدید با مقدار قبلی متفاوت بود، آپدیت کن
       if (id !== selectedCustomerId) {
         setSelectedCustomerId(id);
         setSupportContractOptions([]);
         setValue("supportContract", null);
       }
     } else if (!customerId) {
-      // اگر کاربر مشتری را پاک کرد و customerId از props نداشتیم
       setSelectedCustomerId(undefined);
       setSupportContractOptions([]);
       setValue("supportContract", null);
     }
   }, [watchedCustomerValue, customerId, selectedCustomerId, setValue]);
 
-  // لود قرارداد پشتیبانی وقتی selectedCustomerId تغییر می‌کند
   useEffect(() => {
     if (selectedCustomerId) {
       loadSupportContractOptions({
@@ -595,7 +590,7 @@ export const AddCustomerActivity = ({
                 selectOption={activityPriorityLevelOptions}
                 value={
                   activityPriorityLevelOptions.find(
-                    (o) => o.value === field.value
+                    (o) => o.value === field.value,
                   ) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
