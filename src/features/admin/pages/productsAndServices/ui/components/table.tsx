@@ -4,9 +4,9 @@ import { useEffect, useState } from "react";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import {
-  EmployeeRoutes,
-  EmployeeRoutesLabel,
-} from "@/app/routes/privateRoutes/employee/types";
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
 
 interface IProductRow {
   id: number;
@@ -56,11 +56,11 @@ export const Table = () => {
       width: 150,
       render: (v, r) => (
         <button
-          className="hover:underline"
+          className="hover:underline cursor-pointer"
           onClick={() => {
             onNavigate({
-              title: `${EmployeeRoutesLabel[EmployeeRoutes.ProductsAndServicesDetails]} ${r.name}`,
-              path: `${EmployeeRoutes.ProductsAndServices}/details/${r.id}`,
+              title: `${AdminRoutesLabel[AdminRoutes.ProductsAndServicesDetails]} ${r.name}`,
+              path: `${AdminRoutes.ProductsAndServices}/details/${r.id}`,
             });
           }}
         >

@@ -37,9 +37,15 @@ export interface IGetSalesProspectByIdResponse {
   post: string;
   cellPhoneNumber: string;
   webAddress: string;
-  source: null;
+  source: {
+    key: number;
+    label: string;
+  };
   businessCardPicture: null;
-  salesProspectsStatus: null;
+  salesProspectsStatus: {
+    key: number;
+    label: string;
+  };
   employee: {
     employeeId: number;
     employeeName: string;
@@ -51,7 +57,10 @@ export interface IGetSalesProspectByIdResponse {
   numberOfPersonnel: number;
   hasAnySoftwareYet: boolean;
   currentSoftwareName: string;
-  rank: null;
+  rank: {
+    key: number;
+    label: string;
+  };
   marketerName: string;
   notes: [];
   openedActivities: [];

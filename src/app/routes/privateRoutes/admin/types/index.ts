@@ -80,6 +80,10 @@ enum AdminRoutes {
    */
   ProductsAndServices = "/products-and-services",
   /**
+   * جزئیات محصول و خدمت
+   */
+  ProductsAndServicesDetails = "/products-and-services/details/:ProductsAndServicesId",
+  /**
    * دسته‌بندی محصولات و خدمت‌ها
    */
   ProductAndServiceCategories = "/product-and-service-categories",
@@ -106,6 +110,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.CustomerActivities]: "فعالیت مشتری",
   [AdminRoutes.SupportAndContracts]: "قرارداد پشتیبانی",
   [AdminRoutes.ProductsAndServices]: "محصول و خدمت",
+  [AdminRoutes.ProductsAndServicesDetails]: "جزئیات محصول و خدمت",
   [AdminRoutes.ProductAndServiceCategories]: "دسته‌بندی محصول و خدمت‌",
 } as const;
 

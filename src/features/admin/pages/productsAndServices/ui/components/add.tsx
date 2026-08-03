@@ -10,6 +10,9 @@ import { AddProductOrServiceSchema } from "../../schema";
 import toast from "react-hot-toast";
 import { addProductOrService } from "../../services";
 import { useProductsAndServicesCtx } from "../context/hooks";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import { useEffect, useState } from "react";
+import { getAllProductCategories } from "../../pages/category/services";
 
 type IForm = z.infer<typeof AddProductOrServiceSchema>;
 
@@ -17,6 +20,8 @@ export default function Add({ onClose }: { onClose: () => void }) {
   const {
     handlers: { getProductsListAsync },
   } = useProductsAndServicesCtx();
+
+  const [categoryOptions, setCategoryOptions] = useState<any[]>([]);
 
   const {
     control,
@@ -33,6 +38,35 @@ export default function Add({ onClose }: { onClose: () => void }) {
     },
     resolver: zodResolver(AddProductOrServiceSchema),
   });
+
+  const loadCategoryOptions = async () => {
+    try {
+      const res = await getAllProductCategories(new AbortController().signal);
+
+      const formattedOptions =
+        res?.data?.map((item: any) => ({
+          id: item.id,
+          name: item.name,
+        })) || [];
+
+      console.log("formattedOptions", formattedOptions);
+
+      const newOptions = formattedOptions.map((d) => ({
+        label: d.name,
+        value: d.id,
+      }));
+
+      setCategoryOptions(newOptions);
+      return res?.data;
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadCategoryOptions();
+  }, []);
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
@@ -79,24 +113,6 @@ export default function Add({ onClose }: { onClose: () => void }) {
             />
           </div>
 
-          {/* description */}
-          <div className="space-y-1!">
-            <FormField
-              control={control}
-              name="description"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="توضیحات"
-                  required
-                />
-              )}
-            />
-          </div>
-
           {/* code */}
           <div className="space-y-1!">
             <FormField
@@ -122,7 +138,8 @@ export default function Add({ onClose }: { onClose: () => void }) {
               name="categoryId"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
+                <AutocompleteUI
+                  selectOption={categoryOptions}
                   {...field}
                   disabled={isPending}
                   fullWidth
@@ -145,6 +162,24 @@ export default function Add({ onClose }: { onClose: () => void }) {
                   disabled={isPending}
                   fullWidth
                   label="نوع"
+                  required
+                />
+              )}
+            />
+          </div>
+
+          {/* description */}
+          <div className="space-y-1!">
+            <FormField
+              control={control}
+              name="description"
+              errors={errors}
+              renderField={(field) => (
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="توضیحات"
                   required
                 />
               )}

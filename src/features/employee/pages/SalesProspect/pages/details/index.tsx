@@ -23,10 +23,7 @@ import {
   getEmployeeSelectList,
   getProductsSelectList,
 } from "@/shared/services";
-import {
-  AutocompleteUI,
-  IAutoCompleteUIOptions,
-} from "@/shared/ui/autoCompleteUI";
+import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
 import { EditableField } from "./components/editableField";
 import { EditableAutocomplete } from "./components/EditableAutocomplete";
@@ -349,13 +346,6 @@ export default function SalesProspectDetails() {
           </p>
         </div>
 
-        {/* <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
-          <p className="text-xs text-gray-400 font-medium mb-1">سازمان</p>
-          <p className="text-sm font-medium text-gray-800">
-            {data?.targetCompany || "-"}
-          </p>
-        </div> */}
-
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
           <p className="text-xs text-gray-400 font-medium mb-1">ایمیل</p>
           <p className="text-sm font-medium text-gray-800 truncate">
@@ -496,12 +486,10 @@ export default function SalesProspectDetails() {
           options={productsOptions}
           onLoadMore={loadProductsOptions}
           getDisplayValue={(val) => {
-            // اگر مقدار محصول در options نبود، از داده اصلی استفاده می‌کنیم
             return data?.product?.name || String(val);
           }}
         />
 
-        {/* منبع */}
         <EditableAutocomplete
           label="منبع"
           value={data?.source?.key}
@@ -512,10 +500,9 @@ export default function SalesProspectDetails() {
           onLoadMore={loadSalesProspectSourceOptions}
         />
 
-        {/* وضعیت سرنخ */}
         <EditableAutocomplete
           label="وضعیت سرنخ"
-          value={data?.salesProspectsStatus?.key}
+          value={data?.salesProspectsStatus?.label}
           name="salesProspectsStatus"
           control={control}
           errors={errors}
@@ -523,7 +510,6 @@ export default function SalesProspectDetails() {
           onLoadMore={loadSalesProspectStatusOptions}
         />
 
-        {/* کارمند */}
         <EditableAutocomplete
           label="نام کارمند"
           value={data?.employee?.employeeId}
@@ -535,7 +521,6 @@ export default function SalesProspectDetails() {
           getDisplayValue={(val) => data?.employee?.employeeName || String(val)}
         />
 
-        {/* رتبه */}
         <EditableAutocomplete
           label="رتبه"
           value={data?.rank?.label}
@@ -546,7 +531,6 @@ export default function SalesProspectDetails() {
           onLoadMore={loadSalesProspectRanksOptions}
         />
 
-        {/* currentSoftware */}
         <div className="w-full flex">
           <div className="w-64 flex items-center gap-1">
             <p className="text-gray-500 text-sm">آیا نرم‌افزار فعلی دارد؟</p>

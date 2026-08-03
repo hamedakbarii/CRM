@@ -43,15 +43,19 @@ const CustomerActivitiesPage = lazy(
   () => import("@/features/employee/pages/customerActivity"),
 );
 const ProductsAndServicesPage = lazy(
-  () => import("@/features/admin/pages/SalesProspect/ui"),
+  () => import("@/features/admin/pages/productsAndServices/ui"),
+);
+const ProductsAndServicesDetailsPage = lazy(
+  () => import("@/features/admin/pages/productsAndServices/pages/details"),
 );
 const ProductAndServiceCategories = lazy(
-  () => import("@/features/admin/pages/SalesProspect/pages/category/ui"),
+  () => import("@/features/admin/pages/productsAndServices/pages/category/ui"),
 );
 
 import { AdminRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { SalesProspectProvider } from "@/features/admin/pages/SalesProspect/ui/context";
+import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -224,10 +228,20 @@ const adminRoutes: RouteObject[] = [
         ),
       },
       {
+        path: AdminRoutes.ProductsAndServicesDetails,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ProductsAndServicesDetailsPage />
+          </Suspense>
+        ),
+      },
+      {
         path: AdminRoutes.ProductAndServiceCategories,
         element: (
           <Suspense fallback={loadingFallback}>
-            <ProductAndServiceCategories />
+            <ProductsAndServiceCategoryProvider>
+              <ProductAndServiceCategories />
+            </ProductsAndServiceCategoryProvider>
           </Suspense>
         ),
       },

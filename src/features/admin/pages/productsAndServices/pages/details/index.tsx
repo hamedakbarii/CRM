@@ -12,46 +12,85 @@ export default function ProductsAndServicesDetails() {
   const fetchData = async () => {
     setIsLoading(true);
     try {
-      const data = await getProductById(Number(id));
-      setData(data?.data);
-      setIsLoading(false);
-      return data;
+      const response = await getProductById(Number(id));
+      setData(response?.data);
+      return response;
     } catch (err) {
       console.log(err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
   useEffect(() => {
     if (id) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchData();
     }
-  }, [params]);
-
-  useEffect(() => {
-    console.log("--data", data);
-  }, [data]);
+  }, [params, id]);
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    return <div className="p-4 max-w-4xl mx-auto">...Loading</div>;
   }
 
+  if (!data) {
+    return (
+      <div className="flex items-center justify-center h-64">
+        <p className="text-gray-500">اطلاعاتی یافت نشد</p>
+      </div>
+    );
+  }
+
+  const details = [
+    { label: "نام دسته بندی", value: data?.categoryName || "-" },
+    { label: "نوع", value: data?.type?.label || "-" },
+    { label: "کد", value: toPersianDigits(data?.code) || "-" },
+    { label: "مبلغ", value: toPersianDigits(data?.amount) || "۰" },
+    {
+      label: "مبلغ با تخفیف",
+      value: toPersianDigits(data?.amountWithDiscount) || "۰",
+    },
+    { label: "مبلغ نهایی", value: toPersianDigits(data?.finalAmount) || "۰" },
+    { label: "مالیات", value: data?.tax ? toPersianDigits(data?.tax) : "-" },
+    { label: "توضیحات", value: data?.description || "-" },
+  ];
+
   return (
-    <div className="p-2">
-      <div className="flex items-center gap-2">
-        <p>جزئیات محصول و خدمت</p>
-        <span>({data?.name})</span>
+    <div className="p-4 w-full mx-auto">
+      {/* Header */}
+      <div className="">
+        <h1 className="text-xl font-semibold text-gray-800">
+          جزئیات محصول و خدمت
+        </h1>
+        {data?.name && (
+          <p className="text-sm text-gray-500 mt-1">{data.name}</p>
+        )}
       </div>
 
-      <div className="grid grid-cols-2 gap-10 border border-gray-300 rounded-lg p-10 mt-10">
-        <p>نام دسته بندی: {data?.categoryName ? data?.categoryName : "-"}</p>
-        <p>نوع: {data?.type?.label}</p>
-        <p>مبلغ: {toPersianDigits(data?.amount)}</p>
-        <p>مبلغ با تخفیف: {toPersianDigits(data?.amountWithDiscount)}</p>
-        <p>مبلغ نهایی: {toPersianDigits(data?.finalAmount)}</p>
-        <p>کد: {toPersianDigits(data?.code)}</p>
-        <p>مالیات: {toPersianDigits(data?.tax ? data?.tax : "-")}</p>
-        <p>توضیحات: {data?.description}</p>
+      {/* Details Grid */}
+      <div className="grid grid-cols-2 gap-x-8 gap-y-4 mt-10">
+        {details.map((item, index) => (
+          <div
+            key={index}
+            className={`flex items-center py-3 ${
+              index % 2 === 0
+                ? "border-b border-gray-100"
+                : "border-b border-gray-100"
+            }`}
+          >
+            <span className="text-sm text-gray-500 w-32 flex-shrink-0">
+              {item.label}:
+            </span>
+            <span
+              className={`text-sm font-medium ${
+                item.label.includes("نهایی") || item.label.includes("مبلغ")
+                  ? "text-blue-600"
+                  : "text-gray-800"
+              }`}
+            >
+              {item.value}
+            </span>
+          </div>
+        ))}
       </div>
     </div>
   );
