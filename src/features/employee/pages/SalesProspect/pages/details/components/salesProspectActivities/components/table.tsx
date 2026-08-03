@@ -1,6 +1,7 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useEffect } from "react";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface INotes {
   list: {
@@ -28,39 +29,50 @@ export const Table = ({ data }: { data: any }) => {
       title: "عنوان",
     },
     {
-      key: "message",
-      dataIndex: "message",
-      title: "پیام",
+      key: "description",
+      dataIndex: "description",
+      title: "توضیحات",
     },
     {
-      key: "employeeId",
-      dataIndex: "employeeId",
-      title: "کارمند",
-    },
-    {
-      key: "dateOfCompletion",
-      dataIndex: "dateOfCompletion",
-      title: "تاریخ تکمیل",
-    },
-    {
-      key: "endDate",
-      dataIndex: "endDate",
-      title: "تاریخ اتمام",
+      key: "reminderHour",
+      dataIndex: "reminderHour",
+      title: "ساعت یادآوری",
+      render: (v) => toPersianDigits(v),
     },
     {
       key: "reminderDate",
       dataIndex: "reminderDate",
       title: "تاریخ یادآوری",
+      render: (v) => {
+        if (!v) return "-";
+        const date = new Date(v);
+        return date.toLocaleDateString("fa-IR");
+      },
     },
     {
-      key: "activityType",
-      dataIndex: "activityType",
-      title: "نوع فعالیت",
+      key: "employee",
+      dataIndex: "employee",
+      title: "کارمند",
+      render: (v) => v?.employeeName || "-",
     },
     {
-      key: "activityTitle",
-      dataIndex: "activityTitle",
-      title: "عنوان فعالیت",
+      key: "priorityLevel",
+      dataIndex: "priorityLevel",
+      title: "سطح اولویت",
+      render: (v) => {
+        switch (true) {
+          case v?.key === 0:
+            return "کم";
+          case v?.key === 1:
+            return "متوسط";
+          case v?.key === 2:
+            return "زیاد";
+          case v?.key === 3:
+            return "حیاتی";
+          default:
+            return "-";
+        }
+      },
     },
   ];
 
@@ -68,23 +80,18 @@ export const Table = ({ data }: { data: any }) => {
     console.log("SelectedActivity", selectedActivity);
   }, [setSelectedActivity]);
 
+  useEffect(() => {
+    console.log("data", data);
+  }, [data]);
+
   return (
     <div className="h-full">
       <MuiTable
         // loading={isLoading}
         rowKey="title"
         columns={columns}
-        // selectedRow={selectedCustomerNote}
-        data={data?.activity ?? []}
-        // pageNumber={salesProspectActivitiesList?.pagination.pageNumber}
-        // totalPages={salesProspectActivitiesList?.pagination.totalPages}
-        // totalCount={salesProspectActivitiesList?.pagination.totalCount}
-        // pageSize={salesProspectActivitiesList?.pagination.pageSize}
+        data={data}
         onClick={setSelectedActivity}
-        // onPaginationLoad={(pn, ps) => {
-        //   setPageNumber(pn + 1);
-        //   setPageSize(ps);
-        // }}
       />
     </div>
   );
