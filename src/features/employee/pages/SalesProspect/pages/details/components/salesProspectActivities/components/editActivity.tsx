@@ -111,15 +111,16 @@ export default function EditActivity() {
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      message: "",
-      employeeId: undefined,
-      dateOfCompletion: undefined,
-      endDate: undefined,
-      reminderDate: undefined,
-      endTime: "",
-      reminderTime: "",
       activityType: undefined,
-      activityTitle: "",
+      activityStatus: undefined,
+      priorityLevel: undefined,
+      completionTime: undefined,
+      completionHour: "",
+      reminderDate: undefined,
+      reminderHour: "",
+      description: "",
+      employeeId: undefined,
+      reminderSent: true,
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
@@ -149,13 +150,19 @@ export default function EditActivity() {
     try {
       const response = await addSalesProspectActivity(Number(salesProspectId), {
         title: values.title,
-        message: values.message,
-        employeeId: values.employeeId,
-        dateOfCompletion: values.dateOfCompletion,
-        endDate: toIsoDateTime(values.endDate, values.endTime),
-        reminderDate: toIsoDateTime(values.reminderDate, values.reminderTime),
         activityType: values.activityType,
-        activityStatus: values.activityStatus,
+        priorityLevel: values.priorityLevel,
+        completionTime: values.completionTime
+          ? toIsoDateTime(values.completionTime, values.completionHour)
+          : undefined,
+        completionHour: values.completionHour,
+        reminderDate: values.reminderDate
+          ? toIsoDateTime(values.reminderDate, values.reminderHour)
+          : undefined,
+        reminderHour: values.reminderHour,
+        description: values.description,
+        employeeId: values.employeeId,
+        reminderSent: true,
       });
 
       if (response?.message) {
@@ -237,14 +244,19 @@ export default function EditActivity() {
           />
         </div>
 
-        {/* message */}
+        {/* priorityLevel */}
         <div className="space-y-1!">
           <FormField
             control={control}
-            name="message"
+            name="priorityLevel"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} label="پیام" required />
+              <AutocompleteUI
+                {...field}
+                label="سطح اولویت"
+                selectOption={activityStatusOptions}
+                onLoadMore={loadActivityStatusOptions}
+              />
             )}
           />
         </div>
@@ -267,16 +279,15 @@ export default function EditActivity() {
           />
         </div>
 
-        {/* dateOfCompletion */}
+        {/* completionTime */}
         <div className="space-y-1">
           <FormField
             control={control}
-            name="dateOfCompletion"
+            name="completionTime"
             errors={errors}
             renderField={(field) => (
               <DatePickerUI
                 fullWidth
-                // disabled={isPending}
                 label="تاریخ تکمیل"
                 mode="single"
                 minimummDate={today}
@@ -288,17 +299,17 @@ export default function EditActivity() {
           />
         </div>
 
-        {/* endDate */}
+        {/* completionHour */}
         <div className="w-full flex gap-2">
           <div className="w-full">
             <FormField
               control={control}
-              name="endDate"
+              name="completionTime"
               errors={errors}
               renderField={(field) => (
                 <DatePickerUI
                   fullWidth
-                  label="تاریخ پایان"
+                  label="تاریخ انجام"
                   mode="single"
                   minimummDate={today}
                   required
@@ -312,7 +323,7 @@ export default function EditActivity() {
           <div className="w-full">
             <FormField
               control={control}
-              name="endTime"
+              name="completionHour"
               errors={errors}
               renderField={(field) => (
                 <Select
@@ -353,7 +364,6 @@ export default function EditActivity() {
                   label="تاریخ یادآوری"
                   mode="single"
                   minimummDate={today}
-                  required
                   onChange={(date) => field.onChange(date as any)}
                   value={field.value as any}
                 />
@@ -364,14 +374,13 @@ export default function EditActivity() {
           <div className="w-full">
             <FormField
               control={control}
-              name="reminderTime"
+              name="reminderHour"
               errors={errors}
               renderField={(field) => (
                 <Select
                   {...field}
                   fullWidth
                   size="small"
-                  required
                   displayEmpty
                   renderValue={(value) =>
                     value
@@ -390,6 +399,18 @@ export default function EditActivity() {
               )}
             />
           </div>
+        </div>
+
+        {/* description */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="description"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} label="توضیحات" multiline minRows={3} />
+            )}
+          />
         </div>
 
         {/* activityTitle */}

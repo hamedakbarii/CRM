@@ -13,7 +13,6 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
-import moment from "jalali-moment";
 import type { Resolver } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
@@ -34,6 +33,7 @@ import {
   ActivityPriorityLevelLabel,
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
+import moment from "jalali-moment";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -91,6 +91,22 @@ export default function AddActivity() {
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
 
+  const toIsoDateTime = (date: any, time?: string) => {
+    if (!date || !time) return undefined;
+
+    const [hour, minute] = time.split(":").map(Number);
+    const parsedDate = moment.from(
+      `${date.year}/${date.month}/${date.day}`,
+      "fa",
+      "YYYY/MM/DD",
+    );
+
+    if (!parsedDate.isValid()) return undefined;
+
+    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
+    return parsedDate.toISOString();
+  };
+
   const onSubmit = async (values: IForm) => {
     if (!salesProspectId) {
       toast.error("شناسه سرنخ یافت نشد");
@@ -99,23 +115,24 @@ export default function AddActivity() {
 
     try {
       const response = await addSalesProspectActivity(Number(salesProspectId), {
-        title: values?.title,
-        activityType: values?.activityType,
-        activityStatus: values?.activityStatus,
-        priorityLevel: values?.priorityLevel,
-        completionTime: values?.completionTime,
-        completionHour: values?.completionHour,
-        reminderDate: values?.reminderDate,
-        reminderHour: values?.reminderHour,
-        description: values?.description,
-        employeeId: values?.employeeId,
+        title: values.title,
+        activityType: values.activityType,
+        priorityLevel: values.priorityLevel,
+        completionTime: values.completionTime
+          ? toIsoDateTime(values.completionTime, values.completionHour)
+          : undefined,
+        completionHour: values.completionHour,
+        reminderDate: values.reminderDate
+          ? toIsoDateTime(values.reminderDate, values.reminderHour)
+          : undefined,
+        reminderHour: values.reminderHour,
+        description: values.description,
+        employeeId: values.employeeId?.value,
         reminderSent: true,
       });
 
-      if (response?.message) {
-        toast.success(response.message);
-      } else {
-        toast.success("فعالیت با موفقیت ثبت شد");
+      if (response?.data) {
+        toast.success(response?.data);
       }
 
       reset();
@@ -237,7 +254,7 @@ export default function AddActivity() {
   return (
     <DialogUI
       open
-      title="افزودن فعالیت"
+      title="افزودن فعالیت سرنخ"
       onClose={() => {
         setActions((prev) => ({ ...prev, add: false }));
         reset();
@@ -311,13 +328,13 @@ export default function AddActivity() {
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
-            name="employeeOrGroup"
+            name="employeeId"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 // disabled={isPending}
-                label="کارمند یا گروه"
+                label="کارمند"
                 selectOption={employeeOrGroupOptions}
                 onLoadMore={loadEmployeeOrGroupOptions}
                 required
@@ -438,7 +455,7 @@ export default function AddActivity() {
                 fullWidth
                 label="متن"
                 multiline
-                minRows={3}
+                minRows={5}
                 maxContextLength={MAX_CONTENT_LENGTH}
               />
             )}
