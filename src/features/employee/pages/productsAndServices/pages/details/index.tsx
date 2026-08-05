@@ -33,7 +33,10 @@ export default function ProductsAndServicesDetails() {
   }, [data]);
 
   if (isLoading) {
-    return <p>Loading...</p>;
+    <div>
+      <p>Loading...</p>;
+    </div>;
+    return;
   }
 
   return (

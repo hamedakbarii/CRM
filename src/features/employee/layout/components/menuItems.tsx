@@ -48,6 +48,13 @@ const menuItems: IBasicMenu[] = [
     path: EmployeeRoutes.SalesProspect,
     show: true,
   },
+  {
+    id: 7,
+    title: EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity],
+    icon: <ICONS.Save />,
+    path: EmployeeRoutes.SalesOpportunity,
+    show: true,
+  },
 ];
 
 export { menuItems };

@@ -64,7 +64,7 @@ enum EmployeeRoutes {
    */
   NewSalesProspect = "/SalesProspect/New",
   /**
-   * سرنخ جدید
+   * سرنخ جزییات
    */
   SalesProspectDetails = "/SalesProspect/details/:salesProspectId",
   /**
@@ -79,6 +79,18 @@ enum EmployeeRoutes {
    * دسته بندی محصولات و خدمات
    */
   ProductsAndServicesCategories = "/productsandservices/categories",
+  /**
+   * فرصت
+   */
+  SalesOpportunity = "/salesOpportunity",
+  /**
+   * ایجاد فرصت
+   */
+  NewSalesOpportunity = "/salesOpportunity/New",
+  /**
+   * جزئیات فرصت
+   */
+  SalesOpportunityDetails = "/salesOpportunity/Details/:id",
 }
 
 const EmployeeRoutesLabel = {
@@ -102,6 +114,9 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.ProductsAndServices]: "محصولات و خدمات",
   [EmployeeRoutes.ProductsAndServicesDetails]: "جزئیات محصولات و خدمات",
   [EmployeeRoutes.ProductsAndServicesCategories]: "دسته بندی محصولات و خدمات",
+  [EmployeeRoutes.SalesOpportunity]: "فرصت",
+  [EmployeeRoutes.NewSalesOpportunity]: "ایجاد فرصت",
+  [EmployeeRoutes.SalesOpportunityDetails]: "جزئیات فرصت",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];
