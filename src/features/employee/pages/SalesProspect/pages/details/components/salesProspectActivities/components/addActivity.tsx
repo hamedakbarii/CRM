@@ -14,7 +14,7 @@ import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
@@ -63,6 +63,10 @@ export default function AddActivity() {
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [defaultEmployee, setDefaultEmployee] = useState<IAutoCompleteUIOptions<
+    string,
+    number
+  > | null>(null);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
   const today = utils("fa").getToday();
@@ -98,9 +102,10 @@ export default function AddActivity() {
     handleSubmit,
     reset,
     setValue,
+    watch,
   } = useForm<IForm>({
     defaultValues: {
-      title: "",
+      title: ActivityTypeLabel[ActivityType.Call],
       activityType: 0,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
@@ -109,11 +114,55 @@ export default function AddActivity() {
       reminderDate: today,
       reminderHour: initialReminderHour,
       description: "",
-      employeeId: undefined,
+      employeeId: defaultEmployee,
       reminderSent: true,
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
+
+  const watchedActivityType = watch("activityType");
+  const watchedTitle = watch("title");
+
+  const completionTime = watch("completionTime");
+  const prevCompletionTime = useRef(completionTime);
+
+  useEffect(() => {
+    if (completionTime && prevCompletionTime.current !== completionTime) {
+      prevCompletionTime.current = completionTime;
+      setValue("reminderDate", completionTime);
+    }
+  }, [completionTime, setValue]);
+
+  const completionHourValue = watch("completionHour");
+
+  useEffect(() => {
+    if (completionHourValue) {
+      const calculateReminderTime = (time: string): string => {
+        const [hours, minutes] = time.split(":").map(Number);
+        const date = new Date();
+        date.setHours(hours);
+        date.setMinutes(minutes);
+        date.setMinutes(date.getMinutes() - 30);
+        const newHours = String(date.getHours()).padStart(2, "0");
+        const newMinutes = String(date.getMinutes()).padStart(2, "0");
+        return `${newHours}:${newMinutes}`;
+      };
+      const newReminderTime = calculateReminderTime(completionHourValue);
+      setValue("reminderHour", newReminderTime);
+    }
+  }, [completionHourValue, setValue]);
+
+  useEffect(() => {
+    const currentTypeLabel =
+      ActivityTypeLabel[watchedActivityType as ActivityType];
+    if (
+      !watchedTitle ||
+      watchedTitle === ActivityTypeLabel[ActivityType.Call] ||
+      watchedTitle === ActivityTypeLabel[ActivityType.Task]
+    ) {
+      setValue("title", currentTypeLabel);
+    }
+  }, [watchedActivityType, watchedTitle, setValue]);
 
   const toIsoDateTime = (date: any, time?: string) => {
     if (!date || !time) return undefined;
@@ -274,6 +323,22 @@ export default function AddActivity() {
       setValue("employeeId", userInfo.employeeId);
     }
   }, [userInfo, employees.length, setValue]);
+
+  useEffect(() => {
+    if (userInfo?.employeeId) {
+      const defaultEmp: IAutoCompleteUIOptions<string, number> = {
+        label: userInfo.name,
+        value: userInfo.employeeId,
+      };
+
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDefaultEmployee(defaultEmp);
+      setEmployees([defaultEmp]);
+
+      // مقدار فرم را به‌عنوان آبجکت تنظیم کنید، نه عدد
+      setValue("employeeId", defaultEmp);
+    }
+  }, [userInfo, setValue]);
 
   return (
     <DialogUI

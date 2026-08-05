@@ -1,11 +1,7 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useEffect } from "react";
-import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
-// import {
-//   ActivityType,
-//   ActivityTypeLabel,
-// } from "@/shared/constants/enums/activityType";
+// import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import {
@@ -15,6 +11,7 @@ import {
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { IGetSalesProspectByIdResponse } from "@/features/admin/pages/SalesProspect/services/types";
 
 export const Table = ({ data }: { data: any }) => {
   const {
@@ -22,7 +19,7 @@ export const Table = ({ data }: { data: any }) => {
     actions: { setSelectedActivity, setActions },
   } = useSalesProspectActivitiesCtx();
 
-  const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
+  const columns: IColumn<IGetSalesProspectByIdResponse[][number]>[] = [
     {
       key: "customerActivityId",
       dataIndex: "customerActivityId",
@@ -80,10 +77,11 @@ export const Table = ({ data }: { data: any }) => {
       ),
     },
     {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
+      key: "employee",
+      dataIndex: "employee",
       title: "نام کارمند",
       width: 250,
+      render: (_, r) => <span>{r?.employee?.employeeName || "-"}</span>,
     },
     {
       key: "completionTime",

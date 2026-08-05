@@ -13,7 +13,7 @@ export default function SalesProspectActivities({
 }: ISalesProspectActivitiesProps) {
   return (
     <SalesProspectActivitiesProvider>
-      <div className="w-full flex gap-2">
+      <div className="w-full flex gap-10">
         <div className={cn("w-full border border-gray-200 rounded-sm")}>
           <div className="flex items-center gap-2">
             <h1 className="p-3">فعالیت های انجام نشده سرنخ</h1>
