@@ -8,6 +8,7 @@ import { ICONS } from "@/shared/constants/icons";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 
 import AddActivity from "./addActivity";
+import EditActivity from "./editActivity";
 
 export const Actions = () => {
   const {
@@ -39,6 +40,7 @@ export const Actions = () => {
       ))}
 
       {actions.add && <AddActivity />}
+      {actions.edit && <EditActivity />}
     </div>
   );
 };

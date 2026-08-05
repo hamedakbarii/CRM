@@ -34,6 +34,7 @@ import {
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -68,6 +69,29 @@ export default function AddActivity() {
   const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
 
+  const getRoundedTime = (date: Date) => {
+    const minutes = date.getMinutes();
+    let roundedMinutes: number;
+    if (minutes < 15) {
+      roundedMinutes = 0;
+    } else if (minutes < 45) {
+      roundedMinutes = 30;
+    } else {
+      roundedMinutes = 0;
+      date.setHours(date.getHours() + 1);
+    }
+    date.setMinutes(roundedMinutes);
+    const hours = String(date.getHours()).padStart(2, "0");
+    const newMinutes = String(date.getMinutes()).padStart(2, "0");
+    return `${hours}:${newMinutes}`;
+  };
+
+  const now = new Date();
+  const initialCompletionHour = getRoundedTime(now);
+  const initialReminderDate = new Date(now);
+  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
+  const initialReminderHour = getRoundedTime(initialReminderDate);
+
   const {
     control,
     formState: { errors },
@@ -77,13 +101,13 @@ export default function AddActivity() {
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      activityType: undefined,
-      activityStatus: undefined,
-      priorityLevel: undefined,
-      completionTime: "",
-      completionHour: "",
-      reminderDate: "",
-      reminderHour: "",
+      activityType: 0,
+      activityStatus: ActivityStatus.Open,
+      priorityLevel: ActivityPriorityLevel.Medium,
+      completionTime: today,
+      completionHour: initialCompletionHour,
+      reminderDate: today,
+      reminderHour: initialReminderHour,
       description: "",
       employeeId: undefined,
       reminderSent: true,
@@ -132,7 +156,7 @@ export default function AddActivity() {
       });
 
       if (response?.data) {
-        toast.success(response?.data);
+        toast.success("عملیات با موفقیت انجام شد");
       }
 
       reset();

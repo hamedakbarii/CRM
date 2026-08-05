@@ -1,10 +1,5 @@
-import { AddSalesProspectActivitiesSchema } from "../schema";
-import {
-  addSalesProspectActivity,
-  getActivityStatus,
-} from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { getEmployeeSelectList } from "@/shared/services";
+import { getEmployeeSelectList, getGroupSelectList } from "@/shared/services";
 import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
@@ -17,31 +12,55 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
-import moment from "jalali-moment";
+import type { Resolver } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
-import { useForm, type Resolver } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import { MenuItem, Select } from "@mui/material";
+import { AddSalesProspectActivitiesSchema } from "../schema";
+import { Checkbox, MenuItem, Select } from "@mui/material";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
+import { TextAreaUI } from "@/shared/ui/textAreaUI";
+import {
+  ActivityType,
+  ActivityTypeLabel,
+} from "@/shared/constants/enums/activityType";
+import {
+  ActivityPriorityLevel,
+  ActivityPriorityLevelLabel,
+} from "@/shared/constants/enums/activityPriorityLevel";
+import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
+import moment from "jalali-moment";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { updateSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
-export default function EditActivity() {
+const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: ActivityPriorityLevelLabel[v as ActivityPriorityLevel],
+    value: v as ActivityPriorityLevel,
+  }));
+
+const activityTypeOptions = Object.entries(ActivityType)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: ActivityTypeLabel[v as ActivityType],
+    value: v as ActivityType,
+  }));
+
+export default function AddActivity() {
   const {
     actions: { setActions },
   } = useSalesProspectActivitiesCtx();
 
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
-
   const [employees, setEmployees] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  const [activityStatusOptions, setActivityStatusOptions] = useState<
+  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -50,57 +69,28 @@ export default function EditActivity() {
   const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
 
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
-
-    const newOptions = data.list.map((u) => ({
-      label: u.employeeName,
-      value: u.employeeId,
-    }));
-
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-
-    return data;
+  const getRoundedTime = (date: Date) => {
+    const minutes = date.getMinutes();
+    let roundedMinutes: number;
+    if (minutes < 15) {
+      roundedMinutes = 0;
+    } else if (minutes < 45) {
+      roundedMinutes = 30;
+    } else {
+      roundedMinutes = 0;
+      date.setHours(date.getHours() + 1);
+    }
+    date.setMinutes(roundedMinutes);
+    const hours = String(date.getHours()).padStart(2, "0");
+    const newMinutes = String(date.getMinutes()).padStart(2, "0");
+    return `${hours}:${newMinutes}`;
   };
-  const loadActivityStatusOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getActivityStatus(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
 
-    if (!data) return;
-
-    const newOptions = data.map((u) => ({
-      label: u.label,
-      value: u.key,
-    }));
-
-    setActivityStatusOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-
-    return data;
-  };
+  const now = new Date();
+  const initialCompletionHour = getRoundedTime(now);
+  const initialReminderDate = new Date(now);
+  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
+  const initialReminderHour = getRoundedTime(initialReminderDate);
 
   const {
     control,
@@ -111,13 +101,13 @@ export default function EditActivity() {
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      activityType: undefined,
-      activityStatus: undefined,
-      priorityLevel: undefined,
-      completionTime: undefined,
-      completionHour: "",
-      reminderDate: undefined,
-      reminderHour: "",
+      activityType: 0,
+      activityStatus: ActivityStatus.Open,
+      priorityLevel: ActivityPriorityLevel.Medium,
+      completionTime: today,
+      completionHour: initialCompletionHour,
+      reminderDate: today,
+      reminderHour: initialReminderHour,
       description: "",
       employeeId: undefined,
       reminderSent: true,
@@ -125,30 +115,30 @@ export default function EditActivity() {
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
 
+  const toIsoDateTime = (date: any, time?: string) => {
+    if (!date || !time) return undefined;
+
+    const [hour, minute] = time.split(":").map(Number);
+    const parsedDate = moment.from(
+      `${date.year}/${date.month}/${date.day}`,
+      "fa",
+      "YYYY/MM/DD",
+    );
+
+    if (!parsedDate.isValid()) return undefined;
+
+    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
+    return parsedDate.toISOString();
+  };
+
   const onSubmit = async (values: IForm) => {
     if (!salesProspectId) {
       toast.error("شناسه سرنخ یافت نشد");
       return;
     }
 
-    const toIsoDateTime = (date: any, time?: string) => {
-      if (!date || !time) return undefined;
-
-      const [hour, minute] = time.split(":").map(Number);
-      const parsedDate = moment.from(
-        `${date.year}/${date.month}/${date.day}`,
-        "fa",
-        "YYYY/MM/DD",
-      );
-
-      if (!parsedDate.isValid()) return undefined;
-
-      parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
-      return parsedDate.toISOString();
-    };
-
     try {
-      const response = await addSalesProspectActivity(Number(salesProspectId), {
+      const activityData = {
         title: values.title,
         activityType: values.activityType,
         priorityLevel: values.priorityLevel,
@@ -161,21 +151,108 @@ export default function EditActivity() {
           : undefined,
         reminderHour: values.reminderHour,
         description: values.description,
-        employeeId: values.employeeId,
+        employeeId: values.employeeId?.value,
         reminderSent: true,
-      });
+      };
 
-      if (response?.message) {
-        toast.success(response.message);
-      } else {
-        toast.success("فعالیت با موفقیت ثبت شد");
+      const response = await updateSalesProspectActivity(
+        Number(salesProspectId),
+        {
+          data: activityData,
+        },
+      );
+
+      if (response?.data) {
+        toast.success("عملیات با موفقیت انجام شد");
       }
 
       reset();
-      setActions((prev) => ({ ...prev, add: false }));
+      setActions((prev) => ({ ...prev, edit: false }));
     } catch (error) {
       console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
-      toast.error("ثبت فعالیت با خطا مواجه شد");
+    }
+  };
+
+  const onerror = (err: any) => {
+    console.log("err:", err);
+  };
+
+  // load options
+  const loadEmployeeOrGroupOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ): Promise<
+    { list: { id: number; name: string }[]; pagination: any } | undefined
+  > => {
+    try {
+      const [empRes, groupRes] = await Promise.all([
+        getEmployeeSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal },
+        ),
+        getGroupSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal },
+        ),
+      ]);
+
+      const newOptions: IAutoCompleteUIOptions<string, number>[] = [];
+
+      if (empRes?.data?.list) {
+        empRes.data.list.forEach((d) => {
+          newOptions.push({
+            label: d.employeeName,
+            value: d.employeeId,
+          });
+        });
+      }
+
+      if (groupRes?.data?.list) {
+        groupRes.data.list.forEach((d) => {
+          newOptions.push({
+            label: `گروه: ${d.name}`,
+            value: -d.id,
+          });
+        });
+      }
+
+      setEmployeeOrGroupOptions((prev) =>
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+      );
+
+      const combinedList: { id: number; name: string }[] = [];
+
+      if (empRes?.data?.list) {
+        empRes.data.list.forEach((d) => {
+          combinedList.push({ id: d.employeeId, name: d.employeeName });
+        });
+      }
+
+      if (groupRes?.data?.list) {
+        groupRes.data.list.forEach((d) => {
+          combinedList.push({ id: -d.id, name: `گروه: ${d.name}` });
+        });
+      }
+
+      return {
+        list: combinedList,
+        pagination: empRes?.data?.pagination ||
+          groupRes?.data?.pagination || { totalPages: 1 },
+      };
+    } catch (error) {
+      console.log(error);
+      return {
+        list: [],
+        pagination: { totalPages: 1 },
+      };
     }
   };
 
@@ -208,27 +285,34 @@ export default function EditActivity() {
   return (
     <DialogUI
       open
-      title="ویرایش فعالیت"
+      title="ویرایش فعالیت سرنخ"
       onClose={() => {
-        setActions((prev) => ({ ...prev, add: false }));
+        setActions((prev) => ({ ...prev, edit: false }));
         reset();
       }}
+      maxWidth="md"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
-        {/* title */}
-        <div className="space-y-1!">
+      <form
+        onSubmit={handleSubmit(onSubmit, onerror)}
+        className="w-full grid grid-cols-2 gap-2 ]"
+      >
+        <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="title"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} label="عنوان" required />
+              <TextFieldUI
+                {...field}
+                // disabled={isPending}
+                label="عنوان"
+                required
+              />
             )}
           />
         </div>
 
-        {/* activityType */}
-        <div className="space-y-1!">
+        <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="activityType"
@@ -236,16 +320,21 @@ export default function EditActivity() {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
+                // disabled={isPending}
                 label="نوع فعالیت"
-                selectOption={activityStatusOptions}
-                onLoadMore={loadActivityStatusOptions}
+                selectOption={activityTypeOptions}
+                value={
+                  activityTypeOptions.find((o) => o.value === field.value) ||
+                  null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
+                required
               />
             )}
           />
         </div>
 
-        {/* priorityLevel */}
-        <div className="space-y-1!">
+        <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="priorityLevel"
@@ -253,16 +342,21 @@ export default function EditActivity() {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
+                // disabled={isPending}
                 label="سطح اولویت"
-                selectOption={activityStatusOptions}
-                onLoadMore={loadActivityStatusOptions}
+                selectOption={activityPriorityLevelOptions}
+                value={
+                  activityPriorityLevelOptions.find(
+                    (o) => o.value === field.value,
+                  ) || null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
+                required
               />
             )}
           />
         </div>
-
-        {/* employee */}
-        <div className="space-y-1!">
+        <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="employeeId"
@@ -270,167 +364,153 @@ export default function EditActivity() {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
-                fullWidth
+                // disabled={isPending}
                 label="کارمند"
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
+                selectOption={employeeOrGroupOptions}
+                onLoadMore={loadEmployeeOrGroupOptions}
+                required
               />
             )}
           />
         </div>
-
-        {/* completionTime */}
-        <div className="space-y-1">
+        <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="completionTime"
             errors={errors}
             renderField={(field) => (
               <DatePickerUI
+                {...field}
                 fullWidth
-                label="تاریخ تکمیل"
+                // disabled={isPending}
+                label="تاریخ انجام"
                 mode="single"
                 minimummDate={today}
                 required
-                onChange={(date) => field.onChange(date as any)}
-                value={field.value as any}
               />
             )}
           />
         </div>
 
-        {/* completionHour */}
-        <div className="w-full flex gap-2">
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="completionTime"
-              errors={errors}
-              renderField={(field) => (
-                <DatePickerUI
-                  fullWidth
-                  label="تاریخ انجام"
-                  mode="single"
-                  minimummDate={today}
-                  required
-                  onChange={(date) => field.onChange(date as any)}
-                  value={field.value as any}
-                />
-              )}
-            />
-          </div>
-
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="completionHour"
-              errors={errors}
-              renderField={(field) => (
-                <Select
-                  {...field}
-                  fullWidth
-                  size="small"
-                  required
-                  displayEmpty
-                  renderValue={(value) =>
-                    value
-                      ? timeOptions.find((t) => t.value === value)?.label
-                      : "انتخاب ساعت"
-                  }
-                >
-                  {timeOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
-                      <div className="flex items-center gap-2">
-                        <p>{o.label}</p>
-                      </div>
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </div>
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="completionHour"
+            errors={errors}
+            renderField={(field) => (
+              <Select
+                {...field}
+                // disabled={isPending}
+                fullWidth
+                size="small"
+                required
+                displayEmpty
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
+              >
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
         </div>
 
-        {/* reminderDate */}
-        <div className="w-full flex gap-2">
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="reminderDate"
-              errors={errors}
-              renderField={(field) => (
-                <DatePickerUI
-                  fullWidth
-                  label="تاریخ یادآوری"
-                  mode="single"
-                  minimummDate={today}
-                  onChange={(date) => field.onChange(date as any)}
-                  value={field.value as any}
-                />
-              )}
-            />
-          </div>
-
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="reminderHour"
-              errors={errors}
-              renderField={(field) => (
-                <Select
-                  {...field}
-                  fullWidth
-                  size="small"
-                  displayEmpty
-                  renderValue={(value) =>
-                    value
-                      ? timeOptions.find((t) => t.value === value)?.label
-                      : "انتخاب ساعت"
-                  }
-                >
-                  {timeOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
-                      <div className="flex items-center gap-2">
-                        <p>{o.label}</p>
-                      </div>
-                    </MenuItem>
-                  ))}
-                </Select>
-              )}
-            />
-          </div>
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="reminderDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                // disabled={isPending}
+                label="تاریخ یادآوری"
+                mode="single"
+                minimummDate={today}
+              />
+            )}
+          />
         </div>
 
-        {/* description */}
-        <div className="space-y-1!">
+        <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="reminderHour"
+            errors={errors}
+            renderField={(field) => (
+              <Select
+                {...field}
+                // disabled={isPending}
+                fullWidth
+                size="small"
+                displayEmpty
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
+              >
+                <MenuItem value="" disabled>
+                  <span className="text-gray-400">انتخاب ساعت یادآوری</span>
+                </MenuItem>
+                {timeOptions.map((o) => (
+                  <MenuItem key={o.label} value={o.value}>
+                    <div className="flex items-center gap-2">
+                      <p>{o.label}</p>
+                    </div>
+                  </MenuItem>
+                ))}
+              </Select>
+            )}
+          />
+        </div>
+
+        <div className="col-span-2">
           <FormField
             control={control}
             name="description"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} label="توضیحات" multiline minRows={3} />
+              <TextAreaUI
+                {...field}
+                // disabled={isPending}
+                fullWidth
+                label="متن"
+                multiline
+                minRows={5}
+                maxContextLength={MAX_CONTENT_LENGTH}
+              />
             )}
           />
         </div>
 
-        {/* activityTitle */}
-        {/* <div className="space-y-1!">
+        <div className="col-span-2">
           <FormField
             control={control}
-            name="activityTitle"
+            name="description"
             errors={errors}
-            renderField={(field) => (
-              <TextFieldUI {...field} label="عنوان فعالیت" type="number" />
-            )}
+            renderField={(field) => <Checkbox {...field} />}
           />
-        </div> */}
+          <span>انجام شده</span>
+        </div>
 
-        <SubmitButtons
-          onCancel={() => {
-            setActions((prev) => ({ ...prev, add: false }));
-            reset();
-          }}
-        />
+        <div className="col-span-2">
+          <SubmitButtons
+            onCancel={() => {
+              setActions((prev) => ({ ...prev, edit: false }));
+              reset();
+            }}
+          />
+        </div>
       </form>
     </DialogUI>
   );

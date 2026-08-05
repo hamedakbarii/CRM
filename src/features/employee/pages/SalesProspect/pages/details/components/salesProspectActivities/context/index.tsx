@@ -1,9 +1,11 @@
 import { createContext, useState } from "react";
 
 interface ICtxValue {
-  states: { actions: { add: boolean }; selectedActivity };
+  states: { actions: { add: boolean; edit: boolean }; selectedActivity };
   actions: {
-    setActions: React.Dispatch<React.SetStateAction<{ add: boolean }>>;
+    setActions: React.Dispatch<
+      React.SetStateAction<{ add: boolean; edit: boolean }>
+    >;
     setSelectedActivity: React.Dispatch<React.SetStateAction<any>>;
   };
   handlers: {};
@@ -18,6 +20,7 @@ const SalesProspectActivitiesProvider = ({
 }) => {
   const [actions, setActions] = useState({
     add: false,
+    edit: false,
   });
 
   const [selectedActivity, setSelectedActivity] = useState<any>();

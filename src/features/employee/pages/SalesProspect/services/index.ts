@@ -166,6 +166,18 @@ const deleteSalesProps = async (
   }
 };
 
+const updateSalesProspectActivity = async (
+  id: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  try {
+    const res = await http.put(`V1/SalesProspect/UpdateActivity/${id}`, config);
+    return res?.data;
+  } catch (e) {
+    console.log(e);
+  }
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -180,4 +192,5 @@ export {
   getActivityStatus,
   getActivityTypes,
   deleteSalesProps,
+  updateSalesProspectActivity,
 };

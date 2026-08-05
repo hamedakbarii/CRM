@@ -1,78 +1,122 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useEffect } from "react";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-
-interface INotes {
-  list: {
-    title: string;
-    message: string;
-    employeeId: string;
-    dateOfCompletion: string;
-    endDate: string;
-    reminderDate: string;
-    activityType: string;
-    activityTitle: string;
-  }[];
-}
+import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
+// import {
+//   ActivityType,
+//   ActivityTypeLabel,
+// } from "@/shared/constants/enums/activityType";
+import { PopoverCol } from "@/shared/ui/popoverCol";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import {
+  toPersianTimes,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
+import { BadgeUI } from "@/shared/ui/badgeUI";
+import { ICONS } from "@/shared/constants/icons";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 
 export const Table = ({ data }: { data: any }) => {
   const {
     states: { selectedActivity },
-    actions: { setSelectedActivity },
+    actions: { setSelectedActivity, setActions },
   } = useSalesProspectActivitiesCtx();
 
-  const columns: IColumn<INotes["list"][number]>[] = [
+  const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
+    {
+      key: "customerActivityId",
+      dataIndex: "customerActivityId",
+      title: "عملیات",
+      width: 90,
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedActivity(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+              }}
+            >
+              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
     {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
+      width: 200,
+      render: (
+        v,
+        //  r
+      ) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // setSelectedCustomerActivity(r);
+            // setActions((prev) => ({
+            //   ...prev,
+            //   edit: true,
+            // }));
+            // getCustomerActivityById(r.customerActivityId);
+          }}
+          className="hover:underline cursor-pointer"
+        >
+          <PopoverCol title={v} maxLengthValue={50} />
+        </button>
+      ),
+    },
+    {
+      key: "employeeFullName",
+      dataIndex: "employeeFullName",
+      title: "نام کارمند",
+      width: 250,
+    },
+    {
+      key: "completionTime",
+      dataIndex: "completionTime",
+      title: "تاریخ انجام",
+      width: 100,
+      render: (v) => (
+        <span className="text-gray-500">{v ? ToShamsiDate(v) : "-"}</span>
+      ),
+    },
+    {
+      key: "completionHour",
+      dataIndex: "completionHour",
+      title: "زمان انجام",
+      width: 120,
+      render: (v) => (
+        <span className="text-gray-500">{v ? toPersianTimes(v) : "-"}</span>
+      ),
     },
     {
       key: "description",
       dataIndex: "description",
       title: "توضیحات",
-    },
-    {
-      key: "reminderHour",
-      dataIndex: "reminderHour",
-      title: "ساعت یادآوری",
-      render: (v) => toPersianDigits(v),
-    },
-    {
-      key: "reminderDate",
-      dataIndex: "reminderDate",
-      title: "تاریخ یادآوری",
-      render: (v) => {
-        if (!v) return "-";
-        const date = new Date(v);
-        return date.toLocaleDateString("fa-IR");
-      },
-    },
-    {
-      key: "employee",
-      dataIndex: "employee",
-      title: "کارمند",
-      render: (v) => v?.employeeName || "-",
-    },
-    {
-      key: "priorityLevel",
-      dataIndex: "priorityLevel",
-      title: "سطح اولویت",
-      render: (v) => {
-        switch (true) {
-          case v?.key === 0:
-            return "کم";
-          case v?.key === 1:
-            return "متوسط";
-          case v?.key === 2:
-            return "زیاد";
-          case v?.key === 3:
-            return "حیاتی";
-          default:
-            return "-";
-        }
-      },
+      width: 120,
+      render: (v) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            className="p-0.5"
+            label={v?.length > 0 ? "دارد" : "ندارد"}
+            varriant={v?.length > 0 ? "success" : "error"}
+          />
+        </div>
+      ),
     },
   ];
 
