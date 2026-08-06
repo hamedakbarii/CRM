@@ -135,6 +135,7 @@ import {
   Paperclip,
   Carrot,
   Key,
+  Section,
 } from "lucide-react";
 
 export const ICONS = {
@@ -274,4 +275,5 @@ export const ICONS = {
   Paperclip: Paperclip,
   Carrot,
   Key,
+  Section,
 };
