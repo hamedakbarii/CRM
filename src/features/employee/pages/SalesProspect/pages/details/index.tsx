@@ -27,6 +27,8 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
 import { EditableField } from "./components/editableField";
 import { EditableAutocomplete } from "./components/EditableAutocomplete";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -50,6 +52,7 @@ export default function SalesProspectDetails() {
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [isShowConvertModal, setIsShowConvertModal] = useState<boolean>(false);
 
   const params = useParams();
   const id = Number(params.salesProspectId);
@@ -321,6 +324,16 @@ export default function SalesProspectDetails() {
 
   return (
     <div className="flex flex-col gap-2 p-2 h-full overflow-auto">
+      {/* toggle button */}
+      <div>
+        <ButtonUI
+          className="text-white! bg-gray-700!"
+          onClick={() => setIsShowConvertModal(true)}
+        >
+          تبدیل به فرصت
+        </ButtonUI>
+      </div>
+
       {/* base info */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 my-4">
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors col-span-1">
@@ -573,6 +586,13 @@ export default function SalesProspectDetails() {
         {data && <SalesProspectActivities data={data} />}
         {data && <SalesProspectNotes title="یادداشت های سرنخ" data={data} />}
       </div>
+
+      {isShowConvertModal && (
+        <ConvertToOpportunityModal
+          onClose={() => setIsShowConvertModal(false)}
+          data={data}
+        />
+      )}
     </div>
   );
 }

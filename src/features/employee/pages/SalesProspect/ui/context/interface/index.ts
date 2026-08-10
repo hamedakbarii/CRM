@@ -17,6 +17,9 @@ interface IStates {
   selectedSalesProspect: IGetSalesProspectList | null;
   isLoading: boolean;
   productsList: any;
+  actions: {
+    sendSms: boolean;
+  };
 }
 
 interface IActions {
@@ -25,6 +28,7 @@ interface IActions {
   setSelectedSalesProspect: Dispatch<
     SetStateAction<IGetSalesProspectList | null>
   >;
+  setActions: Dispatch<SetStateAction<{ sendSms: boolean }>>;
 }
 
 interface IHandlers {

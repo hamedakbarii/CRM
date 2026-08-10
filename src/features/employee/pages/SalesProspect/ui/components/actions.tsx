@@ -15,6 +15,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 export default function Actions() {
   const {
     states: { isLoading },
+    actions: { setActions },
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
 
@@ -57,6 +58,18 @@ export default function Actions() {
         />
       ),
       onClick: () => getSalesProspectList({ reset: true }),
+      disabled: isLoading,
+    },
+    {
+      label: "ارسال پیامک",
+      icon: (
+        <ICONS.Consultation
+          className={cn("size-5", !isLoading && "text-sky-600 ")}
+        />
+      ),
+      onClick: () => {
+        setActions((prev) => ({ ...prev, sendSms: true }));
+      },
       disabled: isLoading,
     },
   ];

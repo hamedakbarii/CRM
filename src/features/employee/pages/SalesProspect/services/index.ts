@@ -178,6 +178,18 @@ const updateSalesProspectActivity = async (
   }
 };
 
+const convertToOpportunity = async (prospectId: number) => {
+  try {
+    const res = await http.post(
+      "V1/SalesProspect/TransferToOpportunity",
+      prospectId,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -193,4 +205,5 @@ export {
   getActivityTypes,
   deleteSalesProps,
   updateSalesProspectActivity,
+  convertToOpportunity,
 };

@@ -12,12 +12,14 @@ import toast from "@/shared/ui/toast";
 // import { PaginationUI } from "@/shared/ui/paginationUI";
 // import { TextFieldUI } from "@/shared/ui/textFieldUI";
 
-import { WriteTaskComment } from "./writeTaskComment";
+// import { WriteTaskComment } from "./writeTaskComment";
 import CommentItem from "./commentItem";
 import { WriteTaskCommentSchema } from "../../../shared/schema";
 
 import { IGetTaskCommentsResponse } from "../../../../services/models/getTaskComments";
 import { ICONS } from "@/shared/constants/icons";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import SubmitCommentModal from "./submitCommentModal";
 
 interface CommnetsProps {
   taskId: number;
@@ -30,7 +32,7 @@ type IForm = z.infer<typeof WriteTaskCommentSchema>;
 const TaskCommnets = ({
   taskId,
   headerTitle,
-  headerSubtitle,
+  // headerSubtitle,
 }: CommnetsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
 
@@ -38,6 +40,8 @@ const TaskCommnets = ({
     null,
   );
   const [name, setName] = useState("");
+  const [isShowSubmitCommentModal, setIsShowSubmitCommentModal] =
+    useState<boolean>(false);
   const [ref, inView] = useInView<HTMLDivElement>({
     threshold: 0.1,
   });
@@ -109,46 +113,17 @@ const TaskCommnets = ({
     <div ref={ref} className="space-y-6 max-h-full w-full lg:w-2/3">
       <div className="relative space-y-1">
         {headerTitle && (
-          <p className="text-slate-700 font-semibold pr-2">{headerTitle}</p>
+          <ButtonUI
+            className="bg-gray-200 text-black!"
+            onClick={() => {
+              setIsShowSubmitCommentModal(true);
+            }}
+          >
+            {headerTitle}
+          </ButtonUI>
         )}
-        {headerSubtitle && (
-          <p className="text-sm text-gray-400 pr-2">{headerSubtitle}</p>
-        )}
-
-        <div className="px-2">
-          <WriteTaskComment
-            disabled={isAddingComment}
-            onSubmit={onAddComment}
-          />
-        </div>
       </div>
 
-      {/* <div className="flex items-center gap-2 max-w-sm max-h-full">
-        <TextFieldUI label="نظر" value={name} onChange={setName} />
-        <ButtonUI
-          disabled={isPending}
-          type="button"
-          onClick={() => getComments({})}
-          className="!w-fit lg:!h-fit !px-3 !py-2.5 !min-w-fit"
-        >
-          {isPending ? (
-            <ICONS.Loader className="size-5 animate-spin" />
-          ) : (
-            <ICONS.Search className="size-5" />
-          )}
-        </ButtonUI>
-        <ButtonUI
-          disabled={isPending}
-          type="button"
-          color="secondary"
-          className="!w-fit lg:!h-fit !px-3 !py-2.5 !min-w-fit"
-          onClick={() => getComments({ reset: true })}
-        >
-          <ICONS.Refresh
-            className={cn("size-5", isPending && "animate-spin")}
-          />
-        </ButtonUI>
-      </div> */}
       {isPending && (
         <div className="flex items-center justify-center min-h-75 gap-2 border border-gray-300 rounded-sm">
           <ICONS.Loader className="size-5 animate-spin" />
@@ -177,6 +152,16 @@ const TaskCommnets = ({
           <ICONS.ServerCrash className="size-5 text-rose-600" />
           مشکلی پیش آمده بعداً تلاش کنید.
         </div>
+      )}
+
+      {isShowSubmitCommentModal && (
+        <SubmitCommentModal
+          isAddingComment={isAddingComment}
+          onAddComment={onAddComment}
+          onClose={() => {
+            setIsShowSubmitCommentModal(false);
+          }}
+        />
       )}
     </div>
   );

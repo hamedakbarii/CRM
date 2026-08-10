@@ -12,11 +12,17 @@ import { deleteSalesProps } from "../../services";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "@/shared/ui/toast";
+import SendSmsModal from "./sendSmsModal";
 
 export const Table = () => {
   const {
-    states: { salesProspectList, selectedSalesProspect, isLoading },
-    actions: { setPageNumber, setPageSize, setSelectedSalesProspect },
+    states: { salesProspectList, selectedSalesProspect, isLoading, actions },
+    actions: {
+      setPageNumber,
+      setPageSize,
+      setSelectedSalesProspect,
+      setActions,
+    },
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
 
@@ -179,6 +185,12 @@ export const Table = () => {
             </div>
           </div>
         </DialogUI>
+      )}
+
+      {actions?.sendSms && (
+        <SendSmsModal
+          onClose={() => setActions((prev) => ({ ...prev, sendSms: false }))}
+        />
       )}
     </div>
   );

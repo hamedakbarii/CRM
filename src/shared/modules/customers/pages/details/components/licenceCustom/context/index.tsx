@@ -11,7 +11,7 @@ export interface ICtxValue {
     customerId: number;
     pageNumber: number;
     pageSize: number;
-    name: string; 
+    name: string;
     actions: {
       add: boolean;
       edit: boolean;
@@ -40,58 +40,51 @@ const CustomerLicensesProvider = ({
   customerId,
   children,
 }: CustomerLicensesProviderProps) => {
-  const [licensesList, setLicensesList] =
-    useState<IGetLicensesResponse | null>(null);
-  
+  const [licensesList, setLicensesList] = useState<IGetLicensesResponse | null>(
+    null,
+  );
+
   const [selectedLicense, setSelectedLicense] = useState<
     IGetLicensesResponse["list"][number] | null
   >(null);
-  
+
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [name, setName] = useState(""); 
-  
+  const [name, setName] = useState("");
+
   const [actions, setActions] = useState({
     add: false,
     edit: false,
   });
 
-  const {
-    isPending: isGetLicensesListLoading,
-    onSubmit: getLicensesList,
-  } = useAbortableCall(
-    async (values: { reset?: boolean } = {}, { signal }) => {
-      const { reset } = values;
-      
-      if (reset) {
-        setName("");
-        setPageNumber(1);
-        setPageSize(25);
-      }
-      setSelectedLicense(null);
-      
-      // فراخوانی سرویس
-      const { data } = await getLicenses(
-        customerId, 
-        { signal }
-      );
+  const { isPending: isGetLicensesListLoading, onSubmit: getLicensesList } =
+    useAbortableCall(
+      async (values: { reset?: boolean } = {}, { signal }) => {
+        const { reset } = values;
 
-      if (!data) return null;
+        if (reset) {
+          setName("");
+          setPageNumber(1);
+          setPageSize(25);
+        }
+        setSelectedLicense(null);
 
-      // تبدیل آرایه پاسخ به ساختار استاندارد IGetLicensesResponse
-      // چون سرویس شما مستقیماً آرایه برمی‌گرداند، آن را در یک آبجکت با کلید list قرار می‌دهیم
-      const formattedResponse: IGetLicensesResponse = {
-        list: data as any, // یا data as ILicenseData[]
-        pagination: null, // چون در پاسخ فعلی pagination نیست
-      };
+        const { data } = await getLicenses(customerId, { signal });
 
-      return formattedResponse;
-    },
-    (data) => {
-      setLicensesList(data);
-    },
-    (error) => console.log("ERROR_IN_GETTING_LICENSES_LIST", error)
-  );
+        if (!data) return null;
+
+        const formattedResponse: IGetLicensesResponse = {
+          list: data as any,
+          pagination: null,
+        };
+
+        return formattedResponse;
+      },
+      (data) => {
+        setLicensesList(data);
+      },
+      (error) => console.log("ERROR_IN_GETTING_LICENSES_LIST", error),
+    );
 
   const isLoading = isGetLicensesListLoading;
 

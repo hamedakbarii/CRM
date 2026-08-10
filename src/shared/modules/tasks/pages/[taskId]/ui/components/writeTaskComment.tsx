@@ -1,5 +1,5 @@
 import * as z from "zod";
-import { useState, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormField } from "@/shared/ui/formField";
@@ -13,6 +13,7 @@ interface WriteTaskCommentProps {
   content?: string;
   onSubmit: (values: IForm) => Promise<void> | void;
   onCancel?: () => void;
+  onClose?: () => void;
 }
 
 export const WriteTaskComment = ({
@@ -20,6 +21,7 @@ export const WriteTaskComment = ({
   content,
   onSubmit,
   onCancel,
+  onClose,
 }: WriteTaskCommentProps) => {
   const {
     control,
@@ -35,17 +37,17 @@ export const WriteTaskComment = ({
     resolver: zodResolver(WriteTaskCommentSchema),
   });
 
-  const [showActionButton, setShowActionButton] = useState(!!content);
+  // const [showActionButton, setShowActionButton] = useState(!!content);
   const contentValue = watch("content");
   const blurTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const hasValidContent = contentValue && contentValue.trim().length > 0;
 
-  useEffect(() => {
-    if (hasValidContent) {
-      setShowActionButton(true);
-    }
-  }, [hasValidContent]);
+  // useEffect(() => {
+  //   if (hasValidContent) {
+  //     setShowActionButton(true);
+  //   }
+  // }, [hasValidContent]);
 
   useEffect(() => {
     return () => {
@@ -63,7 +65,8 @@ export const WriteTaskComment = ({
   const onSubmition = async (values: IForm) => {
     await onSubmit(values);
     handleReset();
-    setShowActionButton(false);
+    // setShowActionButton(false);
+    onClose?.();
   };
 
   const handleEditorFocus = () => {
@@ -71,7 +74,7 @@ export const WriteTaskComment = ({
       clearTimeout(blurTimeoutRef.current);
       blurTimeoutRef.current = null;
     }
-    setShowActionButton(true);
+    // setShowActionButton(true);
   };
 
   // const handleEditorBlur = () => {
@@ -86,12 +89,14 @@ export const WriteTaskComment = ({
   const handleCancel = () => {
     if (onCancel) onCancel();
     handleReset();
-    setShowActionButton(false);
+    // setShowActionButton(false);
   };
 
   return (
-    <form onSubmit={handleSubmit(onSubmition)} className="w-full space-y-14">
-      <div className="space-y-1! relative">
+    <form onSubmit={handleSubmit(onSubmition)} className="w-full">
+      <p className="text-gray-400 text-sm">لطفا نظر خود را وارد کنید..!</p>
+
+      <div>
         <FormField
           control={control}
           name="content"
@@ -108,14 +113,7 @@ export const WriteTaskComment = ({
           )}
         />
 
-        {/* نمایش دکمه‌ها با انیمیشن */}
-        <div
-          className={`absolute w-full bottom-0 transform transition-all duration-300 ease-in-out ${
-            showActionButton
-              ? "opacity-100 translate-y-0"
-              : "opacity-0 translate-y-4 pointer-events-none"
-          }`}
-        >
+        <div>
           <SubmitButtons
             loading={disabled}
             disabled={disabled || !hasValidContent}

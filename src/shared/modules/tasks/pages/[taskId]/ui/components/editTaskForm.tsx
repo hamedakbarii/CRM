@@ -128,9 +128,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   } | null>(null);
   const [showCommentModal, setShowCommentModal] = useState<boolean>(false);
 
-  // const [isShowArchivedCommentModal, setIsShowArchivedCommentModal] =
-  //   useState<boolean>(false);
-
   const {
     states: { tabItems },
     handlers: { onCloseTab },
@@ -372,6 +369,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     if (!task) return;
     const path = `${AdminRoutes.Tasks}/${task.id}`;
     const exist = Boolean(tabItems.find((t) => t.path === path));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!exist) resetForm();
   }, [location.pathname, task, tabItems]);
 

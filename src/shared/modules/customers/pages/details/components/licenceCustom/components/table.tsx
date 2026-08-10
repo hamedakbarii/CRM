@@ -1,4 +1,7 @@
-import { useEffect, useState } from "react";
+import {
+  // useEffect,
+  useState,
+} from "react";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { BadgeUI } from "@/shared/ui/badgeUI";
@@ -10,9 +13,14 @@ import { LicenseModulesModal } from "./moudulesModal"; // ایمپورت مود�
 
 export const Table = () => {
   const {
-    states: { isLoading, selectedLicense, pageNumber, pageSize, licensesList },
+    states: {
+      isLoading,
+      selectedLicense,
+      //  pageNumber, pageSize,
+      licensesList,
+    },
     actions: { setPageNumber, setPageSize, setSelectedLicense },
-    handlers: { getLicensesList },
+    // handlers: { getLicensesList },
   } = useCustomerLicenceCtx();
 
   // استیت برای باز و بسته کردن مودال
@@ -22,9 +30,9 @@ export const Table = () => {
     IGetLicensesResponse["list"][number] | null
   >(null);
 
-  useEffect(() => {
-    getLicensesList({});
-  }, [pageNumber, pageSize]);
+  // useEffect(() => {
+  //   getLicensesList({});
+  // }, [pageNumber, pageSize]);
 
   // تابع باز کردن مودال
   const handleOpenModal = (license: IGetLicensesResponse["list"][number]) => {

@@ -9,6 +9,7 @@ import { EditableAutocomplete } from "../../../SalesProspect/pages/details/compo
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { getEmployeeSelectList } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import SalesOpportunityActivity from "./components/salesOpportunityActivity/ui";
 
 export default function SalesOpportunityDetails() {
   const [data, setData] = useState<any>();
@@ -17,7 +18,7 @@ export default function SalesOpportunityDetails() {
   >([]);
 
   const params = useParams();
-  const id = params;
+  const id = params.id;
 
   const fetchData = async () => {
     if (!id) return;
@@ -88,10 +89,7 @@ export default function SalesOpportunityDetails() {
     <div className="w-full h-full p-4">
       <div>جزئیات فرصت</div>
 
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col justify-between h-full py-2"
-      >
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col py-2">
         <div className="grid gap-2 grid-cols-2">
           <EditableField
             label="موضوع"
@@ -171,10 +169,14 @@ export default function SalesOpportunityDetails() {
           />
         </div>
 
-        <div>
+        <div className="mt-10">
           <SubmitButtons isShowCancelBtn={false} submitLabel="ویرایش" />
         </div>
       </form>
+
+      <div className="mt-10">
+        <SalesOpportunityActivity />
+      </div>
     </div>
   );
 }

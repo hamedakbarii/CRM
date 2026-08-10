@@ -19,6 +19,9 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedSalesProspect, setSelectedSalesProspect] =
     useState<IGetSalesProspectList | null>(null);
   const [productsList, setProductsList] = useState<any>();
+  const [actions, setActions] = useState({
+    sendSms: false,
+  });
 
   const {
     isPending: isGetSalesProspectListLoading,
@@ -89,8 +92,14 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       selectedSalesProspect,
       isLoading,
       productsList,
+      actions,
     },
-    actions: { setPageNumber, setPageSize, setSelectedSalesProspect },
+    actions: {
+      setPageNumber,
+      setPageSize,
+      setSelectedSalesProspect,
+      setActions,
+    },
     handlers: {
       getSalesProspectList,
       addSalesProspect,

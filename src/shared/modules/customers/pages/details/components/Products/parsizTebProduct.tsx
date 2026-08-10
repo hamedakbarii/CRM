@@ -33,10 +33,6 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
     return customer?.parsizTebProducts ?? null;
   }, [customer]);
 
-  // useEffect(() => {
-  //   console.log("customer", customer?.parsizTebProducts);
-  // }, [customer]);
-
   const formatDateSafely = (date: string | null | undefined) => {
     if (!date) return "ثبت نشده";
 
