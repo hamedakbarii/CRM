@@ -2,6 +2,8 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { useForm } from "react-hook-form";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { convertToOpportunity } from "../../../services";
+import toast from "@/shared/ui/toast";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 export default function ConvertToOpportunityModal({
   onClose,
@@ -12,8 +14,19 @@ export default function ConvertToOpportunityModal({
 }) {
   const { handleSubmit } = useForm<any>();
 
+  const {
+    handlers: { onCloseTab },
+  } = useTabCtx();
+
   const onsubmit = async () => {
-    await convertToOpportunity(data?.id);
+    try {
+      const response = await convertToOpportunity(data?.id);
+      toast.success(response?.data);
+      const path = `${location.pathname}${location.search}`;
+      onCloseTab(path);
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   return (

@@ -181,8 +181,7 @@ const updateSalesProspectActivity = async (
 const convertToOpportunity = async (prospectId: number) => {
   try {
     const res = await http.post(
-      "V1/SalesProspect/TransferToOpportunity",
-      prospectId,
+      `V1/SalesProspect/TransferToOpportunity?prospectId=${prospectId}`,
     );
     return res?.data;
   } catch (err) {
