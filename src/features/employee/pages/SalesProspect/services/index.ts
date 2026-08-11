@@ -4,6 +4,7 @@ import { IResBase } from "@/app/config/intereptor/base";
 import { IGetSalesProspectResponse } from "./types";
 import { ISelectListParams } from "@/shared/constants/types";
 import { IGetEmployeeSelectListParams } from "@/shared/services/models/getEmployeeSelectList";
+import toast from "react-hot-toast";
 
 const getAllSalesProspect = async (
   params: any,
@@ -183,6 +184,9 @@ const convertToOpportunity = async (prospectId: number) => {
     const res = await http.post(
       `V1/SalesProspect/TransferToOpportunity?prospectId=${prospectId}`,
     );
+    toast.success(res?.data?.data);
+    console.log(res?.data?.data[0]);
+
     return res?.data;
   } catch (err) {
     console.log(err);

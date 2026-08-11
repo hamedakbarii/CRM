@@ -2,8 +2,9 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { useForm } from "react-hook-form";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { convertToOpportunity } from "../../../services";
-import toast from "@/shared/ui/toast";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import { useSalesProspectCtx } from "../../../ui/context/hooks";
+import { useLocation } from "react-router-dom";
 
 export default function ConvertToOpportunityModal({
   onClose,
@@ -12,18 +13,24 @@ export default function ConvertToOpportunityModal({
   onClose: () => void;
   data: any;
 }) {
+  const {
+    handlers: { getSalesProspectList },
+  } = useSalesProspectCtx();
+
   const { handleSubmit } = useForm<any>();
 
   const {
     handlers: { onCloseTab },
   } = useTabCtx();
 
+  const location = useLocation();
+
   const onsubmit = async () => {
     try {
-      const response = await convertToOpportunity(data?.id);
-      toast.success(response?.data);
+      await convertToOpportunity(data?.id);
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
+      getSalesProspectList({});
     } catch (err) {
       console.log(err);
     }
