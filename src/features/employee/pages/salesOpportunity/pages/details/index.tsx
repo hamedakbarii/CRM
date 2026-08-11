@@ -18,6 +18,7 @@ import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { ISalesOpportunityDetails } from "../../ui/context/interface";
 import SalesOpportunityContacts from "./components/salesOpportunityContacts/ui";
 import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
+import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 
 export default function SalesOpportunityDetails() {
   const [data, setData] = useState<ISalesOpportunityDetails>();
@@ -164,6 +165,14 @@ export default function SalesOpportunityDetails() {
     loadStagesOptions({});
   }, []);
 
+  const handleStageChange = (stageId: number) => {
+    console.log("Selected stage:", stageId);
+
+    // فعلاً فقط برای تست
+    // بعداً:
+    // updateSalesOpportunity(...)
+  };
+
   return (
     <div className="w-full h-full overflow-y-scroll p-4 flex flex-col gap-5">
       <div>جزئیات فرصت</div>
@@ -172,6 +181,7 @@ export default function SalesOpportunityDetails() {
         <SalesOpportunityStages
           stages={stagesOptions}
           currentStage={data?.salesOpportunityStage}
+          onStageChange={handleStageChange}
         />
 
         <div className="grid gap-2 grid-cols-2">
@@ -256,6 +266,8 @@ export default function SalesOpportunityDetails() {
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
 
       <div>{data && <SalesOpportunityContacts {...data} />}</div>
+
+      <div>{data && <SalesOpportunityNotes data={data} />}</div>
     </div>
   );
 }
