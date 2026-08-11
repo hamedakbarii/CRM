@@ -7,6 +7,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import z from "zod";
 import {
   createSalesOpportunity,
+  getSalesOpportunityAccounts,
   getSourcesSelectList,
   // getStagesSelectList,
 } from "../../services";
@@ -23,6 +24,8 @@ import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import moment from "jalali-moment";
+import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 type IForm = z.infer<typeof AddSalesOpportunitySchema>;
 
@@ -41,9 +44,15 @@ export default function NewSalesOpportunity() {
   const [sourcesOptions, setSourcesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [accountsOptions, setAccountsOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
   // const [stagesOptions, setStagesOptions] = useState<
   //   IAutoCompleteUIOptions<string, number>[]
   // >([]);
+
+  const today = utils("fa").getToday();
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const {
     control,
@@ -52,12 +61,12 @@ export default function NewSalesOpportunity() {
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      salesDate: undefined,
+      salesDate: today,
       salesProbability: undefined,
       amount: undefined,
       opportunityAccountId: undefined,
       salesOpportunityStage: 0,
-      employeeId: undefined,
+      employeeId: userInfo?.employeeId ?? undefined,
       salesOpportunitySource: 0,
       nextStep: "",
     },
@@ -109,6 +118,37 @@ export default function NewSalesOpportunity() {
     }));
 
     setSourcesOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+  const loadAccountsOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesOpportunityAccounts(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.title,
+      value: d.id,
+    }));
+
+    setAccountsOptions((prev) => {
       const merged =
         params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
 
@@ -286,7 +326,7 @@ export default function NewSalesOpportunity() {
             />
           </div>
 
-          {/* opportunityAccountId */}
+          {/* opportunityAccount */}
           <div className="!space-y-1">
             <FormField
               control={control}
@@ -294,12 +334,17 @@ export default function NewSalesOpportunity() {
               errors={errors}
               renderField={(field) => (
                 <AutocompleteUI
-                  selectOption={[]}
+                  selectOption={accountsOptions}
                   {...field}
                   fullWidth
                   disabled={isPending}
                   label="حساب فرصت"
                   required
+                  onLoadMore={loadAccountsOptions}
+                  onChange={(option) => field.onChange(option?.value)}
+                  value={
+                    accountsOptions.find((x) => x.value === field.value) ?? null
+                  }
                 />
               )}
             />

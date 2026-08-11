@@ -1,8 +1,12 @@
 import { cn } from "@/shared/lib";
 import { Actions } from "./components/actions";
 import { SalesOpportunityActivityProvider } from "./context";
+import { Table } from "./components/table";
+import { ISalesOpportunityDetails } from "@/features/employee/pages/salesOpportunity/ui/context/interface";
 
-export default function SalesOpportunityActivity() {
+export default function SalesOpportunityActivity(
+  data: ISalesOpportunityDetails,
+) {
   return (
     <SalesOpportunityActivityProvider>
       <div className="w-full flex gap-10">
@@ -15,7 +19,7 @@ export default function SalesOpportunityActivity() {
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            {/* <Table data={data?.openedActivities} /> */}
+            <Table data={data.openedActivities} />
           </div>
         </div>
 
@@ -27,7 +31,7 @@ export default function SalesOpportunityActivity() {
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            {/* <Table data={data?.closedActivities} /> */}
+            <Table data={data?.closedActivities} />
           </div>
         </div>
       </div>

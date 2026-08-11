@@ -100,7 +100,7 @@ const getSalesOpportunityAccounts = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/OpportunityAccounts", {
+    const res = await http.get("V1/OpportunityAccount", {
       ...config,
       params,
     });

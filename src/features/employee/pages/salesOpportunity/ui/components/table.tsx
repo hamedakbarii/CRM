@@ -6,6 +6,10 @@ import {
 } from "@/app/routes/privateRoutes/employee/types";
 import { useSalesOpportunityCtx } from "../context/hooks";
 import { useEffect } from "react";
+import {
+  toPersianDigits,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 
 export const Table = () => {
   const {
@@ -22,6 +26,13 @@ export const Table = () => {
   // const [isDeleting, setIsDeleting] = useState<boolean>(false);
 
   const columns: IColumn<any>[] = [
+    // {
+    //   key: "id",
+    //   dataIndex: "id",
+    //   title: "ردیف",
+    //   width: 50,
+    //   render: (v) => (v ? toPersianDigits(v) : "-"),
+    // },
     {
       key: "title",
       dataIndex: "title",
@@ -31,15 +42,50 @@ export const Table = () => {
         <button
           className="hover:underline cursor-pointer text-sm"
           onClick={() => {
+            console.log(r);
+
             onNavigate({
-              title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesProspectDetails]} ${r.targetFullName}`,
-              path: `${EmployeeRoutes.SalesProspect}/details/${r.id}`,
+              title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity]} ${r.title}`,
+              path: `${EmployeeRoutes.SalesOpportunity}/details/${r.id}`,
             });
           }}
         >
           {v}
         </button>
       ),
+    },
+    {
+      key: "salesDate",
+      dataIndex: "salesDate",
+      title: "تاریخ فروش",
+      width: 50,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+    },
+    {
+      key: "salesProbability",
+      dataIndex: "salesProbability",
+      title: "احتمال فروش",
+      width: 50,
+      render: (v) => toPersianDigits(v),
+    },
+    {
+      key: "amount",
+      dataIndex: "amount",
+      title: "مبلغ",
+      width: 50,
+      render: (v) => toPersianDigits(v),
+    },
+    {
+      key: "opportunityAccountName",
+      dataIndex: "opportunityAccountName",
+      title: "حساب فرصت",
+      width: 50,
+    },
+    {
+      key: "employeeName",
+      dataIndex: "employeeName",
+      title: "نام کارمند",
+      width: 50,
     },
   ];
 

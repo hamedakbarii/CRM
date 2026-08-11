@@ -24,4 +24,23 @@ interface IHandlers {
   getAllSalesOpportunityAsync: any;
 }
 
-export { ICtxValue };
+interface ISalesOpportunityDetails {
+  id: number;
+  title: string;
+  salesDate: Date;
+  salesProbability: number;
+  amount: number;
+  opportunityAccountId: number;
+  opportunityAccountName: string;
+  salesOpportunityStage: number;
+  employeeId: number;
+  employeeName: string;
+  salesOpportunitySource: number;
+  nextStep: string;
+  notes: [];
+  openedActivities: [];
+  closedActivities: [];
+  contacts: [];
+}
+
+export { ICtxValue, ISalesOpportunityDetails };

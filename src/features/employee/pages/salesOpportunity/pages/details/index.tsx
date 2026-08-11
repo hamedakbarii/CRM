@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { getSalesOpportunityById } from "../../services";
+import {
+  getSalesOpportunityAccounts,
+  getSalesOpportunityById,
+} from "../../services";
 import { useForm } from "react-hook-form";
 // import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
@@ -10,10 +13,16 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { getEmployeeSelectList } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import SalesOpportunityActivity from "./components/salesOpportunityActivity/ui";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { ISalesOpportunityDetails } from "../../ui/context/interface";
+import SalesOpportunityContacts from "./components/salesOpportunityContacts/ui";
 
 export default function SalesOpportunityDetails() {
-  const [data, setData] = useState<any>();
+  const [data, setData] = useState<ISalesOpportunityDetails>();
   const [employeeOptions, setEmployeeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [accountsOptions, setAccountsOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -25,7 +34,9 @@ export default function SalesOpportunityDetails() {
 
     try {
       const response = await getSalesOpportunityById(id);
-      setData(response);
+      console.log(response?.data);
+
+      setData(response?.data);
     } catch (err) {
       console.log(err);
     }
@@ -53,6 +64,37 @@ export default function SalesOpportunityDetails() {
     setEmployeeOptions((prev) =>
       params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
+
+    return data;
+  };
+  const loadAccountsOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesOpportunityAccounts(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.title,
+      value: d.id,
+    }));
+
+    setAccountsOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
 
     return data;
   };
@@ -86,7 +128,7 @@ export default function SalesOpportunityDetails() {
   }, []);
 
   return (
-    <div className="w-full h-full p-4">
+    <div className="w-full h-full overflow-y-scroll p-4 flex flex-col gap-5">
       <div>جزئیات فرصت</div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col py-2">
@@ -101,7 +143,7 @@ export default function SalesOpportunityDetails() {
 
           <EditableField
             label="تاریخ فروش"
-            value={data?.title}
+            value={data?.salesDate ? ToShamsiDate(data.salesDate) : ""}
             name="salesDate"
             control={control}
             errors={errors}
@@ -123,12 +165,17 @@ export default function SalesOpportunityDetails() {
             errors={errors}
           />
 
-          <EditableField
+          <EditableAutocomplete
             label="حساب فرصت"
-            value={data?.opportunityAccountId}
+            value={data?.opportunityAccountName}
             name="opportunityAccountId"
             control={control}
             errors={errors}
+            options={accountsOptions}
+            onLoadMore={loadAccountsOptions}
+            getDisplayValue={(val) =>
+              data?.opportunityAccountName || String(val)
+            }
           />
 
           <EditableField
@@ -141,15 +188,13 @@ export default function SalesOpportunityDetails() {
 
           <EditableAutocomplete
             label="نام کارمند"
-            value={data?.employee?.employeeId}
+            value={data?.employeeName}
             name="employeeId"
             control={control}
             errors={errors}
             options={employeeOptions}
             onLoadMore={loadEmployeeOptions}
-            getDisplayValue={(val) =>
-              data?.employee?.employeeName || String(val)
-            }
+            getDisplayValue={(val) => data?.employeeName || String(val)}
           />
 
           <EditableField
@@ -174,8 +219,10 @@ export default function SalesOpportunityDetails() {
         </div>
       </form>
 
-      <div className="mt-10">
-        <SalesOpportunityActivity />
+      <div>{data && <SalesOpportunityActivity {...data} />}</div>
+
+      <div>
+        {data && <SalesOpportunityContacts {...data} />}
       </div>
     </div>
   );
