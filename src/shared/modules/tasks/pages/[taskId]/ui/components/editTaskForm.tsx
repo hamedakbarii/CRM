@@ -18,8 +18,6 @@ import {
   ListItem,
   ListItemText,
   ListItemIcon,
-  Stack,
-  Typography,
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -66,8 +64,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import NewEditor from "../../../new/ui/components/NewEditor";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { DialogUI } from "@/shared/ui/dialogUI";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
+import ShowCommentModal from "./showCommentModal";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -973,77 +970,17 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       </Dialog>
 
       {showCommentModal && (
-        <DialogUI
-          onClose={() => {
-            if (!isPending) {
-              setShowCommentModal(false);
-              setPendingEmployeeChange(null);
-              // reset کردن reasonForReferral
-              setValue("reasonForReferral", "");
-            }
-          }}
-          open={showCommentModal}
-          title="تغییر کارمند"
-          maxWidth="sm"
-          fullWidth
-        >
-          <div className="p-4">
-            <Stack spacing={2}>
-              <Typography variant="body2" color="textSecondary">
-                {pendingEmployeeChange && (
-                  <>
-                    در حال تغییر کارمند از{" "}
-                    <strong>
-                      {pendingEmployeeChange.oldEmployee?.label || "نامشخص"}
-                    </strong>{" "}
-                    به{" "}
-                    <strong>
-                      {pendingEmployeeChange.newEmployee?.label || "نامشخص"}
-                    </strong>
-                  </>
-                )}
-                <br />
-                لطفاً دلیل این تغییر را وارد کنید:
-              </Typography>
-
-              <FormField
-                control={control}
-                name="reasonForReferral"
-                errors={errors}
-                renderField={(field) => (
-                  <TextAreaUI
-                    placeholder="دلیل تغییر کارمند را وارد کنید..."
-                    {...field}
-                    disabled={isPending}
-                    rows={3}
-                    fullWidth
-                  />
-                )}
-              />
-
-              <div className="flex justify-center gap-2 mt-2">
-                <ButtonUI
-                  variant="contained"
-                  onClick={handleConfirmEmployeeChange}
-                  // disabled={!getValues("reasonForReferral")}
-                  className="bg-gray-700!"
-                >
-                  ثبت
-                </ButtonUI>
-                <ButtonUI
-                  className="bg-red-500!"
-                  onClick={() => {
-                    setShowCommentModal(false);
-                    setPendingEmployeeChange(null);
-                    setValue("reasonForReferral", "");
-                  }}
-                >
-                  انصراف
-                </ButtonUI>
-              </div>
-            </Stack>
-          </div>
-        </DialogUI>
+        <ShowCommentModal
+          isPending={isPending}
+          setShowCommentModal={setShowCommentModal}
+          setPendingEmployeeChange={setPendingEmployeeChange}
+          showCommentModal={showCommentModal}
+          pendingEmployeeChange={pendingEmployeeChange}
+          control={control}
+          setValue={setValue}
+          handleConfirmEmployeeChange={handleConfirmEmployeeChange}
+          errors={errors}
+        />
       )}
 
       {/* {isShowArchivedCommentModal && (
