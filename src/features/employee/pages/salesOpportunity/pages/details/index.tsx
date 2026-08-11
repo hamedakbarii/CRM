@@ -3,6 +3,7 @@ import { useParams } from "react-router-dom";
 import {
   getSalesOpportunityAccounts,
   getSalesOpportunityById,
+  getStagesSelectList,
 } from "../../services";
 import { useForm } from "react-hook-form";
 // import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,6 +17,7 @@ import SalesOpportunityActivity from "./components/salesOpportunityActivity/ui";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { ISalesOpportunityDetails } from "../../ui/context/interface";
 import SalesOpportunityContacts from "./components/salesOpportunityContacts/ui";
+import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
 
 export default function SalesOpportunityDetails() {
   const [data, setData] = useState<ISalesOpportunityDetails>();
@@ -23,6 +25,9 @@ export default function SalesOpportunityDetails() {
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [accountsOptions, setAccountsOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [stagesOptions, setStagesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -98,6 +103,37 @@ export default function SalesOpportunityDetails() {
 
     return data;
   };
+  const loadStagesOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getStagesSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setStagesOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
 
   const {
     control,
@@ -125,6 +161,7 @@ export default function SalesOpportunityDetails() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
+    loadStagesOptions({});
   }, []);
 
   return (
@@ -132,6 +169,11 @@ export default function SalesOpportunityDetails() {
       <div>جزئیات فرصت</div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col py-2">
+        <SalesOpportunityStages
+          stages={stagesOptions}
+          currentStage={data?.salesOpportunityStage}
+        />
+
         <div className="grid gap-2 grid-cols-2">
           <EditableField
             label="موضوع"
@@ -178,14 +220,6 @@ export default function SalesOpportunityDetails() {
             }
           />
 
-          <EditableField
-            label="مرحله فرصت"
-            value={data?.opportunityAccountId}
-            name="salesOpportunityStage"
-            control={control}
-            errors={errors}
-          />
-
           <EditableAutocomplete
             label="نام کارمند"
             value={data?.employeeName}
@@ -221,9 +255,7 @@ export default function SalesOpportunityDetails() {
 
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
 
-      <div>
-        {data && <SalesOpportunityContacts {...data} />}
-      </div>
+      <div>{data && <SalesOpportunityContacts {...data} />}</div>
     </div>
   );
 }
