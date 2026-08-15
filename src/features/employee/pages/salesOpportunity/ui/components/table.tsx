@@ -55,6 +55,12 @@ export const Table = () => {
       ),
     },
     {
+      key: "employeeName",
+      dataIndex: "employeeName",
+      title: "نام کارمند",
+      width: 50,
+    },
+    {
       key: "salesDate",
       dataIndex: "salesDate",
       title: "تاریخ فروش",
@@ -66,7 +72,7 @@ export const Table = () => {
       dataIndex: "salesProbability",
       title: "احتمال فروش",
       width: 50,
-      render: (v) => toPersianDigits(v),
+      render: (v) => <span>{toPersianDigits(v)}%</span>,
     },
     {
       key: "amount",
@@ -79,12 +85,6 @@ export const Table = () => {
       key: "opportunityAccountName",
       dataIndex: "opportunityAccountName",
       title: "حساب فرصت",
-      width: 50,
-    },
-    {
-      key: "employeeName",
-      dataIndex: "employeeName",
-      title: "نام کارمند",
       width: 50,
     },
   ];

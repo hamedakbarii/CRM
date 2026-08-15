@@ -17,64 +17,43 @@ export default function SalesOpportunityStages({
 
   if (!stages.length) return null;
 
-  // ------------------------------------------
-  // پیدا کردن مراحل نهایی
-  // ------------------------------------------
+  // -----------------------------
+  // مراحل نهایی
+  // -----------------------------
 
-  const successStage = stages.find(
-    (stage) => stage.label === "فروش موفق",
+  const successStage = stages.find((stage) => stage.label === "فروش موفق");
+
+  const failedStage = stages.find((stage) => stage.label === "فروش ناموفق");
+
+  const finalStageIds = [successStage?.value, failedStage?.value].filter(
+    (value): value is number => value !== undefined,
   );
 
-  const failedStage = stages.find(
-    (stage) => stage.label === "فروش ناموفق",
-  );
+  const isFinalStage = finalStageIds.includes(currentStage ?? -1);
 
-  // ------------------------------------------
-  // ID مراحل نهایی
-  // ------------------------------------------
-
-  const finalStageIds = [
-    successStage?.value,
-    failedStage?.value,
-  ].filter((value): value is number => value !== undefined);
-
-  // ------------------------------------------
-  // آیا مرحله فعلی فروش موفق/ناموفق است؟
-  // ------------------------------------------
-
-  const isFinalStage = finalStageIds.includes(
-    currentStage ?? -1,
-  );
-
-  // ------------------------------------------
-  // مراحل اصلی Timeline
-  //
-  // فروش موفق و فروش ناموفق حذف می‌شوند
-  // چون در UI فقط یک مرحله "فروش" داریم
-  // ------------------------------------------
+  // -----------------------------
+  // مراحل عادی
+  // -----------------------------
 
   const normalStages = stages.filter(
     (stage) => !finalStageIds.includes(stage.value),
   );
 
-  // ------------------------------------------
-  // اضافه کردن مرحله فروش
-  // ------------------------------------------
+  // -----------------------------
+  // مرحله فروش
+  // -----------------------------
 
   const displayStages: IAutoCompleteUIOptions<string, number>[] = [
     ...normalStages,
     {
       label: "فروش",
-      value:
-        successStage?.value ??
-        failedStage?.value ??
-        -1,
+      value: successStage?.value ?? failedStage?.value ?? -1,
     },
   ];
 
-  // ------------------------------------------
-  // پیدا کردن index مرحله فعلی
-  // ------------------------------------------
+  // -----------------------------
+  // مرحله فعلی
+  // -----------------------------
 
   const currentIndex = displayStages.findIndex((stage) => {
     if (stage.label === "فروش") {
@@ -84,102 +63,68 @@ export default function SalesOpportunityStages({
     return stage.value === currentStage;
   });
 
-  // ------------------------------------------
-  // وضعیت فروش موفق
-  // ------------------------------------------
+  const isCurrentSuccess = currentStage === successStage?.value;
 
-  const isCurrentSuccess =
-    currentStage === successStage?.value;
+  const isCurrentFailed = currentStage === failedStage?.value;
 
-  // ------------------------------------------
-  // وضعیت فروش ناموفق
-  // ------------------------------------------
-
-  const isCurrentFailed =
-    currentStage === failedStage?.value;
-
-  // ------------------------------------------
-  // کلیک روی مرحله فروش
-  // ------------------------------------------
+  // -----------------------------
+  // کلیک روی فروش
+  // -----------------------------
 
   const handleFinalStageClick = () => {
     setIsFinalModalOpen(true);
   };
 
-  // ------------------------------------------
-  // انتخاب مرحله نهایی
-  // ------------------------------------------
+  // -----------------------------
+  // انتخاب نتیجه فروش
+  // -----------------------------
 
   const handleFinalStageChange = (stageId: number) => {
     setIsFinalModalOpen(false);
 
+    // فقط مقدار انتخاب شده را به parent می‌فرستیم
+    // API اینجا صدا زده نمی‌شود
     onStageChange?.(stageId);
   };
 
   return (
     <>
-      {/* ====================================== */}
+      {/* ================================= */}
       {/* Timeline */}
-      {/* ====================================== */}
+      {/* ================================= */}
 
       <div className="w-full overflow-x-auto py-4">
-        <div
-          className="flex min-w-max justify-center px-5"
-          dir="ltr"
-        >
+        <div className="flex min-w-max justify-center px-5" dir="ltr">
           {displayStages.map((stage, index) => {
             const isCurrent = index === currentIndex;
 
-            const isCompleted =
-              currentIndex !== -1 &&
-              index < currentIndex;
+            const isCompleted = currentIndex !== -1 && index < currentIndex;
 
-            const isPending =
-              currentIndex !== -1 &&
-              index > currentIndex;
+            const isPending = currentIndex !== -1 && index > currentIndex;
 
             const isFinal = stage.label === "فروش";
 
-            // ----------------------------------
-            // رنگ پیش‌فرض
-            // ----------------------------------
+            let className = "bg-gray-300 text-gray-500";
 
-            let className =
-              "bg-gray-300 text-gray-500";
-
-            // ----------------------------------
-            // مراحل تکمیل شده
-            // ----------------------------------
-
+            // مراحل قبلی
             if (isCompleted) {
-              className =
-                "bg-green-500 text-white";
+              className = "bg-green-500 text-white";
             }
 
-            // ----------------------------------
             // مرحله فعلی
-            // ----------------------------------
-
             if (isCurrent) {
               if (isCurrentFailed) {
-                className =
-                  "bg-red-500 text-white";
+                className = "bg-red-500 text-white";
               } else if (isCurrentSuccess) {
-                className =
-                  "bg-green-500 text-white";
+                className = "bg-green-500 text-white";
               } else {
-                className =
-                  "bg-blue-600 text-white";
+                className = "bg-blue-600 text-white";
               }
             }
 
-            // ----------------------------------
-            // مراحل آینده
-            // ----------------------------------
-
+            // مراحل بعدی
             if (isPending) {
-              className =
-                "bg-gray-300 text-gray-500";
+              className = "bg-gray-300 text-gray-500";
             }
 
             return (
@@ -191,9 +136,6 @@ export default function SalesOpportunityStages({
                 `}
               >
                 {isFinal ? (
-                  // ==================================
-                  // مرحله فروش - قابل کلیک
-                  // ==================================
                   <button
                     type="button"
                     onClick={handleFinalStageClick}
@@ -212,28 +154,24 @@ export default function SalesOpportunityStages({
                         "polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%, 15px 50%)",
                     }}
                   >
-                    <span dir="rtl">
-                      فروش
-                    </span>
+                    <span dir="rtl">فروش</span>
 
                     {(isCompleted || isCurrent) && (
-                      <Check
-                        size={17}
-                        strokeWidth={3}
-                      />
+                      <Check size={17} strokeWidth={3} />
                     )}
                   </button>
                 ) : (
-                  // ==================================
-                  // سایر مراحل
-                  // ==================================
-                  <div
+                  <button
+                    type="button"
+                    onClick={() => onStageChange?.(stage.value)}
                     className={`
                       relative
                       flex h-10 min-w-[150px]
                       items-center justify-center
                       gap-2 px-6
                       text-sm font-medium
+                      transition
+                      hover:brightness-95
                       ${className}
                     `}
                     style={{
@@ -241,17 +179,12 @@ export default function SalesOpportunityStages({
                         "polygon(0 0, calc(100% - 15px) 0, 100% 50%, calc(100% - 15px) 100%, 0 100%, 15px 50%)",
                     }}
                   >
-                    <span dir="rtl">
-                      {stage.label}
-                    </span>
+                    <span dir="rtl">{stage.label}</span>
 
                     {(isCompleted || isCurrent) && (
-                      <Check
-                        size={17}
-                        strokeWidth={3}
-                      />
+                      <Check size={17} strokeWidth={3} />
                     )}
-                  </div>
+                  </button>
                 )}
               </div>
             );
@@ -259,9 +192,9 @@ export default function SalesOpportunityStages({
         </div>
       </div>
 
-      {/* ====================================== */}
-      {/* Final Stage Modal */}
-      {/* ====================================== */}
+      {/* ================================= */}
+      {/* فروش Modal */}
+      {/* ================================= */}
 
       {isFinalModalOpen && (
         <div
@@ -271,9 +204,7 @@ export default function SalesOpportunityStages({
             bg-black/40
             p-4
           "
-          onClick={() =>
-            setIsFinalModalOpen(false)
-          }
+          onClick={() => setIsFinalModalOpen(false)}
         >
           <div
             dir="rtl"
@@ -284,12 +215,8 @@ export default function SalesOpportunityStages({
               p-6
               shadow-2xl
             "
-            onClick={(event) =>
-              event.stopPropagation()
-            }
+            onClick={(event) => event.stopPropagation()}
           >
-            {/* عنوان */}
-
             <div className="mb-6">
               <h3 className="text-lg font-semibold text-gray-800">
                 نتیجه فروش
@@ -300,27 +227,17 @@ export default function SalesOpportunityStages({
               </p>
             </div>
 
-            {/* گزینه‌ها */}
-
             <div className="flex flex-col gap-3">
-              {/* ------------------------------ */}
               {/* فروش موفق */}
-              {/* ------------------------------ */}
 
               {successStage && (
                 <button
                   type="button"
-                  onClick={() =>
-                    handleFinalStageChange(
-                      successStage.value,
-                    )
-                  }
+                  onClick={() => handleFinalStageChange(successStage.value)}
                   className={`
                     flex w-full
-                    items-center
-                    justify-between
-                    rounded-lg
-                    border
+                    items-center justify-between
+                    rounded-lg border
                     px-4 py-3
                     text-right
                     transition
@@ -352,24 +269,16 @@ export default function SalesOpportunityStages({
                 </button>
               )}
 
-              {/* ------------------------------ */}
               {/* فروش ناموفق */}
-              {/* ------------------------------ */}
 
               {failedStage && (
                 <button
                   type="button"
-                  onClick={() =>
-                    handleFinalStageChange(
-                      failedStage.value,
-                    )
-                  }
+                  onClick={() => handleFinalStageChange(failedStage.value)}
                   className={`
                     flex w-full
-                    items-center
-                    justify-between
-                    rounded-lg
-                    border
+                    items-center justify-between
+                    rounded-lg border
                     px-4 py-3
                     text-right
                     transition
@@ -392,32 +301,21 @@ export default function SalesOpportunityStages({
                   </span>
 
                   {isCurrentFailed && (
-                    <Check
-                      size={20}
-                      className="text-red-600"
-                      strokeWidth={3}
-                    />
+                    <Check size={20} className="text-red-600" strokeWidth={3} />
                   )}
                 </button>
               )}
             </div>
 
-            {/* دکمه انصراف */}
-
             <div className="mt-6 flex justify-end">
               <button
                 type="button"
-                onClick={() =>
-                  setIsFinalModalOpen(false)
-                }
+                onClick={() => setIsFinalModalOpen(false)}
                 className="
                   rounded-lg
-                  border
-                  border-gray-200
+                  border border-gray-200
                   px-5 py-2
-                  text-sm
-                  text-gray-600
-                  transition
+                  text-sm text-gray-600
                   hover:bg-gray-50
                 "
               >

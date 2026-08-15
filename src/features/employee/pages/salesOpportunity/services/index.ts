@@ -1,5 +1,6 @@
 import http from "@/app/config/intereptor";
 import { AxiosRequestConfig } from "axios";
+import toast from "react-hot-toast";
 
 const getAllSalesOpportunity = async (
   params: any,
@@ -43,9 +44,11 @@ const createSalesOpportunity = async (
 const updateSalesOpportunity = async (id, config?: AxiosRequestConfig<any>) => {
   try {
     const res = await http.put(`V1/SalesOpportunity/${id}`, config);
+    toast.success(res?.data?.data);
     return res?.data;
   } catch (err) {
     console.log(err);
+    throw err;
   }
 };
 

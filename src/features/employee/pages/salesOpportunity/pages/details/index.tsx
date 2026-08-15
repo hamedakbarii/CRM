@@ -3,10 +3,11 @@ import { useParams } from "react-router-dom";
 import {
   getSalesOpportunityAccounts,
   getSalesOpportunityById,
+  getSourcesSelectList,
   getStagesSelectList,
+  updateSalesOpportunity,
 } from "../../services";
 import { useForm } from "react-hook-form";
-// import { zodResolver } from "@hookform/resolvers/zod";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { EditableField } from "../../../SalesProspect/pages/details/components/editableField";
 import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/EditableAutocomplete";
@@ -19,8 +20,25 @@ import { ISalesOpportunityDetails } from "../../ui/context/interface";
 import SalesOpportunityContacts from "./components/salesOpportunityContacts/ui";
 import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
 import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+
+interface SalesOpportunityForm {
+  title: string;
+  salesDate?: string | Date;
+  salesProbability: number;
+  amount?: number;
+  opportunityAccountId?: number;
+  salesOpportunityStage: number;
+  employeeId?: number;
+  salesOpportunitySource: number;
+  nextStep: string;
+}
 
 export default function SalesOpportunityDetails() {
+  const {
+    handlers: { onCloseTab },
+  } = useTabCtx();
+
   const [data, setData] = useState<ISalesOpportunityDetails>();
   const [employeeOptions, setEmployeeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -29,6 +47,9 @@ export default function SalesOpportunityDetails() {
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [stagesOptions, setStagesOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [sourcesOptions, setSourcesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -135,12 +156,46 @@ export default function SalesOpportunityDetails() {
 
     return data;
   };
+  const loadSourcesOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSourcesSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setSourcesOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
 
   const {
     control,
     formState: { errors },
     handleSubmit,
-  } = useForm<any>({
+    setValue,
+    reset,
+    watch,
+  } = useForm<SalesOpportunityForm>({
     defaultValues: {
       title: "",
       salesDate: undefined,
@@ -152,25 +207,49 @@ export default function SalesOpportunityDetails() {
       salesOpportunitySource: 0,
       nextStep: "",
     },
-    // resolver: zodResolver(AddSalesOpportunitySchema),
   });
 
-  const onSubmit = () => {
-    // updateSalesOpportunity
+  useEffect(() => {
+    if (!data) return;
+
+    reset({
+      title: data.title ?? "",
+      salesDate: data.salesDate ?? undefined,
+      salesProbability: data.salesProbability ?? 0,
+      amount: data.amount ?? undefined,
+      opportunityAccountId: data.opportunityAccountId ?? undefined,
+      salesOpportunityStage: data.salesOpportunityStage ?? 0,
+      employeeId: data.employeeId ?? undefined,
+      salesOpportunitySource: data.salesOpportunitySource ?? 0,
+      nextStep: data.nextStep ?? "",
+    });
+  }, [data, reset]);
+
+  const onSubmit = async (formData: SalesOpportunityForm) => {
+    const path = location.pathname;
+    try {
+      console.log("Form data:", formData);
+      await updateSalesOpportunity(id, formData as any);
+
+      await fetchData();
+      onCloseTab(path);
+    } catch (err) {
+      console.log("Error updating opportunity:", err);
+    }
   };
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
     loadStagesOptions({});
+    loadSourcesOptions({});
   }, []);
 
   const handleStageChange = (stageId: number) => {
-    console.log("Selected stage:", stageId);
-
-    // فعلاً فقط برای تست
-    // بعداً:
-    // updateSalesOpportunity(...)
+    setValue("salesOpportunityStage", stageId, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
   };
 
   return (
@@ -180,7 +259,7 @@ export default function SalesOpportunityDetails() {
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col py-2">
         <SalesOpportunityStages
           stages={stagesOptions}
-          currentStage={data?.salesOpportunityStage}
+          currentStage={watch("salesOpportunityStage")}
           onStageChange={handleStageChange}
         />
 
@@ -203,7 +282,7 @@ export default function SalesOpportunityDetails() {
 
           <EditableField
             label="احتمال فروش"
-            value={data?.title}
+            value={data?.salesProbability}
             name="salesProbability"
             control={control}
             errors={errors}
@@ -241,16 +320,18 @@ export default function SalesOpportunityDetails() {
             getDisplayValue={(val) => data?.employeeName || String(val)}
           />
 
-          <EditableField
+          <EditableAutocomplete
             label="منبع فرصت"
             value={data?.salesOpportunitySource}
             name="salesOpportunitySource"
             control={control}
             errors={errors}
+            options={sourcesOptions}
+            onLoadMore={loadSourcesOptions}
           />
 
           <EditableField
-            label="مرحله بعد"
+            label="قدم بعدی"
             value={data?.nextStep}
             name="nextStep"
             control={control}
