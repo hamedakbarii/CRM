@@ -7,14 +7,27 @@ import {
 } from "react";
 import { getAllAccounts } from "../../services";
 
+interface IAccounts {
+  id: number;
+  title: string;
+  phoneNumber: string;
+  cellPhoneNumber: string;
+  employeeId: number;
+  economicCode: string;
+  description: string;
+  createDate: string;
+}
+
 interface ICtxValue {
   states: {
     actions: { add: boolean };
-    accountsList: any;
+    accountsList: IAccounts | undefined;
+    selectedAccount: IAccounts | undefined;
   };
   actions: {
     setActions: Dispatch<SetStateAction<{ add: boolean }>>;
     setAccountsList: Dispatch<SetStateAction<any>>;
+    setSelectedAccount: Dispatch<SetStateAction<any>>;
   };
   handlers: { getAllAccountsAsync: () => void };
 }
@@ -25,7 +38,8 @@ const AccountsProvider = ({ children }: { children: ReactNode }) => {
   const [actions, setActions] = useState({
     add: false,
   });
-  const [accountsList, setAccountsList] = useState<any>();
+  const [accountsList, setAccountsList] = useState<IAccounts>();
+  const [selectedAccount, setSelectedAccount] = useState<IAccounts>();
 
   const getAllAccountsAsync = async () => {
     try {
@@ -37,8 +51,16 @@ const AccountsProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const value: ICtxValue = {
-    states: { actions, accountsList },
-    actions: { setActions, setAccountsList },
+    states: {
+      actions,
+      accountsList,
+      selectedAccount,
+    },
+    actions: {
+      setActions,
+      setAccountsList,
+      setSelectedAccount,
+    },
     handlers: { getAllAccountsAsync },
   };
 

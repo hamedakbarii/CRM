@@ -29,4 +29,14 @@ const createAccount = async (params: any, config?: AxiosRequestConfig<any>) => {
   }
 };
 
-export { getAllAccounts, createAccount };
+const deleteAccount = async (id: number, { signal }) => {
+  try {
+    const res = await http.delete(`V1/OpportunityAccount/${id}`, signal);
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+export { getAllAccounts, createAccount, deleteAccount };
