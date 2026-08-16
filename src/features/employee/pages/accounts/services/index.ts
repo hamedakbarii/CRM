@@ -39,4 +39,30 @@ const deleteAccount = async (id: number, { signal }) => {
   }
 };
 
-export { getAllAccounts, createAccount, deleteAccount };
+const getAccountById = async (id: number) => {
+  try {
+    const res = await http.get(`V1/OpportunityAccount/${id}`);
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+const updateAccount = async (id: number, params: any) => {
+  try {
+    const res = await http.put(`V1/OpportunityAccount/${id}`, params);
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+export {
+  getAllAccounts,
+  createAccount,
+  deleteAccount,
+  updateAccount,
+  getAccountById,
+};

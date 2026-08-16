@@ -6,11 +6,8 @@ import {
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
 import { ICONS } from "@/shared/constants/icons";
-import { deleteAccount } from "../../services";
-import { DialogUI } from "@/shared/ui/dialogUI";
-import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import toast from "react-hot-toast";
+import DeleteModal from "./deleteModal";
+import EditModal from "./editModal";
 
 export default function Table() {
   const {
@@ -20,26 +17,7 @@ export default function Table() {
   } = useAccountCtx();
 
   const [isShowDeleteModal, setIsShowDeleteModal] = useState<boolean>(false);
-
-  const { isPending: isDeleting, onSubmit: handleDelete } = useAbortableCall(
-    async ({ signal }) => {
-      if (!selectedAccount?.id) {
-        throw new Error("شناسه حساب انتخاب نشده است");
-      }
-
-      const result = await deleteAccount(selectedAccount.id, { signal });
-      return result;
-    },
-    () => {
-      toast.success("حساب با موفقیت حذف شد");
-      setIsShowDeleteModal(false);
-      setSelectedAccount(null);
-      getAllAccountsAsync();
-    },
-    (error) => {
-      console.error("ERROR_IN_DELETE_ACCOUNT", error);
-    },
-  );
+  const [isShowEditModal, setIsShowEditModal] = useState<boolean>(false);
 
   const columns: IColumn<any>[] = [
     {
@@ -103,6 +81,20 @@ export default function Table() {
               className="text-gray-500 transition-all duration-300 hover:text-red-500"
             />
           </span>
+
+          <span
+            onClick={(e) => {
+              e.stopPropagation();
+              setSelectedAccount(record);
+              setIsShowEditModal(true);
+            }}
+            className="cursor-pointer"
+          >
+            <ICONS.Edit
+              size={15}
+              className="text-gray-500 transition-all duration-300 hover:text-green-500"
+            />
+          </span>
         </div>
       ),
     },
@@ -132,48 +124,21 @@ export default function Table() {
       />
 
       {isShowDeleteModal && selectedAccount && (
-        <DialogUI
-          title="حذف حساب"
-          open
+        <DeleteModal
+          selectedAccount={selectedAccount}
+          setSelectedAccount={setSelectedAccount}
+          onClose={() => setIsShowDeleteModal(false)}
+        />
+      )}
+
+      {isShowEditModal && (
+        <EditModal
+          selectedAccount={selectedAccount}
+          setSelectedAccount={setSelectedAccount}
           onClose={() => {
-            if (!isDeleting) {
-              setIsShowDeleteModal(false);
-              setSelectedAccount(null);
-            }
+            setIsShowEditModal(false);
           }}
-        >
-          <div className="py-4">
-            <div className="flex flex-col items-center justify-center gap-3">
-              <div className="w-16 h-16 rounded-full bg-red-100 flex items-center justify-center">
-                <ICONS.Remove size={32} className="text-red-600" />
-              </div>
-
-              <div className="text-center">
-                <h3 className="text-lg font-semibold text-gray-900">
-                  آیا از حذف این حساب اطمینان دارید؟
-                </h3>
-                <p className="mt-1 text-sm text-gray-500">
-                  این عمل غیرقابل بازگشت است و تمام اطلاعات مرتبط با این حساب
-                  حذف خواهد شد.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-6 flex justify-center gap-3">
-              <SubmitButtons
-                submitLabel="حذف"
-                onCancel={() => {
-                  if (!isDeleting) {
-                    setIsShowDeleteModal(false);
-                    setSelectedAccount(null);
-                  }
-                }}
-                onSubmit={handleDelete}
-                loading={isDeleting}
-              />
-            </div>
-          </div>
-        </DialogUI>
+        />
       )}
     </div>
   );
