@@ -64,6 +64,9 @@ const SalesOpportunityDetails = lazy(
   () =>
     import("@/features/employee/pages/salesOpportunity/pages/details/index"),
 );
+const AccountsPage = lazy(
+  () => import("@/features/employee/pages/accounts/ui"),
+);
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
@@ -72,6 +75,7 @@ import { CustomersProvider } from "@/shared/modules/customers/ui/context";
 import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
 import ProductsAndServicesCategories from "@/features/employee/pages/SalesProspect/pages/category/ui";
 import { SalesOpportunityProvider } from "@/features/employee/pages/salesOpportunity/ui/context";
+import { AccountsProvider } from "@/features/employee/pages/accounts/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -280,6 +284,16 @@ const employeeRoutes: RouteObject[] = [
             <SalesOpportunityProvider>
               <SalesOpportunityDetails />
             </SalesOpportunityProvider>
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.Accounts,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <AccountsProvider>
+              <AccountsPage />
+            </AccountsProvider>
           </Suspense>
         ),
       },

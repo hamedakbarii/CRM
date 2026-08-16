@@ -35,6 +35,7 @@ import {
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { getSalesProspectById } from "@/features/employee/pages/SalesProspect/services";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -89,6 +90,11 @@ export default function AddActivity() {
     const newMinutes = String(date.getMinutes()).padStart(2, "0");
     return `${hours}:${newMinutes}`;
   };
+
+  const params = useParams();
+  console.log(params);
+
+  const id = params.salesProspectId;
 
   const now = new Date();
   const initialCompletionHour = getRoundedTime(now);
@@ -164,20 +170,28 @@ export default function AddActivity() {
     }
   }, [watchedActivityType, watchedTitle, setValue]);
 
-  const toIsoDateTime = (date: any, time?: string) => {
-    if (!date || !time) return undefined;
+  const toDateString = (date: any): string | undefined => {
+    if (!date) return undefined;
 
-    const [hour, minute] = time.split(":").map(Number);
-    const parsedDate = moment.from(
-      `${date.year}/${date.month}/${date.day}`,
-      "fa",
-      "YYYY/MM/DD",
-    );
+    // اگر date از نوع string باشد (ISO یا فرمت دیگر)
+    if (typeof date === "string") {
+      const parsedDate = moment(date);
+      if (!parsedDate.isValid()) return undefined;
+      return parsedDate.format("YYYY-MM-DD");
+    }
 
-    if (!parsedDate.isValid()) return undefined;
+    // اگر date آبجکت شمسی باشد
+    if (date.year && date.month && date.day) {
+      const parsedDate = moment.from(
+        `${date.year}/${date.month}/${date.day}`,
+        "fa",
+        "YYYY/MM/DD",
+      );
+      if (!parsedDate.isValid()) return undefined;
+      return parsedDate.format("YYYY-MM-DD");
+    }
 
-    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
-    return parsedDate.toISOString();
+    return undefined;
   };
 
   const onSubmit = async (values: IForm) => {
@@ -192,11 +206,11 @@ export default function AddActivity() {
         activityType: values.activityType,
         priorityLevel: values.priorityLevel,
         completionTime: values.completionTime
-          ? toIsoDateTime(values.completionTime, values.completionHour)
+          ? toDateString(values.completionTime)
           : undefined,
         completionHour: values.completionHour,
         reminderDate: values.reminderDate
-          ? toIsoDateTime(values.reminderDate, values.reminderHour)
+          ? toDateString(values.reminderDate)
           : undefined,
         reminderHour: values.reminderHour,
         description: values.description,
@@ -210,6 +224,7 @@ export default function AddActivity() {
 
       reset();
       setActions((prev) => ({ ...prev, add: false }));
+      getSalesProspectById(Number(id));
     } catch (error) {
       console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
     }

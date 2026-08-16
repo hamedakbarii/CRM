@@ -8,7 +8,6 @@ interface ICtxValue {
     >;
     setSelectedActivity: React.Dispatch<React.SetStateAction<any>>;
   };
-  handlers: {};
 }
 
 const SalesProspectActivitiesContext = createContext<ICtxValue | null>(null);
@@ -28,7 +27,6 @@ const SalesProspectActivitiesProvider = ({
   const value: ICtxValue = {
     states: { actions, selectedActivity },
     actions: { setActions, setSelectedActivity },
-    handlers: {},
   };
 
   return (

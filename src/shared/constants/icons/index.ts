@@ -136,6 +136,7 @@ import {
   Carrot,
   Key,
   Section,
+  IdCardIcon,
 } from "lucide-react";
 
 export const ICONS = {
@@ -276,4 +277,5 @@ export const ICONS = {
   Carrot,
   Key,
   Section,
+  IdCardIcon,
 };

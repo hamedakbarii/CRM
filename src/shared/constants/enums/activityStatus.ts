@@ -1,10 +1,10 @@
 enum ActivityStatus {
   /**
-   * انجام شده
+   * انجام نشده
    */
   Open,
   /**
-   * انجام نشده
+   * انجام شده
    */
   Close,
 }
@@ -14,11 +14,6 @@ const ActivityStatusLabel = {
   [ActivityStatus.Close]: "انجام شده",
 };
 
-type IActivityStatusLabel =
-  (typeof ActivityStatusLabel)[ActivityStatus];
+type IActivityStatusLabel = (typeof ActivityStatusLabel)[ActivityStatus];
 
-export {
-  ActivityStatus,
-  ActivityStatusLabel,
-  type IActivityStatusLabel,
-};
+export { ActivityStatus, ActivityStatusLabel, type IActivityStatusLabel };

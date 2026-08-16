@@ -1,6 +1,5 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
-import { useEffect } from "react";
 // import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
@@ -15,7 +14,6 @@ import { IGetSalesProspectByIdResponse } from "@/features/admin/pages/SalesProsp
 
 export const Table = ({ data }: { data: any }) => {
   const {
-    states: { selectedActivity },
     actions: { setSelectedActivity, setActions },
   } = useSalesProspectActivitiesCtx();
 
@@ -117,14 +115,6 @@ export const Table = ({ data }: { data: any }) => {
       ),
     },
   ];
-
-  useEffect(() => {
-    console.log("SelectedActivity", selectedActivity);
-  }, [setSelectedActivity]);
-
-  useEffect(() => {
-    console.log("data", data);
-  }, [data]);
 
   return (
     <div className="h-full">

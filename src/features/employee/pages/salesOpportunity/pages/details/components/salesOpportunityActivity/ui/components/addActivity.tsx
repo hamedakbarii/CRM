@@ -52,8 +52,9 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
-export default function AddActivity() {
+export default function AddActivity({ onClose }) {
   const {
+    states: { actions },
     actions: { setActions },
   } = useSalesOpportunityActivitiesCtx();
 
@@ -340,16 +341,12 @@ export default function AddActivity() {
     }
   }, [userInfo, setValue]);
 
+  useEffect(() => {
+    console.log(actions.add);
+  }, [actions]);
+
   return (
-    <DialogUI
-      open
-      title="افزودن فعالیت سرنخ"
-      onClose={() => {
-        setActions((prev) => ({ ...prev, add: false }));
-        reset();
-      }}
-      maxWidth="md"
-    >
+    <DialogUI open title="افزودن فعالیت فرصت" onClose={onClose} maxWidth="md">
       <form
         onSubmit={handleSubmit(onSubmit, onerror)}
         className="w-full grid grid-cols-2 gap-2 ]"
@@ -552,12 +549,7 @@ export default function AddActivity() {
         </div>
 
         <div className="col-span-2">
-          <SubmitButtons
-            onCancel={() => {
-              setActions((prev) => ({ ...prev, add: false }));
-              reset();
-            }}
-          />
+          <SubmitButtons onCancel={onClose} />
         </div>
       </form>
     </DialogUI>

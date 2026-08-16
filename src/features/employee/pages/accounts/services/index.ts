@@ -1,0 +1,32 @@
+import http from "@/app/config/intereptor";
+import { AxiosRequestConfig } from "axios";
+
+const getAllAccounts = async (
+  params: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  try {
+    const res = await http.get("V1/OpportunityAccount", {
+      params,
+      ...config,
+    });
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+const createAccount = async (params: any, config?: AxiosRequestConfig<any>) => {
+  try {
+    const res = await http.post("V1/OpportunityAccount", params, {
+      ...config,
+    });
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+export { getAllAccounts, createAccount };

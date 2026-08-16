@@ -51,19 +51,6 @@ const updateSalesProspect = async (
   return res.data;
 };
 
-const addSalesProspectActivity = async (
-  id: number,
-  body: any,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/AddActivity?id=${id}`,
-    { salesProspectId: id, ...(body ?? {}) },
-    config,
-  );
-  return res.data;
-};
-
 const addSalesProspectNote = async (
   body: any,
   config?: AxiosRequestConfig<any>,
@@ -177,6 +164,19 @@ const updateSalesProspectActivity = async (
   } catch (e) {
     console.log(e);
   }
+};
+
+const addSalesProspectActivity = async (
+  id: number,
+  body: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
+    `V1/SalesProspect/AddActivity?id=${id}`,
+    { salesProspectId: id, ...(body ?? {}) },
+    config,
+  );
+  return res.data;
 };
 
 const convertToOpportunity = async (prospectId: number) => {

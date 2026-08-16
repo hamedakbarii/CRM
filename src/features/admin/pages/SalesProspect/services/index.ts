@@ -57,7 +57,7 @@ const addSalesProspectActivity = async (
 ) => {
   const res = await http.post<IResBase<IGetSalesProspectResponse>>(
     `V1/SalesProspect/AddActivity?id=${id}`,
-    { salesProspectId: id, ...(body ?? {}) },
+    { ...(body ?? {}) },
     config,
   );
   return res.data;

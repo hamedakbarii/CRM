@@ -406,7 +406,7 @@ export default function NewSalesOpportunity() {
                   disabled={isPending}
                   {...field}
                   fullWidth
-                  label="مرحله بعد "
+                  label="قدم بعدی "
                 />
               )}
             />

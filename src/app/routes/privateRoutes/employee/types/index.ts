@@ -91,6 +91,10 @@ enum EmployeeRoutes {
    * جزئیات فرصت
    */
   SalesOpportunityDetails = "/salesOpportunity/Details/:id",
+  /**
+   * حساب
+   */
+  Accounts = "/accounts",
 }
 
 const EmployeeRoutesLabel = {
@@ -117,6 +121,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.SalesOpportunity]: "فرصت",
   [EmployeeRoutes.NewSalesOpportunity]: "ایجاد فرصت",
   [EmployeeRoutes.SalesOpportunityDetails]: "جزئیات فرصت",
+  [EmployeeRoutes.Accounts]: "حساب",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];

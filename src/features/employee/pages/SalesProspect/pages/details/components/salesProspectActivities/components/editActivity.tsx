@@ -19,7 +19,10 @@ import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import { AddSalesProspectActivitiesSchema } from "../schema";
+import {
+  AddSalesProspectActivitiesSchema,
+  EditSalesProspectActivitiesSchema,
+} from "../schema";
 import { Checkbox, MenuItem, Select } from "@mui/material";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
@@ -36,7 +39,7 @@ import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { updateSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
 
-type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
+type IForm = z.infer<typeof EditSalesProspectActivitiesSchema>;
 
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -111,6 +114,7 @@ export default function AddActivity() {
       description: "",
       employeeId: undefined,
       reminderSent: true,
+      done: false,
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
@@ -493,12 +497,27 @@ export default function AddActivity() {
           />
         </div>
 
-        <div className="col-span-2">
+        <div className="col-span-2 flex items-center gap-2">
           <FormField
             control={control}
-            name="description"
+            name="done" // اصلاح نام فیلد
             errors={errors}
-            renderField={(field) => <Checkbox {...field} />}
+            renderField={(field) => (
+              <Checkbox
+                {...field}
+                checked={field.value || false}
+                onChange={(e) => {
+                  const isChecked = e.target.checked;
+                  field.onChange(isChecked);
+                  // وقتی چک‌باکس تیک می‌خوره، activityStatus رو به Closed تغییر بده
+                  if (isChecked) {
+                    setValue("activityStatus", ActivityStatus.Close);
+                  } else {
+                    setValue("activityStatus", ActivityStatus.Open);
+                  }
+                }}
+              />
+            )}
           />
           <span>انجام شده</span>
         </div>

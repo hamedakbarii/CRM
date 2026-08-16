@@ -37,7 +37,11 @@ export const Actions = () => {
         </TooltipUI>
       ))}
 
-      {actions.add && <AddActivity />}
+      {actions.add && (
+        <AddActivity
+          onClose={() => setActions((prev) => ({ ...prev, add: false }))}
+        />
+      )}
       {actions.edit && <EditActivity />}
     </div>
   );
