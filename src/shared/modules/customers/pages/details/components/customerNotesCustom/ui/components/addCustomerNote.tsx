@@ -2,32 +2,21 @@ import { useEffect } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-
 import { createCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-// import { getCustomersSelectList } from "@/shared/services";
 import fileHelper from "@/shared/lib/helper/fileHelper";
-
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-// import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-
 import { useCustomerNotesCtx } from "../context/hooks";
-
 import {
   AddCustomerNoteSchema,
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
-// import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-// import {
-//   // IFile,
-//   ILoadMoreParams,
-// } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
 interface AddCustomerNoteProps {
@@ -74,10 +63,6 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
-
-  // const [customerOptions, setCustomerOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
-  // >([]);
 
   useEffect(() => {
     if (userInfo) {
@@ -164,9 +149,6 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
   );
 
   const onsubmit = (values: IForm) => {
-    console.log("here");
-    console.log("values", values);
-
     submitRequest(values);
   };
 

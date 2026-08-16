@@ -34,6 +34,10 @@ const TasksPageContent = () => {
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
+  // useEffect(() => {
+  //   console.log("--task", tasksList);
+  // }, [tasksList]);
+
   return (
     <Grid container spacing={2} className="min-h-[calc(100vh-130px)] relative">
       <SidebarFilterContainer
