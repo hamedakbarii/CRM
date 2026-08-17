@@ -1,3 +1,4 @@
+import { addSalesProspectActivity } from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList, getGroupSelectList } from "@/shared/services";
 import {
@@ -13,17 +14,14 @@ import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import {
-  AddSalesProspectActivitiesSchema,
-  EditSalesProspectActivitiesSchema,
-} from "../schema";
-import { Checkbox, MenuItem, Select } from "@mui/material";
+import { AddSalesProspectActivitiesSchema } from "../../schema";
+import { MenuItem, Select } from "@mui/material";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import {
@@ -37,9 +35,9 @@ import {
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
-import { updateSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
+import { getSalesProspectById } from "@/features/employee/pages/SalesProspect/services";
 
-type IForm = z.infer<typeof EditSalesProspectActivitiesSchema>;
+type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
@@ -66,6 +64,10 @@ export default function AddActivity() {
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [defaultEmployee, setDefaultEmployee] = useState<IAutoCompleteUIOptions<
+    string,
+    number
+  > | null>(null);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
   const today = utils("fa").getToday();
@@ -89,6 +91,11 @@ export default function AddActivity() {
     return `${hours}:${newMinutes}`;
   };
 
+  const params = useParams();
+  console.log(params);
+
+  const id = params.salesProspectId;
+
   const now = new Date();
   const initialCompletionHour = getRoundedTime(now);
   const initialReminderDate = new Date(now);
@@ -101,9 +108,10 @@ export default function AddActivity() {
     handleSubmit,
     reset,
     setValue,
+    watch,
   } = useForm<IForm>({
     defaultValues: {
-      title: "",
+      title: ActivityTypeLabel[ActivityType.Call],
       activityType: 0,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
@@ -112,27 +120,78 @@ export default function AddActivity() {
       reminderDate: today,
       reminderHour: initialReminderHour,
       description: "",
-      employeeId: undefined,
+      employeeId: defaultEmployee,
       reminderSent: true,
-      done: false,
     },
     resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
 
-  const toIsoDateTime = (date: any, time?: string) => {
-    if (!date || !time) return undefined;
+  const watchedActivityType = watch("activityType");
+  const watchedTitle = watch("title");
 
-    const [hour, minute] = time.split(":").map(Number);
-    const parsedDate = moment.from(
-      `${date.year}/${date.month}/${date.day}`,
-      "fa",
-      "YYYY/MM/DD",
-    );
+  const completionTime = watch("completionTime");
+  const prevCompletionTime = useRef(completionTime);
 
-    if (!parsedDate.isValid()) return undefined;
+  useEffect(() => {
+    if (completionTime && prevCompletionTime.current !== completionTime) {
+      prevCompletionTime.current = completionTime;
+      setValue("reminderDate", completionTime);
+    }
+  }, [completionTime, setValue]);
 
-    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
-    return parsedDate.toISOString();
+  const completionHourValue = watch("completionHour");
+
+  useEffect(() => {
+    if (completionHourValue) {
+      const calculateReminderTime = (time: string): string => {
+        const [hours, minutes] = time.split(":").map(Number);
+        const date = new Date();
+        date.setHours(hours);
+        date.setMinutes(minutes);
+        date.setMinutes(date.getMinutes() - 30);
+        const newHours = String(date.getHours()).padStart(2, "0");
+        const newMinutes = String(date.getMinutes()).padStart(2, "0");
+        return `${newHours}:${newMinutes}`;
+      };
+      const newReminderTime = calculateReminderTime(completionHourValue);
+      setValue("reminderHour", newReminderTime);
+    }
+  }, [completionHourValue, setValue]);
+
+  useEffect(() => {
+    const currentTypeLabel =
+      ActivityTypeLabel[watchedActivityType as ActivityType];
+    if (
+      !watchedTitle ||
+      watchedTitle === ActivityTypeLabel[ActivityType.Call] ||
+      watchedTitle === ActivityTypeLabel[ActivityType.Task]
+    ) {
+      setValue("title", currentTypeLabel);
+    }
+  }, [watchedActivityType, watchedTitle, setValue]);
+
+  const toDateString = (date: any): string | undefined => {
+    if (!date) return undefined;
+
+    // اگر date از نوع string باشد (ISO یا فرمت دیگر)
+    if (typeof date === "string") {
+      const parsedDate = moment(date);
+      if (!parsedDate.isValid()) return undefined;
+      return parsedDate.format("YYYY-MM-DD");
+    }
+
+    // اگر date آبجکت شمسی باشد
+    if (date.year && date.month && date.day) {
+      const parsedDate = moment.from(
+        `${date.year}/${date.month}/${date.day}`,
+        "fa",
+        "YYYY/MM/DD",
+      );
+      if (!parsedDate.isValid()) return undefined;
+      return parsedDate.format("YYYY-MM-DD");
+    }
+
+    return undefined;
   };
 
   const onSubmit = async (values: IForm) => {
@@ -142,36 +201,30 @@ export default function AddActivity() {
     }
 
     try {
-      const activityData = {
+      const response = await addSalesProspectActivity(Number(salesProspectId), {
         title: values.title,
         activityType: values.activityType,
         priorityLevel: values.priorityLevel,
         completionTime: values.completionTime
-          ? toIsoDateTime(values.completionTime, values.completionHour)
+          ? toDateString(values.completionTime)
           : undefined,
         completionHour: values.completionHour,
         reminderDate: values.reminderDate
-          ? toIsoDateTime(values.reminderDate, values.reminderHour)
+          ? toDateString(values.reminderDate)
           : undefined,
         reminderHour: values.reminderHour,
         description: values.description,
         employeeId: values.employeeId?.value,
         reminderSent: true,
-      };
-
-      const response = await updateSalesProspectActivity(
-        Number(salesProspectId),
-        {
-          data: activityData,
-        },
-      );
+      });
 
       if (response?.data) {
         toast.success("عملیات با موفقیت انجام شد");
       }
 
       reset();
-      setActions((prev) => ({ ...prev, edit: false }));
+      setActions((prev) => ({ ...prev, add: false }));
+      getSalesProspectById(Number(id));
     } catch (error) {
       console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
     }
@@ -286,12 +339,28 @@ export default function AddActivity() {
     }
   }, [userInfo, employees.length, setValue]);
 
+  useEffect(() => {
+    if (userInfo?.employeeId) {
+      const defaultEmp: IAutoCompleteUIOptions<string, number> = {
+        label: userInfo.name,
+        value: userInfo.employeeId,
+      };
+
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setDefaultEmployee(defaultEmp);
+      setEmployees([defaultEmp]);
+
+      // مقدار فرم را به‌عنوان آبجکت تنظیم کنید، نه عدد
+      setValue("employeeId", defaultEmp);
+    }
+  }, [userInfo, setValue]);
+
   return (
     <DialogUI
       open
-      title="ویرایش فعالیت سرنخ"
+      title="افزودن فعالیت سرنخ"
       onClose={() => {
-        setActions((prev) => ({ ...prev, edit: false }));
+        setActions((prev) => ({ ...prev, add: false }));
         reset();
       }}
       maxWidth="md"
@@ -497,35 +566,10 @@ export default function AddActivity() {
           />
         </div>
 
-        <div className="col-span-2 flex items-center gap-2">
-          <FormField
-            control={control}
-            name="done" // اصلاح نام فیلد
-            errors={errors}
-            renderField={(field) => (
-              <Checkbox
-                {...field}
-                checked={field.value || false}
-                onChange={(e) => {
-                  const isChecked = e.target.checked;
-                  field.onChange(isChecked);
-                  // وقتی چک‌باکس تیک می‌خوره، activityStatus رو به Closed تغییر بده
-                  if (isChecked) {
-                    setValue("activityStatus", ActivityStatus.Close);
-                  } else {
-                    setValue("activityStatus", ActivityStatus.Open);
-                  }
-                }}
-              />
-            )}
-          />
-          <span>انجام شده</span>
-        </div>
-
         <div className="col-span-2">
           <SubmitButtons
             onCancel={() => {
-              setActions((prev) => ({ ...prev, edit: false }));
+              setActions((prev) => ({ ...prev, add: false }));
               reset();
             }}
           />

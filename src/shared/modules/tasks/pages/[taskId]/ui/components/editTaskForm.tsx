@@ -65,6 +65,7 @@ import NewEditor from "../../../new/ui/components/NewEditor";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import ShowCommentModal from "./showCommentModal";
+import ArchivedCommentModal from "./ArchivedCommentModal";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -95,7 +96,9 @@ const taskTypeOptions = Object.entries(TaskTypes)
 
 const today = utils("fa").getToday();
 
-type IForm = z.infer<typeof AddTaskSchema>;
+type IForm = z.infer<typeof AddTaskSchema> & {
+  isArchivedReason?: string;
+};
 
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const { userType } = useAppSelector((s) => s.user);
@@ -124,6 +127,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     oldEmployee: any;
   } | null>(null);
   const [showCommentModal, setShowCommentModal] = useState<boolean>(false);
+  const [isShowArchivedCommentModal, setIsShowArchivedCommentModal] =
+    useState(false);
+  // const [archivedReason, setArchivedReason] = useState("");
 
   const {
     states: { tabItems },
@@ -161,6 +167,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     clearErrors,
     getValues,
     setValue,
+    watch,
   } = useForm<IForm>({
     defaultValues: {
       title: task?.title ?? "",
@@ -190,9 +197,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       isReviewed: task ? task.isReviewed : false,
       isTested: task ? task.isTested : false,
       reasonForReferral: "",
+      isArchived: task?.isArchived,
+      isArchivedReason: "",
     },
     resolver: zodResolver(AddTaskSchema),
   });
+
+  const watchIsArchived = watch("isArchived");
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
@@ -331,6 +342,10 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               : undefined,
           description: values.description ?? undefined,
           reasonForReferral: values.reasonForReferral,
+          isArchived: values.isArchived,
+          isArchivedReason: values.isArchived
+            ? values.isArchivedReason
+            : undefined,
         },
         { signal },
       );
@@ -344,6 +359,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       resetForm();
     },
   );
+
+  const handleConfirmArchivedReason = (reason: string) => {
+    setValue("isArchivedReason", reason);
+    // setArchivedReason(reason);
+    setIsShowArchivedCommentModal(false);
+    toast.success("علت بایگانی ثبت شد");
+  };
 
   // server file default value init
   useEffect(() => {
@@ -369,6 +391,19 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (!exist) resetForm();
   }, [location.pathname, task, tabItems]);
+
+  useEffect(() => {
+    if (watchIsArchived) {
+      const currentReason = getValues("isArchivedReason");
+      if (!currentReason || !currentReason.trim()) {
+        setIsShowArchivedCommentModal(true);
+      }
+    } else {
+      setIsShowArchivedCommentModal(false);
+      setValue("isArchivedReason", "");
+      // setArchivedReason("");
+    }
+  }, [watchIsArchived, setValue, getValues]);
 
   const handleCopyToClipboard = async () => {
     const values = getValues();
@@ -864,7 +899,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               />
 
               {/* Archived */}
-              {/* <FormField
+              <FormField
                 control={control}
                 name="isArchived"
                 errors={errors}
@@ -877,12 +912,16 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                         {...field}
                         checked={field.value}
                         size="small"
-                        onChange={(_, c) => field.onChange(c)}
+                        onChange={(_, c) => {
+                          field.onChange(c);
+                          // اگر تیک خورده بود، مدال باز می‌شه
+                          // اگر تیک برداشته شد، علت پاک می‌شه
+                        }}
                       />
                     }
                   />
                 )}
-              /> */}
+              />
             </div>
           </div>
         </div>
@@ -983,13 +1022,22 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         />
       )}
 
-      {/* {isShowArchivedCommentModal && (
+      {/* Archived Comment Modal */}
+      {isShowArchivedCommentModal && (
         <ArchivedCommentModal
-          onClose={() => setIsShowArchivedCommentModal(false)}
-          title="علت بایگانی"
           open={isShowArchivedCommentModal}
+          onClose={() => {
+            const reason = getValues("isArchivedReason");
+            if (!reason || !reason.trim()) {
+              setValue("isArchived", false);
+              toast.error("برای بایگانی باید علت را وارد کنید");
+            }
+            setIsShowArchivedCommentModal(false);
+          }}
+          onConfirm={handleConfirmArchivedReason}
+          isPending={isPending}
         />
-      )} */}
+      )}
     </div>
   );
 };

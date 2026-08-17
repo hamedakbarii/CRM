@@ -11,7 +11,7 @@ const getAllSalesProspect = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetSalesProspectResponse>>(
-    "V1/SalesProspect",
+    "V1/sales-prospect",
     {
       ...config,
       params,
@@ -26,7 +26,7 @@ const createSalesProspect = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    "V1/SalesProspect",
+    "V1/sales-prospect",
     body,
     config,
   );
@@ -34,7 +34,7 @@ const createSalesProspect = async (
 };
 
 const getSalesProspectById = async (id: number) => {
-  const res = await http.get(`V1/SalesProspect/${id}`);
+  const res = await http.get(`V1/sales-prospect/${id}`);
   return res.data;
 };
 
@@ -44,7 +44,7 @@ const updateSalesProspect = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/${id}`,
+    `V1/sales-prospect/${id}`,
     body,
     config,
   );
@@ -56,7 +56,7 @@ const addSalesProspectNote = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/AddNote`,
+    `V1/sales-prospect/AddNote`,
     body,
     config,
   );
@@ -67,7 +67,7 @@ const getSalesProspectSourceSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/SalesProspect/Sources", {
+  const res = await http.get<IResBase<any>>("V1/sales-prospect/sources", {
     ...config,
     params,
   });
@@ -78,7 +78,7 @@ const getSalesProspectStatusSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/SalesProspect/Status", {
+  const res = await http.get<IResBase<any>>("V1/sales-prospect/Status", {
     ...config,
     params,
   });
@@ -89,7 +89,7 @@ const getSalesProspectRanksSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/SalesProspect/Ranks", {
+  const res = await http.get<IResBase<any>>("V1/sales-prospect/ranks", {
     ...config,
     params,
   });
@@ -100,7 +100,7 @@ const getSalesProspectPrefixSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/SalesProspect/Prefix", {
+  const res = await http.get<IResBase<any>>("V1/sales-prospect/prefix", {
     ...config,
     params,
   });
@@ -113,7 +113,7 @@ const getActivityStatus = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/SalesProspect/ActivityStatus", {
+    const res = await http.get("V1/sales-prospect/ActivityStatus", {
       ...config,
       params,
     });
@@ -128,7 +128,7 @@ const getActivityTypes = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/SalesProspect/ActivityTypes", {
+    const res = await http.get("V1/sales-prospect/ActivityTypes", {
       ...config,
       params,
     });
@@ -144,7 +144,7 @@ const deleteSalesProps = async (
 ) => {
   try {
     const res = await http.delete<IResBase<null>>(
-      `V1/SalesProspect/${id}`,
+      `V1/sales-prospect/${id}`,
       config,
     );
     return res?.data;
@@ -159,7 +159,10 @@ const updateSalesProspectActivity = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.put(`V1/SalesProspect/UpdateActivity/${id}`, config);
+    const res = await http.put(
+      `V1/sales-prospect/UpdateActivity/${id}`,
+      config,
+    );
     return res?.data;
   } catch (e) {
     console.log(e);
@@ -172,7 +175,7 @@ const addSalesProspectActivity = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/AddActivity?id=${id}`,
+    `V1/sales-prospect/AddActivity?id=${id}`,
     { salesProspectId: id, ...(body ?? {}) },
     config,
   );
@@ -182,7 +185,7 @@ const addSalesProspectActivity = async (
 const convertToOpportunity = async (prospectId: number) => {
   try {
     const res = await http.post(
-      `V1/SalesProspect/TransferToOpportunity?prospectId=${prospectId}`,
+      `V1/sales-prospect/transfer-to-opportunity?prospectId=${prospectId}`,
     );
     toast.success(res?.data?.data);
     console.log(res?.data?.data[0]);
@@ -192,6 +195,7 @@ const convertToOpportunity = async (prospectId: number) => {
     console.log(err);
   }
 };
+
 
 export {
   getAllSalesProspect,

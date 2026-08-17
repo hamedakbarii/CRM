@@ -7,7 +7,7 @@ const getAllSalesOpportunity = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/SalesOpportunity", {
+    const res = await http.get("V1/sales-opportunities", {
       ...config,
       params,
     });
@@ -22,7 +22,7 @@ const getSalesOpportunityById = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get(`V1/SalesOpportunity/${id}`, config);
+    const res = await http.get(`V1/sales-opportunities/${id}`, config);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -34,7 +34,7 @@ const createSalesOpportunity = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.post("V1/SalesOpportunity", params, config);
+    const res = await http.post("V1/sales-opportunities", params, config);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -43,7 +43,7 @@ const createSalesOpportunity = async (
 
 const updateSalesOpportunity = async (id, config?: AxiosRequestConfig<any>) => {
   try {
-    const res = await http.put(`V1/SalesOpportunity/${id}`, config);
+    const res = await http.put(`V1/sales-opportunities/${id}`, config);
     toast.success(res?.data?.data);
     return res?.data;
   } catch (err) {
@@ -57,7 +57,7 @@ const getSourcesSelectList = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/SalesOpportunity/Sources", {
+    const res = await http.get("V1/sales-opportunities/sources", {
       ...config,
       params,
     });
@@ -72,7 +72,7 @@ const getStagesSelectList = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/SalesOpportunity/Stages", {
+    const res = await http.get("V1/sales-opportunities/stages", {
       ...config,
       params,
     });
@@ -88,7 +88,7 @@ const addSalesOpportunityActivity = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.post("V1/SalesOpportunity/AddActivity", id, {
+    const res = await http.post("V1/sales-opportunities/AddActivity", id, {
       params,
       ...config,
     });

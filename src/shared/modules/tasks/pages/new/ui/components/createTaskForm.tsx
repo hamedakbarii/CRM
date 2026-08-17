@@ -198,6 +198,7 @@ const CreateTaskForm = () => {
     if (storedFields?.taskBoard?.value) {
       setValue("taskBoard", storedFields.taskBoard);
 
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       loadTaskLabelOptions({
         PageNumber: 1,
         PageSize: 100,
@@ -331,6 +332,10 @@ const CreateTaskForm = () => {
     },
   );
 
+  const onerror = (err) => {
+    console.log(err);
+  };
+
   useEffect(() => {
     const exist = Boolean(tabItems.find((t) => t.path === AdminRoutes.NewTask));
     if (!exist) resetForm();
@@ -342,7 +347,7 @@ const CreateTaskForm = () => {
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmit)}
+      onSubmit={handleSubmit(onSubmit, onerror)}
       className="relative h-full pt-1.5 space-y-3 overflow-y-auto"
     >
       {/* type */}

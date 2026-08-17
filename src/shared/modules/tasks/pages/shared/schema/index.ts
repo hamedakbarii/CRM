@@ -73,6 +73,7 @@ const AddTaskSchema = z.object({
   isTested: z.boolean(),
   isReviewed: z.boolean(),
   reasonForReferral: z.string().optional(),
+  isArchived: z.boolean().optional(),
 });
 
 const WriteTaskCommentSchema = z.object({

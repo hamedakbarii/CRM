@@ -120,9 +120,9 @@ export const Table = ({ data }: { data: any }) => {
     <div className="h-full">
       <MuiTable
         // loading={isLoading}
-        rowKey="title"
+        rowKey="id"
         columns={columns}
-        data={data}
+        data={Array.isArray(data) ? data : (data?.list ?? [])}
         onClick={setSelectedActivity}
       />
     </div>

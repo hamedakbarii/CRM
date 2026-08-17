@@ -7,7 +7,7 @@ import {
   getSalesProspectStatusSelectList,
   updateSalesProspect,
 } from "../../services";
-import SalesProspectActivities from "./components/salesProspectActivities";
+import SalesProspectActivities from "./components/salesProspectActivities/ui";
 import SalesProspectNotes from "./components/salesProspectNotes";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FormField } from "@/shared/ui/formField";

@@ -40,6 +40,7 @@ interface IGetTaskResponse {
   }[];
   isTested: boolean;
   isReviewed: boolean;
+  isArchived: boolean;
 }
 
 export { IGetTaskResponse };
