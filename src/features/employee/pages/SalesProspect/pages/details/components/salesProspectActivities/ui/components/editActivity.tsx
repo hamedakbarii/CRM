@@ -13,16 +13,13 @@ import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import {
-  AddSalesProspectActivitiesSchema,
-  EditSalesProspectActivitiesSchema,
-} from "../../schema";
+import { EditSalesProspectActivitiesSchema } from "../../schema";
 import { Checkbox, MenuItem, Select } from "@mui/material";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
@@ -38,6 +35,7 @@ import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { updateSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
+import { getProspectActivityById } from "@/features/admin/pages/SalesProspect/services";
 
 type IForm = z.infer<typeof EditSalesProspectActivitiesSchema>;
 
@@ -55,17 +53,17 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
-export default function AddActivity() {
+export default function EditActivity() {
   const {
+    states: { selectedActivity },
     actions: { setActions },
   } = useSalesProspectActivitiesCtx();
 
-  const [employees, setEmployees] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
   const today = utils("fa").getToday();
@@ -101,10 +99,11 @@ export default function AddActivity() {
     handleSubmit,
     reset,
     setValue,
+    watch,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      activityType: 0,
+      activityType: ActivityType.Call,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       completionTime: today,
@@ -116,8 +115,10 @@ export default function AddActivity() {
       reminderSent: true,
       done: false,
     },
-    resolver: zodResolver(AddSalesProspectActivitiesSchema) as Resolver<IForm>,
+    resolver: zodResolver(EditSalesProspectActivitiesSchema) as Resolver<IForm>,
   });
+
+  const employeeIdValue = watch("employeeId");
 
   const toIsoDateTime = (date: any, time?: string) => {
     if (!date || !time) return undefined;
@@ -135,17 +136,50 @@ export default function AddActivity() {
     return parsedDate.toISOString();
   };
 
+  const convertToJalaliDate = (isoDate?: string) => {
+    if (!isoDate) return today;
+
+    const momentDate = moment(isoDate);
+    if (!momentDate.isValid()) return today;
+
+    const jalali = momentDate.locale("fa").format("YYYY/MM/DD").split("/");
+    return {
+      year: parseInt(jalali[0]),
+      month: parseInt(jalali[1]),
+      day: parseInt(jalali[2]),
+    };
+  };
+
+  const extractTimeFromISO = (isoDate?: string) => {
+    if (!isoDate) return "";
+
+    const momentDate = moment(isoDate);
+    if (!momentDate.isValid()) return "";
+
+    return momentDate.format("HH:mm");
+  };
+
+  const closeDialog = () => {
+    setActions((prev) => ({ ...prev, edit: false }));
+    reset();
+  };
+
   const onSubmit = async (values: IForm) => {
     if (!salesProspectId) {
       toast.error("شناسه سرنخ یافت نشد");
       return;
     }
 
+    setIsSubmitting(true);
+
     try {
       const activityData = {
         title: values.title,
         activityType: values.activityType,
         priorityLevel: values.priorityLevel,
+        activityStatus: values.done
+          ? ActivityStatus.Close
+          : ActivityStatus.Open,
         completionTime: values.completionTime
           ? toIsoDateTime(values.completionTime, values.completionHour)
           : undefined,
@@ -161,27 +195,77 @@ export default function AddActivity() {
 
       const response = await updateSalesProspectActivity(
         Number(salesProspectId),
+        selectedActivity.id,
         {
           data: activityData,
         },
       );
 
       if (response?.data) {
-        toast.success("عملیات با موفقیت انجام شد");
+        toast.success("فعالیت با موفقیت ویرایش شد");
+        closeDialog();
       }
-
-      reset();
-      setActions((prev) => ({ ...prev, edit: false }));
     } catch (error) {
-      console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
+      console.error("ERROR_IN_UPDATING_SALES_PROSPECT_ACTIVITY", error);
+      toast.error("خطا در ویرایش فعالیت");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
-  const onerror = (err: any) => {
-    console.log("err:", err);
+  const onError = () => {
+    toast.error("لطفاً فرم را به درستی پر کنید");
   };
 
-  // load options
+  const fetchData = useCallback(async () => {
+    if (!salesProspectId || !selectedActivity?.id) return;
+
+    setIsLoading(true);
+    try {
+      const response = await getProspectActivityById(
+        Number(salesProspectId),
+        selectedActivity.id,
+      );
+
+      const activity = response?.data;
+      if (activity) {
+        reset({
+          title: activity.title || "",
+          activityType: activity.type?.key ?? ActivityType.Call,
+          priorityLevel:
+            activity.priorityLevel?.key ?? ActivityPriorityLevel.Medium,
+          completionTime: convertToJalaliDate(activity.completionTime),
+          completionHour:
+            extractTimeFromISO(activity.completionTime) ||
+            initialCompletionHour,
+          reminderDate: convertToJalaliDate(activity.reminderDate),
+          reminderHour:
+            extractTimeFromISO(activity.reminderDate) || initialReminderHour,
+          description: activity.description || "",
+          employeeId: activity.employee?.employeeId
+            ? {
+                label: activity.employee.employeeName,
+                value: activity.employee.employeeId,
+              }
+            : undefined,
+          reminderSent: activity.reminderSent ?? true,
+          done: activity.activityStatus?.key === ActivityStatus.Close,
+        });
+      }
+    } catch (error) {
+      console.error("ERROR_FETCHING_ACTIVITY", error);
+      toast.error("خطا در دریافت اطلاعات فعالیت");
+    } finally {
+      setIsLoading(false);
+    }
+  }, [
+    initialCompletionHour,
+    initialReminderHour,
+    reset,
+    salesProspectId,
+    selectedActivity?.id,
+  ]);
+
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -267,38 +351,26 @@ export default function AddActivity() {
         value: userInfo.employeeId,
       };
 
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setEmployees([defaultEmployee]);
-
-      setValue("employeeId", userInfo.employeeId);
+      if (!employeeIdValue) {
+        setValue("employeeId", defaultEmployee);
+      }
     }
-  }, [userInfo, setValue]);
+  }, [employeeIdValue, setValue, userInfo]);
 
   useEffect(() => {
-    if (userInfo?.employeeId && employees.length === 0) {
-      const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
-        label: userInfo.name,
-        value: userInfo.employeeId,
-      };
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setEmployees([defaultEmployee]);
-      setValue("employeeId", userInfo.employeeId);
-    }
-  }, [userInfo, employees.length, setValue]);
+    fetchData();
+  }, [fetchData]);
 
   return (
     <DialogUI
       open
       title="ویرایش فعالیت سرنخ"
-      onClose={() => {
-        setActions((prev) => ({ ...prev, edit: false }));
-        reset();
-      }}
+      onClose={closeDialog}
       maxWidth="md"
     >
       <form
-        onSubmit={handleSubmit(onSubmit, onerror)}
-        className="w-full grid grid-cols-2 gap-2 ]"
+        onSubmit={handleSubmit(onSubmit, onError)}
+        className="w-full grid grid-cols-2 gap-2"
       >
         <div className="col-span-2 sm:col-span-1">
           <FormField
@@ -308,7 +380,7 @@ export default function AddActivity() {
             renderField={(field) => (
               <TextFieldUI
                 {...field}
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 label="عنوان"
                 required
               />
@@ -324,7 +396,7 @@ export default function AddActivity() {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 label="نوع فعالیت"
                 selectOption={activityTypeOptions}
                 value={
@@ -346,7 +418,7 @@ export default function AddActivity() {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 label="سطح اولویت"
                 selectOption={activityPriorityLevelOptions}
                 value={
@@ -360,6 +432,7 @@ export default function AddActivity() {
             )}
           />
         </div>
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -368,7 +441,7 @@ export default function AddActivity() {
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 label="کارمند"
                 selectOption={employeeOrGroupOptions}
                 onLoadMore={loadEmployeeOrGroupOptions}
@@ -377,6 +450,7 @@ export default function AddActivity() {
             )}
           />
         </div>
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -386,10 +460,9 @@ export default function AddActivity() {
               <DatePickerUI
                 {...field}
                 fullWidth
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={today}
                 required
               />
             )}
@@ -404,22 +477,20 @@ export default function AddActivity() {
             renderField={(field) => (
               <Select
                 {...field}
-                // disabled={isPending}
+                value={field.value || ""}
+                onChange={(e) => field.onChange(e.target.value)}
+                disabled={isLoading || isSubmitting}
                 fullWidth
                 size="small"
                 required
                 displayEmpty
-                renderValue={(value) =>
-                  value
-                    ? timeOptions.find((t) => t.value === value)?.label
-                    : "انتخاب ساعت"
-                }
               >
+                <MenuItem value="" disabled>
+                  <span className="text-gray-400">انتخاب ساعت انجام</span>
+                </MenuItem>
                 {timeOptions.map((o) => (
-                  <MenuItem key={o.label} value={o.value}>
-                    <div className="flex items-center gap-2">
-                      <p>{o.label}</p>
-                    </div>
+                  <MenuItem key={o.value} value={o.value}>
+                    {o.label}
                   </MenuItem>
                 ))}
               </Select>
@@ -436,10 +507,9 @@ export default function AddActivity() {
               <DatePickerUI
                 {...field}
                 fullWidth
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 label="تاریخ یادآوری"
                 mode="single"
-                minimummDate={today}
               />
             )}
           />
@@ -453,24 +523,19 @@ export default function AddActivity() {
             renderField={(field) => (
               <Select
                 {...field}
-                // disabled={isPending}
+                value={field.value || ""}
+                onChange={(e) => field.onChange(e.target.value)}
+                disabled={isLoading || isSubmitting}
                 fullWidth
                 size="small"
                 displayEmpty
-                renderValue={(value) =>
-                  value
-                    ? timeOptions.find((t) => t.value === value)?.label
-                    : "انتخاب ساعت"
-                }
               >
                 <MenuItem value="" disabled>
                   <span className="text-gray-400">انتخاب ساعت یادآوری</span>
                 </MenuItem>
                 {timeOptions.map((o) => (
-                  <MenuItem key={o.label} value={o.value}>
-                    <div className="flex items-center gap-2">
-                      <p>{o.label}</p>
-                    </div>
+                  <MenuItem key={o.value} value={o.value}>
+                    {o.label}
                   </MenuItem>
                 ))}
               </Select>
@@ -486,9 +551,9 @@ export default function AddActivity() {
             renderField={(field) => (
               <TextAreaUI
                 {...field}
-                // disabled={isPending}
+                disabled={isLoading || isSubmitting}
                 fullWidth
-                label="متن"
+                label="توضیحات"
                 multiline
                 minRows={5}
                 maxContextLength={MAX_CONTENT_LENGTH}
@@ -500,21 +565,20 @@ export default function AddActivity() {
         <div className="col-span-2 flex items-center gap-2">
           <FormField
             control={control}
-            name="done" // اصلاح نام فیلد
+            name="done"
             errors={errors}
             renderField={(field) => (
               <Checkbox
                 {...field}
                 checked={field.value || false}
+                disabled={isLoading || isSubmitting}
                 onChange={(e) => {
                   const isChecked = e.target.checked;
                   field.onChange(isChecked);
-                  // وقتی چک‌باکس تیک می‌خوره، activityStatus رو به Closed تغییر بده
-                  if (isChecked) {
-                    setValue("activityStatus", ActivityStatus.Close);
-                  } else {
-                    setValue("activityStatus", ActivityStatus.Open);
-                  }
+                  setValue(
+                    "activityStatus",
+                    isChecked ? ActivityStatus.Close : ActivityStatus.Open,
+                  );
                 }}
               />
             )}
@@ -524,10 +588,9 @@ export default function AddActivity() {
 
         <div className="col-span-2">
           <SubmitButtons
-            onCancel={() => {
-              setActions((prev) => ({ ...prev, edit: false }));
-              reset();
-            }}
+            loading={isSubmitting}
+            submitLabel="ویرایش"
+            onCancel={closeDialog}
           />
         </div>
       </form>

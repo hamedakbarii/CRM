@@ -2,6 +2,7 @@ import { AddSalesProspectActivitiesSchema } from "../schema";
 import {
   addSalesProspectActivity,
   getActivityStatus,
+  getProspectActivityById,
 } from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
@@ -31,6 +32,7 @@ type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
 export default function EditActivity() {
   const {
+    states: { selectedActivity },
     actions: { setActions },
   } = useSalesProspectActivitiesCtx();
 
@@ -100,6 +102,19 @@ export default function EditActivity() {
     );
 
     return data;
+  };
+
+  const fetchData = async () => {
+    if (!salesProspectId || !selectedActivity?.id) return;
+
+    try {
+      await getProspectActivityById(
+        Number(salesProspectId),
+        selectedActivity.id,
+      );
+    } catch (err) {
+      console.log(err);
+    }
   };
 
   const {
@@ -197,6 +212,10 @@ export default function EditActivity() {
       setValue("employeeId", userInfo.employeeId);
     }
   }, [userInfo, employees.length, setValue]);
+
+  useEffect(() => {
+    fetchData();
+  }, [salesProspectId, selectedActivity?.id]);
 
   return (
     <DialogUI

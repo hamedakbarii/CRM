@@ -50,19 +50,6 @@ const updateSalesProspect = async (
   return res.data;
 };
 
-const addSalesProspectActivity = async (
-  id: number,
-  body: any,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/AddActivity?id=${id}`,
-    { ...(body ?? {}) },
-    config,
-  );
-  return res.data;
-};
-
 const addSalesProspectNote = async (
   body: any,
   config?: AxiosRequestConfig<any>,
@@ -120,6 +107,52 @@ const getSalesProspectPrefixSelectList = async (
   return res.data;
 };
 
+const deleteSalesProps = async (
+  id: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  try {
+    const res = await http.delete<IResBase<null>>(
+      `V1/SalesProspect/${id}`,
+      config,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+// Ativity
+
+const addSalesProspectActivity = async (
+  prospectId: number,
+  body: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
+    `V1/sales-prospect/${prospectId}/activities`,
+    { ...(body ?? {}) },
+    config,
+  );
+  return res.data;
+};
+
+const getProspectActivityById = async (
+  prospectId: number,
+  activityId: number,
+) => {
+  try {
+    const res = await http.get(
+      `V1/sales-prospect/${prospectId}/activities/${activityId}`,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
 const getActivityStatus = async (
   params: IGetEmployeeSelectListParams,
   config?: AxiosRequestConfig<any>,
@@ -150,22 +183,6 @@ const getActivityTypes = async (
   }
 };
 
-const deleteSalesProps = async (
-  id: number,
-  config?: AxiosRequestConfig<any>,
-) => {
-  try {
-    const res = await http.delete<IResBase<null>>(
-      `V1/SalesProspect/${id}`,
-      config,
-    );
-    return res?.data;
-  } catch (err) {
-    console.log(err);
-    throw err;
-  }
-};
-
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -180,4 +197,5 @@ export {
   getActivityStatus,
   getActivityTypes,
   deleteSalesProps,
+  getProspectActivityById,
 };
