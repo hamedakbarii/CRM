@@ -199,6 +199,17 @@ const convertToOpportunity = async (prospectId: number) => {
 
 // Activity
 
+const deleteActivity = async (prospectId: number, activityId: number) => {
+  try {
+    const res = await http.delete(
+      `V1/sales-prospect/${prospectId}/activities/${activityId}`,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -215,4 +226,5 @@ export {
   deleteSalesProps,
   updateSalesProspectActivity,
   convertToOpportunity,
+  deleteActivity,
 };

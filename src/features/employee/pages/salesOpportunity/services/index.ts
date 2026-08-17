@@ -82,22 +82,6 @@ const getStagesSelectList = async (
   }
 };
 
-const addSalesOpportunityActivity = async (
-  id,
-  params: any,
-  config?: AxiosRequestConfig<any>,
-) => {
-  try {
-    const res = await http.post("V1/sales-opportunities/AddActivity", id, {
-      params,
-      ...config,
-    });
-    return res?.data;
-  } catch (err) {
-    console.log(err);
-  }
-};
-
 const getSalesOpportunityAccounts = async (
   params: any,
   config?: AxiosRequestConfig<any>,
@@ -113,6 +97,34 @@ const getSalesOpportunityAccounts = async (
   }
 };
 
+// Activity
+const addSalesOpportunityActivity = async (
+  salesOpportunityId: number,
+  params: any,
+) => {
+  try {
+    const res = await http.post(
+      `V1/sales-opportunities/${salesOpportunityId}/activities`,
+      params,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+  }
+};
+
+const getOpportunityActivities = async (salesOpportunityId: number) => {
+  try {
+    const res = await http.get(
+      `V1/sales-opportunities/${salesOpportunityId}/activities`,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
 export {
   getAllSalesOpportunity,
   createSalesOpportunity,
@@ -122,4 +134,5 @@ export {
   getStagesSelectList,
   addSalesOpportunityActivity,
   getSalesOpportunityAccounts,
+  getOpportunityActivities,
 };

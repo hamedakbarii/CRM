@@ -9,6 +9,7 @@ import { useSalesProspectActivitiesCtx } from "../context/hooks";
 
 import AddActivity from "./addActivity";
 import EditActivity from "./editActivity";
+import DeleteActivity from "./deleteActivity";
 
 export const Actions = () => {
   const {
@@ -41,6 +42,7 @@ export const Actions = () => {
 
       {actions.add && <AddActivity />}
       {actions.edit && <EditActivity />}
+      {actions.delete && <DeleteActivity />}
     </div>
   );
 };

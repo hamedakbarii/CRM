@@ -43,6 +43,25 @@ export const Table = ({ data }: { data: any }) => {
               <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
             </ButtonUI>
           </TooltipUI>
+
+          <TooltipUI title="حذف">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedActivity(r);
+                setActions((prev) => ({
+                  ...prev,
+                  delete: true,
+                }));
+              }}
+            >
+              <ICONS.Remove className="text-sky-200 size-4 cursor-pointer group-hover:text-red-600" />
+            </ButtonUI>
+          </TooltipUI>
         </div>
       ),
     },

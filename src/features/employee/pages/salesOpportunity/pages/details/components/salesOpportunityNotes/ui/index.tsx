@@ -1,8 +1,8 @@
 import { cn } from "@/shared/lib";
 import { Actions } from "./components/actions";
-import { Table } from "./components/table";
 
-export default function SalesOpportunityNotes({ data }: any) {
+export default function SalesOpportunityNotes() {
+  // { data }: any
   return (
     <div className={cn("border border-gray-200 rounded-sm")}>
       <div className="flex items-center gap-2">
@@ -12,9 +12,7 @@ export default function SalesOpportunityNotes({ data }: any) {
 
       <hr className="text-gray-300" />
 
-      <div className="p-2">
-        <Table data={data?.notes} />
-      </div>
+      <div className="p-2">{/* <Table data={data?.notes} /> */}</div>
     </div>
   );
 }

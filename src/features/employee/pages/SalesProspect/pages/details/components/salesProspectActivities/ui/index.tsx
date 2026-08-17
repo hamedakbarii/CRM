@@ -16,6 +16,7 @@ export default function SalesProspectActivities({
 }: ISalesProspectActivitiesProps) {
   const [activityList, setActivityList] = useState<any[]>([]);
   const [closedActivities, setClosedActivities] = useState<any[]>([]);
+  const [openedActivities, setOpenedActivities] = useState<any[]>([]);
 
   const fetchData = async () => {
     try {
@@ -46,8 +47,10 @@ export default function SalesProspectActivities({
     console.log("--activityList:", activityList);
     // فیلتر کردن فعالیت‌های بسته شده (type.key === 1)
     const closed = activityList.filter((item: any) => item?.type?.key === 1);
+    const opened = activityList.filter((item: any) => item?.type?.key === 0);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setClosedActivities(closed);
+    setOpenedActivities(opened);
   }, [activityList]);
 
   return (
@@ -62,7 +65,7 @@ export default function SalesProspectActivities({
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            <Table data={activityList} />
+            <Table data={openedActivities} />
           </div>
         </div>
 

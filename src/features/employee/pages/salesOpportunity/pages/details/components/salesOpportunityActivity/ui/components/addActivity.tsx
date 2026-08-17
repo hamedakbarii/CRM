@@ -69,7 +69,9 @@ export default function AddActivity({ onClose }) {
     number
   > | null>(null);
 
-  const { id } = useParams<{ id: string }>();
+  const params = useParams();
+  const opportunityId = params.id;
+
   const today = utils("fa").getToday();
   const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
@@ -182,28 +184,32 @@ export default function AddActivity({ onClose }) {
   };
 
   const onSubmit = async (values: IForm) => {
-    if (!id) {
+    if (!opportunityId) {
       toast.error("شناسه سرنخ یافت نشد");
       return;
     }
 
     try {
-      const response = await addSalesOpportunityActivity(Number(id), {
-        title: values.title,
-        activityType: values.activityType,
-        priorityLevel: values.priorityLevel,
-        completionTime: values.completionTime
-          ? toIsoDateTime(values.completionTime, values.completionHour)
-          : undefined,
-        completionHour: values.completionHour,
-        reminderDate: values.reminderDate
-          ? toIsoDateTime(values.reminderDate, values.reminderHour)
-          : undefined,
-        reminderHour: values.reminderHour,
-        description: values.description,
-        employeeId: values.employeeId?.value,
-        reminderSent: true,
-      });
+      const response = await addSalesOpportunityActivity(
+        Number(opportunityId),
+        {
+          opportunityId,
+          title: values.title,
+          activityType: values.activityType,
+          priorityLevel: values.priorityLevel,
+          completionTime: values.completionTime
+            ? toIsoDateTime(values.completionTime, values.completionHour)
+            : undefined,
+          completionHour: values.completionHour,
+          reminderDate: values.reminderDate
+            ? toIsoDateTime(values.reminderDate, values.reminderHour)
+            : undefined,
+          reminderHour: values.reminderHour,
+          description: values.description,
+          employeeId: values.employeeId?.value,
+          reminderSent: true,
+        },
+      );
 
       if (response?.data) {
         toast.success("عملیات با موفقیت انجام شد");
