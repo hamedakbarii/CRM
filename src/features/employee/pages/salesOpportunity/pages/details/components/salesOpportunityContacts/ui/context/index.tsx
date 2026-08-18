@@ -1,3 +1,4 @@
+import { getOpportunityContacts } from "@/features/employee/pages/salesOpportunity/services";
 import {
   createContext,
   Dispatch,
@@ -9,7 +10,7 @@ import {
 interface ICtxValue {
   states: { actions: { add: boolean } };
   actions: { setActions: Dispatch<SetStateAction<{ add: boolean }>> };
-  handlers: {};
+  handlers: { getAllOpportunitiesContactsList: any };
 }
 
 const SalesOpportunityContactsCtx = createContext<ICtxValue | null>(null);
@@ -23,10 +24,20 @@ const SalesOpportunityContactsProvider = ({
     add: false,
   });
 
+  const getAllOpportunitiesContactsList = async (opportunityId: number) => {
+    try {
+      const response = await getOpportunityContacts(opportunityId);
+      console.log(response);
+      return response?.data;
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
   const value: ICtxValue = {
     states: { actions },
     actions: { setActions },
-    handlers: {},
+    handlers: { getAllOpportunitiesContactsList },
   };
 
   return (

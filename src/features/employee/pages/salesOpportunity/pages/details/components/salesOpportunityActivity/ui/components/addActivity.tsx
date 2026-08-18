@@ -315,7 +315,7 @@ export default function AddActivity({ onClose }) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setEmployees([defaultEmployee]);
 
-      setValue("employeeId", userInfo.employeeId);
+      setValue("employeeId", defaultEmployee);
     }
   }, [userInfo, setValue]);
 
@@ -327,7 +327,7 @@ export default function AddActivity({ onClose }) {
       };
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setEmployees([defaultEmployee]);
-      setValue("employeeId", userInfo.employeeId);
+      setValue("employeeId", defaultEmployee);
     }
   }, [userInfo, employees.length, setValue]);
 

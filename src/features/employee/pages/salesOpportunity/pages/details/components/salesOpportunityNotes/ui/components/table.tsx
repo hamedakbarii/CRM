@@ -3,7 +3,7 @@ import { deleteCustomerNote } from "@/shared/modules/customerNotes/services";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
-import { PopoverCol } from "@/shared/ui/popoverCol";
+// import { PopoverCol } from "@/shared/ui/popoverCol";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
@@ -12,6 +12,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import { BadgeUI } from "@/shared/ui/badgeUI";
+import { useEffect } from "react";
 
 export const Table = ({ data }: { data: any }) => {
   const confirm = useConfirm();
@@ -30,10 +31,6 @@ export const Table = ({ data }: { data: any }) => {
     });
   };
 
-  //   useEffect(() => {
-  //     getCustomerNotesList({});
-  //   }, [pageNumber, pageSize]);
-
   const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
     {
       key: "employeeFullName",
@@ -50,7 +47,7 @@ export const Table = ({ data }: { data: any }) => {
       key: "content",
       dataIndex: "content",
       title: "متن",
-      render: (v) => (
+      render: () => (
         <button
           type="button"
           onClick={(e) => {
@@ -66,7 +63,7 @@ export const Table = ({ data }: { data: any }) => {
           }}
           className="hover:underline cursor-pointer"
         >
-          <PopoverCol title={v} maxLengthValue={50} />
+          {/* <PopoverCol title={v} maxLengthValue={50} /> */}
         </button>
       ),
     },
@@ -129,6 +126,10 @@ export const Table = ({ data }: { data: any }) => {
     },
   ];
 
+  useEffect(() => {
+    console.log("--datas", data);
+  }, [data]);
+
   return (
     <div className="h-full">
       <MuiTable
@@ -136,7 +137,7 @@ export const Table = ({ data }: { data: any }) => {
         rowKey="customerNoteId"
         columns={columns}
         // selectedRow={selectedCustomerNote ?? []}
-        data={data}
+        data={data?.list ?? []}
         // pageNumber={customerNotesList?.pagination.pageNumber}
         // totalPages={customerNotesList?.pagination.totalPages}
         // totalCount={customerNotesList?.pagination.totalCount}

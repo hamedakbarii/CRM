@@ -97,7 +97,7 @@ const getSalesOpportunityAccounts = async (
   }
 };
 
-// Activity
+// activity
 const addSalesOpportunityActivity = async (
   salesOpportunityId: number,
   params: any,
@@ -125,6 +125,19 @@ const getOpportunityActivities = async (salesOpportunityId: number) => {
   }
 };
 
+// contacts
+const getOpportunityContacts = async (salesOpportunityId: number) => {
+  try {
+    const res = await http.get(
+      `V1/sales-opportunities/${salesOpportunityId}/contacts`,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
 export {
   getAllSalesOpportunity,
   createSalesOpportunity,
@@ -132,7 +145,10 @@ export {
   updateSalesOpportunity,
   getSourcesSelectList,
   getStagesSelectList,
-  addSalesOpportunityActivity,
   getSalesOpportunityAccounts,
+  // activities
+  addSalesOpportunityActivity,
   getOpportunityActivities,
+  // contacts
+  getOpportunityContacts,
 };

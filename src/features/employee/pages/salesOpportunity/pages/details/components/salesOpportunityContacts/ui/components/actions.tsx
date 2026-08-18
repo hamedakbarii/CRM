@@ -5,7 +5,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { ICONS } from "@/shared/constants/icons";
 import { useSalesOpportunityContact } from "../context/hooks";
-import AddContactModal from "./addContactModal";
+import { AddContactModal } from "./addContactModal";
 
 export const Actions = () => {
   const {
@@ -31,7 +31,7 @@ export const Actions = () => {
         <TooltipUI key={a.label} title={a.label} placement="bottom">
           <ButtonUI
             disabled={a.disabled}
-            // onClick={a.onClick}
+            onClick={a.onClick}
             className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
           >
             {a.icon}
@@ -39,7 +39,13 @@ export const Actions = () => {
         </TooltipUI>
       ))}
 
-      {actions.add && <AddContactModal />}
+      {actions.add && (
+        <AddContactModal
+          onClose={() => {
+            setActions((prev) => ({ ...prev, add: false }));
+          }}
+        />
+      )}
     </div>
   );
 };

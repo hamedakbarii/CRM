@@ -19,8 +19,9 @@ import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { ISalesOpportunityDetails } from "../../ui/context/interface";
 import SalesOpportunityContacts from "./components/salesOpportunityContacts/ui";
 import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
-import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
+// import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 
 interface SalesOpportunityForm {
   title: string;
@@ -256,12 +257,14 @@ export default function SalesOpportunityDetails() {
     <div className="w-full h-full overflow-y-scroll p-4 flex flex-col gap-5">
       <div>جزئیات فرصت</div>
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col py-2">
-        <SalesOpportunityStages
-          stages={stagesOptions}
-          currentStage={watch("salesOpportunityStage")}
-          onStageChange={handleStageChange}
-        />
+      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
+        <div className="mb-10">
+          <SalesOpportunityStages
+            stages={stagesOptions}
+            currentStage={watch("salesOpportunityStage")}
+            onStageChange={handleStageChange}
+          />
+        </div>
 
         <div className="grid gap-2 grid-cols-2">
           <EditableField

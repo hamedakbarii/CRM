@@ -150,8 +150,8 @@ export const Actions = () => {
           className={cn("size-5", !isLoading && !isAdmin && "text-green-600")}
         />
       ),
-      onClick: handleFormSubmit, // ✅ اصلاح: ارسال فرم
-      disabled: isLoading || isAdmin || isPending, // ✅ اضافه کردن isPending
+      onClick: handleFormSubmit,
+      disabled: isLoading || isAdmin || isPending,
     },
     {
       label: "بازنشانی",
