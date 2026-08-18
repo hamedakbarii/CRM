@@ -1,5 +1,10 @@
 import moment from "jalali-moment";
-import { useEffect, useState, useCallback, useRef } from "react";
+import {
+  useEffect,
+  useState,
+  useCallback,
+  // , useRef
+} from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -66,6 +71,18 @@ const activityTypeOptions = Object.entries(ActivityType)
   }));
 
 const today = utils("fa").getToday();
+const minimumCompletionDate = (() => {
+  const date = new Date();
+  date.setDate(date.getDate() + 7);
+
+  const jDate = moment(date).locale("fa");
+
+  return {
+    year: parseInt(jDate.format("jYYYY")),
+    month: parseInt(jDate.format("jMM")),
+    day: parseInt(jDate.format("jDD")),
+  };
+})();
 
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
@@ -121,8 +138,8 @@ export const AddCustomerActivity = ({
       activityType: type ?? ActivityType.Call,
       completionHour: initialCompletionHour,
       reminderHour: initialReminderHour,
-      completionTime: today,
-      reminderDate: today,
+      completionTime: minimumCompletionDate,
+      reminderDate: minimumCompletionDate,
       supportContract: undefined,
       description: null,
       customer: undefined,
@@ -144,11 +161,8 @@ export const AddCustomerActivity = ({
 
   const [selectedCustomerId, setSelectedCustomerId] = useState<
     number | undefined
-  >(
-    customerId, // مقدار اولیه از props
-  );
+  >(customerId);
 
-  // مقداردهی اولیه customer وقتی customerId وجود دارد
   useEffect(() => {
     if (customerId) {
       const initializeDefaultCustomer = async () => {
@@ -475,17 +489,6 @@ export const AddCustomerActivity = ({
     }
   }, [completionHourValue, setValue]);
 
-  const completionTime = watch("completionTime");
-  const prevCompletionTime = useRef(completionTime);
-
-  useEffect(() => {
-    if (completionTime && prevCompletionTime.current !== completionTime) {
-      prevCompletionTime.current = completionTime;
-      setValue("reminderDate", completionTime);
-      console.log("ccc");
-    }
-  }, [completionTime, setValue]);
-
   const watchedActivityType = watch("activityType");
   const watchedTitle = watch("title");
 
@@ -599,6 +602,7 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -616,6 +620,7 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -628,7 +633,7 @@ export const AddCustomerActivity = ({
                 disabled={isPending}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
                 required
               />
             )}

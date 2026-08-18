@@ -9,7 +9,6 @@ import {
   getGroupSelectList,
   getSupportContractSelectList,
 } from "@/shared/services";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -19,7 +18,6 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { MenuItem, Select } from "@mui/material";
-
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
@@ -65,7 +63,18 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
-const today = utils("fa").getToday();
+const minimumCompletionDate = (() => {
+  const date = new Date();
+  date.setDate(date.getDate() + 7);
+
+  const jDate = moment(date).locale("fa");
+
+  return {
+    year: parseInt(jDate.format("jYYYY")),
+    month: parseInt(jDate.format("jMM")),
+    day: parseInt(jDate.format("jDD")),
+  };
+})();
 
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
@@ -78,28 +87,11 @@ export const AddCustomerActivity = ({
 }: AddCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
 
-  const getRoundedTime = (date: Date) => {
-    const minutes = date.getMinutes();
-    let roundedMinutes: number;
-    if (minutes < 15) {
-      roundedMinutes = 0;
-    } else if (minutes < 45) {
-      roundedMinutes = 30;
-    } else {
-      roundedMinutes = 0;
-      date.setHours(date.getHours() + 1);
-    }
-    date.setMinutes(roundedMinutes);
-    const hours = String(date.getHours()).padStart(2, "0");
-    const newMinutes = String(date.getMinutes()).padStart(2, "0");
-    return `${hours}:${newMinutes}`;
-  };
-
   const now = new Date();
-  const initialCompletionHour = getRoundedTime(now);
+  const initialCompletionHour = "08:30";
   const initialReminderDate = new Date(now);
-  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
-  const initialReminderHour = getRoundedTime(initialReminderDate);
+  initialReminderDate.setHours(8, 15, 0, 0);
+  const initialReminderHour = "08:15";
 
   const {
     control,
@@ -121,8 +113,8 @@ export const AddCustomerActivity = ({
       activityType: type ?? ActivityType.Call,
       completionHour: initialCompletionHour,
       reminderHour: initialReminderHour,
-      completionTime: today,
-      reminderDate: today,
+      completionTime: minimumCompletionDate,
+      reminderDate: minimumCompletionDate,
       supportContract: undefined,
       description: null,
       customer: undefined,
@@ -144,9 +136,7 @@ export const AddCustomerActivity = ({
 
   const [selectedCustomerId, setSelectedCustomerId] = useState<
     number | undefined
-  >(
-    customerId, // مقدار اولیه از props
-  );
+  >(customerId);
 
   // مقداردهی اولیه customer وقتی customerId وجود دارد
   useEffect(() => {
@@ -465,7 +455,7 @@ export const AddCustomerActivity = ({
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-        date.setMinutes(date.getMinutes() - 30);
+        date.setMinutes(date.getMinutes() - 15);
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
         return `${newHours}:${newMinutes}`;
@@ -605,6 +595,7 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -622,6 +613,7 @@ export const AddCustomerActivity = ({
             )}
           />
         </div>
+
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -634,7 +626,7 @@ export const AddCustomerActivity = ({
                 disabled={isPending}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
                 required
               />
             )}
@@ -684,7 +676,7 @@ export const AddCustomerActivity = ({
                 disabled={isPending}
                 label="تاریخ یادآوری"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
               />
             )}
           />
