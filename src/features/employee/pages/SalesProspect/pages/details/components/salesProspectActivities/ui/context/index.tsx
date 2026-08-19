@@ -23,11 +23,11 @@ const SalesProspectActivitiesProvider = ({
   const [pageSize, setPageSize] = useState(25);
 
   const getAllProspectActivities = async (id?: number) => {
-    if (id === undefined) return;
+    if (id === undefined || !Number.isFinite(id)) return;
 
     try {
       const response = await getProspectActivities(id);
-      onActivitiesUpdated?.(response?.data?.list || []);
+      onActivitiesUpdated?.(response?.data?.list ?? response?.list ?? []);
     } catch (err) {
       console.log(err);
     }
@@ -40,9 +40,9 @@ const SalesProspectActivitiesProvider = ({
   };
 
   return (
-    <SalesProspectActivitiesContext value={value}>
+    <SalesProspectActivitiesContext.Provider value={value}>
       {children}
-    </SalesProspectActivitiesContext>
+    </SalesProspectActivitiesContext.Provider>
   );
 };
 

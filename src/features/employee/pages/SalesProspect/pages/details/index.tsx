@@ -29,7 +29,6 @@ import { EditableField } from "./components/editableField";
 import { EditableAutocomplete } from "./components/EditableAutocomplete";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
-import { SalesProspectActivitiesProvider } from "./components/salesProspectActivities/ui/context";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -584,9 +583,7 @@ export default function SalesProspectDetails() {
       </form>
 
       <div className="flex flex-col gap-10 my-10 mx-5">
-        <SalesProspectActivitiesProvider>
-          {data && <SalesProspectActivities data={data} />}
-        </SalesProspectActivitiesProvider>
+        {data && <SalesProspectActivities data={data} />}
 
         {data && <SalesProspectNotes title="یادداشت های سرنخ" data={data} />}
       </div>

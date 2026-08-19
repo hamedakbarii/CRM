@@ -10,18 +10,39 @@ import { useSalesProspectActivitiesCtx } from "../context/hooks";
 import AddActivity from "./addActivity";
 import EditActivity from "./editActivity";
 import DeleteActivity from "./deleteActivity";
+import { useParams } from "react-router-dom";
 
 export const Actions = () => {
   const {
     states: { actions },
     actions: { setActions },
+    handlers: { getAllProspectActivities },
   } = useSalesProspectActivitiesCtx();
+
+  const params = useParams();
+  const salesProspectId = params.salesProspectId;
+
+  const refreshActivities = async (
+    event: React.MouseEvent<HTMLButtonElement>,
+  ) => {
+    event.preventDefault();
+
+    const prospectId = Number(salesProspectId);
+    if (!Number.isFinite(prospectId)) return;
+
+    await getAllProspectActivities(prospectId);
+  };
 
   const actionButtons = [
     {
       icon: <ICONS.Add className={cn("size-5", "text-green-600")} />,
       onClick: () => setActions((prev) => ({ ...prev, add: true })),
       label: "افزودن فعالیت",
+    },
+    {
+      label: "بازنشانی",
+      icon: <ICONS.Refresh className={cn("size-5 text-sky-600 ")} />,
+      onClick: refreshActivities,
     },
   ];
 
