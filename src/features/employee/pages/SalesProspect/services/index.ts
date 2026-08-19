@@ -157,16 +157,17 @@ const deleteSalesProps = async (
 const updateSalesProspectActivity = async (
   prospectId: number,
   activityId: number,
-  config?: AxiosRequestConfig<any>,
+  body?: any,
 ) => {
   try {
     const res = await http.put(
       `V1/sales-prospect/${prospectId}/activities/${activityId}`,
-      config,
+      body,
     );
     return res?.data;
   } catch (e) {
     console.log(e);
+    throw e;
   }
 };
 

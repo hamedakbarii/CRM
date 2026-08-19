@@ -1,8 +1,8 @@
 import { cn } from "@/shared/lib";
-import { Table } from "./components/table";
 import { SalesProspectActivitiesProvider } from "./context";
-import { Actions } from "./components/actions";
-import { IGetSalesProspectByIdResponse } from "../../../../services/types";
+import { IGetSalesProspectByIdResponse } from "@/features/admin/pages/SalesProspect/services/types";
+import { Actions } from "../components/actions";
+import { Table } from "../components/table";
 
 interface ISalesProspectActivitiesProps {
   data: IGetSalesProspectByIdResponse;

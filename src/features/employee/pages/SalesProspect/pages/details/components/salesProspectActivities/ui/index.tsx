@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { SalesProspectActivitiesProvider } from "./context";
 import { Table } from "./components/table";
 import { getProspectActivities } from "../services";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 interface ISalesProspectActivitiesProps {
   data: IGetSalesProspectByIdResponse;
@@ -34,8 +35,17 @@ export default function SalesProspectActivities({
   }, [data]);
 
   useEffect(() => {
-    const closed = activityList.filter((item: any) => item?.type?.key === 1);
-    const opened = activityList.filter((item: any) => item?.type?.key === 0);
+    const getStatusKey = (activity: any) =>
+      typeof activity?.activityStatus === "object"
+        ? activity.activityStatus?.key
+        : activity?.activityStatus;
+
+    const closed = activityList.filter(
+      (item: any) => getStatusKey(item) === ActivityStatus.Close,
+    );
+    const opened = activityList.filter(
+      (item: any) => getStatusKey(item) === ActivityStatus.Open,
+    );
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setClosedActivities(closed);
     setOpenedActivities(opened);

@@ -7,7 +7,6 @@ import {
   getSalesProspectStatusSelectList,
   updateSalesProspect,
 } from "../../services";
-import SalesProspectActivities from "./components/salesProspectActivities";
 import SalesProspectNotes from "./components/salesProspectNotes";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FormField } from "@/shared/ui/formField";
@@ -29,6 +28,7 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
 import { EditableField } from "./components/editableField";
+import SalesProspectActivities from "./components/salesProspectActivities/ui";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;

@@ -39,6 +39,38 @@ import { getProspectActivityById } from "@/features/admin/pages/SalesProspect/se
 
 type IForm = z.infer<typeof EditSalesProspectActivitiesSchema>;
 
+const extractTimeFromISO = (isoDate?: string) => {
+  if (!isoDate) return "";
+
+  const momentDate = moment(isoDate);
+  if (!momentDate.isValid()) return "";
+
+  return momentDate.format("HH:mm");
+};
+
+const normalizeTime = (time?: string) => {
+  if (!time) return "";
+
+  const match = time.match(/(\d{1,2}):(\d{2})/);
+  if (!match) return "";
+
+  return `${match[1].padStart(2, "0")}:${match[2]}`;
+};
+
+const convertToJalaliDate = (isoDate: string | undefined, fallback: any) => {
+  if (!isoDate) return fallback;
+
+  const momentDate = moment(isoDate);
+  if (!momentDate.isValid()) return fallback;
+
+  const jalali = momentDate.locale("fa").format("YYYY/MM/DD").split("/");
+  return {
+    year: parseInt(jalali[0]),
+    month: parseInt(jalali[1]),
+    day: parseInt(jalali[2]),
+  };
+};
+
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -57,6 +89,7 @@ export default function EditActivity() {
   const {
     states: { selectedActivity },
     actions: { setActions },
+    handlers: { getAllProspectActivities },
   } = useSalesProspectActivitiesCtx();
 
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
@@ -120,48 +153,33 @@ export default function EditActivity() {
 
   const employeeIdValue = watch("employeeId");
 
-  const toIsoDateTime = (date: any, time?: string) => {
-    if (!date || !time) return undefined;
-
-    const [hour, minute] = time.split(":").map(Number);
-    const parsedDate = moment.from(
-      `${date.year}/${date.month}/${date.day}`,
-      "fa",
-      "YYYY/MM/DD",
-    );
-
-    if (!parsedDate.isValid()) return undefined;
-
-    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
-    return parsedDate.toISOString();
-  };
-
-  const convertToJalaliDate = (isoDate?: string) => {
-    if (!isoDate) return today;
-
-    const momentDate = moment(isoDate);
-    if (!momentDate.isValid()) return today;
-
-    const jalali = momentDate.locale("fa").format("YYYY/MM/DD").split("/");
-    return {
-      year: parseInt(jalali[0]),
-      month: parseInt(jalali[1]),
-      day: parseInt(jalali[2]),
-    };
-  };
-
-  const extractTimeFromISO = (isoDate?: string) => {
-    if (!isoDate) return "";
-
-    const momentDate = moment(isoDate);
-    if (!momentDate.isValid()) return "";
-
-    return momentDate.format("HH:mm");
-  };
-
   const closeDialog = () => {
     setActions((prev) => ({ ...prev, edit: false }));
     reset();
+  };
+
+  const toDateString = (date: any): string | undefined => {
+    if (!date) return undefined;
+
+    // اگر date از نوع string باشد (ISO یا فرمت دیگر)
+    if (typeof date === "string") {
+      const parsedDate = moment(date);
+      if (!parsedDate.isValid()) return undefined;
+      return parsedDate.format("YYYY-MM-DD");
+    }
+
+    // اگر date آبجکت شمسی باشد
+    if (date.year && date.month && date.day) {
+      const parsedDate = moment.from(
+        `${date.year}/${date.month}/${date.day}`,
+        "fa",
+        "YYYY/MM/DD",
+      );
+      if (!parsedDate.isValid()) return undefined;
+      return parsedDate.format("YYYY-MM-DD");
+    }
+
+    return undefined;
   };
 
   const onSubmit = async (values: IForm) => {
@@ -181,11 +199,11 @@ export default function EditActivity() {
           ? ActivityStatus.Close
           : ActivityStatus.Open,
         completionTime: values.completionTime
-          ? toIsoDateTime(values.completionTime, values.completionHour)
+          ? toDateString(values.completionTime)
           : undefined,
         completionHour: values.completionHour,
         reminderDate: values.reminderDate
-          ? toIsoDateTime(values.reminderDate, values.reminderHour)
+          ? toDateString(values.reminderDate)
           : undefined,
         reminderHour: values.reminderHour,
         description: values.description,
@@ -193,18 +211,15 @@ export default function EditActivity() {
         reminderSent: true,
       };
 
-      const response = await updateSalesProspectActivity(
+      await updateSalesProspectActivity(
         Number(salesProspectId),
         selectedActivity.id,
-        {
-          data: activityData,
-        },
+        activityData,
       );
 
-      if (response?.data) {
-        toast.success("فعالیت با موفقیت ویرایش شد");
-        closeDialog();
-      }
+      toast.success("فعالیت با موفقیت ویرایش شد");
+      await getAllProspectActivities(Number(salesProspectId));
+      closeDialog();
     } catch (error) {
       console.error("ERROR_IN_UPDATING_SALES_PROSPECT_ACTIVITY", error);
       toast.error("خطا در ویرایش فعالیت");
@@ -220,6 +235,7 @@ export default function EditActivity() {
   const fetchData = useCallback(async () => {
     if (!salesProspectId || !selectedActivity?.id) return;
 
+    const fallbackDate = utils("fa").getToday();
     setIsLoading(true);
     try {
       const response = await getProspectActivityById(
@@ -227,20 +243,29 @@ export default function EditActivity() {
         selectedActivity.id,
       );
 
-      const activity = response?.data;
+      const activity = response?.data ?? response;
       if (activity) {
         reset({
           title: activity.title || "",
           activityType: activity.type?.key ?? ActivityType.Call,
           priorityLevel:
             activity.priorityLevel?.key ?? ActivityPriorityLevel.Medium,
-          completionTime: convertToJalaliDate(activity.completionTime),
+          completionTime: convertToJalaliDate(
+            activity.completionTime,
+            fallbackDate,
+          ),
           completionHour:
+            normalizeTime(activity.completionHour) ||
             extractTimeFromISO(activity.completionTime) ||
             initialCompletionHour,
-          reminderDate: convertToJalaliDate(activity.reminderDate),
+          reminderDate: convertToJalaliDate(
+            activity.reminderDate,
+            fallbackDate,
+          ),
           reminderHour:
-            extractTimeFromISO(activity.reminderDate) || initialReminderHour,
+            normalizeTime(activity.reminderHour) ||
+            extractTimeFromISO(activity.reminderDate) ||
+            initialReminderHour,
           description: activity.description || "",
           employeeId: activity.employee?.employeeId
             ? {
