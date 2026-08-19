@@ -1,11 +1,10 @@
 import { cn } from "@/shared/lib";
-// import { Table } from "./components/table";
 import { Actions } from "./components/actions";
 import { IGetSalesProspectByIdResponse } from "../../../../../services/types";
 import { useEffect, useState } from "react";
-import { getProspectActivity } from "../services";
 import { SalesProspectActivitiesProvider } from "./context";
 import { Table } from "./components/table";
+import { getProspectActivities } from "../services";
 
 interface ISalesProspectActivitiesProps {
   data: IGetSalesProspectByIdResponse;
@@ -20,21 +19,12 @@ export default function SalesProspectActivities({
 
   const fetchData = async () => {
     try {
-      const response = await getProspectActivity(data.id);
-      console.log("--response:", response?.data?.list);
+      const response = await getProspectActivities(data.id);
       setActivityList(response?.data?.list || []);
     } catch (err) {
       console.log(err);
     }
   };
-
-  // const completedActivities = activityList?.list.filter(
-  //   (item: any) => item?.type?.key === 1,
-  // );
-
-  // const notCompletedActivities = activityList?.list.filter(
-  //   (item: any) => item?.type?.key !== 1,
-  // );
 
   useEffect(() => {
     if (data?.id) {
@@ -44,8 +34,6 @@ export default function SalesProspectActivities({
   }, [data]);
 
   useEffect(() => {
-    console.log("--activityList:", activityList);
-    // فیلتر کردن فعالیت‌های بسته شده (type.key === 1)
     const closed = activityList.filter((item: any) => item?.type?.key === 1);
     const opened = activityList.filter((item: any) => item?.type?.key === 0);
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -54,7 +42,7 @@ export default function SalesProspectActivities({
   }, [activityList]);
 
   return (
-    <SalesProspectActivitiesProvider>
+    <SalesProspectActivitiesProvider onActivitiesUpdated={setActivityList}>
       <div className="w-full flex gap-10">
         <div className={cn("w-full border border-gray-200 rounded-sm")}>
           <div className="flex items-center gap-2">

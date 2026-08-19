@@ -1,6 +1,6 @@
 import http from "@/app/config/intereptor";
 
-const getProspectActivity = async (prospectId: number) => {
+const getProspectActivities = async (prospectId: number) => {
   try {
     const res = await http.get(`V1/sales-prospect/${prospectId}/activities`);
     return res?.data;
@@ -9,4 +9,4 @@ const getProspectActivity = async (prospectId: number) => {
   }
 };
 
-export { getProspectActivity };
+export { getProspectActivities };

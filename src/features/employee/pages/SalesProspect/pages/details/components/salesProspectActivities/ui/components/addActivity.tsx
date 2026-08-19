@@ -11,7 +11,6 @@ import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
 import { useEffect, useRef, useState } from "react";
@@ -35,7 +34,6 @@ import {
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
-import { getSalesProspectById } from "@/features/employee/pages/SalesProspect/services";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 
@@ -53,9 +51,23 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
+const minimumCompletionDate = (() => {
+  const date = new Date();
+  date.setDate(date.getDate() + 7);
+
+  const jDate = moment(date).locale("fa");
+
+  return {
+    year: parseInt(jDate.format("jYYYY")),
+    month: parseInt(jDate.format("jMM")),
+    day: parseInt(jDate.format("jDD")),
+  };
+})();
+
 export default function AddActivity() {
   const {
     actions: { setActions },
+    handlers: { getAllProspectActivities },
   } = useSalesProspectActivitiesCtx();
 
   const [employees, setEmployees] = useState<
@@ -70,37 +82,14 @@ export default function AddActivity() {
   > | null>(null);
 
   const { salesProspectId } = useParams<{ salesProspectId: string }>();
-  const today = utils("fa").getToday();
   const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
 
-  const getRoundedTime = (date: Date) => {
-    const minutes = date.getMinutes();
-    let roundedMinutes: number;
-    if (minutes < 15) {
-      roundedMinutes = 0;
-    } else if (minutes < 45) {
-      roundedMinutes = 30;
-    } else {
-      roundedMinutes = 0;
-      date.setHours(date.getHours() + 1);
-    }
-    date.setMinutes(roundedMinutes);
-    const hours = String(date.getHours()).padStart(2, "0");
-    const newMinutes = String(date.getMinutes()).padStart(2, "0");
-    return `${hours}:${newMinutes}`;
-  };
-
   const params = useParams();
-  console.log(params);
-
   const id = params.salesProspectId;
 
-  const now = new Date();
-  const initialCompletionHour = getRoundedTime(now);
-  const initialReminderDate = new Date(now);
-  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
-  const initialReminderHour = getRoundedTime(initialReminderDate);
+  const initialCompletionHour = "08:30";
+  const initialReminderHour = "08:15";
 
   const {
     control,
@@ -112,12 +101,12 @@ export default function AddActivity() {
   } = useForm<IForm>({
     defaultValues: {
       title: ActivityTypeLabel[ActivityType.Call],
-      activityType: 0,
+      activityType: ActivityType.Call,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
-      completionTime: today,
+      completionTime: minimumCompletionDate,
       completionHour: initialCompletionHour,
-      reminderDate: today,
+      reminderDate: minimumCompletionDate,
       reminderHour: initialReminderHour,
       description: "",
       employeeId: defaultEmployee,
@@ -148,7 +137,7 @@ export default function AddActivity() {
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-        date.setMinutes(date.getMinutes() - 30);
+        date.setMinutes(date.getMinutes() - 15);
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
         return `${newHours}:${newMinutes}`;
@@ -218,13 +207,15 @@ export default function AddActivity() {
         reminderSent: true,
       });
 
-      if (response?.data) {
-        toast.success("عملیات با موفقیت انجام شد");
-      }
+      toast.success(
+        response?.data
+          ? JSON.stringify(response.data)
+          : "فعالیت با موفقیت اضافه شد",
+      );
 
       reset();
       setActions((prev) => ({ ...prev, add: false }));
-      getSalesProspectById(Number(id));
+      getAllProspectActivities(Number(id));
     } catch (error) {
       console.error("ERROR_IN_ADDING_SALES_PROSPECT_ACTIVITY", error);
     }
@@ -458,7 +449,7 @@ export default function AddActivity() {
                 // disabled={isPending}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
                 required
               />
             )}
@@ -508,7 +499,7 @@ export default function AddActivity() {
                 // disabled={isPending}
                 label="تاریخ یادآوری"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
               />
             )}
           />

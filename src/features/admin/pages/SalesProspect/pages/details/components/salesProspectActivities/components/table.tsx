@@ -1,5 +1,5 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
-import { useSalesProspectActivitiesCtx } from "../context/hooks";
+import { useSalesProspectActivitiesCtx } from "../ui/context/hooks";
 import { useEffect } from "react";
 
 interface INotes {

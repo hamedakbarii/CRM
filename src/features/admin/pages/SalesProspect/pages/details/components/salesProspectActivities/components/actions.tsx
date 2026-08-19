@@ -5,7 +5,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { ICONS } from "@/shared/constants/icons";
 
-import { useSalesProspectActivitiesCtx } from "../context/hooks";
+import { useSalesProspectActivitiesCtx } from "../ui/context/hooks";
 
 import AddActivity from "./addActivity";
 

@@ -21,7 +21,7 @@ import type { Resolver } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
-import { useSalesProspectActivitiesCtx } from "../context/hooks";
+import { useSalesProspectActivitiesCtx } from "../ui/context/hooks";
 import { useForm } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { AddSalesProspectActivitiesSchema } from "../schema";

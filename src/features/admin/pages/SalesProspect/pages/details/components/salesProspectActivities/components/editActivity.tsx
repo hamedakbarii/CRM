@@ -22,7 +22,7 @@ import moment from "jalali-moment";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import z from "zod";
-import { useSalesProspectActivitiesCtx } from "../context/hooks";
+import { useSalesProspectActivitiesCtx } from "../ui/context/hooks";
 import { useForm, type Resolver } from "react-hook-form";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { MenuItem, Select } from "@mui/material";
