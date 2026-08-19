@@ -8,7 +8,7 @@ import {
   updateSalesProspect,
 } from "../../services";
 import SalesProspectActivities from "./components/salesProspectActivities/ui";
-import SalesProspectNotes from "./components/salesProspectNotes";
+import SalesProspectNotes from "./components/salesProspectNotes/ui";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FormField } from "@/shared/ui/formField";
 import { useForm } from "react-hook-form";
@@ -29,6 +29,7 @@ import { EditableField } from "./components/editableField";
 import { EditableAutocomplete } from "./components/EditableAutocomplete";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
+import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/context";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -585,7 +586,9 @@ export default function SalesProspectDetails() {
       <div className="flex flex-col gap-10 my-10 mx-5">
         {data && <SalesProspectActivities data={data} />}
 
-        {data && <SalesProspectNotes title="یادداشت های سرنخ" data={data} />}
+        <SalesProspectNotesProvider>
+          {data && <SalesProspectNotes title="یادداشت های سرنخ" />}
+        </SalesProspectNotesProvider>
       </div>
 
       {isShowConvertModal && (

@@ -50,15 +50,8 @@ const updateSalesProspect = async (
   return res.data;
 };
 
-const addSalesProspectNote = async (
-  body: any,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/SalesProspect/AddNote`,
-    body,
-    config,
-  );
+const addSalesProspectNote = async (prospectId: number, body: any) => {
+  const res = await http.post(`V1/sales-prospect/${prospectId}/notes`, body);
   return res.data;
 };
 
@@ -153,7 +146,6 @@ const getProspectActivityById = async (
   }
 };
 
-
 const getActivityStatus = async (
   params: IGetEmployeeSelectListParams,
   config?: AxiosRequestConfig<any>,
@@ -190,7 +182,6 @@ export {
   getSalesProspectById,
   updateSalesProspect,
   addSalesProspectActivity,
-  addSalesProspectNote,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
   getSalesProspectRanksSelectList,
@@ -199,4 +190,5 @@ export {
   getActivityTypes,
   deleteSalesProps,
   getProspectActivityById,
+  addSalesProspectNote,
 };

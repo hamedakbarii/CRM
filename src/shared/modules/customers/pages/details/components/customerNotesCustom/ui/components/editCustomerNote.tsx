@@ -24,7 +24,7 @@ import {
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import {
   //  IFile,
-  ILoadMoreParams
+  ILoadMoreParams,
 } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
@@ -60,16 +60,16 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.customerFullName,
-            value: customerNote.customerId,
-          }
+              label: selectedCustomerNote.customerFullName,
+              value: customerNote.customerId,
+            }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.employeeFullName,
-            value: customerNote.employeeId,
-          }
+              label: selectedCustomerNote.employeeFullName,
+              value: customerNote.employeeId,
+            }
           : undefined,
       content: customerNote?.content ?? "",
       files: [], // ✅ آرایه خالی به عنوان پیش‌فرض
@@ -77,14 +77,12 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     resolver: zodResolver(AddCustomerNoteSchema),
   });
 
-  // ✅ useFieldArray برای مدیریت فایل‌ها
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "files",
     // key: "id", // کلید یکتا برای هر آیتم
   });
 
-  // ✅ مقداردهدی اولیه فایل‌ها از customerNote
   useState(() => {
     if (customerNote?.files && customerNote.files.length > 0) {
       const initialFiles = customerNote.files.map((f, index) => ({
@@ -107,7 +105,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -115,7 +113,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((d) => ({
@@ -124,14 +122,14 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       picture: d.picture?.startsWith("/") ? d.picture : null,
     }));
     setCustomOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -139,7 +137,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((d) => ({
@@ -147,7 +145,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       value: d.employeeId,
     }));
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
@@ -164,12 +162,12 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       // ✅ استفاده از values.files به جای customerNote.files
       const filesToSend = values.files?.length
         ? values.files
-          .filter((f) => f.file) // فیلتر فایل‌های خالی
-          .map((f) => ({
-            file: f.file,
-            fileExtension: f.fileExtension,
-            fileName: f.fileName
-          }))
+            .filter((f) => f.file) // فیلتر فایل‌های خالی
+            .map((f) => ({
+              file: f.file,
+              fileExtension: f.fileExtension,
+              fileName: f.fileName,
+            }))
         : undefined;
 
       const { message } = await editCustomerNote(
@@ -182,7 +180,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -192,7 +190,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       getCustomerNotesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
