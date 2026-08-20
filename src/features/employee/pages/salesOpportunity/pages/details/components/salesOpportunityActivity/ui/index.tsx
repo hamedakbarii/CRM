@@ -47,7 +47,10 @@ export default function SalesOpportunityActivity(
         <div className={cn("w-full border border-gray-200 rounded-sm")}>
           <div className="flex items-center gap-2">
             <h1 className="p-3">فعالیت های انجام نشده فرصت</h1>
-            <Actions />
+            <Actions
+              onActivityAdded={fetchData}
+              onActivityUpdated={fetchData}
+            />
           </div>
 
           <hr className="text-gray-300" />

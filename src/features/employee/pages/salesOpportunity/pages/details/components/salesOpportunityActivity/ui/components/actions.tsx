@@ -4,15 +4,21 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { ICONS } from "@/shared/constants/icons";
-import { useState } from "react";
 import EditActivity from "./editActivity";
 import AddActivity from "./addActivity";
+import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
 
-export const Actions = () => {
-  const [actions, setActions] = useState({
-    add: false,
-    edit: false,
-  });
+export const Actions = ({
+  onActivityAdded,
+  onActivityUpdated,
+}: {
+  onActivityAdded: () => void;
+  onActivityUpdated: () => void;
+}) => {
+  const {
+    states: { actions },
+    actions: { setActions },
+  } = useSalesOpportunityActivitiesCtx();
 
   const actionButtons = [
     {
@@ -40,9 +46,10 @@ export const Actions = () => {
       {actions.add && (
         <AddActivity
           onClose={() => setActions((prev) => ({ ...prev, add: false }))}
+          onActivityAdded={onActivityAdded}
         />
       )}
-      {actions.edit && <EditActivity />}
+      {actions.edit && <EditActivity onActivityUpdated={onActivityUpdated} />}
     </div>
   );
 };

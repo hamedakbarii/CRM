@@ -14,8 +14,7 @@ import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
 
 export const Table = ({ data }: { data: any }) => {
   const {
-    // states: { selectedActivity },
-    actions: { setSelectedActivity },
+    actions: { setSelectedActivity, setActions },
   } = useSalesOpportunityActivitiesCtx();
 
   const columns: IColumn<IGetSalesProspectByIdResponse[][number]>[] = [
@@ -24,22 +23,19 @@ export const Table = ({ data }: { data: any }) => {
       dataIndex: "customerActivityId",
       title: "عملیات",
       width: 90,
-      render: () => (
+      render: (_, row) => (
         // _, r
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">
             <ButtonUI
               disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
 
-                // setSelectedActivity(r);
-                // setActions((prev) => ({
-                //   ...prev,
-                //   edit: true,
-                // }));
+                setSelectedActivity(row);
+                setActions((prev) => ({ ...prev, edit: true }));
               }}
             >
               <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />

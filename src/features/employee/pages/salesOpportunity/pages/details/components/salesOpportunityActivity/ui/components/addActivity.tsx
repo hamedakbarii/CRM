@@ -64,7 +64,13 @@ const minimumCompletionDate = (() => {
   };
 })();
 
-export default function AddActivity({ onClose }) {
+export default function AddActivity({
+  onClose,
+  onActivityAdded,
+}: {
+  onClose: () => void;
+  onActivityAdded: () => void;
+}) {
   const {
     states: { actions },
     actions: { setActions },
@@ -201,8 +207,10 @@ export default function AddActivity({ onClose }) {
         toast.success("عملیات با موفقیت انجام شد");
       }
 
+      onActivityAdded();
       reset();
       setActions((prev) => ({ ...prev, add: false }));
+      onClose();
     } catch (error) {
       console.error("ERROR_IN_ADDING_SALES_OPPORTUNITY_ACTIVITY", error);
     }
