@@ -404,7 +404,7 @@ function EmployeeLayout() {
             style={{
               display: path === location.pathname ? "flex" : "none",
               height: "100%",
-              overflow: "hidden",
+              overflow: "visible",
             }}
           >
             {element}

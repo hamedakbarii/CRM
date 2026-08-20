@@ -111,8 +111,8 @@ export default function Actions() {
         onSubmit={handleFormSubmit}
         className="w-full flex flex-col justify-center items-center gap-2"
       >
-        <div className="flex items-center justify-center gap-2 w-full">
-          <div className="w-[90%]">
+        <div className="flex flex-col sm:flex-row  gap-2 w-full">
+          <div className="w-full">
             <FormField
               control={control}
               name="content"
@@ -132,18 +132,18 @@ export default function Actions() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 min-w-0 sm:w-2/5">
             <p className="font-semibold">پیوست:</p>
             <FormField
               control={control}
               name="files"
               errors={errors}
               renderField={(field) => (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2 min-w-0 max-h-24 overflow-y-auto overflow-x-hidden">
                   {field.value?.map((file) => (
                     <div
                       key={file.id}
-                      className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
+                      className="min-w-0 max-w-full p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
                     >
                       <PopoverCol
                         title={file.fileName}

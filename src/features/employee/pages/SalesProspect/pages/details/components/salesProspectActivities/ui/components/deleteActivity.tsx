@@ -9,6 +9,7 @@ export default function DeleteActivity() {
   const {
     states: { selectedActivity },
     actions: { setActions },
+    handlers: { getAllProspectActivities },
   } = useSalesProspectActivitiesCtx();
 
   const closeDialog = () => {
@@ -38,6 +39,7 @@ export default function DeleteActivity() {
       if (response?.data) {
         toast.success("فعالیت با موفقیت حذف شد");
         closeDialog();
+        await getAllProspectActivities(Number(salesProspectId));
       }
     } catch (error: any) {
       console.error("ERROR_IN_DELETING_ACTIVITY", error);

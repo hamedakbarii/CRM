@@ -169,13 +169,17 @@ export const Table = () => {
   ];
 
   return (
-    <div className="h-full">
+    <div className="min-w-0">
       <MuiTable
         // loading={isLoading}
         rowKey="id"
         columns={columns}
         selectedRow={selectedNote}
         data={prospectNotesList ?? []}
+        boxProps={{ className: "!h-auto !min-h-0 !overflow-visible" }}
+        tableContainerProps={{
+          className: "!relative !w-full !mb-0 !overflow-visible",
+        }}
         // pageNumber={salesProspectActivitiesList?.pagination.pageNumber}
         // totalPages={salesProspectActivitiesList?.pagination.totalPages}
         // totalCount={salesProspectActivitiesList?.pagination.totalCount}

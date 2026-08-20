@@ -10,12 +10,11 @@ export default function SalesProspectNotes({
   title,
 }: ISalesProspectNotesProps) {
   return (
-    <div className={cn("border border-gray-200 rounded-sm")}>
+    <div className={cn("border border-gray-200 rounded-sm mb-10")}>
       <div className="flex flex-col items-start gap-2 pb-2">
         <h1 className="p-3">{title}</h1>
         <Actions />
       </div>
-      <hr className="text-gray-300" />
       <div className="p-2">
         <Table />
       </div>

@@ -67,6 +67,7 @@ export default function SalesProspectActivities({
           </div>
         </div>
 
+
         <div className={cn("w-full border border-gray-200 rounded-sm")}>
           <div className="flex items-center gap-2">
             <h1 className="p-3">فعالیت های انجام شده سرنخ</h1>

@@ -6,7 +6,7 @@ const getAllAccounts = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   try {
-    const res = await http.get("V1/OpportunityAccount", {
+    const res = await http.get("V1/sales-opportunities_account", {
       params,
       ...config,
     });
@@ -19,7 +19,7 @@ const getAllAccounts = async (
 
 const createAccount = async (params: any, config?: AxiosRequestConfig<any>) => {
   try {
-    const res = await http.post("V1/OpportunityAccount", params, {
+    const res = await http.post("V1/sales-opportunities_account", params, {
       ...config,
     });
     return res?.data;
@@ -31,7 +31,10 @@ const createAccount = async (params: any, config?: AxiosRequestConfig<any>) => {
 
 const deleteAccount = async (id: number, { signal }) => {
   try {
-    const res = await http.delete(`V1/OpportunityAccount/${id}`, signal);
+    const res = await http.delete(
+      `V1/sales-opportunities_account/${id}`,
+      signal,
+    );
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -41,7 +44,7 @@ const deleteAccount = async (id: number, { signal }) => {
 
 const getAccountById = async (id: number) => {
   try {
-    const res = await http.get(`V1/OpportunityAccount/${id}`);
+    const res = await http.get(`V1/sales-opportunities_account/${id}`);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -51,7 +54,7 @@ const getAccountById = async (id: number) => {
 
 const updateAccount = async (id: number, params: any) => {
   try {
-    const res = await http.put(`V1/OpportunityAccount/${id}`, params);
+    const res = await http.put(`V1/sales-opportunities_account/${id}`, params);
     return res?.data;
   } catch (err) {
     console.log(err);

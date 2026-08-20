@@ -324,7 +324,7 @@ export default function SalesProspectDetails() {
   }
 
   return (
-    <div className="flex flex-col gap-2 p-2 h-full overflow-auto">
+    <div className="flex flex-col gap-2 p-2 min-h-full">
       {/* toggle button */}
       <div>
         <ButtonUI

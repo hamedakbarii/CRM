@@ -47,9 +47,6 @@ export default function NewSalesOpportunity() {
   const [accountsOptions, setAccountsOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  // const [stagesOptions, setStagesOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number>[]
-  // >([]);
 
   const today = utils("fa").getToday();
   const { userInfo } = useAppSelector((s) => s.user);
@@ -141,9 +138,10 @@ export default function NewSalesOpportunity() {
       },
       { signal },
     );
+
     if (!data) return;
 
-    const newOptions = data.map((d) => ({
+    const newOptions = data?.list.map((d) => ({
       label: d.title,
       value: d.id,
     }));
@@ -160,41 +158,6 @@ export default function NewSalesOpportunity() {
 
     return data;
   };
-  // const loadStagesOptions = async (
-  //   params: ILoadMoreParams,
-  //   signal?: AbortSignal,
-  // ) => {
-  //   const { data } = await getStagesSelectList(
-  //     {
-  //       Q: params.searchedValue,
-  //       PageNumber: params.PageNumber,
-  //       PageSize: params.PageSize,
-  //     },
-  //     { signal },
-  //   );
-  //   if (!data) return;
-
-  //   const newOptions = data.map((d) => ({
-  //     label: d.label,
-  //     value: d.key,
-  //   }));
-
-  //   // setStagesOptions((prev) =>
-  //   //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-  //   // );
-
-  //   setStagesOptions((prev) => {
-  //     const merged =
-  //       params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
-
-  //     return merged.filter(
-  //       (item, index, self) =>
-  //         index === self.findIndex((x) => x.value === item.value),
-  //     );
-  //   });
-
-  //   return data;
-  // };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
@@ -209,7 +172,7 @@ export default function NewSalesOpportunity() {
             .toISOString()
         : undefined;
 
-      const { data } = await createSalesOpportunity(
+      const response = await createSalesOpportunity(
         {
           title: values.title,
           salesDate: salesDate,
@@ -226,11 +189,12 @@ export default function NewSalesOpportunity() {
         },
       );
 
-      return data;
+      return response;
     },
-    (data) => {
-      if (data && typeof data === "string") toast.success(data);
-      else if (data && (data as any)) toast.success(data as any);
+    (response) => {
+      const result = Array.isArray(response) ? response[0] : response;
+      toast.success(result?.message || "فرصت فروش با موفقیت ثبت شد");
+
       const path = `${location.pathname}${location.search}`;
       onCloseTab(path);
       getAllSalesOpportunityAsync();
