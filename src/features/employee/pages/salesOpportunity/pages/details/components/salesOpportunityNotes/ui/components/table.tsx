@@ -1,37 +1,48 @@
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
-import { deleteCustomerNote } from "@/shared/modules/customerNotes/services";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
-// import { PopoverCol } from "@/shared/ui/popoverCol";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
-import { IGetCustomerNotesResponse } from "@/shared/modules/customerNotes/services/models/getCustomerNotes";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { useEffect } from "react";
+import { useSalesOpportunityNotesCtx } from "../context/hooks";
+import { deleteOpportunityNote } from "../../services";
+import EditNoteModal from "./editNoteModal";
 
-export const Table = ({ data }: { data: any }) => {
+export const Table = ({
+  data,
+  salesOpportunityId,
+}: {
+  data: any;
+  salesOpportunityId: number;
+}) => {
+  const {
+    states: { selectedNote, edit },
+    actions: { setSelectedNote, setEdit },
+    handlers: { getOpportunityNotesList },
+  } = useSalesOpportunityNotesCtx();
+
   const confirm = useConfirm();
 
-  const handleRemove = async (id: number) => {
+  const handleRemove = async (noteId: number) => {
     await confirm({
       description: "آیا از حذف این یادداشت مطمئنید؟",
     }).then(async () => {
-      const res = await deleteCustomerNote(id);
+      const res = await deleteOpportunityNote(salesOpportunityId, noteId);
       if (!res) return;
 
       const { message } = res;
       toast.success(message);
-      //   getCustomerNotesList({});
-      //   setSelectedCustomerNote(null);
+      setSelectedNote(null);
+      await getOpportunityNotesList(salesOpportunityId);
     });
   };
 
-  const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
+  const columns: IColumn<any["list"][number]>[] = [
     {
       key: "employeeFullName",
       dataIndex: "employeeFullName",
@@ -82,8 +93,8 @@ export const Table = ({ data }: { data: any }) => {
       ),
     },
     {
-      key: "customerNoteId",
-      dataIndex: "customerNoteId",
+      key: "id",
+      dataIndex: "id",
       title: "عملیات",
       render: (_, r) => (
         <div className="flex justify-center gap-2">
@@ -95,15 +106,11 @@ export const Table = ({ data }: { data: any }) => {
                 e.preventDefault();
                 e.stopPropagation();
 
-                // setSelectedCustomerNote(r);
-                // setActions((prev) => ({
-                //   ...prev,
-                //   edit: true,
-                // }));
-                // getCustomerNoteById(r.customerNoteId);
+                setSelectedNote(r);
+                setEdit(true);
               }}
             >
-              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
+              <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
           <TooltipUI title="حذف">
@@ -114,11 +121,11 @@ export const Table = ({ data }: { data: any }) => {
                 e.preventDefault();
                 e.stopPropagation();
 
-                // setSelectedCustomerNote(r);
-                handleRemove(r.customerNoteId);
+                setSelectedNote(r);
+                handleRemove(r.salesOpportunityNoteId);
               }}
             >
-              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
+              <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
         </div>
@@ -126,28 +133,29 @@ export const Table = ({ data }: { data: any }) => {
     },
   ];
 
-  useEffect(() => {
-    console.log("--datas", data);
-  }, [data]);
-
   return (
-    <div className="h-full">
+    <div className="min-w-0">
       <MuiTable
         // loading={isLoading}
-        rowKey="customerNoteId"
+        rowKey="salesOpportunityNoteId"
         columns={columns}
-        // selectedRow={selectedCustomerNote ?? []}
+        selectedRow={selectedNote ?? null}
         data={data?.list ?? []}
+        boxProps={{ className: "!h-auto !min-h-0 !overflow-visible" }}
+        tableContainerProps={{
+          className: "!relative !w-full !mb-0 !overflow-visible",
+        }}
         // pageNumber={customerNotesList?.pagination.pageNumber}
         // totalPages={customerNotesList?.pagination.totalPages}
         // totalCount={customerNotesList?.pagination.totalCount}
         // pageSize={customerNotesList?.pagination.pageSize}
-        // onClick={setSelectedCustomerNote}
+        onClick={setSelectedNote}
         // onPaginationLoad={(pn, ps) => {
         //   setPageNumber(pn + 1);
         //   setPageSize(ps);
         // }}
       />
+      {edit && <EditNoteModal salesOpportunityId={salesOpportunityId} />}
     </div>
   );
 };

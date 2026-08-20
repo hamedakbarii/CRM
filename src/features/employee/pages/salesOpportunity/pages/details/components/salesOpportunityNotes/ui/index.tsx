@@ -24,17 +24,15 @@ export default function SalesOpportunityNotes(data: any) {
   }, [data]);
 
   return (
-    <SalesOpportunityNotesProvider>
-      <div className={cn("border border-gray-200 rounded-sm")}>
+    <SalesOpportunityNotesProvider onNotesUpdated={setNotesList}>
+      <div className={cn("border border-gray-200 rounded-sm mb-10")}>
         <div className="flex flex-col items-start gap-2 pb-5">
           <h1 className="p-3">یادداشت های فرصت</h1>
           <Actions data={data} />
         </div>
 
-        <hr className="text-gray-300" />
-
         <div className="p-2">
-          <Table data={notesList ?? []} />
+          <Table data={notesList ?? []} salesOpportunityId={data?.data?.id} />
         </div>
       </div>
     </SalesOpportunityNotesProvider>

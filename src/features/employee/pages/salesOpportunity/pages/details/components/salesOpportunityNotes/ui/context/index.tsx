@@ -8,11 +8,17 @@ import {
 import { getOpportunityNotes } from "../../services";
 
 interface ICtxValue {
-  states: { selectedNote: any; pageNumber: number; pageSize: number };
+  states: {
+    selectedNote: any;
+    pageNumber: number;
+    pageSize: number;
+    edit: boolean;
+  };
   actions: {
     setSelectedNote: Dispatch<SetStateAction<any>>;
     setPageNumber: Dispatch<SetStateAction<number>>;
     setPageSize: Dispatch<SetStateAction<number>>;
+    setEdit: Dispatch<SetStateAction<boolean>>;
   };
   handlers: { getOpportunityNotesList: any };
 }
@@ -21,24 +27,30 @@ const SalesOpportunityNotesCtx = createContext<ICtxValue | null>(null);
 
 const SalesOpportunityNotesProvider = ({
   children,
+  onNotesUpdated,
 }: {
   children: ReactNode;
+  onNotesUpdated?: (notes: any[]) => void;
 }) => {
   const [selectedNote, setSelectedNote] = useState<any>();
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
+  const [edit, setEdit] = useState(false);
 
   const getOpportunityNotesList = async (salesOpportunityId: number) => {
     try {
-      await getOpportunityNotes(salesOpportunityId);
+      const response = await getOpportunityNotes(salesOpportunityId);
+      onNotesUpdated?.(response?.data ?? response);
+      return response;
     } catch (err) {
       console.log(err);
+      throw err;
     }
   };
 
   const value: ICtxValue = {
-    states: { selectedNote, pageNumber, pageSize },
-    actions: { setSelectedNote, setPageNumber, setPageSize },
+    states: { selectedNote, pageNumber, pageSize, edit },
+    actions: { setSelectedNote, setPageNumber, setPageSize, setEdit },
     handlers: { getOpportunityNotesList },
   };
 

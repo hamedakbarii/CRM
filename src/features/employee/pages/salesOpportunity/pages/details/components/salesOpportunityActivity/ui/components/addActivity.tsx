@@ -10,7 +10,6 @@ import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type { Resolver } from "react-hook-form";
 import { useEffect, useRef, useState } from "react";
@@ -52,6 +51,19 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
+const minimumCompletionDate = (() => {
+  const date = new Date();
+  date.setDate(date.getDate() + 7);
+
+  const jDate = moment(date).locale("fa");
+
+  return {
+    year: parseInt(jDate.format("jYYYY")),
+    month: parseInt(jDate.format("jMM")),
+    day: parseInt(jDate.format("jDD")),
+  };
+})();
+
 export default function AddActivity({ onClose }) {
   const {
     states: { actions },
@@ -72,32 +84,10 @@ export default function AddActivity({ onClose }) {
   const params = useParams();
   const opportunityId = params.id;
 
-  const today = utils("fa").getToday();
   const timeOptions = getHalfHourlyTimeOptions();
   const { userInfo } = useAppSelector((s) => s.user);
-
-  const getRoundedTime = (date: Date) => {
-    const minutes = date.getMinutes();
-    let roundedMinutes: number;
-    if (minutes < 15) {
-      roundedMinutes = 0;
-    } else if (minutes < 45) {
-      roundedMinutes = 30;
-    } else {
-      roundedMinutes = 0;
-      date.setHours(date.getHours() + 1);
-    }
-    date.setMinutes(roundedMinutes);
-    const hours = String(date.getHours()).padStart(2, "0");
-    const newMinutes = String(date.getMinutes()).padStart(2, "0");
-    return `${hours}:${newMinutes}`;
-  };
-
-  const now = new Date();
-  const initialCompletionHour = getRoundedTime(now);
-  const initialReminderDate = new Date(now);
-  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
-  const initialReminderHour = getRoundedTime(initialReminderDate);
+  const initialCompletionHour = "08:30";
+  const initialReminderHour = "08:15";
 
   const {
     control,
@@ -112,9 +102,9 @@ export default function AddActivity({ onClose }) {
       activityType: 0,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
-      completionTime: today,
+      completionTime: minimumCompletionDate,
       completionHour: initialCompletionHour,
-      reminderDate: today,
+      reminderDate: minimumCompletionDate,
       reminderHour: initialReminderHour,
       description: "",
       employeeId: defaultEmployee,
@@ -145,7 +135,7 @@ export default function AddActivity({ onClose }) {
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-        date.setMinutes(date.getMinutes() - 30);
+        date.setMinutes(date.getMinutes() - 15);
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
         return `${newHours}:${newMinutes}`;
@@ -167,10 +157,9 @@ export default function AddActivity({ onClose }) {
     }
   }, [watchedActivityType, watchedTitle, setValue]);
 
-  const toIsoDateTime = (date: any, time?: string) => {
-    if (!date || !time) return undefined;
+  const toDateString = (date: any): string | undefined => {
+    if (!date) return undefined;
 
-    const [hour, minute] = time.split(":").map(Number);
     const parsedDate = moment.from(
       `${date.year}/${date.month}/${date.day}`,
       "fa",
@@ -178,9 +167,7 @@ export default function AddActivity({ onClose }) {
     );
 
     if (!parsedDate.isValid()) return undefined;
-
-    parsedDate.hour(hour).minute(minute).second(0).millisecond(0);
-    return parsedDate.toISOString();
+    return parsedDate.format("YYYY-MM-DD");
   };
 
   const onSubmit = async (values: IForm) => {
@@ -193,16 +180,15 @@ export default function AddActivity({ onClose }) {
       const response = await addSalesOpportunityActivity(
         Number(opportunityId),
         {
-          opportunityId,
           title: values.title,
           activityType: values.activityType,
           priorityLevel: values.priorityLevel,
           completionTime: values.completionTime
-            ? toIsoDateTime(values.completionTime, values.completionHour)
+            ? toDateString(values.completionTime)
             : undefined,
           completionHour: values.completionHour,
           reminderDate: values.reminderDate
-            ? toIsoDateTime(values.reminderDate, values.reminderHour)
+            ? toDateString(values.reminderDate)
             : undefined,
           reminderHour: values.reminderHour,
           description: values.description,
@@ -446,7 +432,7 @@ export default function AddActivity({ onClose }) {
                 // disabled={isPending}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
                 required
               />
             )}
@@ -496,7 +482,7 @@ export default function AddActivity({ onClose }) {
                 // disabled={isPending}
                 label="تاریخ یادآوری"
                 mode="single"
-                minimummDate={today}
+                minimummDate={minimumCompletionDate}
               />
             )}
           />

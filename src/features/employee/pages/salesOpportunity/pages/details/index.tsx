@@ -254,7 +254,7 @@ export default function SalesOpportunityDetails() {
   };
 
   return (
-    <div className="w-full h-full overflow-y-scroll p-4 flex flex-col gap-5">
+    <div className="w-full min-h-full p-4 flex flex-col gap-5">
       <div>جزئیات فرصت</div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">

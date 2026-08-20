@@ -15,8 +15,6 @@ import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
-import { useEffect } from "react";
-// import AddNotesModal from "./addNotesModal";
 
 export const Actions = (data: any) => {
   const {
@@ -51,7 +49,7 @@ export const Actions = (data: any) => {
       const payload = {
         employeeId: values.employee.value,
         // customerId: values.customer.value,
-        content: values.content,
+        message: values.content,
         files: values.files
           ? values.files.map((f) => ({
               file: f.file,
@@ -61,11 +59,13 @@ export const Actions = (data: any) => {
           : undefined,
       };
 
-      const { message } = await createOpportunityNote(data?.data?.data?.id, {
+      const response = await createOpportunityNote(
+        data?.data?.data?.id,
         payload,
-      });
+      );
 
-      return message;
+      const result = Array.isArray(response) ? response[0] : response;
+      return result?.message;
     },
     (message) => {
       if (message) {
@@ -74,7 +74,7 @@ export const Actions = (data: any) => {
         toast.success("یادداشت با موفقیت ثبت شد");
       }
 
-      getOpportunityNotesList(data.id);
+      getOpportunityNotesList(data?.data?.data?.id);
 
       reset({
         employee: userInfo
@@ -107,10 +107,6 @@ export const Actions = (data: any) => {
       disabled: isPending,
     },
   ];
-
-  useEffect(() => {
-    console.log("--data:x ", data?.data?.data?.id);
-  }, [data]);
 
   return (
     <div className="flex items-center gap-2 w-full">
