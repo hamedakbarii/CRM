@@ -513,18 +513,17 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const handleConfirmEmployeeChange = () => {
     if (pendingEmployeeChange) {
-      // ست کردن کارمند جدید در فرم
       setValue("employee", pendingEmployeeChange.newEmployee);
-      // مقدار reasonForReferral را از فرم می‌گیریم
       const reason = getValues("reasonForReferral");
       if (reason) {
-        // دلیل تغییر ذخیره می‌شود و در زمان submit ارسال می‌گردد
         setShowCommentModal(false);
         setPendingEmployeeChange(null);
         toast.success("تغییر کارمند ثبت شد");
-      } else {
-        toast.error("لطفاً دلیل تغییر را وارد کنید");
       }
+      setShowCommentModal(false);
+      // else {
+      //   toast.error("لطفاً دلیل تغییر را وارد کنید");
+      // }
     }
   };
 
@@ -1019,6 +1018,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           setValue={setValue}
           handleConfirmEmployeeChange={handleConfirmEmployeeChange}
           errors={errors}
+          handleSubmit={handleSubmit}
+          onSubmit={onSubmit}
+          onError={onerror}
         />
       )}
 

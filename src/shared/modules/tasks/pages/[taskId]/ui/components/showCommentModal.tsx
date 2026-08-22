@@ -14,6 +14,9 @@ interface ShowCommentModalProps {
   control: any;
   handleConfirmEmployeeChange: any;
   errors: any;
+  handleSubmit: any;
+  onSubmit: any;
+  onError: any;
 }
 
 export default function ShowCommentModal({
@@ -26,14 +29,28 @@ export default function ShowCommentModal({
   control,
   handleConfirmEmployeeChange,
   errors,
+  handleSubmit,
+  onSubmit,
+  onError,
 }: ShowCommentModalProps) {
+
+    const handleConfirmAndSubmit = () => {
+    // اول تغییر کارمند رو تایید کن
+    handleConfirmEmployeeChange();
+    
+    // بعد از تایید، فرم رو سابمیت کن
+    // با یه تاخیر کوچیک تا مطمئن بشیم state به‌روز شده
+    setTimeout(() => {
+      handleSubmit(onSubmit, onError)();
+    }, 100);
+  };
+
   return (
     <DialogUI
       onClose={() => {
         if (!isPending) {
           setShowCommentModal(false);
           setPendingEmployeeChange(null);
-          // reset کردن reasonForReferral
           setValue("reasonForReferral", "");
         }
       }}
@@ -46,16 +63,21 @@ export default function ShowCommentModal({
         <Stack spacing={2}>
           <Typography variant="body2" color="textSecondary">
             {pendingEmployeeChange && (
-              <>
-                در حال تغییر کارمند از{" "}
-                <strong>
-                  {pendingEmployeeChange.oldEmployee?.label || "نامشخص"}
-                </strong>{" "}
-                به{" "}
-                <strong>
-                  {pendingEmployeeChange.newEmployee?.label || "نامشخص"}
-                </strong>
-              </>
+              <div className="flex gap-1">
+                <div>
+                  در حال تغییر کارمند از{" "}
+                  <span className="font-bold! text-gray-800">
+                    {pendingEmployeeChange.oldEmployee?.label}
+                  </span>{" "}
+                </div>
+
+                <div>
+                  به{" "}
+                  <span className="fonmt-bold! text-gray-800!">
+                    {pendingEmployeeChange.newEmployee?.label}
+                  </span>
+                </div>
+              </div>
             )}
             <br />
             لطفاً دلیل این تغییر را وارد کنید:
@@ -73,7 +95,7 @@ export default function ShowCommentModal({
           <div className="flex justify-center gap-2 mt-2">
             <ButtonUI
               variant="contained"
-              onClick={handleConfirmEmployeeChange}
+              onClick={handleConfirmAndSubmit}
               // disabled={!getValues("reasonForReferral")}
               className="bg-gray-700!"
             >
