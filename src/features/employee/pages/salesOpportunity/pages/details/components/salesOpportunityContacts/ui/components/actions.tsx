@@ -7,7 +7,11 @@ import { ICONS } from "@/shared/constants/icons";
 import { useSalesOpportunityContact } from "../context/hooks";
 import { AddContactModal } from "./addContactModal";
 
-export const Actions = () => {
+export const Actions = ({
+  onContactAdded,
+}: {
+  onContactAdded: () => Promise<void>;
+}) => {
   const {
     states: { actions },
     actions: { setActions },
@@ -41,6 +45,7 @@ export const Actions = () => {
 
       {actions.add && (
         <AddContactModal
+          onContactAdded={onContactAdded}
           onClose={() => {
             setActions((prev) => ({ ...prev, add: false }));
           }}

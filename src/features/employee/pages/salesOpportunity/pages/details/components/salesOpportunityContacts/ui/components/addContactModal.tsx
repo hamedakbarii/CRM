@@ -6,6 +6,7 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
@@ -19,16 +20,20 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 interface AddCustomerContactProps {
   onClose: () => void;
+  onContactAdded: () => Promise<void>;
 }
 
 const jobPositionOptions = Object.entries(JobPosition)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
     label: JobPositionLabels[v as JobPosition],
-    value: v as JobPosition,
+    value: String(v),
   }));
 
-export const AddContactModal = ({ onClose }: AddCustomerContactProps) => {
+export const AddContactModal = ({
+  onClose,
+  onContactAdded,
+}: AddCustomerContactProps) => {
   const {
     control,
     formState: { errors },
@@ -37,10 +42,13 @@ export const AddContactModal = ({ onClose }: AddCustomerContactProps) => {
   } = useForm<any>({
     defaultValues: {
       fullName: "",
-      email: null,
-      phone: "",
-      position: JobPosition.None,
-      isPrimaryForSoftware: false,
+      nationalCode: "",
+      positionInTheCenter: String(JobPosition.None),
+      cellPhoneNumber: "",
+      phoneNumber: "",
+      emailAddress: "",
+      address: "",
+      follower: "false",
     },
     // resolver: zodResolver(AddCustomerContactSchema),
   });
@@ -57,24 +65,28 @@ export const AddContactModal = ({ onClose }: AddCustomerContactProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any) => {
-      const { message } = await createOpportunityContact(Number(id), {
+      const response = await createOpportunityContact(Number(id), {
         fullName: values.fullName,
         nationalCode: values.nationalCode,
-        positionInTheCenter: values.positionInTheCenter,
+        positionInTheCenter: String(values.positionInTheCenter),
         cellPhoneNumber: values.cellPhoneNumber,
         phoneNumber: values.phoneNumber,
         emailAddress: values.emailAddress,
         address: values.address,
         employeeId: userInfo?.employeeId,
-        follower: values.follower,
+        follower: String(values.follower),
       });
 
-      return message;
+      const message =
+        response?.message ??
+        (Array.isArray(response?.data) ? response.data[0] : response?.data);
+
+      return message || "عملیات با موفقیت انجام شد";
     },
     (message) => {
       if (message) toast.success(message);
 
-      // getCustomerContactsList({});
+      void onContactAdded();
       handleClose();
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error),
@@ -91,7 +103,7 @@ export const AddContactModal = ({ onClose }: AddCustomerContactProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="fullName"
@@ -106,32 +118,31 @@ export const AddContactModal = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
-            name="phone"
+            name="nationalCode"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI
+              <TextFieldUI
                 {...field}
                 disabled={isPending}
-                label="شماره تلفن"
+                label="کد ملی"
                 onChange={(v) => numberCheck(v, field.onChange)}
-                required
               />
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
-            name="position"
+            name="positionInTheCenter"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="نقش"
+                label="نقش در مرکز"
                 selectOption={jobPositionOptions}
                 value={
                   jobPositionOptions.find((o) => o.value === field.value) ||
@@ -143,37 +154,75 @@ export const AddContactModal = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
-            name="email"
+            name="cellPhoneNumber"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI
+              <TextFieldUI
                 {...field}
                 disabled={isPending}
-                type="email"
-                label="ایمیل"
+                label="شماره همراه"
                 onChange={(v) => numberCheck(v, field.onChange)}
               />
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
-            name="isPrimaryForSoftware"
+            name="phoneNumber"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="شماره ثابت"
+                onChange={(v) => numberCheck(v, field.onChange)}
+              />
+            )}
+          />
+        </div>
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="emailAddress"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                type="email"
+                label="ایمیل"
+              />
+            )}
+          />
+        </div>
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="address"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI {...field} disabled={isPending} label="آدرس" />
+            )}
+          />
+        </div>
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="follower"
             errors={errors}
             renderField={(field) => (
               <FormControlLabel
                 disabled={isPending}
-                label="مسئول استفاده از نرم‌افزار"
+                label="پیرو فرصت"
                 control={
                   <Checkbox
-                    {...field}
                     size="small"
-                    checked={field.value}
-                    onChange={(_, c) => field.onChange(c)}
+                    checked={field.value === "true"}
+                    onChange={(_, checked) => field.onChange(String(checked))}
                   />
                 }
               />

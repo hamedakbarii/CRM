@@ -187,7 +187,7 @@ const addSalesProspectActivity = async (
 const convertToOpportunity = async (prospectId: number) => {
   try {
     const res = await http.post(
-      `V1/sales-prospect/transfer-to-opportunity?prospectId=${prospectId}`,
+      `V1/sales-prospect/transfer-to-opportunity/${prospectId}`,
     );
     toast.success(res?.data?.data);
     console.log(res?.data?.data[0]);

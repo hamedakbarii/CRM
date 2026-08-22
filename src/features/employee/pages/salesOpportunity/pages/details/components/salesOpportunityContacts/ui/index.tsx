@@ -32,7 +32,7 @@ export default function SalesOpportunityContacts(
       <div className={cn("border border-gray-200 rounded-sm")}>
         <div className="flex items-center gap-2">
           <h1 className="p-3">مخاطبین فرصت</h1>
-          <Actions />
+          <Actions onContactAdded={fetchData} />
         </div>
 
         <hr className="text-gray-300" />
