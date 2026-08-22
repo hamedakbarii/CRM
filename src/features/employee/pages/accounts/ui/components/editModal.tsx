@@ -172,7 +172,7 @@ export default function EditModal({ onClose, selectedAccount }: IEditProps) {
                 <TextFieldUI
                   {...field}
                   disabled={isPending}
-                  label="کد اقتصادی"
+                  label="کد اکونومی"
                 />
               )}
             />

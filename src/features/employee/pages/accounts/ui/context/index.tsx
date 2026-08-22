@@ -23,11 +23,17 @@ interface ICtxValue {
     actions: { add: boolean };
     accountsList: IAccounts | undefined;
     selectedAccount: IAccounts | undefined;
+    pageSize: number;
+    pageNumber: number;
+    accounts: any;
+    isLoading: boolean;
   };
   actions: {
     setActions: Dispatch<SetStateAction<{ add: boolean }>>;
     setAccountsList: Dispatch<SetStateAction<any>>;
     setSelectedAccount: Dispatch<SetStateAction<any>>;
+    setPageNumber: Dispatch<SetStateAction<number>>;
+    setPageSize: Dispatch<SetStateAction<number>>;
   };
   handlers: { getAllAccountsAsync: () => void };
 }
@@ -39,15 +45,22 @@ const AccountsProvider = ({ children }: { children: ReactNode }) => {
     add: false,
   });
   const [accountsList, setAccountsList] = useState<IAccounts>();
+  const [accounts, setAccounts] = useState<any>();
   const [selectedAccount, setSelectedAccount] = useState<IAccounts>();
+  const [pageSize, setPageSize] = useState(1);
+  const [pageNumber, setPageNumber] = useState(25);
+  const [isLoading, setIsLoading] = useState(false);
 
   const getAllAccountsAsync = async () => {
     try {
+      setIsLoading(true);
       const response = await getAllAccounts({});
-      setAccountsList(response?.data);
+      setAccountsList(response?.data?.list);
+      setAccounts(response?.data);
     } catch (err) {
       console.log(err);
     }
+    setIsLoading(false);
   };
 
   const value: ICtxValue = {
@@ -55,11 +68,17 @@ const AccountsProvider = ({ children }: { children: ReactNode }) => {
       actions,
       accountsList,
       selectedAccount,
+      pageSize,
+      pageNumber,
+      accounts,
+      isLoading,
     },
     actions: {
       setActions,
       setAccountsList,
       setSelectedAccount,
+      setPageNumber,
+      setPageSize,
     },
     handlers: { getAllAccountsAsync },
   };

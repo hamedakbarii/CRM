@@ -11,8 +11,8 @@ import EditModal from "./editModal";
 
 export default function Table() {
   const {
-    states: { accountsList, selectedAccount },
-    actions: { setSelectedAccount },
+    states: { accountsList, selectedAccount, accounts, isLoading },
+    actions: { setSelectedAccount, setPageNumber, setPageSize },
     handlers: { getAllAccountsAsync },
   } = useAccountCtx();
 
@@ -107,20 +107,20 @@ export default function Table() {
   return (
     <div className="h-full">
       <MuiTable
-        // loading={isLoading}
+        loading={isLoading}
         rowKey="id"
         columns={columns}
         selectedRow={selectedAccount}
         data={Array.isArray(accountsList) ? accountsList : []}
-        // pageNumber={reversedTicketsList?.pagination.pageNumber}
-        // totalPages={reversedTicketsList?.pagination.totalPages}
-        // totalCount={reversedTicketsList?.pagination.totalCount}
-        // pageSize={reversedTicketsList?.pagination.pageSize}
+        pageNumber={accounts?.pagination.pageNumber}
+        totalPages={accounts?.pagination.totalPages}
+        totalCount={accounts?.pagination.totalCount}
+        pageSize={accounts?.pagination.pageSize}
         onClick={setSelectedAccount}
-        // onPaginationLoad={(pn, ps) => {
-        //   setPageNumber(pn + 1);
-        //   setPageSize(ps);
-        // }}
+        onPaginationLoad={(pn, ps) => {
+          setPageNumber(pn + 1);
+          setPageSize(ps);
+        }}
       />
 
       {isShowDeleteModal && selectedAccount && (
