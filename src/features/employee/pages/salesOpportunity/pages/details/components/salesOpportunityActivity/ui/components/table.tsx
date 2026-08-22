@@ -24,7 +24,6 @@ export const Table = ({ data }: { data: any }) => {
       title: "عملیات",
       width: 90,
       render: (_, row) => (
-        // _, r
         <div className="flex justify-center gap-2">
           <TooltipUI title="ویرایش">
             <ButtonUI
@@ -39,6 +38,21 @@ export const Table = ({ data }: { data: any }) => {
               }}
             >
               <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+          <TooltipUI title="حذف">
+            <ButtonUI
+              disabled={false}
+              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedActivity(row);
+                setActions((prev) => ({ ...prev, delete: true }));
+              }}
+            >
+              <ICONS.Remove className="text-red-200 size-4 cursor-pointer group-hover:text-red-600" />
             </ButtonUI>
           </TooltipUI>
         </div>

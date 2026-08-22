@@ -44,7 +44,7 @@ export default function ConvertToOpportunityModal({
         </div>
 
         <div className="mt-10">
-          <SubmitButtons submitLabel="تبدیل" />
+          <SubmitButtons submitLabel="تبدیل" onCancel={onClose} />
         </div>
       </form>
     </DialogUI>

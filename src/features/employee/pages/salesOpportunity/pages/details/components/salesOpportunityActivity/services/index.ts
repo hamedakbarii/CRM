@@ -32,4 +32,23 @@ const updateOpportunityActivity = async (
   }
 };
 
-export { getOpportunityActivityById, updateOpportunityActivity };
+const deleteOpportunityActivity = async (
+  salesOpportunityId: number,
+  activityId: number,
+) => {
+  try {
+    const res = await http.delete(
+      `V1/sales-opportunities/${salesOpportunityId}/activities/${activityId}`,
+    );
+    return res?.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
+export {
+  getOpportunityActivityById,
+  updateOpportunityActivity,
+  deleteOpportunityActivity,
+};

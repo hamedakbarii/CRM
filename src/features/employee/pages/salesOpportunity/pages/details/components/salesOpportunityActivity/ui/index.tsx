@@ -5,6 +5,7 @@ import { Table } from "./components/table";
 import { ISalesOpportunityDetails } from "@/features/employee/pages/salesOpportunity/ui/context/interface";
 import { useEffect, useState } from "react";
 import { getOpportunityActivities } from "@/features/employee/pages/salesOpportunity/services";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 export default function SalesOpportunityActivity(
   data: ISalesOpportunityDetails,
@@ -29,12 +30,16 @@ export default function SalesOpportunityActivity(
   }, []);
 
   useEffect(() => {
-    console.log("--activityList:", opportunityActivities);
+    const getStatusKey = (activity: any) =>
+      typeof activity?.activityStatus === "object"
+        ? activity.activityStatus?.key
+        : activity?.activityStatus;
+
     const closed = opportunityActivities.filter(
-      (item: any) => item?.type?.key === 1,
+      (item: any) => getStatusKey(item) === ActivityStatus.Close,
     );
     const opened = opportunityActivities.filter(
-      (item: any) => item?.type?.key === 0,
+      (item: any) => getStatusKey(item) === ActivityStatus.Open,
     );
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setClosedActivities(closed);

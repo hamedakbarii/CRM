@@ -7,6 +7,7 @@ import { ICONS } from "@/shared/constants/icons";
 import EditActivity from "./editActivity";
 import AddActivity from "./addActivity";
 import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
+import DeleteActivity from "./deleteActivity";
 
 export const Actions = ({
   onActivityAdded,
@@ -50,6 +51,9 @@ export const Actions = ({
         />
       )}
       {actions.edit && <EditActivity onActivityUpdated={onActivityUpdated} />}
+      {actions.delete && (
+        <DeleteActivity onActivityUpdated={onActivityUpdated} />
+      )}
     </div>
   );
 };

@@ -11,6 +11,7 @@ const SalesOpportunityActivityProvider = ({
   const [actions, setActions] = useState({
     add: false,
     edit: false,
+    delete: false,
   });
 
   const [selectedActivity, setSelectedActivity] = useState<any>();
