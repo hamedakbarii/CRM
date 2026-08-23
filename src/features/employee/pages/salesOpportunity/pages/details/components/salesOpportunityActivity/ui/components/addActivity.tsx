@@ -33,7 +33,7 @@ import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { AddSalesOpportunityActivitySchema } from "../../schema";
 import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
-import { addSalesOpportunityActivity } from "@/features/employee/pages/salesOpportunity/services";
+import { addSalesOpportunityActivity } from "../../services";
 
 type IForm = z.infer<typeof AddSalesOpportunityActivitySchema>;
 

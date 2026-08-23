@@ -213,11 +213,7 @@ export default function EditActivity({
         reminderSent: true,
       };
 
-      await updateOpportunityActivity(
-        Number(salesOpportunityId),
-        selectedActivity.id,
-        activityData,
-      );
+      await updateOpportunityActivity(selectedActivity.id, activityData);
 
       toast.success("فعالیت با موفقیت ویرایش شد");
       onActivityUpdated();
@@ -241,10 +237,7 @@ export default function EditActivity({
     const fallbackDate = utils("fa").getToday();
     setIsLoading(true);
     try {
-      const response = await getOpportunityActivityById(
-        Number(salesOpportunityId),
-        selectedActivity.id,
-      );
+      const response = await getOpportunityActivityById(selectedActivity.id);
 
       const activity = response?.data ?? response;
       if (activity) {

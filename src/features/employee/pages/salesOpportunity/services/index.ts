@@ -97,34 +97,6 @@ const getSalesOpportunityAccounts = async (
   }
 };
 
-// activity
-const addSalesOpportunityActivity = async (
-  salesOpportunityId: number,
-  params: any,
-) => {
-  try {
-    const res = await http.post(
-      `V1/sales-opportunities/${salesOpportunityId}/activities`,
-      params,
-    );
-    return res?.data;
-  } catch (err) {
-    console.log(err);
-  }
-};
-
-const getOpportunityActivities = async (opportunityId: number) => {
-  try {
-    const res = await http.get(
-      `V1/crm-activity/gat_all_by_opportunity/${opportunityId}`,
-    );
-    return res?.data;
-  } catch (err) {
-    console.log(err);
-    throw err;
-  }
-};
-
 // contacts
 const getOpportunityContacts = async (salesOpportunityId: number) => {
   try {
@@ -146,9 +118,7 @@ export {
   getSourcesSelectList,
   getStagesSelectList,
   getSalesOpportunityAccounts,
-  // activities
-  addSalesOpportunityActivity,
-  getOpportunityActivities,
+
   // contacts
   getOpportunityContacts,
 };

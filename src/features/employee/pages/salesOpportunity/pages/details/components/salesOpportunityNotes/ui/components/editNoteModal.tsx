@@ -17,7 +17,7 @@ import { useFieldArray, useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
-import { getOpportunityById, updateOpportunityNote } from "../../services";
+import { getOpportunityNoteById, updateOpportunityNote } from "../../services";
 
 type IForm = {
   employee?: IAutoCompleteUIOptions<string, number>;
@@ -69,7 +69,7 @@ export default function EditNoteM({
 
     let isMounted = true;
 
-    getOpportunityById(salesOpportunityId, selectedNote.salesOpportunityNoteId)
+    getOpportunityNoteById(selectedNote.salesOpportunityNoteId)
       .then((response) => {
         if (!isMounted) return;
         const note = response?.data ?? response;
@@ -142,7 +142,7 @@ export default function EditNoteM({
         selectedNote.salesOpportunityNoteId,
         {
           employeeId: values.employee.value,
-          message: values.content,
+          content: values.content,
           files: values.files?.map(({ file, fileExtension, fileName }) => ({
             file,
             fileExtension,

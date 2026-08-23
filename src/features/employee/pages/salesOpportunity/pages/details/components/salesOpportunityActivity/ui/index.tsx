@@ -4,8 +4,8 @@ import { SalesOpportunityActivityProvider } from "./context";
 import { Table } from "./components/table";
 import { ISalesOpportunityDetails } from "@/features/employee/pages/salesOpportunity/ui/context/interface";
 import { useEffect, useState } from "react";
-import { getOpportunityActivities } from "@/features/employee/pages/salesOpportunity/services";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { getOpportunityActivities } from "../services";
 
 export default function SalesOpportunityActivity(
   data: ISalesOpportunityDetails,

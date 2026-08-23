@@ -13,14 +13,9 @@ const getOpportunityNotes = async (opportunityId: number) => {
   }
 };
 
-const getOpportunityById = async (
-  salesOpportunityId: number,
-  noteId: number,
-) => {
+const getOpportunityNoteById = async (noteId: number) => {
   try {
-    const res = await http.get(
-      `V1/sales-opportunities/${salesOpportunityId}/notes/${noteId}`,
-    );
+    const res = await http.get(`V1/crm_note/${noteId}`);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -28,13 +23,10 @@ const getOpportunityById = async (
   }
 };
 
-const createOpportunityNote = async (
-  salesOpportunityId: number,
-  params: any,
-) => {
+const createOpportunityNote = async (opportunityId: number, params: any) => {
   try {
     const res = await http.post(
-      `V1/sales-opportunities/${salesOpportunityId}/notes`,
+      `V1/crm_note/add_for_opportunity/${opportunityId}`,
       params,
     );
     return res?.data;
@@ -82,6 +74,6 @@ export {
   getOpportunityNotes,
   createOpportunityNote,
   deleteOpportunityNote,
-  getOpportunityById,
+  getOpportunityNoteById,
   updateOpportunityNote,
 };

@@ -49,7 +49,7 @@ export const Actions = (data: any) => {
       const payload = {
         employeeId: values.employee.value,
         // customerId: values.customer.value,
-        message: values.content,
+        content: values.content,
         files: values.files
           ? values.files.map((f) => ({
               file: f.file,

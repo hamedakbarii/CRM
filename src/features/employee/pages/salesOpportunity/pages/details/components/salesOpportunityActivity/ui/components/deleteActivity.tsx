@@ -16,17 +16,14 @@ export default function DeleteActivity({ onActivityUpdated }: any) {
   const params = useParams();
   console.log(params);
 
-  const salesOpportunityId = params.id;
+  // const salesOpportunityId = params.id;
 
   const handleDelete = async () => {
     if (!selectedActivity?.id) return;
 
     setIsLoading(true);
     try {
-      const response = await deleteOpportunityActivity(
-        Number(salesOpportunityId),
-        selectedActivity.id,
-      );
+      const response = await deleteOpportunityActivity(selectedActivity.id);
       toast.success(response?.data);
       setActions((prev) => ({ ...prev, delete: false }));
       onActivityUpdated();
