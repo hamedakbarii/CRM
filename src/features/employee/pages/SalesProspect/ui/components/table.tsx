@@ -85,16 +85,17 @@ export const Table = () => {
     {
       key: "converted",
       dataIndex: "converted",
-      title: "وضعیت انتقال",
-      width: 150,
-      render: (v) => (
-        <div className="flex justify-center items-center">
+      title: "وضعیت",
+      width: 200,
+      render: (v, r) => (
+        <div className="w-full flex justify-center items-center">
           {v === true ? (
-            <span className="bg-green-100 p-0.5 rounded-md w-20">
-              منتقل شده
-            </span>
+            <div className="w-full flex justify-center items-center gap-2 bg-green-200 rounded-md p-0.5">
+              <span>تبدیل به فرصت فروش شده</span>
+              <span>({r.targetFullName})</span>
+            </div>
           ) : (
-            <div className="bg-red-100 p-0.5 rounded-md w-20">منتقل نشده</div>
+            "-"
           )}
         </div>
       ),

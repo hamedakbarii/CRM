@@ -4,7 +4,7 @@ import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 export const ToShamsiDate = (
   value: string | Date,
-  mode: "date" | "time" | "date-time" | "fullDate" = "date"
+  mode: "date" | "time" | "date-time" | "fullDate" = "date",
 ): string => {
   if (mode === "date") {
     return toPersianDigit(
@@ -12,19 +12,19 @@ export const ToShamsiDate = (
         year: "numeric",
         month: "2-digit",
         day: "2-digit",
-      })
+      }),
     );
   }
 
   if (mode === "fullDate") {
     return toPersianDigit(
-      moment(value).locale("fa").format("dddd , Do MMM YYYY")
+      moment(value).locale("fa").format("dddd , Do MMM YYYY"),
     );
   }
 
   if (mode === "time") {
     return toPersianDigit(
-      new Date(value).toLocaleTimeString("fa-IR-u-nu-latn")
+      new Date(value).toLocaleTimeString("fa-IR-u-nu-latn"),
     );
   }
 
@@ -32,13 +32,13 @@ export const ToShamsiDate = (
     new Date(value).toLocaleTimeString("fa-IR-u-nu-latn", {
       hour: "2-digit",
       minute: "2-digit",
-    })
+    }),
   )} - ${toPersianDigit(
     new Date(value).toLocaleDateString("fa-IR-u-nu-latn", {
       year: "numeric",
       month: "2-digit",
       day: "2-digit",
-    })
+    }),
   )}`;
 };
 
@@ -84,7 +84,7 @@ export const changeNumberInTextFormat = (text?: string) => {
   const persianDigits = ["۰", "۱", "۲", "۳", "۴", "۵", "۶", "۷", "۸", "۹"];
   const convertedText = text?.replace(
     /\d/g,
-    (match) => persianDigits[parseInt(match)]
+    (match) => persianDigits[parseInt(match)],
   );
   return convertedText;
 };
@@ -102,7 +102,7 @@ export const calculateAge = (birthdate: string | Date) => {
 
 export const monthsSinceBirth = (
   birthdate: string | Date,
-  date: string | Date
+  date: string | Date,
 ) => {
   const birth = new Date(birthdate);
   const event = new Date(date);
@@ -176,7 +176,7 @@ export const firstDayOfmonthToMiladi = () => {
 
 export const getDaysBetweenDates = (
   startDate: Date | string,
-  endDate: Date | string
+  endDate: Date | string,
 ) => {
   const days: string[] = [];
   const currentDate = new Date(startDate);
@@ -198,13 +198,13 @@ export const toPersianTimes = (time: string, delimeter = false) => {
     if (+hour > 0) {
       if (+minute > 10)
         return `${toPersianDigits(hour)} ساعت و ${toPersianDigits(
-          minute
+          minute,
         )} دقیقه`;
 
       const normalizedMinute = minute.slice(1);
 
       return `${toPersianDigits(hour)} ساعت و ${toPersianDigits(
-        normalizedMinute
+        normalizedMinute,
       )} دقیقه`;
     }
 
@@ -220,7 +220,7 @@ export const toPersianTimes = (time: string, delimeter = false) => {
 
 export const dateToQueryString = (
   date: Date,
-  time?: Moment | boolean
+  time?: Moment | boolean,
 ): string => {
   if (typeof time === "boolean") {
     if (time === true) {
@@ -252,7 +252,7 @@ export const dateObjectToISOString = (date: {
 
   const gregorianDate = m.locale("en").format("YYYY-MM-DD");
 
-  return moment(gregorianDate, "YYYY-MM-DD").toISOString();
+  return `${gregorianDate}T12:00:00.000Z`;
 };
 
 export function isoToJalali(isoString: string) {

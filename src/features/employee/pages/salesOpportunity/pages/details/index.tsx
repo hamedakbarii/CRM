@@ -282,7 +282,7 @@ export default function SalesOpportunityDetails() {
             value={data?.salesDate}
             name="salesDate"
             control={control}
-            errors={errors}
+            errors={errors} 
           />
 
           <EditableField

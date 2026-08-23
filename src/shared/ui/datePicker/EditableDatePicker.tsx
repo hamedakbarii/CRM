@@ -2,12 +2,15 @@
 import { useState, useRef, useEffect } from "react";
 import { Control, Controller, FieldErrors } from "react-hook-form";
 import { DatePickerUI } from "@/shared/ui/datePicker";
-import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  convertISOToDayValue,
+  dateObjectToISOString,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface IEditableDatePickerProps {
   label: string;
-  value: string | undefined;
+  value: string | Date | undefined;
   name: string;
   control: Control<any>;
   errors: FieldErrors<any>;
@@ -25,16 +28,17 @@ export function EditableDatePicker({
   disabled = false,
 }: IEditableDatePickerProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [selectedDate, setSelectedDate] = useState<string | undefined>(value);
-  const initialValueRef = useRef<string | undefined>(value);
+  const [selectedDate, setSelectedDate] = useState<string | undefined>(
+    value ? new Date(value).toISOString() : undefined,
+  );
+  const initialValueRef = useRef<string | undefined>(
+    value ? new Date(value).toISOString() : undefined,
+  );
 
-  // همگام‌سازی با مقدار والد
   useEffect(() => {
-    if (!isEditing) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSelectedDate(value);
-    }
-  }, [value, isEditing]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setSelectedDate(value ? new Date(value).toISOString() : undefined);
+  }, [value]);
 
   const getDisplayValue = (dateStr?: string): string => {
     if (!dateStr) return "-";
@@ -52,8 +56,9 @@ export function EditableDatePicker({
   // شروع ویرایش
   const handleStartEdit = () => {
     if (disabled) return;
-    initialValueRef.current = value;
-    setSelectedDate(value);
+    const normalizedValue = value ? new Date(value).toISOString() : undefined;
+    initialValueRef.current = normalizedValue;
+    setSelectedDate(normalizedValue);
     setIsEditing(true);
   };
 
@@ -96,8 +101,7 @@ export function EditableDatePicker({
                   let newValue: string | undefined;
 
                   if (val && !Array.isArray(val) && "year" in val) {
-                    const date = new Date(val.year, val.month - 1, val.day);
-                    newValue = date.toISOString();
+                    newValue = dateObjectToISOString(val);
                   } else {
                     newValue = undefined;
                   }
