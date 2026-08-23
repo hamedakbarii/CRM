@@ -67,7 +67,7 @@ export default function EditNote() {
 
     let isMounted = true;
 
-    getProspectNoteById(prospectId, selectedNote.id)
+    getProspectNoteById(selectedNote.id)
       .then((response) => {
         if (!isMounted) return;
         const note = response?.data ?? response;
@@ -130,11 +130,10 @@ export default function EditNote() {
       if (!selectedNote?.id || !prospectId || !values.employee) return;
 
       const response = await updateProspectNote(
-        prospectId,
         selectedNote.id,
         {
           employeeId: values.employee.value,
-          message: values.content,
+          content: values.content,
           files: values.files?.map(({ file, fileExtension, fileName }) => ({
             file,
             fileExtension,

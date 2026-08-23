@@ -36,15 +36,11 @@ const getAllProspectNote = async (
 };
 
 const getProspectNoteById = async (
-  prospectId: number,
   noteId: number,
   config?: AxiosRequestConfig,
 ) => {
   try {
-    const res = await http.get(
-      `V1/sales-prospect/${prospectId}/notes/${noteId}`,
-      config,
-    );
+    const res = await http.get(`V1/crm_note/${noteId}`, config);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -53,17 +49,12 @@ const getProspectNoteById = async (
 };
 
 const updateProspectNote = async (
-  prospectId: number,
   noteId: number,
   params: any,
   config?: AxiosRequestConfig,
 ) => {
   try {
-    const res = await http.put(
-      `V1/sales-prospect/${prospectId}/notes/${noteId}`,
-      params,
-      config,
-    );
+    const res = await http.put(`V1/crm_note/${noteId}`, params, config);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -71,11 +62,9 @@ const updateProspectNote = async (
   }
 };
 
-const deleteProspectNote = async (prospectId: number, noteId: number) => {
+const deleteProspectNote = async (noteId: number) => {
   try {
-    const res = await http.delete(
-      `V1/sales-prospect/${prospectId}/notes/${noteId}`,
-    );
+    const res = await http.delete(`V1/crm_note/${noteId}`);
     return res?.data;
   } catch (err) {
     console.log(err);

@@ -60,7 +60,7 @@ export const Table = () => {
     }
 
     try {
-      await deleteProspectNote(prospectId, selectedNote.id);
+      await deleteProspectNote(selectedNote.id);
       await refreshProspectNotes();
       setSelectedNote(undefined);
       toast.success("یادداشت با موفقیت حذف شد");
