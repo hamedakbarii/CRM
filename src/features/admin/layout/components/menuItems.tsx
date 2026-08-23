@@ -94,6 +94,12 @@ const menuItems: IBasicMenu[] = [
         path: AdminRoutes.ProductAndServiceCategories,
         show: true,
       },
+      {
+        id: 3,
+        subTitle: AdminRoutesLabel[AdminRoutes.WorkingHours],
+        path: AdminRoutes.WorkingHours,
+        show: true,
+      },
     ],
   },
 ];

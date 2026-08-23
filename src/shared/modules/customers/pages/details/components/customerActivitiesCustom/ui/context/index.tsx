@@ -68,10 +68,14 @@ const CustomerActivitiesProvider = ({
       const CustomerId = customerId
         ? customerId
         : !reset
-        ? customer
-          ? customer.value
-          : undefined
-        : undefined;
+          ? customer
+            ? customer.value
+            : undefined
+          : undefined;
+      if (!CustomerId) {
+        setCustomerActivitiesList(null);
+        return null;
+      }
       const { data } = await getCustomerActivities(
         {
           CustomerId,
@@ -81,7 +85,8 @@ const CustomerActivitiesProvider = ({
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
-        { signal }
+        CustomerId,
+        { signal },
       );
       if (!data) return null;
       return data;
@@ -89,7 +94,7 @@ const CustomerActivitiesProvider = ({
     (data) => {
       setCustomerActivitiesList(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_LIST", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_LIST", error),
   );
 
   const {
@@ -104,7 +109,7 @@ const CustomerActivitiesProvider = ({
     (data) => {
       setCustomerActivity(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITY", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITY", error),
   );
 
   const isLoading =

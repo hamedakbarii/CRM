@@ -76,14 +76,18 @@ const CustomerNotesProvider = ({
         : customer
           ? customer.value
           : undefined;
+      if (!CustomerId) {
+        setCustomerNotesList(null);
+        return null;
+      }
 
       const { data } = await getCustomerNotes(
         {
-          CustomerId: !reset ? CustomerId : undefined,
           EmployeeId: employeeId,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
+        CustomerId,
         { signal },
       );
       if (!data) return null;

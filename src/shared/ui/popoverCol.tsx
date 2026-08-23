@@ -2,12 +2,11 @@ import { cn } from "@/shared/lib/utils/cn";
 
 import { TooltipUI } from "./tooltipUI";
 
-interface PopoverColProps
-  extends React.DetailedHTMLProps<
-    React.HTMLAttributes<HTMLSpanElement>,
-    HTMLSpanElement
-  > {
-  title: string;
+interface PopoverColProps extends React.DetailedHTMLProps<
+  React.HTMLAttributes<HTMLSpanElement>,
+  HTMLSpanElement
+> {
+  title?: string;
   code?: string;
   maxLengthValue?: number;
   className?: string;
@@ -20,7 +19,8 @@ const PopoverCol = ({
   className,
   ...props
 }: PopoverColProps) => {
-  const isShowable = title.length < maxLengthValue;
+  const safeTitle = title ?? "";
+  const isShowable = safeTitle.length < maxLengthValue;
   const { dangerouslySetInnerHTML, ...rest } = props;
 
   if (isShowable) {
@@ -30,14 +30,14 @@ const PopoverCol = ({
           {...rest}
           className={cn("", className)}
           dangerouslySetInnerHTML={{
-            __html: title,
+            __html: safeTitle,
           }}
         />
       );
 
     return (
       <span {...rest} className={cn("", className)}>
-        {title}
+        {safeTitle}
       </span>
     );
   }
@@ -49,7 +49,7 @@ const PopoverCol = ({
           <p
             className="text-sm"
             dangerouslySetInnerHTML={{
-              __html: code ? `(${code}) ${title}` : title,
+              __html: code ? `(${code}) ${safeTitle}` : safeTitle,
             }}
           />
         }
@@ -58,16 +58,16 @@ const PopoverCol = ({
           {...rest}
           className={cn("cursor-pointer", className)}
           dangerouslySetInnerHTML={{
-            __html: `${title.slice(0, maxLengthValue)}...`,
+            __html: `${safeTitle.slice(0, maxLengthValue)}...`,
           }}
         />
       </TooltipUI>
     );
 
   return (
-    <TooltipUI title={code ? `(${code}) ${title}` : title}>
+    <TooltipUI title={code ? `(${code}) ${safeTitle}` : safeTitle}>
       <span {...rest} className={cn("cursor-pointer", className)}>
-        {`${title.slice(0, maxLengthValue)}...`}
+        {`${safeTitle.slice(0, maxLengthValue)}...`}
       </span>
     </TooltipUI>
   );

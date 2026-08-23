@@ -1,4 +1,3 @@
-import { addSalesProspectActivity } from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList, getGroupSelectList } from "@/shared/services";
 import {
@@ -34,6 +33,7 @@ import {
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
+import { addSalesProspectActivity } from "../../services";
 
 type IForm = z.infer<typeof AddSalesProspectActivitiesSchema>;
 

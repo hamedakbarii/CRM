@@ -1,5 +1,3 @@
-import { AddSalesProspectNoteSchema } from "@/features/admin/pages/SalesProspect/schema";
-import { addSalesProspectNote } from "@/features/admin/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList } from "@/shared/services";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
@@ -16,6 +14,8 @@ import z from "zod";
 import { useSalesProspectNotesCtx } from "../context/hooks";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { addSalesProspectNote } from "@/features/employee/pages/SalesProspect/services";
+import { AddSalesProspectNoteSchema } from "@/features/employee/pages/SalesProspect/schema";
 
 type IForm = z.infer<typeof AddSalesProspectNoteSchema>;
 

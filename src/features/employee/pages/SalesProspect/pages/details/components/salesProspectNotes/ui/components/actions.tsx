@@ -53,7 +53,7 @@ export default function Actions() {
     async (values: any) => {
       const payload = {
         employeeId: values.employee.value,
-        message: values.content,
+        content: values.content,
         files: values.files
           ? values.files.map((f) => ({
               file: f.file,

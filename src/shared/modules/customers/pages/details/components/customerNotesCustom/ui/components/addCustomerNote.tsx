@@ -59,7 +59,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
             value: 1,
           },
       content: "",
-      files: null,
+      files: [],
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
@@ -122,7 +122,6 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       const { message } = await createCustomerNote(
         {
           employeeId: values.employee.value,
-          customerId: values.customer.value,
           content: values.content,
           files: values.files
             ? values.files.map((f) => ({
@@ -132,6 +131,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
               }))
             : undefined,
         },
+        values.customer.value,
         {
           signal,
         },

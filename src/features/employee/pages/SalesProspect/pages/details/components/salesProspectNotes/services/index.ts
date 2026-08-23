@@ -8,7 +8,7 @@ const createProspectNote = async (
 ) => {
   try {
     const res = await http.post(
-      `V1/sales-prospect/${prospectId}/notes`,
+      `V1/crm_note/add_for_prospect/${prospectId}`,
       params,
       config,
     );
@@ -24,7 +24,10 @@ const getAllProspectNote = async (
   config?: AxiosRequestConfig,
 ) => {
   try {
-    const res = await http.get(`V1/sales-prospect/${prospectId}/notes`, config);
+    const res = await http.get(
+      `V1/crm_note/get_all_by_prospect/${prospectId}`,
+      config,
+    );
     return res?.data;
   } catch (err) {
     console.log(err);

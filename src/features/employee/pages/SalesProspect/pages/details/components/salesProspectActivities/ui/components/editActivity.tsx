@@ -34,8 +34,10 @@ import {
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import moment from "jalali-moment";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
-import { updateSalesProspectActivity } from "@/features/employee/pages/SalesProspect/services";
-import { getProspectActivityById } from "@/features/admin/pages/SalesProspect/services";
+import {
+  getProspectActivityById,
+  updateSalesProspectActivity,
+} from "../../services";
 
 type IForm = z.infer<typeof EditSalesProspectActivitiesSchema>;
 
@@ -211,11 +213,7 @@ export default function EditActivity() {
         reminderSent: true,
       };
 
-      await updateSalesProspectActivity(
-        Number(salesProspectId),
-        selectedActivity.id,
-        activityData,
-      );
+      await updateSalesProspectActivity(selectedActivity.id, activityData);
 
       toast.success("فعالیت با موفقیت ویرایش شد");
       await getAllProspectActivities(Number(salesProspectId));
@@ -238,10 +236,7 @@ export default function EditActivity() {
     const fallbackDate = utils("fa").getToday();
     setIsLoading(true);
     try {
-      const response = await getProspectActivityById(
-        Number(salesProspectId),
-        selectedActivity.id,
-      );
+      const response = await getProspectActivityById(selectedActivity.id);
 
       const activity = response?.data ?? response;
       if (activity) {

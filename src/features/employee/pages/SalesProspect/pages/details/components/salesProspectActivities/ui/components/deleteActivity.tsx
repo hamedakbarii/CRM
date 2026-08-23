@@ -1,9 +1,9 @@
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { useSalesProspectActivitiesCtx } from "../context/hooks";
-import { deleteActivity } from "@/features/employee/pages/SalesProspect/services";
 import { useParams } from "react-router-dom";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "@/shared/ui/toast";
+import { deleteActivity } from "../../services";
 
 export default function DeleteActivity() {
   const {
@@ -31,10 +31,7 @@ export default function DeleteActivity() {
     }
 
     try {
-      const response = await deleteActivity(
-        Number(salesProspectId),
-        selectedActivity.id,
-      );
+      const response = await deleteActivity(selectedActivity.id);
 
       if (response?.data) {
         toast.success("فعالیت با موفقیت حذف شد");

@@ -9,8 +9,8 @@ import {
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { IGetSalesProspectByIdResponse } from "@/features/admin/pages/SalesProspect/services/types";
 import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
+import { IGetSalesProspectByIdResponse } from "@/features/employee/pages/SalesProspect/services/types";
 
 export const Table = ({ data }: { data: any }) => {
   const {

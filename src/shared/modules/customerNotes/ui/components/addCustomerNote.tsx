@@ -26,7 +26,7 @@ import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import {
   //  IFile,
-  ILoadMoreParams
+  ILoadMoreParams,
 } from "@/shared/constants/types";
 
 import { ICONS } from "@/shared/constants/icons";
@@ -43,6 +43,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     states: { employeeId, customerInfo },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
+
   const {
     control,
     formState: { errors },
@@ -57,9 +58,9 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       employee:
         employeeId && userInfo
           ? {
-            label: userInfo.name,
-            value: employeeId,
-          }
+              label: userInfo.name,
+              value: employeeId,
+            }
           : undefined,
       content: "",
     },
@@ -75,7 +76,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     if (customerInfo) return;
 
@@ -85,7 +86,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -96,7 +97,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -104,7 +105,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -112,7 +113,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -122,7 +123,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -138,19 +139,19 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       const { message } = await createCustomerNote(
         {
           employeeId: values.employee.value,
-          customerId: values.customer.value,
           content: values.content,
           files: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileExtension: f.fileExtension,
-              fileName: f.fileName
-            }))
+                file: f.file,
+                fileExtension: f.fileExtension,
+                fileName: f.fileName,
+              }))
             : undefined,
         },
+        values.customer.value,
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -161,7 +162,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
       getCustomerNotesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
@@ -217,11 +218,11 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
               <div className="flex flex-wrap items-center gap-2">
                 {field.value?.map((file) => (
                   <div
-                    key={file.id}
+                    key={file?.id}
                     className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
                   >
                     <PopoverCol
-                      title={file.fileName}
+                      title={file?.fileName}
                       className="w-fit"
                       maxLengthValue={30}
                     />
@@ -231,7 +232,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
                         if (!field.value) return;
 
                         const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
+                          (f) => f.id !== file.id,
                         );
 
                         if (newFiles.length === 0) return field.onChange(null);
@@ -273,7 +274,7 @@ export const AddCustomerNote = ({ onClose }: AddCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id ?? 1000 + 1 : 1,
+                        id: lastItem ? (lastItem.id ?? 1000 + 1) : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(

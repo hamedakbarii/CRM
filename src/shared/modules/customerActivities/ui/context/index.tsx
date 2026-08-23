@@ -35,7 +35,7 @@ const CustomerActivitiesProvider = ({
   status,
   completionTime,
   children,
-  onActivityChange
+  onActivityChange,
 }: CustomerActivitiesProviderProps) => {
   const [customerActivitiesList, setCustomerActivitiesList] =
     useState<IGetCustomerActivitiesResponse | null>(null);
@@ -53,14 +53,14 @@ const CustomerActivitiesProvider = ({
     string | null
   > | null>(null);
   const [activityType, setActivityType] = useState<ActivityType | null>(
-    type ?? null
+    type ?? null,
   );
   const [activityStatus, setActivityStatus] = useState<ActivityStatus | null>(
-    status ?? null
+    status ?? null,
   );
   const [activityCompletionTime, setActivityCompletionTime] =
     useState<DayValue>(
-      completionTime ? convertISOToDayValue(completionTime) : null
+      completionTime ? convertISOToDayValue(completionTime) : null,
     );
   const [actions, setActions] = useState({
     add: false,
@@ -70,7 +70,7 @@ const CustomerActivitiesProvider = ({
   const updateActivityCompletionTime = useEffectEvent(
     (date: DayValue | null) => {
       setActivityCompletionTime(date);
-    }
+    },
   );
 
   const {
@@ -92,30 +92,34 @@ const CustomerActivitiesProvider = ({
       const CustomerId = customerId
         ? customerId
         : !reset
-        ? customer
-          ? customer.value
-          : undefined
-        : undefined;
+          ? customer
+            ? customer.value
+            : undefined
+          : undefined;
+      if (!CustomerId) {
+        setCustomerActivitiesList(null);
+        return null;
+      }
       const Type =
         type !== undefined
           ? type
           : !reset
-          ? activityType !== null
-            ? activityType
-            : undefined
-          : undefined;
+            ? activityType !== null
+              ? activityType
+              : undefined
+            : undefined;
       const Status =
         status !== undefined
           ? status
           : !reset
-          ? activityStatus !== null
-            ? activityStatus
-            : undefined
-          : undefined;
+            ? activityStatus !== null
+              ? activityStatus
+              : undefined
+            : undefined;
       const CompletionTime = activityCompletionTime
         ? moment(
             `${activityCompletionTime.year}/${activityCompletionTime.month}/${activityCompletionTime.day}`,
-            "jYYYY/jMM/jDD"
+            "jYYYY/jMM/jDD",
           ).format("YYYY-MM-DD")
         : undefined;
       const { data } = await getCustomerActivities(
@@ -128,7 +132,8 @@ const CustomerActivitiesProvider = ({
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
-        { signal }
+        CustomerId,
+        { signal },
       );
       if (!data) return null;
 
@@ -137,7 +142,7 @@ const CustomerActivitiesProvider = ({
     (data) => {
       setCustomerActivitiesList(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_LIST", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITIES_LIST", error),
   );
 
   const {
@@ -153,7 +158,7 @@ const CustomerActivitiesProvider = ({
     (data) => {
       setCustomerActivity(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITY", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_ACTIVITY", error),
   );
 
   useEffect(() => {
@@ -161,7 +166,7 @@ const CustomerActivitiesProvider = ({
   }, [activityCompletionTime]);
   useEffect(() => {
     updateActivityCompletionTime(
-      completionTime ? convertISOToDayValue(completionTime) : null
+      completionTime ? convertISOToDayValue(completionTime) : null,
     );
   }, [completionTime]);
 

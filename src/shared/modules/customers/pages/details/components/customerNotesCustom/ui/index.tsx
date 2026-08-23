@@ -28,7 +28,7 @@ const CustomerNotesCustom = ({
           <h1 className="p-2">{title}</h1>
           <Actions />
         </div>
-        {/* <hr className="text-gray-300" /> */}
+
         <div className="p-2">
           <Table />
         </div>

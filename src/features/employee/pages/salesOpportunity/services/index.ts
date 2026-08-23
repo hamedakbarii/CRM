@@ -113,10 +113,10 @@ const addSalesOpportunityActivity = async (
   }
 };
 
-const getOpportunityActivities = async (salesOpportunityId: number) => {
+const getOpportunityActivities = async (opportunityId: number) => {
   try {
     const res = await http.get(
-      `V1/sales-opportunities/${salesOpportunityId}/activities`,
+      `V1/crm-activity/gat_all_by_opportunity/${opportunityId}`,
     );
     return res?.data;
   } catch (err) {

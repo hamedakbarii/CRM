@@ -51,7 +51,7 @@ export const Table = () => {
     e.stopPropagation();
 
     let text = `تسک ${toPersianDigits(task.id)} : ${task.title}`;
-    if (task.customerName.length > 0) {
+    if (Array.isArray(task.customerName) && task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
     text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`;
@@ -164,9 +164,9 @@ export const Table = () => {
       dataIndex: "customerName",
       title: "مشتری",
       width: 120,
-      render: (v: string[]) => (
+      render: (v: string[] | undefined) => (
         <PopoverCol
-          title={v.length > 0 ? v.join("، ") : "-"}
+          title={v && v.length > 0 ? v.join("، ") : "-"}
           maxLengthValue={25}
         />
       ),

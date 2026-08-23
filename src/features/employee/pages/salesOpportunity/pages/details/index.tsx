@@ -1,3 +1,4 @@
+// SalesOpportunityDetails.tsx
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
@@ -15,13 +16,12 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { getEmployeeSelectList } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import SalesOpportunityActivity from "./components/salesOpportunityActivity/ui";
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { ISalesOpportunityDetails } from "../../ui/context/interface";
 import SalesOpportunityContacts from "./components/salesOpportunityContacts/ui";
 import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
-// import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
+import { EditableDatePicker } from "@/shared/ui/datePicker/EditableDatePicker";
 
 interface SalesOpportunityForm {
   title: string;
@@ -95,6 +95,7 @@ export default function SalesOpportunityDetails() {
 
     return data;
   };
+
   const loadAccountsOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -126,6 +127,7 @@ export default function SalesOpportunityDetails() {
 
     return data;
   };
+
   const loadStagesOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -157,6 +159,7 @@ export default function SalesOpportunityDetails() {
 
     return data;
   };
+
   const loadSourcesOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -240,7 +243,6 @@ export default function SalesOpportunityDetails() {
   };
 
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
     loadStagesOptions({});
     loadSourcesOptions({});
@@ -275,9 +277,9 @@ export default function SalesOpportunityDetails() {
             errors={errors}
           />
 
-          <EditableField
+          <EditableDatePicker
             label="تاریخ فروش"
-            value={data?.salesDate ? ToShamsiDate(data.salesDate) : ""}
+            value={data?.salesDate}
             name="salesDate"
             control={control}
             errors={errors}
@@ -348,9 +350,7 @@ export default function SalesOpportunityDetails() {
       </form>
 
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
-
       <div>{data && <SalesOpportunityContacts {...data} />}</div>
-
       <div>{data && <SalesOpportunityNotes data={data} />}</div>
     </div>
   );

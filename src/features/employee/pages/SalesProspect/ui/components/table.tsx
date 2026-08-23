@@ -83,6 +83,23 @@ export const Table = () => {
       render: (v) => v?.label || "-",
     },
     {
+      key: "converted",
+      dataIndex: "converted",
+      title: "وضعیت انتقال",
+      width: 150,
+      render: (v) => (
+        <div className="flex justify-center items-center">
+          {v === true ? (
+            <span className="bg-green-100 p-0.5 rounded-md w-20">
+              منتقل شده
+            </span>
+          ) : (
+            <div className="bg-red-100 p-0.5 rounded-md w-20">منتقل نشده</div>
+          )}
+        </div>
+      ),
+    },
+    {
       key: "",
       dataIndex: "",
       title: "عملیات",

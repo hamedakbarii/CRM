@@ -40,6 +40,7 @@ export const Table = () => {
   } = useCustomerNotesCtx();
 
   const confirm = useConfirm();
+  // const { customerId } = useParams<{ customerId: string }>();
 
   const handleRemove = async (id: number) => {
     await confirm({
@@ -56,7 +57,8 @@ export const Table = () => {
   };
 
   useEffect(() => {
-    getCustomerNotesList({});
+    const response = getCustomerNotesList({});
+    console.log("hamed", response);
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [

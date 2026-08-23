@@ -51,18 +51,6 @@ const updateSalesProspect = async (
   return res.data;
 };
 
-const addSalesProspectNote = async (
-  body: any,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/sales-prospect/AddNote`,
-    body,
-    config,
-  );
-  return res.data;
-};
-
 const getSalesProspectSourceSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
@@ -154,36 +142,6 @@ const deleteSalesProps = async (
   }
 };
 
-const updateSalesProspectActivity = async (
-  prospectId: number,
-  activityId: number,
-  body?: any,
-) => {
-  try {
-    const res = await http.put(
-      `V1/sales-prospect/${prospectId}/activities/${activityId}`,
-      body,
-    );
-    return res?.data;
-  } catch (e) {
-    console.log(e);
-    throw e;
-  }
-};
-
-const addSalesProspectActivity = async (
-  id: number,
-  body: any,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
-    `V1/sales-prospect/AddActivity?id=${id}`,
-    { salesProspectId: id, ...(body ?? {}) },
-    config,
-  );
-  return res.data;
-};
-
 const convertToOpportunity = async (prospectId: number) => {
   try {
     const res = await http.post(
@@ -198,17 +156,17 @@ const convertToOpportunity = async (prospectId: number) => {
   }
 };
 
-// Activity
-
-const deleteActivity = async (prospectId: number, activityId: number) => {
-  try {
-    const res = await http.delete(
-      `V1/sales-prospect/${prospectId}/activities/${activityId}`,
-    );
-    return res?.data;
-  } catch (err) {
-    console.log(err);
-  }
+// Note
+const addSalesProspectNote = async (
+  body: any,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IGetSalesProspectResponse>>(
+    `V1/sales-prospect/AddNote`,
+    body,
+    config,
+  );
+  return res.data;
 };
 
 export {
@@ -216,7 +174,6 @@ export {
   createSalesProspect,
   getSalesProspectById,
   updateSalesProspect,
-  addSalesProspectActivity,
   addSalesProspectNote,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
@@ -225,7 +182,5 @@ export {
   getActivityStatus,
   getActivityTypes,
   deleteSalesProps,
-  updateSalesProspectActivity,
   convertToOpportunity,
-  deleteActivity,
 };

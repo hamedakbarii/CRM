@@ -51,11 +51,14 @@ const ProductsAndServicesDetailsPage = lazy(
 const ProductAndServiceCategories = lazy(
   () => import("@/features/admin/pages/productsAndServices/pages/category/ui"),
 );
+const WorkingHours = lazy(
+  () => import("@/features/admin/pages/workingHours/ui"),
+);
 
 import { AdminRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
-import { SalesProspectProvider } from "@/features/admin/pages/SalesProspect/ui/context";
 import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
+import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -242,6 +245,14 @@ const adminRoutes: RouteObject[] = [
             <ProductsAndServiceCategoryProvider>
               <ProductAndServiceCategories />
             </ProductsAndServiceCategoryProvider>
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.WorkingHours,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <WorkingHours />
           </Suspense>
         ),
       },

@@ -51,7 +51,7 @@ export const Actions = () => {
             value: 1,
           },
       content: "",
-      files: null,
+      files: [],
     },
   });
 
@@ -59,9 +59,8 @@ export const Actions = () => {
     async (values: any, { signal }) => {
       const payload = {
         employeeId: values.employee.value,
-        customerId: values.customer.value,
         content: values.content,
-        files: values.files
+        files: values.files?.length
           ? values.files.map((f) => ({
               file: f.file,
               fileExtension: f.fileExtension,
@@ -70,11 +69,11 @@ export const Actions = () => {
           : undefined,
       };
 
-      console.log("📤 Sending note:", payload);
-
-      const { message } = await createCustomerNote(payload, {
-        signal,
-      });
+      const { message } = await createCustomerNote(
+        payload,
+        values.customer.value,
+        { signal },
+      );
 
       return message;
     },
@@ -107,7 +106,7 @@ export const Actions = () => {
               value: 1,
             },
         content: "",
-        files: null,
+        files: [],
       });
     },
     (error) => {
@@ -138,7 +137,7 @@ export const Actions = () => {
             value: 1,
           },
       content: "",
-      files: null,
+      files: [],
     });
   };
 

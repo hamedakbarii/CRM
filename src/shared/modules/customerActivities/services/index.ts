@@ -11,14 +11,15 @@ import { IGetCustomerActivityResponse } from "./models/getCustomerActivity";
 
 const getCustomerActivities = async (
   params: IGetCustomerActivitiesParams,
-  config?: AxiosRequestConfig<any>
+  customerId: number,
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomerActivitiesResponse>>(
-    "V1/CustomerActivity",
+    `V1/crm-activity/gat_all_by_customer/${customerId}`,
     {
       ...config,
       params,
-    }
+    },
   );
 
   return res.data;
@@ -26,46 +27,46 @@ const getCustomerActivities = async (
 
 const getCustomerActivity = async (
   id: number,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomerActivityResponse>>(
     `V1/CustomerActivity/${id}`,
-    config
+    config,
   );
   return res.data;
 };
 
 const createCustomerActivity = async (
   body: ICreateCustomerActivityBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>(
     "V1/CustomerActivity",
     body,
-    config
+    config,
   );
   return res.data;
 };
 
 const editCustomerActivity = async (
   body: IEditCustomerActivityBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
     `V1/CustomerActivity/${body.id}`,
     body,
-    config
+    config,
   );
   return res.data;
 };
 
 const deleteCustomerActivity = async (
   id: number,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.delete<IResBase<null>>(
     `V1/CustomerActivity/${id}`,
-    config
+    config,
   );
   return res.data;
 };

@@ -1,10 +1,10 @@
 import http from "@/app/config/intereptor";
 import { AxiosRequestConfig } from "axios";
 
-const getOpportunityNotes = async (salesOpportunityId: number) => {
+const getOpportunityNotes = async (opportunityId: number) => {
   try {
     const res = await http.get(
-      `V1/sales-opportunities/${salesOpportunityId}/notes`,
+      `V1/crm_note/get_all_by_opportunity/${opportunityId}`,
     );
     return res?.data;
   } catch (err) {
