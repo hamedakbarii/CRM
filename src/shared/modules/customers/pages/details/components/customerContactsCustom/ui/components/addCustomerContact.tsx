@@ -64,16 +64,16 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     async (values: IForm, { signal }) => {
       const { message } = await createCustomerContact(
         {
-          customerId,
           fullName: values.fullName,
           isPrimaryForSoftware: values.isPrimaryForSoftware,
           phone: values.phone,
           position: values.position,
           email: values.email ?? undefined,
         },
+        customerId,
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -84,7 +84,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       getCustomerContactsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error),
   );
 
   return (

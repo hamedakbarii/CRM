@@ -36,7 +36,7 @@ type IForm = z.infer<typeof AddCustomerContactSchema>;
 
 export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
   const {
-    states: { customerId, customerContact },
+    states: { customerContact },
     handlers: { getCustomerContactsList },
   } = useCustomerContactsCtx();
   const {
@@ -67,7 +67,6 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
       const { message } = await editCustomerContact(
         {
           id: customerContact.id,
-          customerId,
           fullName: values.fullName,
           isPrimaryForSoftware: values.isPrimaryForSoftware,
           phone: values.phone,
@@ -76,7 +75,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -87,7 +86,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
       getCustomerContactsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error),
   );
 
   return (

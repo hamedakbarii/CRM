@@ -11,68 +11,69 @@ import { IEditCustomerContactBody } from "./models/editCustomerContact";
 
 const getCustomerContacts = async (
   params: IGetCustomerContactsParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomerContactsResponse>>(
-    "V1/CustomerContact",
-    { ...config, params }
+    "V1/crm_contact/get_all_for_customer",
+    { ...config, params },
   );
   return res.data;
 };
 
 const getCustomerContact = async (
-  id: number,
-  config?: AxiosRequestConfig<any>
+  contactId: number,
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomerContactResponse>>(
-    `V1/CustomerContact/${id}`,
-    config
+    `V1/crm_contact/${contactId}`,
+    config,
   );
   return res.data;
 };
 
 const createCustomerContact = async (
   body: ICreateCustomerContactBody,
-  config?: AxiosRequestConfig<any>
+  customerId: number,
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>(
-    "V1/CustomerContact",
+    `V1/crm_contact/for_customer/${customerId}`,
     body,
-    config
+    config,
   );
   return res.data;
 };
 
 const editCustomerContact = async (
   body: IEditCustomerContactBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
-    `V1/CustomerContact/${body.id}`,
+    `V1/crm_contact/${body.id}`,
     body,
-    config
+    config,
   );
   return res.data;
 };
 
 const deleteCustomerContact = async (
-  id: number,
-  config?: AxiosRequestConfig<any>
+  contactId: number,
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.delete<IResBase<null>>(
-    `V1/CustomerContact/${id}`,
-    config
+    `V1/crm_contact/${contactId}`,
+    config,
   );
   return res.data;
 };
 
 const toggleCustomerContact = async (
   id: number,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
     `V1/CustomerContact/${id}/Toggle`,
-    config
+    config,
   );
   return res.data;
 };

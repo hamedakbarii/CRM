@@ -2,8 +2,8 @@ import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { IPagination } from "@/shared/constants/types";
 
 interface IGetCustomerContactsParams {
+  RecordType: 1;
   Q?: string;
-  CustomerId: number;
   PageNumber?: number;
   PageSize?: number;
 }

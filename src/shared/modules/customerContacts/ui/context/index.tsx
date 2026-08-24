@@ -46,13 +46,14 @@ const CustomerContactsProvider = ({
 
       const { data } = await getCustomerContacts(
         {
+          RecordType: 1,
           Q: !reset ? (name ? name : undefined) : undefined,
-          CustomerId: customerId,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
         },
-        { signal }
+        { signal },
       );
+
       if (!data) return null;
 
       return data;
@@ -60,7 +61,7 @@ const CustomerContactsProvider = ({
     (data) => {
       setCustomerContactsList(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_CONTACT_LIST", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_CONTACT_LIST", error),
   );
 
   const {
@@ -76,7 +77,7 @@ const CustomerContactsProvider = ({
     (data) => {
       setCustomerContact(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_CONTACT", error)
+    (error) => console.log("ERROR_IN_GETTING_CUSTOMER_CONTACT", error),
   );
 
   const isLoading =
