@@ -13,6 +13,7 @@ import {
   IGetTaskCommentsParams,
   IGetTaskCommentsResponse,
 } from "./models/getTaskComments";
+import { IGetChecklistResponse } from "./models/checkList";
 
 const getTasks = async (
   params: IGetTasksParams,
@@ -134,6 +135,18 @@ const deleteTaskComment = async (
   return res.data;
 };
 
+const getCheckListItem = async () => {
+  try {
+    const res = await http.get<IResBase<IGetChecklistResponse>>(
+      "V1/Task/get-check-list-item",
+    );
+    return res.data;
+  } catch (err) {
+    console.log(err);
+    throw err;
+  }
+};
+
 export {
   getTasks,
   getTask,
@@ -146,4 +159,5 @@ export {
   createTaskComment,
   editTaskComment,
   deleteTaskComment,
+  getCheckListItem,
 };

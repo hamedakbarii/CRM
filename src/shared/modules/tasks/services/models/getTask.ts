@@ -2,6 +2,7 @@ import { Priority } from "@/shared/constants/enums/priority";
 import { TaskHistoryTypes } from "@/shared/constants/enums/taskHistoryTypes";
 import { TaskStatus } from "@/shared/constants/enums/taskStatus";
 import { TaskTypes } from "@/shared/constants/enums/taskType";
+import { IChecklistItem } from "./checkList";
 
 interface IGetTaskResponse {
   id: number;
@@ -46,6 +47,11 @@ interface IGetTaskResponse {
   isReviewed: boolean;
   creatorName: string;
   isArchived: boolean;
+  taskCheckListDto: {
+    backEndCheckList: IChecklistItem[] | null;
+    devOpsCheckList: IChecklistItem[] | null;
+    frontEndCheckList: IChecklistItem[] | null;
+  };
 }
 
 export { IGetTaskResponse };

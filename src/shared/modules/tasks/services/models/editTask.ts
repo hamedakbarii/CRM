@@ -5,4 +5,5 @@ export interface IEditTaskBody extends ICreateTaskBody {
   reasonForReferral: string;
   isArchived: boolean;
   isArchivedReason: string;
+  taskCheckListItemIds: number[];
 }

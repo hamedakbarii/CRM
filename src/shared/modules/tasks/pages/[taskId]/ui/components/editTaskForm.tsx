@@ -66,6 +66,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import ShowCommentModal from "./showCommentModal";
 import ArchivedCommentModal from "./ArchivedCommentModal";
+import CheckListModal from "./checklistModal";
 
 interface EditTaskProps {
   task: IGetTaskResponse | null;
@@ -109,6 +110,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [openFileDialog, setOpenFileDialog] = useState(false);
   const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
   const [copied, setCopied] = useState(false);
+  const [selectedChecklistIds, setSelectedChecklistIds] = useState<number[]>(
+    [],
+  );
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -129,7 +133,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [showCommentModal, setShowCommentModal] = useState<boolean>(false);
   const [isShowArchivedCommentModal, setIsShowArchivedCommentModal] =
     useState(false);
-  // const [archivedReason, setArchivedReason] = useState("");
+  const [isCheckListModalOpen, setIsCheckListModalOpen] = useState(false);
 
   const {
     states: { tabItems },
@@ -346,6 +350,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           isArchivedReason: values.isArchived
             ? values.isArchivedReason
             : undefined,
+          taskCheckListItemIds: selectedChecklistIds,
         },
         { signal },
       );
@@ -362,7 +367,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   const handleConfirmArchivedReason = (reason: string) => {
     setValue("isArchivedReason", reason);
-    // setArchivedReason(reason);
     setIsShowArchivedCommentModal(false);
     toast.success("علت بایگانی ثبت شد");
   };
@@ -526,6 +530,23 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       // }
     }
   };
+
+  const handleConfirmChecklist = (selectedIds: number[]) => {
+    setSelectedChecklistIds(selectedIds);
+    setIsCheckListModalOpen(false);
+    toast.success(`چک‌لیست با انتخاب ${selectedIds.length} آیتم ثبت شد`);
+  };
+
+  useEffect(() => {
+    const currentStatus = watch("taskStatus");
+
+    if (
+      currentStatus === TaskStatus.Completed &&
+      task?.taskStatus !== TaskStatus.Completed
+    ) {
+      setIsCheckListModalOpen(true);
+    }
+  }, [watch("taskStatus"), task?.taskStatus]);
 
   return (
     <div className="flex flex-col pt-4">
@@ -1038,6 +1059,17 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           }}
           onConfirm={handleConfirmArchivedReason}
           isPending={isPending}
+        />
+      )}
+
+      {isCheckListModalOpen && (
+        <CheckListModal
+          onClose={() => {
+            setValue("taskStatus", task?.taskStatus ?? TaskStatus.Pending);
+            setIsCheckListModalOpen(false);
+          }}
+          task={task}
+          onConfirm={handleConfirmChecklist}
         />
       )}
     </div>
