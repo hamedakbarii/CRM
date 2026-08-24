@@ -59,17 +59,23 @@ export default function EditNoteM({
     defaultValues: { content: "", files: [] },
   });
 
+  const noteId = selectedNote?.salesOpportunityNoteId ?? selectedNote?.id;
+
   const { fields, append, remove } = useFieldArray<IForm>({
     control,
     name: "files",
   });
 
   useEffect(() => {
-    if (!selectedNote?.salesOpportunityNoteId || !salesOpportunityId) return;
+    if (!noteId || !salesOpportunityId) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsLoading(false);
+      return;
+    }
 
     let isMounted = true;
 
-    getOpportunityNoteById(selectedNote.salesOpportunityNoteId)
+    getOpportunityNoteById(noteId)
       .then((response) => {
         if (!isMounted) return;
         const note = response?.data ?? response;
@@ -97,7 +103,7 @@ export default function EditNoteM({
     return () => {
       isMounted = false;
     };
-  }, [salesOpportunityId, reset, selectedNote?.salesOpportunityNoteId]);
+  }, [noteId, reset, salesOpportunityId]);
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
@@ -130,16 +136,10 @@ export default function EditNoteM({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (
-        !selectedNote?.salesOpportunityNoteId ||
-        !salesOpportunityId ||
-        !values.employee
-      )
-        return;
+      if (!noteId || !salesOpportunityId || !values.employee) return;
 
       const response = await updateOpportunityNote(
-        salesOpportunityId,
-        selectedNote.salesOpportunityNoteId,
+        noteId,
         {
           employeeId: values.employee.value,
           content: values.content,

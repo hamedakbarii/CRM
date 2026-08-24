@@ -18,7 +18,6 @@ export default function SalesOpportunityNotes(data: any) {
   };
 
   useEffect(() => {
-    // console.log("--Notes data", notesList);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
   }, [data]);

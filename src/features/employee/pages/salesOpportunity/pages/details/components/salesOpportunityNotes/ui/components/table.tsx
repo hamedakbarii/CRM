@@ -32,11 +32,11 @@ export const Table = ({
     await confirm({
       description: "آیا از حذف این یادداشت مطمئنید؟",
     }).then(async () => {
-      const res = await deleteOpportunityNote(salesOpportunityId, noteId);
+      const res = await deleteOpportunityNote(noteId);
       if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
+      const { data } = res;
+      toast.success(data);
       setSelectedNote(null);
       await getOpportunityNotesList(salesOpportunityId);
     });
@@ -122,7 +122,7 @@ export const Table = ({
                 e.stopPropagation();
 
                 setSelectedNote(r);
-                handleRemove(r.salesOpportunityNoteId);
+                handleRemove(r.id);
               }}
             >
               <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
@@ -137,7 +137,7 @@ export const Table = ({
     <div className="min-w-0">
       <MuiTable
         // loading={isLoading}
-        rowKey="salesOpportunityNoteId"
+        rowKey="id"
         columns={columns}
         selectedRow={selectedNote ?? null}
         data={data?.list ?? []}

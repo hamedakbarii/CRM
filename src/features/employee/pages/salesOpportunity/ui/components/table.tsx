@@ -22,17 +22,7 @@ export const Table = () => {
     handlers: { onNavigate },
   } = useTabCtx();
 
-  // const [isShowDeleteModal, setIsShowDeleteModal] = useState<boolean>(false);
-  // const [isDeleting, setIsDeleting] = useState<boolean>(false);
-
   const columns: IColumn<any>[] = [
-    // {
-    //   key: "id",
-    //   dataIndex: "id",
-    //   title: "ردیف",
-    //   width: 50,
-    //   render: (v) => (v ? toPersianDigits(v) : "-"),
-    // },
     {
       key: "title",
       dataIndex: "title",
@@ -89,35 +79,6 @@ export const Table = () => {
     },
   ];
 
-  // const deleteHandler = async () => {
-  //   if (!selectedSalesProspect?.id) return;
-
-  //   setIsDeleting(true);
-  //   try {
-  //     const response = await deleteSalesProps(selectedSalesProspect.id);
-
-  //     if (response?.message) {
-  //       toast.success(response.message);
-  //     } else {
-  //       toast.success("سرنخ با موفقیت حذف شد");
-  //     }
-
-  //     setIsShowDeleteModal(false);
-  //     setSelectedSalesProspect(null);
-  //     await getsalesOpportunityList({ reset: true });
-  //   } catch (err) {
-  //     console.log("ERROR_IN_DELETE_SALES_PROSPECT", err);
-  //     toast.error("حذف سرنخ با خطا مواجه شد");
-  //   } finally {
-  //     setIsDeleting(false);
-  //   }
-  // };
-
-  // const closeDeleteModal = () => {
-  //   setIsShowDeleteModal(false);
-  //   setSelectedSalesProspect(null);
-  // };
-
   useEffect(() => {
     getAllSalesOpportunityAsync();
   }, []);
@@ -144,40 +105,6 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
-
-      {/* {isShowDeleteModal && (
-        <DialogUI
-          open={isShowDeleteModal}
-          onClose={closeDeleteModal}
-          title="حذف سرنخ"
-          maxWidth="sm"
-          fullWidth
-        >
-          <div className="p-4">
-            <p className="text-center text-gray-700 mb-4">
-              آیا از حذف سرنخ{" "}
-              <span className="font-bold text-red-500">
-                {selectedSalesProspect?.targetFullName}
-              </span>{" "}
-              اطمینان دارید؟
-            </p>
-            <p className="text-center text-sm text-gray-500 mb-6">
-              این عملیات غیرقابل بازگشت است.
-            </p>
-
-            <div className="flex justify-center gap-4">
-              <SubmitButtons
-                submitLabel="حذف"
-                isShowCancelBtn={true}
-                onCancel={closeDeleteModal}
-                onSubmit={deleteHandler}
-                loading={isDeleting}
-                submitColor="error"
-              />
-            </div>
-          </div>
-        </DialogUI>
-      )} */}
     </div>
   );
 };

@@ -68,7 +68,7 @@ enum AdminRoutes {
    */
   Groups = "/groups",
   /**
-   * فعالیت مشتری
+   * لیست فعالیت ها
    */
   CustomerActivities = "/customer-activities",
   /**
@@ -111,7 +111,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.EditTask]: "ویرایش تسک‌",
   [AdminRoutes.TaskLabels]: "برچسب تسک",
   [AdminRoutes.Groups]: "گروه",
-  [AdminRoutes.CustomerActivities]: "فعالیت مشتری",
+  [AdminRoutes.CustomerActivities]: "لیست فعالیت ها",
   [AdminRoutes.SupportAndContracts]: "قرارداد پشتیبانی",
   [AdminRoutes.ProductsAndServices]: "محصول و خدمت",
   [AdminRoutes.ProductsAndServicesDetails]: "جزئیات محصول و خدمت",

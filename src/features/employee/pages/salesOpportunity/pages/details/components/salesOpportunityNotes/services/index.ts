@@ -36,14 +36,9 @@ const createOpportunityNote = async (opportunityId: number, params: any) => {
   }
 };
 
-const deleteOpportunityNote = async (
-  salesOpportunityId: number,
-  noteId: number,
-) => {
+const deleteOpportunityNote = async (noteId: number) => {
   try {
-    const res = await http.delete(
-      `V1/sales-opportunities/${salesOpportunityId}/notes/${noteId}`,
-    );
+    const res = await http.delete(`V1/crm_note/${noteId}`);
     return res?.data;
   } catch (err) {
     console.log(err);
@@ -52,17 +47,12 @@ const deleteOpportunityNote = async (
 };
 
 const updateOpportunityNote = async (
-  salesOpportunityId: number,
   noteId: number,
   params: any,
   config?: AxiosRequestConfig,
 ) => {
   try {
-    const res = await http.put(
-      `V1/sales-opportunities/${salesOpportunityId}/notes/${noteId}`,
-      params,
-      config,
-    );
+    const res = await http.put(`V1/crm_note/${noteId}`, params, config);
     return res?.data;
   } catch (err) {
     console.log(err);

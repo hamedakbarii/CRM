@@ -111,7 +111,7 @@ export default function Actions() {
         onSubmit={handleFormSubmit}
         className="w-full flex flex-col justify-center items-center gap-2"
       >
-        <div className="flex flex-col sm:flex-row  gap-2 w-full">
+        <div className="flex flex-col gap-2 w-full px-2">
           <div className="w-full">
             <FormField
               control={control}
@@ -132,8 +132,8 @@ export default function Actions() {
             />
           </div>
 
-          <div className="flex items-center gap-2 min-w-0 sm:w-2/5">
-            <p className="font-semibold">پیوست:</p>
+          <div className="flex items-center gap-2">
+            {/* <p className="font-semibold">پیوست:</p> */}
             <FormField
               control={control}
               name="files"
@@ -236,15 +236,13 @@ export default function Actions() {
               <ButtonUI
                 type={a.label === "افزودن" ? "submit" : "button"}
                 onClick={a.onClick}
-                className={cn(
-                  "min-w-fit! p-1.5! bg-transparent! disabled:bg-gray-300/50! opacity-60 hover:opacity-100 border! border-gray-300! shadow-sm!",
-                )}
+                className={cn("bg-gray-700!")}
                 // disabled={a.disabled}
               >
                 {isPending && a.label === "افزودن" ? (
                   <div className="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  a.icon
+                  "ثبت"
                 )}
               </ButtonUI>
             </TooltipUI>

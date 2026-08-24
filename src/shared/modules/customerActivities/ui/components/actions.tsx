@@ -16,14 +16,14 @@ export const Actions = () => {
   } = useCustomerActivitiesCtx();
 
   const actionButtons = [
-    {
-      label: "افزودن",
-      icon: (
-        <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
-      ),
-      onClick: () => setActions((prev) => ({ ...prev, add: true })),
-      disabled: isLoading,
-    },
+    // {
+    //   label: "افزودن",
+    //   icon: (
+    //     <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
+    //   ),
+    //   onClick: () => setActions((prev) => ({ ...prev, add: true })),
+    //   disabled: isLoading,
+    // },
     {
       label: "بازنشانی",
       icon: (

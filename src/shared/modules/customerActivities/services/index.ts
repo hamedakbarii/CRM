@@ -25,6 +25,11 @@ const getCustomerActivities = async (
   return res.data;
 };
 
+const getActivityList = async (params: any) => {
+  const res = await http.get<IResBase<any>>("V1/crm-activity/report", params);
+  return res?.data;
+};
+
 const getCustomerActivity = async (
   id: number,
   config?: AxiosRequestConfig<any>,
@@ -77,4 +82,5 @@ export {
   createCustomerActivity,
   editCustomerActivity,
   deleteCustomerActivity,
+  getActivityList,
 };

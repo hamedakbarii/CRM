@@ -1,8 +1,7 @@
-import moment from "jalali-moment";
 import { createContext, useEffect, useEffectEvent, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { getCustomerActivity, getCustomerActivities } from "../../services";
+import { getCustomerActivity, getActivityList } from "../../services";
 
 import { ICtxValue } from "./interface";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
@@ -77,7 +76,7 @@ const CustomerActivitiesProvider = ({
     isPending: isGetCustomerActivitiesListLoading,
     onSubmit: getCustomerActivitiesList,
   } = useAbortableCall(
-    async (values: { reset?: boolean }, { signal }) => {
+    async (values: { reset?: boolean }) => {
       const { reset } = values;
 
       if (reset) {
@@ -89,17 +88,6 @@ const CustomerActivitiesProvider = ({
 
       setSelectedCustomerActivity(null);
 
-      const CustomerId = customerId
-        ? customerId
-        : !reset
-          ? customer
-            ? customer.value
-            : undefined
-          : undefined;
-      if (!CustomerId) {
-        setCustomerActivitiesList(null);
-        return null;
-      }
       const Type =
         type !== undefined
           ? type
@@ -116,25 +104,15 @@ const CustomerActivitiesProvider = ({
               ? activityStatus
               : undefined
             : undefined;
-      const CompletionTime = activityCompletionTime
-        ? moment(
-            `${activityCompletionTime.year}/${activityCompletionTime.month}/${activityCompletionTime.day}`,
-            "jYYYY/jMM/jDD",
-          ).format("YYYY-MM-DD")
-        : undefined;
-      const { data } = await getCustomerActivities(
-        {
-          CustomerId,
-          EmployeeId: employee?.id,
-          Type,
-          ActivityStatus: Status,
-          CompletionTime,
-          PageNumber: !reset ? pageNumber : 1,
-          PageSize: !reset ? pageSize : 25,
-        },
-        CustomerId,
-        { signal },
-      );
+
+      const { data } = await getActivityList({
+        EmployeeId: employee?.id,
+        Type,
+        ActivityStatus: Status,
+        PageNumber: !reset ? pageNumber : 1,
+        PageSize: !reset ? pageSize : 25,
+      });
+
       if (!data) return null;
 
       return data;
