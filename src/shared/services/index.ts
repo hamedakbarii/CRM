@@ -204,7 +204,7 @@ const getCustomerActivitiesDate = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<string[]>>(
-    "V1/CustomerActivity/CompletionTime",
+    "V1/crm-activity/completion_times",
     { ...config, params },
   );
   return res.data;
