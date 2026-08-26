@@ -91,7 +91,7 @@ export const Table = ({ data }: { data: any }) => {
       dataIndex: "employee",
       title: "نام کارمند",
       width: 250,
-      render: (_, r) => <span>{r?.employee?.employeeName || "-"}</span>,
+      render: (_, r) => <span>{r?.employee?.name || "-"}</span>,
     },
     {
       key: "completionTime",

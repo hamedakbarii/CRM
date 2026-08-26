@@ -28,10 +28,7 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { useCallback, useState } from "react";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import {
-  getEmployeeSelectList,
-  getProvinceSelectList,
-} from "@/shared/services";
+import { getProvinceSelectList } from "@/shared/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 
@@ -49,9 +46,6 @@ export default function AddSaleProspect() {
     handlers: { getSalesProspectList },
   } = useSalesProspectCtx();
 
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
   const [sourceOptions, setSourceOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -187,31 +181,7 @@ export default function AddSaleProspect() {
     },
     [provinceOptions, setValue, watch],
   );
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
 
-    const newOptions = data.list.map((d) => ({
-      label: d.employeeName,
-      value: d.employeeId,
-    }));
-
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-
-    return data;
-  };
   const loadSalesProspectSourceOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -701,7 +671,7 @@ export default function AddSaleProspect() {
         </div>
 
         {/* employee */}
-        <div className="!space-y-1">
+        {/* <div className="!space-y-1">
           <FormField
             control={control}
             name="employeeId"
@@ -720,7 +690,7 @@ export default function AddSaleProspect() {
               />
             )}
           />
-        </div>
+        </div> */}
 
         {/* numberOfPersonnel */}
         <div className="space-y-1!">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   getSalesProspectById,
@@ -20,8 +20,8 @@ import { AddSalesProspectSchema } from "../../schema";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
-  getEmployeeSelectList,
   getProductsSelectList,
+  getProvinceSelectList,
 } from "@/shared/services";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
@@ -30,9 +30,15 @@ import { EditableAutocomplete } from "./components/EditableAutocomplete";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
 import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/context";
+import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
+import toast from "react-hot-toast";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
+
+interface IProvinceOption extends IAutoCompleteUIOptions<string, number> {
+  cities?: Array<{ id: number; name: string }>;
+}
 
 export default function SalesProspectDetails() {
   const [data, setData] = useState<IGetSalesProspectByIdResponse>();
@@ -50,9 +56,11 @@ export default function SalesProspectDetails() {
   const [rankOptions, setRankOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  const [employeeOptions, setEmployeeOptions] = useState<
+  const [provinceOptions, setProvinceOptions] = useState<IProvinceOption[]>([]);
+  const [cityOptions, setCityOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+
   const [isShowConvertModal, setIsShowConvertModal] = useState<boolean>(false);
 
   const params = useParams();
@@ -78,6 +86,18 @@ export default function SalesProspectDetails() {
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
     salesProspectPrefix: source?.salesProspectPrefix ?? undefined,
+    iranCityId: source?.city?.id ?? source?.iranCityId ?? undefined,
+  });
+
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    reset,
+    watch,
+  } = useForm<IFormValues, any, IFormOutput>({
+    defaultValues: buildDefaultValues(data),
+    resolver: zodResolver(AddSalesProspectSchema),
   });
 
   const loadProductsOptions = async (
@@ -152,8 +172,6 @@ export default function SalesProspectDetails() {
       { signal },
     );
 
-    console.log("data", data);
-
     if (!data) return;
 
     const newOptions = data.map((d) => ({
@@ -187,18 +205,12 @@ export default function SalesProspectDetails() {
       { signal },
     );
 
-    console.log("data", data);
-
     if (!data) return;
 
     const newOptions = data.map((d) => ({
       label: d.label,
       value: d.key,
     }));
-
-    // setRankOptions((prev) =>
-    //   params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    // );
 
     setRankOptions((prev) => {
       const merged =
@@ -213,42 +225,45 @@ export default function SalesProspectDetails() {
     return data;
   };
 
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
+  const loadProvinceOptions = useCallback(
+    async (
+      params: ILoadMoreParams,
+      signal?: AbortSignal,
+    ): Promise<IGetProvinceSelectListResponse | undefined> => {
+      try {
+        const { data } = await getProvinceSelectList(
+          {
+            Q: params.searchedValue,
+            PageNumber: params.PageNumber,
+            PageSize: params.PageSize,
+          },
+          { signal },
+        );
 
-    const newOptions = data.list.map((u) => ({
-      label: u.employeeName,
-      value: u.employeeId,
-    }));
+        if (!data) {
+          // setProvinces(null);
+          return undefined;
+        }
 
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
+        const newOptions: IProvinceOption[] = data.list.map((item) => ({
+          label: item.name,
+          value: item.id,
+          cities: item.cities,
+        }));
 
-    return data;
-  };
+        // setProvinces(data);
+        setProvinceOptions((prev) =>
+          params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+        );
 
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    reset,
-    watch,
-  } = useForm<IFormValues, any, IFormOutput>({
-    defaultValues: buildDefaultValues(data),
-    resolver: zodResolver(AddSalesProspectSchema),
-  });
+        return data;
+      } catch (error) {
+        console.error("Error loading provinces:", error);
+        return undefined;
+      }
+    },
+    [],
+  );
 
   useEffect(() => {
     const getById = async () => {
@@ -259,6 +274,26 @@ export default function SalesProspectDetails() {
         const response = await getSalesProspectById(Number(id));
         setData(response?.data);
         const item = response.data;
+
+        if (item.province) {
+          const provinceResponse = await loadProvinceOptions({
+            searchedValue: item.province.name,
+            PageNumber: 1,
+            PageSize: 10,
+          });
+          const province = provinceResponse?.list.find(
+            (option) => option.id === item.province.id,
+          );
+
+          if (province?.cities) {
+            setCityOptions(
+              province.cities.map((city) => ({
+                label: city.name,
+                value: city.id,
+              })),
+            );
+          }
+        }
 
         setSourceOptions([
           {
@@ -305,13 +340,19 @@ export default function SalesProspectDetails() {
           numberOfPersonnel: values.numberOfPersonnel,
           rank: values.rank,
           hasAnySoftwareYet: values.hasAnySoftwareYet,
-          values,
+          iranCityId: values.iranCityId,
         },
         { signal },
       );
+
+      toast.success(response?.data as any);
       return response;
     },
   );
+
+  const onerror = (formErrors: unknown) => {
+    console.error("SALES_PROSPECT_FORM_VALIDATION_ERROR", formErrors);
+  };
 
   const hasAnySoftware = watch("hasAnySoftwareYet");
 
@@ -392,14 +433,14 @@ export default function SalesProspectDetails() {
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
           <p className="text-xs text-gray-400 font-medium mb-1">کارمند</p>
           <p className="text-sm font-medium text-gray-800">
-            {data?.employee?.employeeName || "-"}
+            {data?.employee?.name || "-"}
           </p>
         </div>
       </div>
 
       <form
         className="rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, onerror)}
       >
         <EditableField
           label="موضوع"
@@ -503,6 +544,29 @@ export default function SalesProspectDetails() {
             return data?.product?.name || String(val);
           }}
         />
+        <EditableAutocomplete
+          label="استان"
+          value={data?.province?.id}
+          name="province"
+          control={control}
+          errors={errors}
+          options={provinceOptions}
+          onLoadMore={loadProvinceOptions}
+          getDisplayValue={(val) => {
+            return data?.province?.name || String(val);
+          }}
+        />
+        <EditableAutocomplete
+          label="شهر"
+          value={data?.city?.id}
+          name="iranCityId"
+          control={control}
+          errors={errors}
+          options={cityOptions}
+          getDisplayValue={(val) => {
+            return data?.city?.name || String(val);
+          }}
+        />
 
         <EditableAutocomplete
           label="منبع"
@@ -522,17 +586,6 @@ export default function SalesProspectDetails() {
           errors={errors}
           options={statusOptions}
           onLoadMore={loadSalesProspectStatusOptions}
-        />
-
-        <EditableAutocomplete
-          label="نام کارمند"
-          value={data?.employee?.employeeId}
-          name="employeeId"
-          control={control}
-          errors={errors}
-          options={employeeOptions}
-          onLoadMore={loadEmployeeOptions}
-          getDisplayValue={(val) => data?.employee?.employeeName || String(val)}
         />
 
         <EditableAutocomplete

@@ -48,7 +48,7 @@ export interface IGetSalesProspectByIdResponse {
   };
   employee: {
     employeeId: number;
-    employeeName: string;
+    name: string;
   };
   targetCompany: string;
   telephoneNumber: string;
@@ -65,4 +65,12 @@ export interface IGetSalesProspectByIdResponse {
   notes: [];
   openedActivities: [];
   closedActivities: [];
+  province: {
+    id: number;
+    name: string;
+  };
+  city: {
+    id: number;
+    name: string;
+  };
 }

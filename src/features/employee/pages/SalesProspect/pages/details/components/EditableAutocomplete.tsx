@@ -16,7 +16,7 @@ interface IEditableAutocompleteProps {
   control: Control<any>;
   errors: FieldErrors<any>;
   options: IAutoCompleteUIOptions<string, number>[];
-  onLoadMore: (params: ILoadMoreParams, signal?: AbortSignal) => Promise<any>;
+  onLoadMore?: (params: ILoadMoreParams, signal?: AbortSignal) => Promise<any>;
   getDisplayValue?: (value: any) => string;
   placeholder?: string;
   className?: string;
@@ -94,7 +94,10 @@ export function EditableAutocomplete({
               label=""
               placeholder={placeholder}
               onLoadMore={onLoadMore}
-              onBlur={() => setIsEditing(false)}
+              onChange={(option) => {
+                field.onChange(option?.value);
+                setIsEditing(false);
+              }}
               autoFocus
             />
           )}
