@@ -232,7 +232,7 @@ export default function SalesOpportunityDetails() {
   const onSubmit = async (formData: SalesOpportunityForm) => {
     const path = location.pathname;
     try {
-      console.log("Form data:", formData);
+      // console.log("Form data:", formData);
       await updateSalesOpportunity(id, formData as any);
 
       await fetchData();
@@ -282,7 +282,7 @@ export default function SalesOpportunityDetails() {
             value={data?.salesDate}
             name="salesDate"
             control={control}
-            errors={errors} 
+            errors={errors}
           />
 
           <EditableField
@@ -350,7 +350,13 @@ export default function SalesOpportunityDetails() {
       </form>
 
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
-      <div>{data && <SalesOpportunityContacts {...data} />}</div>
+      <div>
+        {data && (
+          <SalesOpportunityContacts
+          //  {...data}
+          />
+        )}
+      </div>
       <div>{data && <SalesOpportunityNotes data={data} />}</div>
     </div>
   );

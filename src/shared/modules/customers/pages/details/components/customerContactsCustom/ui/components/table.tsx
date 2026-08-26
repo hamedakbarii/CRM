@@ -1,4 +1,4 @@
-// import { useEffect } from "react";
+import { useEffect } from "react";
 
 import { deleteCustomerContact } from "@/shared/modules/customerContacts/services";
 
@@ -27,8 +27,8 @@ export const Table = () => {
       customerContactsList,
       customerContact,
       selectedCustomerContact,
-      // pageNumber,
-      // pageSize,
+      pageNumber,
+      pageSize,
       actions,
     },
     actions: {
@@ -57,9 +57,9 @@ export const Table = () => {
     });
   };
 
-  // useEffect(() => {
-  //   getCustomerContactsList({});
-  // }, [pageNumber, pageSize]);
+  useEffect(() => {
+    getCustomerContactsList({});
+  }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetCustomerContactsResponse["list"][number]>[] = [
     {

@@ -69,6 +69,7 @@ const CustomersPage = () => {
   const closeSidebar = () => setIsSidebarOpen(false);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     checkActiveFilters();
 
     const handleStorageChange = () => {

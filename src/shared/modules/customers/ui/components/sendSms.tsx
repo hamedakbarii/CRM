@@ -94,35 +94,32 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
   const formValues = watch();
 
   const loadCustomers = async (page: number) => {
-    const { data } = await getCustomersSelectListNotPagination(
-      {
-        Q: name ? name : undefined,
-        AccountType: accountType !== null ? accountType : undefined,
-        CenterType: centerType !== null ? centerType : undefined,
-        IranCityId: iranCity ? iranCity.value : undefined,
-        GuideName: guideName ? guideName : undefined,
-        SoftwareStatus: softwareStatus !== null ? softwareStatus : undefined,
-        ServiceType: serviceType !== null ? serviceType : undefined,
-        ServerType: serverType !== null ? serverType : undefined,
-        CenterUniqId: uniqueId ? uniqueId : undefined,
-        Status: status !== null ? Boolean(status) : undefined,
-        ManagementFollowUp:
-          managementFollowUp !== null ? Boolean(managementFollowUp) : undefined,
-        CenterDetailsType:
-          centerDetailsTypes.length > 0
-            ? centerDetailsTypes.map((o) => o.value)
-            : undefined,
-        DepartmentType:
-          departmentTypes.length > 0
-            ? departmentTypes.map((o) => o.value)
-            : undefined,
-        PageNumber: page,
-        PageSize: pageSize,
-      },
-      {},
-    );
+    const { data } = await getCustomersSelectListNotPagination({
+      Q: name ? name : undefined,
+      AccountType: accountType !== null ? accountType : undefined,
+      CenterType: centerType !== null ? centerType : undefined,
+      IranCityId: iranCity ? iranCity.value : undefined,
+      GuideName: guideName ? guideName : undefined,
+      SoftwareStatus: softwareStatus !== null ? softwareStatus : undefined,
+      ServiceType: serviceType !== null ? serviceType : undefined,
+      ServerType: serverType !== null ? serverType : undefined,
+      CenterUniqId: uniqueId ? uniqueId : undefined,
+      Status: status !== null ? Boolean(status) : undefined,
+      ManagementFollowUp:
+        managementFollowUp !== null ? Boolean(managementFollowUp) : undefined,
+      CenterDetailsType:
+        centerDetailsTypes.length > 0
+          ? centerDetailsTypes.map((o) => o.value)
+          : undefined,
+      DepartmentType:
+        departmentTypes.length > 0
+          ? departmentTypes.map((o) => o.value)
+          : undefined,
+      PageNumber: page,
+      PageSize: pageSize,
+    });
 
-    console.log("data", data);
+    // console.log("data", data);
 
     if (data.list && data.list.length > 0) {
       let formattedData: ICustomerTableItem[] = [];
@@ -267,7 +264,6 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
     },
   );
 
-  // تابع برای اجرای سابمیت از بیرون
   const triggerSubmit = () => {
     if (formRef.current) {
       formRef.current.dispatchEvent(

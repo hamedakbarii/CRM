@@ -1,19 +1,20 @@
 import { cn } from "@/shared/lib";
-import { ISalesOpportunityDetails } from "../../../../../ui/context/interface";
+// import { ISalesOpportunityDetails } from "../../../../../ui/context/interface";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 import { SalesOpportunityContactsProvider } from "./context";
 import { getOpportunityContacts } from "@/features/employee/pages/salesOpportunity/services";
 import { useEffect, useState } from "react";
 
-export default function SalesOpportunityContacts(
-  data: ISalesOpportunityDetails,
-) {
+export default function SalesOpportunityContacts() {
+  // data: ISalesOpportunityDetails,
   const [opportnityContactList, setOpportunityContactList] = useState<any>();
 
   const fetchData = async () => {
     try {
-      const response = await getOpportunityContacts(data.id);
+      const response = await getOpportunityContacts({
+        RecordType: 2,
+      });
       // console.log("--Contacts List:", response?.data);
       setOpportunityContactList(response?.data);
     } catch (err) {

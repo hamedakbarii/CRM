@@ -53,7 +53,7 @@ const CustomerContactsProvider = ({
 
       const { data } = await getCustomerContacts(
         {
-          RecordType: 1,
+          RecordType: 3,
           Q: !reset ? (name ? name : undefined) : undefined,
           PageNumber: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,

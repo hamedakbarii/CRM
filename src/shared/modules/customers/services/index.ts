@@ -99,7 +99,7 @@ const sendSmsToCustomers = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>(
-    "V1/Sms/SendCustomer",
+    "V1/sms/send_to_customer",
     body,
     config,
   );
@@ -132,7 +132,10 @@ const getProductModules = async (config: AxiosRequestConfig) => {
 };
 
 const getSmsData = async (params: any) => {
-  const res = await http.post<IResBase<any>>("V1/Sms/CalculateSmsCost", params);
+  const res = await http.post<IResBase<any>>(
+    "V1/sms/calculate_for_customer",
+    params,
+  );
   return res?.data;
 };
 

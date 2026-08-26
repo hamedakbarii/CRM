@@ -14,7 +14,7 @@ const getCustomerContacts = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomerContactsResponse>>(
-    "V1/crm_contact/get_all_for_customer",
+    "V1/crm_contact",
     { ...config, params },
   );
   return res.data;
