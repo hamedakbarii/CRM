@@ -25,9 +25,8 @@ const CustomerContactsProvider = ({
     useState<IGetCustomerContactsResponse | null>(null);
   const [customerContact, setCustomerContact] =
     useState<IGetCustomerContactResponse | null>(null);
-  const [selectedCustomerContact, setSelectedCustomerContact] = useState<
-    IGetCustomerContactsResponse["list"][number] | null
-  >(null);
+  const [selectedCustomerContact, setSelectedCustomerContact] =
+    useState<IGetCustomerContactsResponse | null>(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");
@@ -40,7 +39,7 @@ const CustomerContactsProvider = ({
     isPending: isGetCustomerContactsListLoading,
     onSubmit: getCustomerContactsList,
   } = useAbortableCall(
-    async (values: { reset?: boolean }, { signal }) => {
+    async (values: { reset?: boolean }) => {
       const { reset } = values;
 
       if (reset) {
@@ -51,15 +50,8 @@ const CustomerContactsProvider = ({
 
       setSelectedCustomerContact(null);
 
-      const { data } = await getCustomerContacts(
-        {
-          RecordType: 3,
-          Q: !reset ? (name ? name : undefined) : undefined,
-          PageNumber: !reset ? pageNumber : 1,
-          PageSize: !reset ? pageSize : 25,
-        },
-        { signal },
-      );
+      const { data } = await getCustomerContacts(customerId);
+
       if (!data) return null;
 
       return data;

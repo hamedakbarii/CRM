@@ -32,8 +32,8 @@ export const Table = () => {
       actions,
     },
     actions: {
-      setPageNumber,
-      setPageSize,
+      // setPageNumber,
+      // setPageSize,
       setSelectedCustomerContact,
       setCustomerContact,
       setActions,
@@ -61,7 +61,7 @@ export const Table = () => {
     getCustomerContactsList({});
   }, [pageNumber, pageSize]);
 
-  const columns: IColumn<IGetCustomerContactsResponse["list"][number]>[] = [
+  const columns: IColumn<IGetCustomerContactsResponse>[] = [
     {
       key: "id",
       dataIndex: "id",
@@ -158,6 +158,10 @@ export const Table = () => {
     },
   ];
 
+  useEffect(() => {
+    console.log("customerContactsList", customerContactsList);
+  }, [customerContactsList]);
+
   return (
     <div className="h-full">
       <MuiTable
@@ -165,16 +169,16 @@ export const Table = () => {
         rowKey="id"
         columns={columns}
         selectedRow={selectedCustomerContact}
-        data={customerContactsList?.list ?? []}
-        pageNumber={customerContactsList?.pagination.pageNumber}
-        totalPages={customerContactsList?.pagination.totalPages}
-        totalCount={customerContactsList?.pagination.totalCount}
-        pageSize={customerContactsList?.pagination.pageSize}
-        onClick={setSelectedCustomerContact}
-        onPaginationLoad={(pn, ps) => {
-          setPageNumber(pn + 1);
-          setPageSize(ps);
-        }}
+        data={customerContactsList ?? ([] as any)}
+        // pageNumber={customerContactsList?.pagination.pageNumber}
+        // totalPages={customerContactsList?.pagination.totalPages}
+        // totalCount={customerContactsList?.pagination.totalCount}
+        // pageSize={customerContactsList?.pagination.pageSize}
+        // onClick={setSelectedCustomerContact}
+        // onPaginationLoad={(pn, ps) => {
+        //   setPageNumber(pn + 1);
+        //   setPageSize(ps);
+        // }}
       />
 
       {actions.edit && customerContact && (

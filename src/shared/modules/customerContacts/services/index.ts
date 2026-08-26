@@ -1,21 +1,14 @@
 import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
 import { AxiosRequestConfig } from "axios";
-import {
-  IGetCustomerContactsParams,
-  IGetCustomerContactsResponse,
-} from "./models/getCustomerContacts";
+import { IGetCustomerContactsResponse } from "./models/getCustomerContacts";
 import { IGetCustomerContactResponse } from "./models/getCustomerContact";
 import { ICreateCustomerContactBody } from "./models/createCustomerContact";
 import { IEditCustomerContactBody } from "./models/editCustomerContact";
 
-const getCustomerContacts = async (
-  params: IGetCustomerContactsParams,
-  config?: AxiosRequestConfig<any>,
-) => {
+const getCustomerContacts = async (customerId: number) => {
   const res = await http.get<IResBase<IGetCustomerContactsResponse>>(
-    "V1/crm_contact",
-    { ...config, params },
+    `V1/crm_contact/customer/${customerId}`,
   );
   return res.data;
 };

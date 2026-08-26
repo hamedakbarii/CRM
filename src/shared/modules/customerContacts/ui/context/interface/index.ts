@@ -12,7 +12,7 @@ interface IStates {
   isLoading: boolean;
   customerContactsList: IGetCustomerContactsResponse | null;
   customerContact: IGetCustomerContactResponse | null;
-  selectedCustomerContact: IGetCustomerContactsResponse["list"][number] | null;
+  selectedCustomerContact: IGetCustomerContactsResponse | null;
   customerId: number;
   pageNumber: number;
   pageSize: number;
@@ -20,7 +20,7 @@ interface IStates {
 }
 interface IActions {
   setSelectedCustomerContact: Dispatch<
-    SetStateAction<IGetCustomerContactsResponse["list"][number] | null>
+    SetStateAction<IGetCustomerContactsResponse | null>
   >;
   setCustomerContact: Dispatch<
     SetStateAction<IGetCustomerContactResponse | null>

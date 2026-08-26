@@ -369,7 +369,7 @@ export const AddCustomerActivity = ({
   };
 
   const { isPending, onSubmit } = useAbortableCall(
-    async (values: IForm, { signal }) => {
+    async (values: IForm) => {
       console.log("values");
       if (!values.completionTime) return;
 
@@ -412,29 +412,22 @@ export const AddCustomerActivity = ({
         groupId = -selectedValue;
       }
 
-      const { message } = await createCustomerActivity(
-        {
-          title: values.title,
-          employeeId: employeeId,
-          groupId: groupId,
-          activityStatus: values.activityStatus,
-          completionHour: String(values.completionHour),
-          completionTime,
-          priorityLevel: values.priorityLevel,
-          reminderDate,
-          reminderHour: values.reminderHour
-            ? String(values.reminderHour)
-            : undefined,
-          type: values.activityType,
-          contractSupportId: supportContract
-            ? supportContract.value
-            : undefined,
-          description: values.description ?? undefined,
-        },
-        {
-          signal,
-        },
-      );
+      const { message } = await createCustomerActivity(customerId, {
+        title: values.title,
+        employeeId: employeeId,
+        groupId: groupId,
+        activityStatus: values.activityStatus,
+        completionHour: String(values.completionHour),
+        completionTime,
+        priorityLevel: values.priorityLevel,
+        reminderDate,
+        reminderHour: values.reminderHour
+          ? String(values.reminderHour)
+          : undefined,
+        type: values.activityType,
+        contractSupportId: supportContract ? supportContract.value : undefined,
+        description: values.description ?? undefined,
+      });
 
       return message;
     },

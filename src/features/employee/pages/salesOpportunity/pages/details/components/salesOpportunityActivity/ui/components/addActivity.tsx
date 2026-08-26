@@ -440,7 +440,6 @@ export default function AddActivity({
                 // disabled={isPending}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={minimumCompletionDate}
                 required
               />
             )}
@@ -490,7 +489,6 @@ export default function AddActivity({
                 // disabled={isPending}
                 label="تاریخ یادآوری"
                 mode="single"
-                minimummDate={minimumCompletionDate}
               />
             )}
           />

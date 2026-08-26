@@ -14,7 +14,6 @@ import {
   getGroupSelectList,
   getSupportContractSelectList,
 } from "@/shared/services";
-import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -70,7 +69,6 @@ const activityTypeOptions = Object.entries(ActivityType)
     value: v as ActivityType,
   }));
 
-const today = utils("fa").getToday();
 const minimumCompletionDate = (() => {
   const date = new Date();
   date.setDate(date.getDate() + 7);
@@ -425,6 +423,9 @@ export const AddCustomerActivity = ({
         toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
         return;
       }
+      if (customerId === undefined) {
+        return;
+      }
       const selectedValue = values.employeeOrGroup.value;
 
       let employeeId: number | undefined = undefined;
@@ -437,6 +438,7 @@ export const AddCustomerActivity = ({
       }
 
       const { message } = await createCustomerActivity(
+        customerId,
         {
           title: values.title,
           employeeId: employeeId,
@@ -470,6 +472,7 @@ export const AddCustomerActivity = ({
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
+  // eslint-disable-next-line react-hooks/incompatible-library
   const completionHourValue = watch("completionHour");
 
   useEffect(() => {
@@ -533,7 +536,7 @@ export const AddCustomerActivity = ({
   return (
     <DialogUI
       open
-      title="افزودن فعالیت"
+      title="افزودن فعالیت مشتری"
       onClose={handleClose}
       contentClassName=""
       maxWidth="md"
@@ -633,7 +636,6 @@ export const AddCustomerActivity = ({
                 disabled={isPending}
                 label="تاریخ انجام"
                 mode="single"
-                minimummDate={minimumCompletionDate}
                 required
               />
             )}
@@ -683,7 +685,6 @@ export const AddCustomerActivity = ({
                 disabled={isPending}
                 label="تاریخ یادآوری"
                 mode="single"
-                minimummDate={today}
               />
             )}
           />

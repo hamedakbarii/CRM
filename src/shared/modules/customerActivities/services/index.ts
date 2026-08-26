@@ -42,11 +42,12 @@ const getCustomerActivity = async (
 };
 
 const createCustomerActivity = async (
+  customerId: number | undefined,
   body: ICreateCustomerActivityBody,
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>(
-    "V1/CustomerActivity",
+    `V1/crm-activity/add_for_customer/${customerId}`,
     body,
     config,
   );

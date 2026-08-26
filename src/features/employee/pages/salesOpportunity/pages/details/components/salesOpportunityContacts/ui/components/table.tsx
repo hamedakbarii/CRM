@@ -32,7 +32,7 @@ export const Table = ({ data }: any) => {
     });
   };
 
-  const columns: IColumn<IGetCustomerContactsResponse["list"][number]>[] = [
+  const columns: IColumn<IGetCustomerContactsResponse>[] = [
     {
       key: "id",
       dataIndex: "id",
