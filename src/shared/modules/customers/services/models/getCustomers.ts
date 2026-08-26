@@ -36,6 +36,7 @@ interface IGetCustomersResponse {
 }
 
 interface IList {
+  contactCount: any;
   customerContractCount: number;
   customerId: number;
   displayName: string;

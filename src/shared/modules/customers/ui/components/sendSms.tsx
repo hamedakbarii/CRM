@@ -39,7 +39,7 @@ interface ICustomerTableItem {
   id: number;
   name: string;
   isSelected: boolean;
-  customerContractCount: number;
+  contactCount: number;
 }
 
 export const SendSms = ({ onClose }: SendSmsProps) => {
@@ -91,7 +91,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
   });
 
   const sendAll = watch("sendAll");
-  const formValues = watch(); // گرفتن تمام مقادیر فرم
+  const formValues = watch();
 
   const loadCustomers = async (page: number) => {
     const { data } = await getCustomersSelectListNotPagination(
@@ -122,35 +122,37 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       {},
     );
 
-    if (data && data.length > 0) {
+    console.log("data", data);
+
+    if (data.list && data.list.length > 0) {
       let formattedData: ICustomerTableItem[] = [];
       let newSelectedRows: number[] = [];
 
       if (!selectedCustomer) {
-        formattedData = data.map((item) => ({
+        formattedData = data.list.map((item) => ({
           id: item.id,
           name: item.name,
           isSelected: true,
-          customerContractCount: item.customerContractCount,
+          contactCount: item.contactCount,
         }));
-        newSelectedRows = data.map((item) => item.id);
+        newSelectedRows = data.list.map((item) => item.id);
       } else {
         const selectedCustomerOption = {
           id: selectedCustomer.customerId,
           name: selectedCustomer.userName,
-          customerContractCount: selectedCustomer.customerContractCount,
+          contactCount: selectedCustomer.contactCount,
           isSelected: true,
         };
 
         formattedData = [
           selectedCustomerOption,
-          ...data
+          ...data.list
             .filter((item) => item.id !== selectedCustomer.customerId)
             .map((item) => ({
               id: item.id,
               name: item.name,
               isSelected: false,
-              customerContractCount: item.customerContractCount,
+              contactCount: item.contactCount,
             })),
         ];
         newSelectedRows = [selectedCustomer.customerId];
@@ -275,13 +277,13 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
   };
 
   const totalContacts = customersData.reduce(
-    (sum, customer) => sum + (customer.customerContractCount || 0),
+    (sum, customer) => sum + (customer.contactCount || 0),
     0,
   );
 
   const selectedContacts = customersData.reduce((sum, customer) => {
     if (selectedRows.includes(customer.id)) {
-      return sum + (customer.customerContractCount || 0);
+      return sum + (customer.contactCount || 0);
     }
     return sum;
   }, 0);
@@ -447,9 +449,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                             {row.name}
                           </TableCell>
                           <TableCell align="center" sx={{ padding: "2px 4px" }}>
-                            <span>
-                              {toPersianDigits(row.customerContractCount)}
-                            </span>
+                            <span>{toPersianDigits(row.contactCount)}</span>
                           </TableCell>
                         </TableRow>
                       ))

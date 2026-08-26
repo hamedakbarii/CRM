@@ -369,8 +369,9 @@ export default function SalesProspectDetails() {
       {/* toggle button */}
       <div>
         <ButtonUI
-          className="text-white! bg-gray-700!"
+          className="text-white! bg-gray-700! disabled:bg-gray-400!"
           onClick={() => setIsShowConvertModal(true)}
+          disabled={data?.converted}
         >
           تبدیل به فرصت
         </ButtonUI>
@@ -632,7 +633,11 @@ export default function SalesProspectDetails() {
         </div>
 
         <div className="flex justify-center items-center w-full col-span-3">
-          <SubmitButtons isShowCancelBtn={false} submitLabel="ویرایش" />
+          <SubmitButtons
+            isShowCancelBtn={false}
+            submitLabel="ویرایش"
+            disabled={data?.converted}
+          />
         </div>
       </form>
 
