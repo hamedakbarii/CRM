@@ -14,8 +14,15 @@ import {
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
 import { ICONS } from "@/shared/constants/icons";
+import { useSalesOpportunityContact } from "../context/hooks";
+import { EditOpportunityContactModal } from "./editContactModal";
 
-export const Table = ({ data }: any) => {
+export const Table = ({ data, onContactAdded }: any) => {
+  const {
+    states: { selectedContact, actions },
+    actions: { setSelectedContact, setActions },
+  } = useSalesOpportunityContact();
+
   const confirm = useConfirm();
 
   const handleRemove = async (id: number) => {
@@ -25,10 +32,9 @@ export const Table = ({ data }: any) => {
       const res = await deleteCustomerContact(id);
       if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
-      //   getCustomerContactsList({});
-      //   setSelectedCustomerContact(null);
+      const { data } = res;
+      toast.success(data);
+      onContactAdded();
     });
   };
 
@@ -48,11 +54,11 @@ export const Table = ({ data }: any) => {
                 e.preventDefault();
                 e.stopPropagation();
 
-                // setSelectedCustomerContact(r);
-                // setActions((prev) => ({
-                //   ...prev,
-                //   edit: true,
-                // }));
+                setSelectedContact(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
                 // getCustomerContactById(r.id);
               }}
             >
@@ -128,7 +134,6 @@ export const Table = ({ data }: any) => {
       ),
     },
   ];
-  console.log(data);
 
   return (
     <div className="h-full">
@@ -136,18 +141,26 @@ export const Table = ({ data }: any) => {
         // loading={isLoading}
         rowKey="id"
         columns={columns}
-        // selectedRow={selectedCustomerContact}
-        data={[]}
+        selectedRow={selectedContact}
+        data={data ?? []}
         // pageNumber={customerContactsList?.pagination.pageNumber}
         // totalPages={customerContactsList?.pagination.totalPages}
         // totalCount={customerContactsList?.pagination.totalCount}
         // pageSize={customerContactsList?.pagination.pageSize}
-        // onClick={setSelectedCustomerContact}
+        onClick={setSelectedContact}
         // onPaginationLoad={(pn, ps) => {
         //   setPageNumber(pn + 1);
         //   setPageSize(ps);
         // }}
       />
+
+      {actions?.edit && (
+        <EditOpportunityContactModal
+          onClose={() => {
+            setActions((prev) => ({ ...prev, edit: false }));
+          }}
+        />
+      )}
     </div>
   );
 };

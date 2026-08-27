@@ -23,6 +23,18 @@ interface AddCustomerContactProps {
   onContactAdded: () => Promise<void>;
 }
 
+interface IForm {
+  fullName: string;
+  nationalCode: number;
+  positionInTheCenter: string;
+  cellPhoneNumber: number;
+  phoneNumber: number;
+  emailAddress: string;
+  address: string;
+  employeeId: number;
+  follower: string;
+}
+
 const jobPositionOptions = Object.entries(JobPosition)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -64,13 +76,13 @@ export const AddContactModal = ({
   const { userInfo } = useAppSelector((s) => s.user);
 
   const { isPending, onSubmit } = useAbortableCall(
-    async (values: any) => {
+    async (values: IForm) => {
       const response = await createOpportunityContact(Number(id), {
         fullName: values.fullName,
         nationalCode: values.nationalCode,
         positionInTheCenter: String(values.positionInTheCenter),
         cellPhoneNumber: values.cellPhoneNumber,
-        phoneNumber: values.phoneNumber,
+        phone: values.phoneNumber,
         emailAddress: values.emailAddress,
         address: values.address,
         employeeId: userInfo?.employeeId,

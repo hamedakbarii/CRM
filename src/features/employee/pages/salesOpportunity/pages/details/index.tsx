@@ -350,13 +350,7 @@ export default function SalesOpportunityDetails() {
       </form>
 
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
-      <div>
-        {data && (
-          <SalesOpportunityContacts
-          //  {...data}
-          />
-        )}
-      </div>
+      <div>{data && <SalesOpportunityContacts {...data} />}</div>
       <div>{data && <SalesOpportunityNotes data={data} />}</div>
     </div>
   );

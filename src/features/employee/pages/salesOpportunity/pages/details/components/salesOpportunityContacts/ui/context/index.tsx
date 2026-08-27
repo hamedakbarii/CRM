@@ -8,8 +8,11 @@ import {
 } from "react";
 
 interface ICtxValue {
-  states: { actions: { add: boolean } };
-  actions: { setActions: Dispatch<SetStateAction<{ add: boolean }>> };
+  states: { actions: { add: boolean; edit: boolean }; selectedContact: any };
+  actions: {
+    setActions: Dispatch<SetStateAction<{ add: boolean; edit: boolean }>>;
+    setSelectedContact: Dispatch<SetStateAction<any>>;
+  };
   handlers: { getAllOpportunitiesContactsList: any };
 }
 
@@ -22,7 +25,9 @@ const SalesOpportunityContactsProvider = ({
 }) => {
   const [actions, setActions] = useState({
     add: false,
+    edit: false,
   });
+  const [selectedContact, setSelectedContact] = useState<any>();
 
   const getAllOpportunitiesContactsList = async (opportunityId: number) => {
     try {
@@ -35,8 +40,8 @@ const SalesOpportunityContactsProvider = ({
   };
 
   const value: ICtxValue = {
-    states: { actions },
-    actions: { setActions },
+    states: { actions, selectedContact },
+    actions: { setActions, setSelectedContact },
     handlers: { getAllOpportunitiesContactsList },
   };
 

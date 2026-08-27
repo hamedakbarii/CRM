@@ -32,6 +32,7 @@ import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
 import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/context";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 import toast from "react-hot-toast";
+// import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -376,6 +377,11 @@ export default function SalesProspectDetails() {
           تبدیل به فرصت
         </ButtonUI>
       </div>
+
+      {/* <div className="w-full flex justify-center items-center">
+        <span>این سر نخ در تاریخ</span>
+        <span>{ToShamsiDate(data?.)}</span>
+      </div> */}
 
       {/* base info */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 my-4">

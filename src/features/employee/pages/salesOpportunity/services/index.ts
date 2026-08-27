@@ -98,9 +98,9 @@ const getSalesOpportunityAccounts = async (
 };
 
 // contacts
-const getOpportunityContacts = async (params: any) => {
+const getOpportunityContacts = async (opportunityId: number) => {
   try {
-    const res = await http.get(`V1/crm_contact`, { params });
+    const res = await http.get(`V1/crm_contact/opportunity/${opportunityId}`);
     return res?.data;
   } catch (err) {
     console.log(err);

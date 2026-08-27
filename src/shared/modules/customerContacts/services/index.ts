@@ -41,7 +41,7 @@ const editCustomerContact = async (
   body: IEditCustomerContactBody,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.put<IResBase<null>>(
+  const res = await http.put<IResBase<string[]>>(
     `V1/crm_contact/${body.id}`,
     body,
     config,

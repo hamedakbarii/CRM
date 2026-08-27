@@ -121,18 +121,18 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
     // console.log("data", data);
 
-    if (data.list && data.list.length > 0) {
+    if (data && data.length > 0) {
       let formattedData: ICustomerTableItem[] = [];
       let newSelectedRows: number[] = [];
 
       if (!selectedCustomer) {
-        formattedData = data.list.map((item) => ({
+        formattedData = data.map((item) => ({
           id: item.id,
           name: item.name,
           isSelected: true,
           contactCount: item.contactCount,
         }));
-        newSelectedRows = data.list.map((item) => item.id);
+        newSelectedRows = data.map((item) => item.id);
       } else {
         const selectedCustomerOption = {
           id: selectedCustomer.customerId,
@@ -143,7 +143,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
 
         formattedData = [
           selectedCustomerOption,
-          ...data.list
+          ...data
             .filter((item) => item.id !== selectedCustomer.customerId)
             .map((item) => ({
               id: item.id,
