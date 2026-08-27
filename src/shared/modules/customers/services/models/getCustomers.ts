@@ -28,6 +28,7 @@ interface IGetCustomersParams {
   CustomerId?: number;
   FromPurchaseDate?: string;
   UpToPurchaseDate?: string;
+  productId?: number | null;
 }
 
 interface IGetCustomersResponse {

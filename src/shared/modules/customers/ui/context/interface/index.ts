@@ -57,6 +57,7 @@ interface IStates {
   filterType: any;
   productsList: IProductsList | undefined;
   selectedProduct: any;
+  productId: number | null;
 }
 
 interface IActions {

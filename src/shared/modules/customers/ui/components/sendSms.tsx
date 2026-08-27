@@ -61,6 +61,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
       pageSize,
       isLoading,
       selectedCustomer,
+      productId,
     },
   } = useCustomersCtx();
 
@@ -117,9 +118,8 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
           : undefined,
       PageNumber: page,
       PageSize: pageSize,
+      productId: productId,
     });
-
-    // console.log("data", data);
 
     if (data && data.length > 0) {
       let formattedData: ICustomerTableItem[] = [];
@@ -237,7 +237,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (!values.customers || values.customers.length === 0) {
-        toast.error("باید حد اقل یک مشتری انتخاب کنید .");
+        // toast.error("باید حد اقل یک مشتری انتخاب کنید .");
         return;
       }
       if (!values.message) {
@@ -542,17 +542,17 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
             onClick={(e) => {
               e.preventDefault();
               // اعتبارسنجی قبل از نمایش مدال
-              const customers = watch("customers");
-              const message = watch("message");
+              // const customers = watch("customers");
+              // const message = watch("message");
 
-              if (!customers || customers.length === 0) {
-                toast.error("باید حد اقل یک مشتری انتخاب کنید .");
-                return;
-              }
-              if (!message) {
-                toast.error("لطفا یک متن را وارد کنید .");
-                return;
-              }
+              // if (!customers || customers.length === 0) {
+              //   toast.error("باید حد اقل یک مشتری انتخاب کنید .");
+              //   return;
+              // }
+              // if (!message) {
+              //   toast.error("لطفا یک متن را وارد کنید .");
+              //   return;
+              // }
 
               setIsShowSmsCoastModal(true);
             }}
