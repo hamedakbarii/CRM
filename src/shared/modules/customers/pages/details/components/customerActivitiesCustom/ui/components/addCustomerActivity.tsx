@@ -1,10 +1,5 @@
 import moment from "jalali-moment";
-import {
-  useEffect,
-  useState,
-  useCallback,
-  // , useRef
-} from "react";
+import { useEffect, useState, useCallback } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -42,6 +37,7 @@ import {
   AddCustomerActivitySchema,
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerActivities/schema";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 interface AddCustomerActivityProps {
   employee?: {
@@ -91,6 +87,8 @@ export const AddCustomerActivity = ({
   onClose,
   customerId,
 }: AddCustomerActivityProps) => {
+  const { userInfo } = useAppSelector((s) => s.user);
+
   const timeOptions = getHalfHourlyTimeOptions();
 
   const getRoundedTime = (date: Date) => {
@@ -113,8 +111,18 @@ export const AddCustomerActivity = ({
   const now = new Date();
   const initialCompletionHour = getRoundedTime(now);
   const initialReminderDate = new Date(now);
-  initialReminderDate.setMinutes(initialReminderDate.getMinutes() - 30);
-  const initialReminderHour = getRoundedTime(initialReminderDate);
+  const [initialCompletionHours, initialCompletionMinutes] =
+    initialCompletionHour.split(":").map(Number);
+  initialReminderDate.setHours(
+    initialCompletionHours,
+    initialCompletionMinutes - 15,
+  );
+  const initialReminderHour = `${String(
+    initialReminderDate.getHours(),
+  ).padStart(2, "0")}:${String(initialReminderDate.getMinutes()).padStart(
+    2,
+    "0",
+  )}`;
 
   const {
     control,
@@ -130,7 +138,10 @@ export const AddCustomerActivity = ({
         : ActivityTypeLabel[ActivityType.Call],
       employeeOrGroup: employee
         ? { label: employee.name, value: employee.id }
-        : { label: "", value: 0 },
+        : {
+            label: userInfo?.name ?? "",
+            value: userInfo?.employeeId ?? 0,
+          },
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
@@ -149,9 +160,9 @@ export const AddCustomerActivity = ({
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-  const [customerOptions, setCustomerOptions] = useState<
-    { label: string; value: number }[]
-  >([]);
+  // const [customerOptions, setCustomerOptions] = useState<
+  //   { label: string; value: number }[]
+  // >([]);
 
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -338,52 +349,52 @@ export const AddCustomerActivity = ({
     [selectedCustomerId, customerId, setValue],
   );
 
-  const loadCustomersOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getCustomers(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
+  // const loadCustomersOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   const { data } = await getCustomers(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
 
-    if (!data) {
-      return {
-        list: [],
-        pagination: {
-          totalCount: 0,
-          pageNumber: params.PageNumber || 1,
-          pageSize: params.PageSize || 10,
-          totalPages: 1,
-        },
-      };
-    }
+  //   if (!data) {
+  //     return {
+  //       list: [],
+  //       pagination: {
+  //         totalCount: 0,
+  //         pageNumber: params.PageNumber || 1,
+  //         pageSize: params.PageSize || 10,
+  //         totalPages: 1,
+  //       },
+  //     };
+  //   }
 
-    const newCustomerOptions = data.list.map((d) => ({
-      label: d.displayName,
-      value: d.customerId,
-    }));
+  //   const newCustomerOptions = data.list.map((d) => ({
+  //     label: d.displayName,
+  //     value: d.customerId,
+  //   }));
 
-    setCustomerOptions((prev) =>
-      params.PageNumber === 1
-        ? [...newCustomerOptions]
-        : [...prev, ...newCustomerOptions],
-    );
+  //   setCustomerOptions((prev) =>
+  //     params.PageNumber === 1
+  //       ? [...newCustomerOptions]
+  //       : [...prev, ...newCustomerOptions],
+  //   );
 
-    return {
-      list: data.list,
-      pagination: data.pagination || {
-        totalCount: 0,
-        pageNumber: params.PageNumber || 1,
-        pageSize: params.PageSize || 10,
-        totalPages: 1,
-      },
-    };
-  };
+  //   return {
+  //     list: data.list,
+  //     pagination: data.pagination || {
+  //       totalCount: 0,
+  //       pageNumber: params.PageNumber || 1,
+  //       pageSize: params.PageSize || 10,
+  //       totalPages: 1,
+  //     },
+  //   };
+  // };
 
   const handleClose = () => {
     reset();
@@ -482,7 +493,7 @@ export const AddCustomerActivity = ({
         const date = new Date();
         date.setHours(hours);
         date.setMinutes(minutes);
-        date.setMinutes(date.getMinutes() - 30);
+        date.setMinutes(date.getMinutes() - 15);
         const newHours = String(date.getHours()).padStart(2, "0");
         const newMinutes = String(date.getMinutes()).padStart(2, "0");
         return `${newHours}:${newMinutes}`;
@@ -723,7 +734,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        <div className="col-span-2 sm:col-span-1">
+        {/* <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
             name="customer"
@@ -739,9 +750,10 @@ export const AddCustomerActivity = ({
               />
             )}
           />
-        </div>
+        </div> */}
 
-        <div className="col-span-2 sm:col-span-1">
+        {/* supportContract */}
+        <div className="col-span-2">
           <FormField
             control={control}
             name="supportContract"
@@ -758,6 +770,7 @@ export const AddCustomerActivity = ({
           />
         </div>
 
+        {/* description */}
         <div className="col-span-2">
           <FormField
             control={control}

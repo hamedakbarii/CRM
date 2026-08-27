@@ -36,6 +36,9 @@ interface IProvinceOption extends IAutoCompleteUIOptions<string, number> {
   cities?: Array<{ id: number; name: string }>;
 }
 
+type IFormValues = z.input<typeof AddSalesProspectSchema>;
+type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
+
 export default function AddSaleProspect() {
   const {
     handlers: { onCloseTab },
@@ -85,13 +88,13 @@ export default function AddSaleProspect() {
       marketerName: "",
       currentSoftwareName: "",
       productId: 1,
-      source: undefined,
-      salesProspectsStatus: undefined,
+      source: 0,
+      salesProspectsStatus: 0,
       employeeId: undefined,
       numberOfPersonnel: undefined,
       hasAnySoftwareYet: false,
-      rank: undefined,
-      salesProspectPrefix: undefined,
+      rank: 0,
+      salesProspectPrefix: 0,
     },
     resolver: zodResolver(AddSalesProspectSchema),
   });
@@ -181,7 +184,6 @@ export default function AddSaleProspect() {
     },
     [provinceOptions, setValue, watch],
   );
-
   const loadSalesProspectSourceOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -312,9 +314,6 @@ export default function AddSaleProspect() {
 
     return data;
   };
-
-  type IFormValues = z.input<typeof AddSalesProspectSchema>;
-  type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
@@ -469,24 +468,6 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        {/* emailAddress */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="emailAddress"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="ایمیل"
-                type="email"
-              />
-            )}
-          />
-        </div>
-
         {/* address */}
         <div className="space-y-1!">
           <FormField
@@ -528,6 +509,7 @@ export default function AddSaleProspect() {
                       true,
                     );
                   }}
+                  required
                   onLoadMore={loadProvinceOptions}
                 />
               );
@@ -549,6 +531,7 @@ export default function AddSaleProspect() {
                 <AutocompleteUI
                   // disabled={disabled}
                   label="شهر"
+                  required
                   selectOption={cityOptions}
                   value={selected}
                   onChange={(o) =>
@@ -557,6 +540,24 @@ export default function AddSaleProspect() {
                 />
               );
             }}
+          />
+        </div>
+
+        {/* emailAddress */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="emailAddress"
+            errors={errors}
+            renderField={(field) => (
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="ایمیل"
+                type="email"
+              />
+            )}
           />
         </div>
 
@@ -670,28 +671,6 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        {/* employee */}
-        {/* <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="employeeId"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                disabled={isPending}
-                label="کارمند"
-                selectOption={employeeOptions}
-                value={
-                  employeeOptions.find((x) => x.value === field.value) ?? null
-                }
-                onChange={(option) => field.onChange(option?.value)}
-                onLoadMore={loadEmployeeOptions}
-                required
-              />
-            )}
-          />
-        </div> */}
-
         {/* numberOfPersonnel */}
         <div className="space-y-1!">
           <FormField
@@ -793,7 +772,7 @@ export default function AddSaleProspect() {
         <SubmitButtons
           loading={isPending}
           disabled={isPending}
-          cancelLabel="لغو"
+          isShowCancelBtn={false}
         />
       </div>
     </form>
