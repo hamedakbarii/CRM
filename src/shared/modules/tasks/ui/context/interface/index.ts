@@ -13,6 +13,7 @@ import {
 } from "@/shared/constants/enums/taskStatus";
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
+import { TaskTypes } from "@/shared/constants/enums/taskType";
 
 interface ICtxValue {
   states: IStates;
@@ -35,6 +36,7 @@ interface IStates {
   createDateRange: DayRange;
   users: IAutoCompleteUIOptions<string, number>[];
   taskStatus: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[];
+  taskTypes: IAutoCompleteUIOptions<string, TaskTypes>[];
   priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[];
   orderBy: OrderBy | null;
   orderType: OrderTypes | null;
@@ -62,6 +64,7 @@ interface IActions {
   setTaskStatus: (
     status: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[],
   ) => void;
+  setTaskTypes: (types: IAutoCompleteUIOptions<string, TaskTypes>[]) => void;
   setPriorities: (
     priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[],
   ) => void;
@@ -78,6 +81,7 @@ interface IHandlers {
   getTasksList: (values: {
     employeeIds?: number[];
     taskStatus?: TaskStatus[];
+    taskTypes?: TaskTypes[];
     FilterStatus?: TaskFilterType;
     reset?: boolean;
   }) => void;
@@ -117,6 +121,7 @@ interface ITaskParams {
   createDateRange: DayRange;
   users: IAutoCompleteUIOptions<string, number>[];
   taskStatus: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[];
+  taskTypes?: IAutoCompleteUIOptions<string, TaskTypes>[];
   priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[];
   orderBy: OrderBy | null;
   orderType: OrderTypes | null;

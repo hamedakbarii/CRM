@@ -25,7 +25,17 @@ export function EditableField({
 }: IEditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
 
-  const displayValue = value || "-";
+  const formatNumber = (val: string | number | undefined): string => {
+    if (val === undefined || val === null || val === "") return "-";
+
+    const num = typeof val === "number" ? val : Number(val);
+    if (!isNaN(num) && (typeof val === "number" || val.trim() !== "")) {
+      return num.toLocaleString("fa-IR");
+    }
+    return val.toString();
+  };
+
+  const displayValue = value ? formatNumber(value) : "-";
 
   if (!isEditing) {
     return (

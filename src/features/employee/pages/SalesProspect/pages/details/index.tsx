@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   getSalesProspectById,
+  getSalesProspectPrefixSelectList,
   getSalesProspectRanksSelectList,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
@@ -59,6 +60,9 @@ export default function SalesProspectDetails() {
   >([]);
   const [provinceOptions, setProvinceOptions] = useState<IProvinceOption[]>([]);
   const [cityOptions, setCityOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [prefixOptions, setPrefixOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
@@ -266,6 +270,39 @@ export default function SalesProspectDetails() {
     [],
   );
 
+  const loadSalesProspectGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getSalesProspectPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
   useEffect(() => {
     const getById = async () => {
       if (!id) return;
@@ -457,6 +494,16 @@ export default function SalesProspectDetails() {
           errors={errors}
         />
 
+        <EditableAutocomplete
+          label="پیشوند"
+          onLoadMore={loadSalesProspectGenderOptions}
+          options={prefixOptions}
+          value={data?.gender}
+          name="gender"
+          control={control}
+          errors={errors}
+        />
+
         <EditableField
           label="نام کامل"
           value={data?.targetFullName}
@@ -551,6 +598,7 @@ export default function SalesProspectDetails() {
             return data?.product?.name || String(val);
           }}
         />
+
         <EditableAutocomplete
           label="استان"
           value={data?.province?.id}
@@ -563,6 +611,7 @@ export default function SalesProspectDetails() {
             return data?.province?.name || String(val);
           }}
         />
+
         <EditableAutocomplete
           label="شهر"
           value={data?.city?.id}

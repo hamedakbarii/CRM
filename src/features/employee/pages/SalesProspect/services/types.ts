@@ -74,4 +74,5 @@ export interface IGetSalesProspectByIdResponse {
     name: string;
   };
   converted: boolean;
+  gender: string;
 }

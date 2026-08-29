@@ -21,6 +21,7 @@ import {
 import { localStoragesName } from "@/shared/constants/enums";
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
+import { TaskTypes } from "@/shared/constants/enums/taskType";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const TasksContext = createContext<ICtxValue | null>(null);
@@ -36,6 +37,7 @@ interface IFilterState {
   createDateRange: DayRange;
   users: IAutoCompleteUIOptions<string, number>[];
   taskStatus: IAutoCompleteUIOptions<ITaskStatusLabel, TaskStatus>[];
+  taskTypes: IAutoCompleteUIOptions<string, TaskTypes>[];
   priorities: IAutoCompleteUIOptions<IPriorityLabel, Priority>[];
   orderBy: OrderBy | null;
   orderType: OrderTypes | null;
@@ -55,6 +57,36 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [selectedTask, setSelectedTask] = useState<
     IGetTasksResponse["list"][number] | null
   >(null);
+
+  const createDefaultFilters = (): IFilterState => ({
+    pageNumber: 1,
+    pageSize: 100,
+    updateDate: null,
+    name: "",
+    taskBoard: [],
+    taskId: "",
+    dueDateRange: { from: null, to: null },
+    createDateRange: { from: null, to: null },
+    users: [],
+    taskStatus: [],
+    taskTypes: [],
+    priorities: [],
+    orderBy: null,
+    orderType: null,
+    employees: [],
+    customers: [],
+    taskLabels: [],
+    showMyTask: false,
+  });
+
+  const normalizeSavedFilter = (
+    filter?: Partial<IFilterState>,
+  ): IFilterState => ({
+    ...createDefaultFilters(),
+    ...filter,
+    taskTypes: filter?.taskTypes ?? [],
+  });
+
   const [taskFilter, setTaskFilter] = useState<TaskFilterType>(
     (storedData as any)?.taskFilter ?? TaskFilterType.All,
   );
@@ -62,174 +94,30 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   const [filtersByState, setFiltersByState] = useState<
     Record<TaskFilterType, IFilterState>
   >({
-    [TaskFilterType.All]: (storedData as any)?.filters?.[
-      TaskFilterType.All
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.Mine]: (storedData as any)?.filters?.[
-      TaskFilterType.Mine
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.Done]: (storedData as any)?.filters?.[
-      TaskFilterType.Done
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.IsReviewed]: (storedData as any)?.filters?.[
-      TaskFilterType.IsReviewed
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.InProgress]: (storedData as any)?.filters?.[
-      TaskFilterType.InProgress
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.Incomplete]: (storedData as any)?.filters?.[
-      TaskFilterType.Incomplete
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.OverdueTasks]: (storedData as any)?.filters?.[
-      TaskFilterType.OverdueTasks
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
-    [TaskFilterType.Registered]: (storedData as any)?.filters?.[
-      TaskFilterType.Registered
-    ] ?? {
-      pageNumber: 1,
-      pageSize: 100,
-      updateDate: null,
-      name: "",
-      taskBoard: [],
-      taskId: "",
-      dueDateRange: { from: null, to: null },
-      createDateRange: { from: null, to: null },
-      users: [],
-      taskStatus: [],
-      priorities: [],
-      orderBy: null,
-      orderType: null,
-      employees: [],
-      customers: [],
-      taskLabels: [],
-      showMyTask: false,
-    },
+    [TaskFilterType.All]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.All],
+    ),
+    [TaskFilterType.Mine]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.Mine],
+    ),
+    [TaskFilterType.Done]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.Done],
+    ),
+    [TaskFilterType.IsReviewed]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.IsReviewed],
+    ),
+    [TaskFilterType.InProgress]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.InProgress],
+    ),
+    [TaskFilterType.Incomplete]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.Incomplete],
+    ),
+    [TaskFilterType.OverdueTasks]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.OverdueTasks],
+    ),
+    [TaskFilterType.Registered]: normalizeSavedFilter(
+      (storedData as any)?.filters?.[TaskFilterType.Registered],
+    ),
   });
 
   const getCurrentFilters = useCallback(
@@ -290,6 +178,11 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       updateCurrentFilters({ taskStatus: value }),
     [updateCurrentFilters],
   );
+  const setTaskTypes = useCallback(
+    (value: IAutoCompleteUIOptions<string, TaskTypes>[]) =>
+      updateCurrentFilters({ taskTypes: value }),
+    [updateCurrentFilters],
+  );
   const setPriorities = useCallback(
     (value: IAutoCompleteUIOptions<IPriorityLabel, Priority>[]) =>
       updateCurrentFilters({ priorities: value }),
@@ -328,6 +221,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         values: {
           employeeIds?: number[];
           taskStatus?: TaskStatus[];
+          taskTypes?: TaskTypes[];
           FilterStatus?: TaskFilterType;
           OrderBy?: OrderBy;
           OrderType?: OrderTypes;
@@ -342,25 +236,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const current = getCurrentFilters();
 
         if (reset) {
-          const defaultFilters: IFilterState = {
-            pageNumber: 1,
-            pageSize: 25,
-            updateDate: null,
-            name: "",
-            taskBoard: [],
-            taskId: "",
-            dueDateRange: { from: null, to: null },
-            createDateRange: { from: null, to: null },
-            users: [],
-            taskStatus: [],
-            priorities: [],
-            orderBy: null,
-            orderType: null,
-            employees: [],
-            customers: [],
-            taskLabels: [],
-            showMyTask: false,
-          };
+          const defaultFilters: IFilterState = createDefaultFilters();
           updateCurrentFilters(defaultFilters);
           setSelectedTask(null);
         }
@@ -426,6 +302,10 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
                   : current.taskStatus?.length > 0
                     ? current.taskStatus.map((s) => s.value)
                     : undefined,
+          TaskType:
+            current.taskTypes?.length > 0
+              ? current.taskTypes.map((t) => t.value)
+              : undefined,
           Priority:
             current.priorities?.length > 0
               ? current.priorities.map((p) => p.value)
@@ -505,6 +385,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     setCreateDateRange(current?.createDateRange);
     setUsers(current?.users);
     setTaskStatus(current?.taskStatus);
+    setTaskTypes(current?.taskTypes);
     setPriorities(current?.priorities);
     setOrderBy(current?.orderBy);
     setOrderType(current?.orderType);
@@ -519,6 +400,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     }
   }, [taskFilter]);
 
+  // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const getRegisteredTasks = useCallback(async () => {
     try {
       const { data } = await getTasks({
@@ -584,6 +466,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       createDateRange: currentFilters?.createDateRange,
       users: currentFilters?.users,
       taskStatus: currentFilters?.taskStatus,
+      taskTypes: currentFilters?.taskTypes,
       priorities: currentFilters?.priorities,
       orderBy: currentFilters?.orderBy,
       orderType: currentFilters?.orderType,
@@ -607,6 +490,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
       setCreateDateRange,
       setUsers,
       setTaskStatus,
+      setTaskTypes,
       setPriorities,
       setOrderBy,
       setOrderType,

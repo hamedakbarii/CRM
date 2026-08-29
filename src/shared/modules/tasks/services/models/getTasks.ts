@@ -17,6 +17,7 @@ interface IGetTasksParams {
   UpToCreateDate?: string;
   CreatedByIds?: number[];
   TaskStatus?: TaskStatus[];
+  Type?: TaskTypes[];
   Priority?: Priority[];
   OrderBy?: OrderBy;
   OrderType?: OrderTypes;

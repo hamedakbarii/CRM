@@ -36,6 +36,7 @@ import {
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
 import {
+  TaskTypes,
   TaskTypesIcons,
   TaskTypesLabel,
 } from "@/shared/constants/enums/taskType";
@@ -57,6 +58,12 @@ const priorityOptions = Object.entries(Priority)
   .map(([, v]) => ({
     label: PriorityLabel[v as Priority],
     value: v as Priority,
+  }));
+const taskTypeOptions = Object.entries(TaskTypes)
+  .filter(([, v]) => typeof v === "number")
+  .map(([, v]) => ({
+    label: TaskTypesLabel[v as TaskTypes],
+    value: v as TaskTypes,
   }));
 
 export const Table = () => {
@@ -96,6 +103,7 @@ export const Table = () => {
       pageNumber,
       pageSize,
       taskStatus,
+      taskTypes,
       priorities,
       employees,
       customers,
@@ -109,6 +117,7 @@ export const Table = () => {
       setPageSize,
       setSelectedTask,
       setTaskStatus,
+      setTaskTypes,
       setPriorities,
       setEmployees,
       setCustomers,
@@ -523,6 +532,34 @@ export const Table = () => {
       ),
     },
     {
+      key: "type",
+      dataIndex: "type",
+      title: "نوع",
+      width: 60,
+      disabled: isLoading,
+      queryDisplayText: taskTypes?.length,
+      searchComponent: (
+        <AutocompleteMultipleUI
+          disabled={isLoading}
+          fullWidth
+          label="نوع تسک"
+          selectOption={taskTypeOptions}
+          value={taskTypes}
+          onChange={setTaskTypes}
+          maxTagsToShow={1}
+          fontSize="13px !important"
+        />
+      ),
+      render: (_, r) => (
+        <TooltipUI title={TaskTypesLabel[r.type]}>
+          <span className="flex justify-center items-center">
+            {TaskTypesIcons[r.type]}
+          </span>
+        </TooltipUI>
+      ),
+      onSearch: handleSearch,
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
@@ -544,9 +581,9 @@ export const Table = () => {
             }
           }}
         >
-          <TooltipUI title={TaskTypesLabel[r.type]}>
+          {/* <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
-          </TooltipUI>
+          </TooltipUI> */}
           <PopoverCol title={v} maxLengthValue={70} className="w-full" />
         </button>
       ),
@@ -764,9 +801,9 @@ export const Table = () => {
   const currentColumns =
     taskFilter === TaskFilterType.Done ? completedTasksColumns : defaultColumns;
 
-  useEffect(() => {
-    console.log("--tasks", tasksList);
-  }, [tasksList]);
+  // useEffect(() => {
+  //   console.log("--tasks", tasksList);
+  // }, [tasksList]);
 
   return (
     <div className="h-full">

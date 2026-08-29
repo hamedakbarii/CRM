@@ -326,7 +326,7 @@ export default function SalesOpportunityDetails() {
           />
 
           <EditableAutocomplete
-            label="منبع فرصت"
+            label="منبع سرنخ"
             value={data?.salesOpportunitySource}
             name="salesOpportunitySource"
             control={control}
