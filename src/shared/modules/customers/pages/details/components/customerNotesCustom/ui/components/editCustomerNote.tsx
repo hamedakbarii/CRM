@@ -1,18 +1,13 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { editCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-// import {
-//   getCustomersSelectList,
-//   getEmployeeSelectList,
-// } from "@/shared/services";
+
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-// import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PopoverCol } from "@/shared/ui/popoverCol";
@@ -21,12 +16,8 @@ import {
   AddCustomerNoteSchema,
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
-// import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-// import {
-//   //  IFile,
-//   ILoadMoreParams,
-// } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
+import { getCustomerNoteById, updateNote } from "../../services";
 
 interface EditCustomerNoteProps {
   onClose: () => void;
@@ -35,19 +26,33 @@ interface EditCustomerNoteProps {
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
-const getFileExtension = (file: string | undefined | null): string => {
-  if (!file) return "";
-  const lastDotIndex = file.lastIndexOf(".");
-  return lastDotIndex !== -1 ? file.substring(lastDotIndex) : "";
-};
-
 type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const {
-    states: { customerNote, selectedCustomerNote },
+    states: { selectedCustomerNote },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
+
+  const [data, setData] = useState<any>();
+
+  const fetchData = async () => {
+    const noteId =
+      selectedCustomerNote?.customerNoteId ?? selectedCustomerNote?.id;
+    if (!noteId) return;
+
+    try {
+      const response = await getCustomerNoteById(noteId);
+      setData(response?.data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchData();
+  }, [selectedCustomerNote?.customerNoteId, selectedCustomerNote?.id]);
 
   const {
     control,
@@ -56,97 +61,33 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      customer:
-        customerNote && selectedCustomerNote
-          ? {
-              label: selectedCustomerNote.customerFullName,
-              value: customerNote.customerId,
-            }
-          : undefined,
-      employee:
-        customerNote && selectedCustomerNote
-          ? {
-              label: selectedCustomerNote.employeeFullName,
-              value: customerNote.employeeId,
-            }
-          : undefined,
-      content: customerNote?.content ?? "",
+      content: "",
       files: [],
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
 
-  const { fields, append, remove, replace } = useFieldArray({
+  useEffect(() => {
+    if (!data) return;
+
+    reset({
+      content: data.content ?? "",
+      files:
+        data.files?.map((file: any, index: number) => ({
+          id: index,
+          file: file.file,
+          fileName: file.fileName,
+          fileExtension: file.file
+            ? file.file.substring(file.file.lastIndexOf("."))
+            : "",
+        })) ?? [],
+    });
+  }, [data, reset]);
+
+  const { fields, append, remove } = useFieldArray({
     control,
     name: "files",
   });
-
-  useState(() => {
-    if (customerNote?.files && customerNote.files.length > 0) {
-      const initialFiles = customerNote.files.map((f, index) => ({
-        id: index,
-        file: f.file ?? "",
-        fileName: f.fileName ?? "unknown",
-        fileExtension: getFileExtension(f.file),
-      }));
-      replace(initialFiles);
-    }
-  });
-
-  // const [customerOptions, setCustomOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
-  // >([]);
-
-  // const [employeeOptions, setEmployeeOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number>[]
-  // >([]);
-
-  // const loadCustomerOptions = async (
-  //   params: ILoadMoreParams,
-  //   signal?: AbortSignal,
-  // ) => {
-  //   const { data } = await getCustomersSelectList(
-  //     {
-  //       Q: params.searchedValue,
-  //       PageNumber: params.PageNumber,
-  //       PageSize: params.PageSize,
-  //     },
-  //     { signal },
-  //   );
-  //   if (!data) return;
-  //   const newOptions = data.list.map((d) => ({
-  //     label: d.name,
-  //     value: d.id,
-  //     picture: d.picture?.startsWith("/") ? d.picture : null,
-  //   }));
-  //   setCustomOptions((prev) =>
-  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-  //   );
-  //   return data;
-  // };
-
-  // const loadEmployeeOptions = async (
-  //   params: ILoadMoreParams,
-  //   signal?: AbortSignal,
-  // ) => {
-  //   const { data } = await getEmployeeSelectList(
-  //     {
-  //       Q: params.searchedValue,
-  //       PageNumber: params.PageNumber,
-  //       PageSize: params.PageSize,
-  //     },
-  //     { signal },
-  //   );
-  //   if (!data) return;
-  //   const newOptions = data.list.map((d) => ({
-  //     label: d.employeeName,
-  //     value: d.employeeId,
-  //   }));
-  //   setEmployeeOptions((prev) =>
-  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-  //   );
-  //   return data;
-  // };
 
   const handleClose = () => {
     reset();
@@ -154,13 +95,16 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   };
 
   const { isPending, onSubmit } = useAbortableCall(
-    async (values: IForm, { signal }) => {
-      if (!customerNote) return;
+    async (values: IForm) => {
+      const noteId = selectedCustomerNote?.id;
 
-      // ✅ استفاده از values.files به جای customerNote.files
+      console.log(noteId);
+
+      if (!noteId) return;
+
       const filesToSend = values.files?.length
         ? values.files
-            .filter((f) => f.file) // فیلتر فایل‌های خالی
+            .filter((f) => f.file)
             .map((f) => ({
               file: f.file,
               fileExtension: f.fileExtension,
@@ -168,18 +112,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             }))
         : undefined;
 
-      const { message } = await editCustomerNote(
-        {
-          id: customerNote.id,
-          employeeId: values.employee.value,
-          customerId: values.customer.value,
-          content: values.content,
-          files: filesToSend,
-        },
-        {
-          signal,
-        },
-      );
+      const { message } = await updateNote(noteId, {
+        content: values.content,
+        files: filesToSend,
+      });
 
       return message;
     },
@@ -194,7 +130,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   return (
     <DialogUI
       open
-      title={`ویرایش یادداشت ${selectedCustomerNote?.customerFullName}`}
+      title={`ویرایش یادداشت مشتری`}
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
       maxWidth="md"
@@ -203,39 +139,8 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        {/* <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="customer"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending || Boolean(customerInfo)}
-                label="مشتری"
-                selectOption={customerOptions}
-                onLoadMore={loadCustomerOptions}
-              />
-            )}
-          />
-        </div> */}
-        {/* <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="employee"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="کارمند"
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
-              />
-            )}
-          />
-        </div> */}
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
+          <p className="font-semibold">پیوست:</p>
           <FormField
             control={control}
             name="files"
@@ -320,6 +225,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
@@ -339,6 +245,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             )}
           />
         </div>
+
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

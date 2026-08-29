@@ -46,10 +46,6 @@ export default function EditNoteM({
 
   const [isLoading, setIsLoading] = useState(true);
 
-  // const [employeeOptions, setEmployeeOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number>[]
-  // >([]);
-
   const {
     control,
     formState: { errors },
@@ -105,29 +101,6 @@ export default function EditNoteM({
     };
   }, [noteId, reset, salesOpportunityId]);
 
-  // const loadEmployeeOptions = async (
-  //   params: ILoadMoreParams,
-  //   signal?: AbortSignal,
-  // ) => {
-  //   const { data } = await getEmployeeSelectList(
-  //     {
-  //       Q: params.searchedValue,
-  //       PageNumber: params.PageNumber,
-  //       PageSize: params.PageSize,
-  //     },
-  //     { signal },
-  //   );
-  //   if (!data) return;
-  //   const newOptions = data.list.map((d) => ({
-  //     label: d.employeeName,
-  //     value: d.employeeId,
-  //   }));
-  //   setEmployeeOptions((prev) =>
-  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-  //   );
-  //   return data;
-  // };
-
   const handleClose = () => {
     reset();
     setEdit(false);
@@ -165,7 +138,7 @@ export default function EditNoteM({
   return (
     <DialogUI
       open
-      title="ویرایش یادداشت"
+      title="ویرایش یادداشت فرصت"
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
       maxWidth="md"
@@ -174,22 +147,6 @@ export default function EditNoteM({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        {/* <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="employee"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending || isLoading}
-                label="کارمند"
-                selectOption={employeeOptions}
-                onLoadMore={loadEmployeeOptions}
-              />
-            )}
-          />
-        </div> */}
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
           <p className="font-semibold">پیوست:</p>
           <FormField

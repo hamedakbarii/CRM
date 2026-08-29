@@ -26,11 +26,11 @@ const getCustomerNotes = async (
 };
 
 const getCustomerNote = async (
-  id: number,
+  noteId: number,
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetCustomerNoteResponse>>(
-    `V1/CustomerNote/${id}`,
+    `V1/crm_note/${noteId}`,
     config,
   );
   return res.data;

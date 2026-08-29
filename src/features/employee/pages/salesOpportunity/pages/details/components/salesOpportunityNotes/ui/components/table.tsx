@@ -58,7 +58,7 @@ export const Table = ({
       key: "content",
       dataIndex: "content",
       title: "متن",
-      render: () => (
+      render: (v) => (
         <button
           type="button"
           onClick={(e) => {
@@ -74,7 +74,7 @@ export const Table = ({
           }}
           className="hover:underline cursor-pointer"
         >
-          {/* <PopoverCol title={v} maxLengthValue={50} /> */}
+          {v}
         </button>
       ),
     },
