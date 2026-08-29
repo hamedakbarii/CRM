@@ -179,7 +179,7 @@ export default function NewSalesOpportunity() {
           salesProbability: values.salesProbability,
           amount: values.amount,
           opportunityAccountId: values.opportunityAccountId,
-          salesOpportunityStage: 0,
+          salesOpportunityStage: 1,
           employeeId: values.employeeId,
           salesOpportunitySource: values.salesOpportunitySource,
           nextStep: values.nextStep,

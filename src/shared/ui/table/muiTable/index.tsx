@@ -65,6 +65,7 @@ interface Iprops<T> {
   tableFooter?: ReactNode;
   selectedRow?: T | null;
   showHeader?: boolean;
+  disableInternalScroll?: boolean;
   onClick?: (record: T) => void;
   onDoubleClick?: (record: T) => void;
   onPaginationLoad?: (page: number, size: number) => void;
@@ -104,6 +105,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     tableFooter,
     selectedRow,
     showHeader = true,
+    disableInternalScroll = false,
     onPaginationLoad,
     onClick,
     onDoubleClick,
@@ -192,14 +194,18 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
     setOrder(newOrder);
   };
 
-  const classValue = onPaginationLoad
-    ? " !absolute top-0 bottom-0 left-0 right-0 !w-full !mb-[55px] overflow-auto rounded-lg"
-    : " !absolute top-0 bottom-0 left-0 right-0 !w-full !mb-[5px] overflow-auto rounded-lg";
+  const classValue = disableInternalScroll
+    ? " !relative !w-full !mb-[55px] overflow-visible rounded-lg"
+    : onPaginationLoad
+      ? " !absolute top-0 bottom-0 left-0 right-0 !w-full !mb-[55px] overflow-auto rounded-lg"
+      : " !absolute top-0 bottom-0 left-0 right-0 !w-full !mb-[5px] overflow-auto rounded-lg";
 
   return (
     <Box
       ref={TableRef}
-      className="!relative h-full min-h-[300px] border border-gray-200 overflow-hidden rounded-lg"
+      className={`!relative min-h-[300px] border border-gray-200 rounded-lg ${
+        disableInternalScroll ? "!overflow-visible" : "h-full overflow-hidden"
+      }`}
       {...boxProps}
     >
       <TableContainer className={classValue} {...tableContainerProps}>

@@ -65,8 +65,8 @@ const CustomerDetailsPage = () => {
   }, []);
 
   return (
-    <Container className="overflow-y-auto">
-      <Stack className="h-[calc(100vh-150px)]">
+    <Container>
+      <Stack>
         {isLoading && (
           <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
             <ICONS.Loader className="size-5 animate-spin" />
@@ -180,8 +180,9 @@ const CustomerDetails = ({
             : undefined
         }
         employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
-        className="h-120"
+        className="min-h-[300px]"
       />
+
       <Stack className="!flex-col lg:!flex-row gap-3">
         <CustomerActivitiesCustom
           key={`open-${refreshKey}`}

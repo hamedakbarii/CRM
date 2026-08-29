@@ -19,10 +19,10 @@ import { EditCustomerActivity } from "./editCustomerActivity";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
-import {
-  ActivityType,
-  ActivityTypeLabel,
-} from "@/shared/constants/enums/activityType";
+// import {
+//   ActivityType,
+//   ActivityTypeLabel,
+// } from "@/shared/constants/enums/activityType";
 import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
@@ -70,13 +70,18 @@ export const Table = () => {
     getCustomerActivitiesList({});
   }, [pageNumber, pageSize]);
 
+  // useEffect(() => {
+  //   console.log("--customerActivity:", customerActivity);
+  // }, [customerActivity]);
+
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
-      key: "type",
-      dataIndex: "type",
+      key: "recordType",
+      dataIndex: "recordType",
       title: "نوع فعالیت",
       width: 120,
-      render: (v: ActivityType) => ActivityTypeLabel[v],
+      render: (v) =>
+        v && typeof v === "object" && "label" in v ? v.label : v || "-",
     },
     {
       key: "title",
@@ -174,58 +179,13 @@ export const Table = () => {
         <div className="flex justify-center">{v?.length > 0 ? "دارد" : ""}</div>
       ),
     },
-
-    // {
-    //   key: "customerActivityId",
-    //   dataIndex: "customerActivityId",
-    //   title: "عملیات",
-    //   width: 120,
-    //   render: (_, r) => (
-    //     <div className="flex justify-center gap-2">
-    //       <TooltipUI title="ویرایش">
-    //         <ButtonUI
-    //           disabled={false}
-    //           className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-    //           onClick={(e) => {
-    //             e.preventDefault();
-    //             e.stopPropagation();
-
-    //             setSelectedCustomerActivity(r);
-    //             setActions((prev) => ({
-    //               ...prev,
-    //               edit: true,
-    //             }));
-    //             getCustomerActivityById(r.customerActivityId);
-    //           }}
-    //         >
-    //           <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
-    //         </ButtonUI>
-    //       </TooltipUI>
-    //       <TooltipUI title="حذف">
-    //         <ButtonUI
-    //           loading={false}
-    //           className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-    //           onClick={(e) => {
-    //             e.preventDefault();
-    //             e.stopPropagation();
-
-    //             setSelectedCustomerActivity(r);
-    //             handleRemove(r.customerActivityId);
-    //           }}
-    //         >
-    //           <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
-    //         </ButtonUI>
-    //       </TooltipUI>
-    //     </div>
-    //   ),
-    // },
   ];
 
   return (
     <div className="h-full">
       <MuiTable
         loading={isLoading}
-        rowKey="customerActivityId"
+        rowKey={"id" as any}
         columns={columns}
         selectedRow={selectedCustomerActivity}
         data={customerActivitiesList?.list ?? []}

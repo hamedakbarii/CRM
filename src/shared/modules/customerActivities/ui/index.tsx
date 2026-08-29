@@ -73,7 +73,7 @@ const CustomerActivities = ({
             size={12}
             className={cn(
               "flex flex-col !space-y-1 transition-all duration-300",
-              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
+              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : "",
             )}
           >
             <Stack className="!flex !flex-row justify-between pl-2">

@@ -168,6 +168,7 @@ export const Table = () => {
         totalPages={customerNotesList?.pagination.totalPages}
         totalCount={customerNotesList?.pagination.totalCount}
         pageSize={customerNotesList?.pagination.pageSize}
+        disableInternalScroll
         onClick={setSelectedCustomerNote}
         onPaginationLoad={(pn, ps) => {
           setPageNumber(pn + 1);

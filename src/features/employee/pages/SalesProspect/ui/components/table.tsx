@@ -13,6 +13,7 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "@/shared/ui/toast";
 import SendSmsModal from "./sendSmsModal";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 export const Table = () => {
   const {
@@ -39,6 +40,19 @@ export const Table = () => {
 
   const columns: IColumn<IGetSalesProspectList>[] = [
     {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 120,
+      render: (v) => ToShamsiDate(v),
+    },
+    {
+      key: "targetFullName",
+      dataIndex: "targetFullName",
+      title: "نام کامل",
+      width: 150,
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
@@ -58,40 +72,67 @@ export const Table = () => {
       ),
     },
     {
-      key: "targetFullName",
-      dataIndex: "targetFullName",
-      title: "نام کامل هدف",
-      width: 150,
-    },
-    {
-      key: "targetCompany",
-      dataIndex: "targetCompany",
-      title: "شرکت هدف",
-      width: 150,
-    },
-    {
       key: "cellPhoneNumber",
       dataIndex: "cellPhoneNumber",
       title: "تلفن همراه",
       width: 150,
+      render: (v) => (v ? v : "-"),
     },
     {
-      key: "salesProspectsStatus",
-      dataIndex: "salesProspectsStatus",
-      title: "وضعیت سرنخ",
+      key: "rank",
+      dataIndex: "rank",
+      title: "رتبه",
       width: 150,
-      render: (v) => v?.label || "-",
+      render: (v) =>
+        v && typeof v === "object" && "label" in v ? v.label : v || "-",
     },
+    {
+      key: "source",
+      dataIndex: "source",
+      title: "منبع",
+      width: 150,
+      render: (v) =>
+        v && typeof v === "object" && "label" in v ? v.label : v || "-",
+    },
+    {
+      key: "employee",
+      dataIndex: "employee",
+      title: "کارمند",
+      width: 150,
+      render: (v) =>
+        v && typeof v === "object" && "name" in v ? v.name : v || "-",
+    },
+    {
+      key: "city",
+      dataIndex: "city",
+      title: "شهر",
+      width: 150,
+      render: (v) => (v ? v : "-"),
+    },
+    // {
+    //   key: "targetCompany",
+    //   dataIndex: "targetCompany",
+    //   title: "شرکت هدف",
+    //   width: 150,
+    //   render: (v) => (v ? v : "-"),
+    // },
+    // {
+    //   key: "salesProspectsStatus",
+    //   dataIndex: "salesProspectsStatus",
+    //   title: "وضعیت سرنخ",
+    //   width: 150,
+    //   render: (v) => v?.label || "-",
+    // },
     {
       key: "converted",
       dataIndex: "converted",
-      title: "وضعیت",
+      title: "فرصت فروش",
       width: 200,
       render: (v, r) => (
         <div className="w-full flex justify-center items-center">
           {v === true ? (
             <div className="w-full flex justify-center items-center gap-2 bg-green-200 rounded-md p-0.5">
-              <span>تبدیل به فرصت فروش شده</span>
+              {/* <span>تبدیل به فرصت فروش شده</span> */}
               <span>({r.targetFullName})</span>
             </div>
           ) : (

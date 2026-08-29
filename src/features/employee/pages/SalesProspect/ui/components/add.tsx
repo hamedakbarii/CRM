@@ -378,43 +378,44 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        {/* targetFullName */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="targetFullName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="نام کامل"
-                required
-              />
-            )}
-          />
-        </div>
-
-        {/* gender */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="salesProspectPrefix"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                selectOption={prefixOptions}
-                value={
-                  prefixOptions.find((x) => x.value === field.value) ?? null
-                }
-                label="پیشوند"
-                onLoadMore={loadSalesProspectGenderOptions}
-                onChange={(option) => field.onChange(option?.value)}
-              />
-            )}
-          />
+        <div className="flex">
+          {/* gender */}
+          <div className="w-[200px]">
+            <FormField
+              control={control}
+              name="salesProspectPrefix"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  selectOption={prefixOptions}
+                  value={
+                    prefixOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  label="پیشوند"
+                  onLoadMore={loadSalesProspectGenderOptions}
+                  onChange={(option) => field.onChange(option?.value)}
+                />
+              )}
+            />
+          </div>
+          {/* targetFullName */}
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="targetFullName"
+              errors={errors}
+              renderField={(field) => (
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="نام کامل"
+                  required
+                />
+              )}
+            />
+          </div>
         </div>
 
         {/* targetCompany */}
