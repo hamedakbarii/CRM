@@ -169,7 +169,7 @@ const CustomerDetails = ({
       </Stack>
 
       <CustomerNotesCustom
-        title="یادداشت‌ها"
+        title="یادداشت های مشتری"
         customerInfo={
           customer
             ? {

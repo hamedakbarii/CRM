@@ -1,10 +1,10 @@
 import { ICONS } from "@/shared/constants/icons";
-import { ILoadMoreParams } from "@/shared/constants/types";
+// import { ILoadMoreParams } from "@/shared/constants/types";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import fileHelper from "@/shared/lib/helper/fileHelper";
-import { getEmployeeSelectList } from "@/shared/services";
+// import { getEmployeeSelectList } from "@/shared/services";
 import {
-  AutocompleteUI,
+  // AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -46,9 +46,9 @@ export default function EditNoteM({
 
   const [isLoading, setIsLoading] = useState(true);
 
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+  // const [employeeOptions, setEmployeeOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number>[]
+  // >([]);
 
   const {
     control,
@@ -105,28 +105,28 @@ export default function EditNoteM({
     };
   }, [noteId, reset, salesOpportunityId]);
 
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
-    const newOptions = data.list.map((d) => ({
-      label: d.employeeName,
-      value: d.employeeId,
-    }));
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-    return data;
-  };
+  // const loadEmployeeOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   const { data } = await getEmployeeSelectList(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
+  //   if (!data) return;
+  //   const newOptions = data.list.map((d) => ({
+  //     label: d.employeeName,
+  //     value: d.employeeId,
+  //   }));
+  //   setEmployeeOptions((prev) =>
+  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+  //   );
+  //   return data;
+  // };
 
   const handleClose = () => {
     reset();
@@ -174,7 +174,7 @@ export default function EditNoteM({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="space-y-1!">
+        {/* <div className="space-y-1!">
           <FormField
             control={control}
             name="employee"
@@ -189,7 +189,7 @@ export default function EditNoteM({
               />
             )}
           />
-        </div>
+        </div> */}
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
           <p className="font-semibold">پیوست:</p>
           <FormField

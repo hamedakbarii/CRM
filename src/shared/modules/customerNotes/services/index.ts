@@ -65,10 +65,7 @@ const deleteCustomerNote = async (
   id: number,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.delete<IResBase<null>>(
-    `V1/CustomerNote/${id}`,
-    config,
-  );
+  const res = await http.delete<IResBase<null>>(`V1/crm_note/${id}`, config);
   return res.data;
 };
 

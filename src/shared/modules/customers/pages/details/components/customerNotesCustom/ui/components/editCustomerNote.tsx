@@ -4,15 +4,15 @@ import { useForm, useFieldArray } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { editCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import {
-  getCustomersSelectList,
-  getEmployeeSelectList,
-} from "@/shared/services";
+// import {
+//   getCustomersSelectList,
+//   getEmployeeSelectList,
+// } from "@/shared/services";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+// import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { PopoverCol } from "@/shared/ui/popoverCol";
@@ -21,11 +21,11 @@ import {
   AddCustomerNoteSchema,
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-import {
-  //  IFile,
-  ILoadMoreParams,
-} from "@/shared/constants/types";
+// import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
+// import {
+//   //  IFile,
+//   ILoadMoreParams,
+// } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
 interface EditCustomerNoteProps {
@@ -35,7 +35,6 @@ interface EditCustomerNoteProps {
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
-// ✅ تابع کمکی برای گرفتن پسوند فایل
 const getFileExtension = (file: string | undefined | null): string => {
   if (!file) return "";
   const lastDotIndex = file.lastIndexOf(".");
@@ -46,7 +45,7 @@ type IForm = z.infer<typeof AddCustomerNoteSchema>;
 
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const {
-    states: { customerNote, customerInfo, selectedCustomerNote },
+    states: { customerNote, selectedCustomerNote },
     handlers: { getCustomerNotesList },
   } = useCustomerNotesCtx();
 
@@ -72,7 +71,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             }
           : undefined,
       content: customerNote?.content ?? "",
-      files: [], // ✅ آرایه خالی به عنوان پیش‌فرض
+      files: [],
     },
     resolver: zodResolver(AddCustomerNoteSchema),
   });
@@ -80,7 +79,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const { fields, append, remove, replace } = useFieldArray({
     control,
     name: "files",
-    // key: "id", // کلید یکتا برای هر آیتم
   });
 
   useState(() => {
@@ -95,60 +93,60 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     }
   });
 
-  const [customerOptions, setCustomOptions] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >([]);
+  // const [customerOptions, setCustomOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
+  // >([]);
 
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+  // const [employeeOptions, setEmployeeOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number>[]
+  // >([]);
 
-  const loadCustomerOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getCustomersSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
-    const newOptions = data.list.map((d) => ({
-      label: d.name,
-      value: d.id,
-      picture: d.picture?.startsWith("/") ? d.picture : null,
-    }));
-    setCustomOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-    return data;
-  };
+  // const loadCustomerOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   const { data } = await getCustomersSelectList(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
+  //   if (!data) return;
+  //   const newOptions = data.list.map((d) => ({
+  //     label: d.name,
+  //     value: d.id,
+  //     picture: d.picture?.startsWith("/") ? d.picture : null,
+  //   }));
+  //   setCustomOptions((prev) =>
+  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+  //   );
+  //   return data;
+  // };
 
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
-    const newOptions = data.list.map((d) => ({
-      label: d.employeeName,
-      value: d.employeeId,
-    }));
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-    return data;
-  };
+  // const loadEmployeeOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   const { data } = await getEmployeeSelectList(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
+  //   if (!data) return;
+  //   const newOptions = data.list.map((d) => ({
+  //     label: d.employeeName,
+  //     value: d.employeeId,
+  //   }));
+  //   setEmployeeOptions((prev) =>
+  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+  //   );
+  //   return data;
+  // };
 
   const handleClose = () => {
     reset();
@@ -205,7 +203,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1">
+        {/* <div className="!space-y-1">
           <FormField
             control={control}
             name="customer"
@@ -220,8 +218,8 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
               />
             )}
           />
-        </div>
-        <div className="!space-y-1">
+        </div> */}
+        {/* <div className="!space-y-1">
           <FormField
             control={control}
             name="employee"
@@ -236,22 +234,19 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
               />
             )}
           />
-        </div>
+        </div> */}
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
-          <p className="font-semibold">پیوست:</p>
           <FormField
             control={control}
             name="files"
             errors={errors}
             renderField={() => (
               <div className="flex flex-wrap items-center gap-2">
-                {/* ✅ استفاده از fields به جای field.value */}
                 {fields.map((file, index) => (
                   <div
                     key={file.id}
                     className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
                   >
-                    {/* ✅ اضافه کردن بررسی برای file.file */}
                     {file.file?.startsWith("/") ? (
                       <a href={BASE_URL + file.file} target="_blank">
                         <PopoverCol
@@ -270,7 +265,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                     <button
                       type="button"
                       onClick={() => {
-                        // ✅ استفاده از remove برای حذف
                         remove(index);
                       }}
                       className="hover:text-rose-400 cursor-pointer"
@@ -303,7 +297,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         path: acceptedFile.name,
                       };
 
-                      // ✅ استفاده از append برای افزودن
                       append({
                         id: Date.now(),
                         fileName: result.name,

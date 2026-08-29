@@ -27,7 +27,7 @@ export const Table = () => {
       pageNumber,
       pageSize,
       actions,
-      customerNote,
+      // customerNote,
     },
     actions: {
       setPageNumber,
@@ -40,7 +40,6 @@ export const Table = () => {
   } = useCustomerNotesCtx();
 
   const confirm = useConfirm();
-  // const { customerId } = useParams<{ customerId: string }>();
 
   const handleRemove = async (id: number) => {
     await confirm({
@@ -49,16 +48,16 @@ export const Table = () => {
       const res = await deleteCustomerNote(id);
       if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
+      const { data } = res;
+      toast.success(data);
       getCustomerNotesList({});
       setSelectedCustomerNote(null);
     });
   };
 
   useEffect(() => {
-    const response = getCustomerNotesList({});
-    console.log("hamed", response);
+    getCustomerNotesList({});
+    // console.log("hamed", response);
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
@@ -133,7 +132,7 @@ export const Table = () => {
                 getCustomerNoteById(r.customerNoteId);
               }}
             >
-              <ICONS.Edit className="text-sky-600 size-5 cursor-pointer" />
+              <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
           <TooltipUI title="حذف">
@@ -145,10 +144,10 @@ export const Table = () => {
                 e.stopPropagation();
 
                 setSelectedCustomerNote(r);
-                handleRemove(r.customerNoteId);
+                handleRemove(r.id);
               }}
             >
-              <ICONS.Remove className="text-rose-600 size-5 cursor-pointer" />
+              <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
         </div>
@@ -160,7 +159,7 @@ export const Table = () => {
     <div className="h-full">
       <MuiTable
         loading={isLoading}
-        rowKey="customerNoteId"
+        rowKey={"id" as any}
         columns={columns}
         selectedRow={selectedCustomerNote}
         data={customerNotesList?.list ?? []}
@@ -176,7 +175,7 @@ export const Table = () => {
         }}
       />
 
-      {actions.edit && customerNote && (
+      {actions.edit && (
         <EditCustomerNote
           onClose={() => {
             setActions((prev) => ({

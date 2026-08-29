@@ -13,6 +13,7 @@ interface IGetCustomerNotesResponse {
 }
 
 interface IList {
+  id: number;
   customerNoteId: number;
   content: string;
   createdAt: string;

@@ -15,53 +15,76 @@ interface FilePreviewProps {
 }
 
 type FileType =
-  | 'image'
-  | 'pdf'
-  | 'word'
-  | 'excel'
-  | 'video'
-  | 'audio'
-  | 'archive'
-  | 'text'
-  | 'other';
+  | "image"
+  | "pdf"
+  | "word"
+  | "excel"
+  | "video"
+  | "audio"
+  | "archive"
+  | "text"
+  | "other";
 
 const getFileType = (fileName?: string, fileExtension?: string): FileType => {
-  const ext = (fileName?.split('.').pop() || fileExtension?.replace('.', '') || '').toLowerCase();
+  const ext = (
+    fileName?.split(".").pop() ||
+    fileExtension?.replace(".", "") ||
+    ""
+  ).toLowerCase();
 
-  if (['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', 'bmp', 'ico'].includes(ext)) return 'image';
-  if (['pdf'].includes(ext)) return 'pdf';
-  if (['doc', 'docx', 'dot', 'dotx'].includes(ext)) return 'word';
-  if (['xls', 'xlsx', 'csv'].includes(ext)) return 'excel';
-  if (['mp4', 'avi', 'mov', 'mkv', 'webm'].includes(ext)) return 'video';
-  if (['mp3', 'wav', 'ogg', 'flac', 'aac'].includes(ext)) return 'audio';
-  if (['zip', 'rar', '7z', 'tar', 'gz'].includes(ext)) return 'archive';
-  if (['txt', 'json', 'xml', 'log', 'md', 'html', 'css', 'js', 'ts', 'config'].includes(ext)) return 'text';
+  if (["jpg", "jpeg", "png", "gif", "webp", "svg", "bmp", "ico"].includes(ext))
+    return "image";
+  if (["pdf"].includes(ext)) return "pdf";
+  if (["doc", "docx", "dot", "dotx"].includes(ext)) return "word";
+  if (["xls", "xlsx", "csv"].includes(ext)) return "excel";
+  if (["mp4", "avi", "mov", "mkv", "webm"].includes(ext)) return "video";
+  if (["mp3", "wav", "ogg", "flac", "aac"].includes(ext)) return "audio";
+  if (["zip", "rar", "7z", "tar", "gz"].includes(ext)) return "archive";
+  if (
+    [
+      "txt",
+      "json",
+      "xml",
+      "log",
+      "md",
+      "html",
+      "css",
+      "js",
+      "ts",
+      "config",
+    ].includes(ext)
+  )
+    return "text";
 
-  return 'other';
+  return "other";
 };
 
 const getDataUrl = (base64String: string, fileType: FileType): string => {
-  if (!base64String) return '';
-  if (base64String.startsWith('data:')) return base64String;
+  if (!base64String) return "";
+  if (base64String.startsWith("data:")) return base64String;
 
   const mimeTypes: Record<FileType, string> = {
-    image: 'image/jpeg',
-    pdf: 'application/pdf',
-    word: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-    excel: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
-    video: 'video/mp4',
-    audio: 'audio/mpeg',
-    archive: 'application/zip',
-    text: 'text/plain',
-    other: 'application/octet-stream',
+    image: "image/jpeg",
+    pdf: "application/pdf",
+    word: "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    excel: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    video: "video/mp4",
+    audio: "audio/mpeg",
+    archive: "application/zip",
+    text: "text/plain",
+    other: "application/octet-stream",
   };
 
   const mimeType = mimeTypes[fileType];
   return `data:${mimeType};base64,${base64String}`;
 };
 
-const getPreviewUrl = (url: string | null, fileType: FileType, isServerFile: boolean): string => {
-  if (!url) return '';
+const getPreviewUrl = (
+  url: string | null,
+  fileType: FileType,
+  isServerFile: boolean,
+): string => {
+  if (!url) return "";
 
   if (isServerFile) {
     return getImageSrc(url);
@@ -79,21 +102,25 @@ const FileTypeIcon = ({ type }: { type: FileType }) => {
   const iconClass = "size-8 w-3 h-3";
 
   switch (type) {
-    case 'image':
+    case "image":
       return <ICONS.Image className={`${iconClass} text-green-500`} />;
-    case 'pdf':
+    case "pdf":
       return <ICONS.FileArchiveIcon className={`${iconClass} text-red-500`} />;
-    case 'word':
+    case "word":
       return <ICONS.FileArchiveIcon className={`${iconClass} text-blue-500`} />;
-    case 'excel':
-      return <ICONS.FileArchiveIcon className={`${iconClass} text-green-600`} />;
-    case 'video':
+    case "excel":
+      return (
+        <ICONS.FileArchiveIcon className={`${iconClass} text-green-600`} />
+      );
+    case "video":
       return <ICONS.Video className={`${iconClass} text-purple-500`} />;
-    case 'audio':
+    case "audio":
       return <ICONS.FileArchiveIcon className={`${iconClass} text-pink-500`} />;
-    case 'archive':
-      return <ICONS.FileArchiveIcon className={`${iconClass} text-yellow-600`} />;
-    case 'text':
+    case "archive":
+      return (
+        <ICONS.FileArchiveIcon className={`${iconClass} text-yellow-600`} />
+      );
+    case "text":
       return <ICONS.Test className={`${iconClass} text-indigo-500`} />; // یا ICONS.File
     default:
       return <ICONS.File className={`${iconClass} text-gray-500`} />;
@@ -102,29 +129,47 @@ const FileTypeIcon = ({ type }: { type: FileType }) => {
 
 const getFileTypeBgColor = (type: FileType): string => {
   switch (type) {
-    case 'image': return 'bg-green-50';
-    case 'pdf': return 'bg-red-50';
-    case 'word': return 'bg-blue-50';
-    case 'excel': return 'bg-green-50';
-    case 'video': return 'bg-purple-50';
-    case 'audio': return 'bg-pink-50';
-    case 'archive': return 'bg-yellow-50';
-    case 'text': return 'bg-indigo-50';
-    default: return 'bg-gray-50';
+    case "image":
+      return "bg-green-50";
+    case "pdf":
+      return "bg-red-50";
+    case "word":
+      return "bg-blue-50";
+    case "excel":
+      return "bg-green-50";
+    case "video":
+      return "bg-purple-50";
+    case "audio":
+      return "bg-pink-50";
+    case "archive":
+      return "bg-yellow-50";
+    case "text":
+      return "bg-indigo-50";
+    default:
+      return "bg-gray-50";
   }
 };
 
 const getFileTypeLabel = (type: FileType): string => {
   switch (type) {
-    case 'image': return 'تصویر';
-    case 'pdf': return 'PDF';
-    case 'word': return 'Word';
-    case 'excel': return 'Excel';
-    case 'video': return 'ویدیو';
-    case 'audio': return 'صوتی';
-    case 'archive': return 'فشرده';
-    case 'text': return 'متن';
-    default: return 'فایل';
+    case "image":
+      return "تصویر";
+    case "pdf":
+      return "PDF";
+    case "word":
+      return "Word";
+    case "excel":
+      return "Excel";
+    case "video":
+      return "ویدیو";
+    case "audio":
+      return "صوتی";
+    case "archive":
+      return "فشرده";
+    case "text":
+      return "متن";
+    default:
+      return "فایل";
   }
 };
 
@@ -137,7 +182,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
   const fileUrl = file.file || null;
   const fileType = getFileType(file.fileName, file.fileExtension);
-  const canPreview = ['image', 'pdf', 'word', 'excel', 'video', 'audio', 'text'].includes(fileType);
+  const canPreview = [
+    "image",
+    "pdf",
+    "word",
+    "excel",
+    "video",
+    "audio",
+    "text",
+  ].includes(fileType);
   const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
   const downloadUrl = isServerFile ? getImageSrc(fileUrl ?? "") : previewUrl;
 
@@ -150,7 +203,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       );
     }
 
-    if (fileType === 'image') {
+    if (fileType === "image") {
       return (
         <div className="flex items-center justify-center h-full p-4 bg-gray-100">
           <img
@@ -158,26 +211,28 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
             alt={file.fileName}
             className="max-w-full max-h-full object-contain rounded-lg shadow-lg"
             style={{
-              maxHeight: 'calc(90vh - 120px)',
-              width: 'auto',
-              height: 'auto',
+              maxHeight: "calc(90vh - 120px)",
+              width: "auto",
+              height: "auto",
             }}
           />
         </div>
       );
     }
 
-    if (fileType === 'text') {
+    if (fileType === "text") {
       return (
         <div className="flex flex-col h-full p-6 bg-white items-center justify-center">
           <pre className="font-mono text-sm overflow-auto whitespace-pre-wrap max-h-full text-gray-800">
-            {previewUrl.startsWith('data:') ? 'چیزی برای پیش نمایش وجود ندارد برای مشاهده دانلود کنید ' : 'بارگیری...'}
+            {previewUrl.startsWith("data:")
+              ? "چیزی برای پیش نمایش وجود ندارد برای مشاهده دانلود کنید "
+              : "بارگیری..."}
           </pre>
         </div>
       );
     }
 
-    if ((fileType === 'word' || fileType === 'excel') && isServerFile) {
+    if ((fileType === "word" || fileType === "excel") && isServerFile) {
       return (
         <iframe
           src={getGoogleViewerUrl(previewUrl)}
@@ -200,24 +255,24 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   return (
     <div className="relative group flex items-center gap-2 px-2 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors min-w-[200px] max-w-[250px]">
       <div
-        className={`w-12 h-6 shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? 'cursor-pointer hover:opacity-80' : ''}`}
+        className={`w-12 h-6 shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? "cursor-pointer hover:opacity-80" : ""}`}
         onClick={() => canPreview && setShowPreview(true)}
       >
-        {fileUrl && (fileType === 'image') ? (
+        {fileUrl && fileType === "image" ? (
           <img
             src={previewUrl}
             alt={file.fileName}
             className="w-full h-full object-cover rounded-lg"
             onError={(e) => {
               const target = e.currentTarget;
-              target.style.display = 'none';
-              target.nextElementSibling?.classList.remove('hidden');
+              target.style.display = "none";
+              target.nextElementSibling?.classList.remove("hidden");
             }}
           />
         ) : (
           <FileTypeIcon type={fileType} />
         )}
-        {fileUrl && fileType === 'image' && (
+        {fileUrl && fileType === "image" && (
           <div className="hidden absolute inset-0 items-center justify-center">
             <FileTypeIcon type={fileType} />
           </div>
@@ -226,17 +281,20 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
 
       <div className="flex flex-row gap-3 min-w-0 flex-1">
         {fileUrl ? (
-          <a
-            target="_blank"
+          <span
+            // target="_blank"
             rel="noopener noreferrer"
-            href={downloadUrl}
+            // href={downloadUrl}
             className="text-xs text-blue-600 hover:text-blue-800 truncate block"
             title={file.fileName}
           >
             {file.fileName}
-          </a>
+          </span>
         ) : (
-          <span className="text-xs text-gray-700 truncate block" title={file.fileName}>
+          <span
+            className="text-xs text-gray-700 truncate block"
+            title={file.fileName}
+          >
             {file.fileName}
           </span>
         )}
@@ -254,13 +312,18 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       </button>
 
       {showPreview && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50" onClick={() => setShowPreview(false)}>
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50"
+          onClick={() => setShowPreview(false)}
+        >
           <div
             className="bg-white rounded-lg shadow-xl w-[90vw] h-[90vh] max-w-5xl flex flex-col m-4"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between p-3 border-b">
-              <span className="font-semibold text-sm truncate pr-2">{file.fileName}</span>
+              <span className="font-semibold text-sm truncate pr-2">
+                {file.fileName}
+              </span>
               <button
                 onClick={() => setShowPreview(false)}
                 className="p-1 hover:bg-gray-100 rounded-full"

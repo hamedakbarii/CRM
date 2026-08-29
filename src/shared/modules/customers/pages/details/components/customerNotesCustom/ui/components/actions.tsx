@@ -8,12 +8,12 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { FormField } from "@/shared/ui/formField";
 import { useForm } from "react-hook-form";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { createCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import toast from "react-hot-toast";
+import { FilePreview } from "@/shared/ui/filePreview";
 
 export const Actions = () => {
   const { userType, userInfo } = useAppSelector((s) => s.user);
@@ -116,30 +116,30 @@ export const Actions = () => {
 
   const handleFormSubmit = handleSubmit(onSubmit);
 
-  const handleReset = () => {
-    reset({
-      customer: customerInfo
-        ? {
-            label: customerInfo.name ?? "مشتری",
-            value: customerInfo.id ?? 1,
-          }
-        : {
-            label: "مشتری",
-            value: 1,
-          },
-      employee: userInfo
-        ? {
-            label: userInfo.name ?? "کارمند",
-            value: userInfo.employeeId ?? 1,
-          }
-        : {
-            label: "کارمند",
-            value: 1,
-          },
-      content: "",
-      files: [],
-    });
-  };
+  // const handleReset = () => {
+  //   reset({
+  //     customer: customerInfo
+  //       ? {
+  //           label: customerInfo.name ?? "مشتری",
+  //           value: customerInfo.id ?? 1,
+  //         }
+  //       : {
+  //           label: "مشتری",
+  //           value: 1,
+  //         },
+  //     employee: userInfo
+  //       ? {
+  //           label: userInfo.name ?? "کارمند",
+  //           value: userInfo.employeeId ?? 1,
+  //         }
+  //       : {
+  //           label: "کارمند",
+  //           value: 1,
+  //         },
+  //     content: "",
+  //     files: [],
+  //   });
+  // };
 
   const actionButtons = [
     {
@@ -152,19 +152,19 @@ export const Actions = () => {
       onClick: handleFormSubmit,
       disabled: isLoading || isAdmin || isPending,
     },
-    {
-      label: "بازنشانی",
-      icon: (
-        <ICONS.Refresh
-          className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
-        />
-      ),
-      onClick: () => {
-        handleReset();
-        getCustomerNotesList({ reset: true });
-      },
-      disabled: isLoading || isPending,
-    },
+    // {
+    //   label: "بازنشانی",
+    //   icon: (
+    //     <ICONS.Refresh
+    //       className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
+    //     />
+    //   ),
+    //   onClick: () => {
+    //     handleReset();
+    //     getCustomerNotesList({ reset: true });
+    //   },
+    //   disabled: isLoading || isPending,
+    // },
   ];
 
   return (
@@ -173,8 +173,8 @@ export const Actions = () => {
         onSubmit={handleFormSubmit}
         className="w-full flex flex-col justify-center items-center gap-2"
       >
-        <div className="flex items-center justify-center gap-2 w-full">
-          <div className="w-[90%]">
+        <div className="flex flex-col items-start justify-center gap-2 w-full">
+          <div className="w-full">
             <FormField
               control={control}
               name="content"
@@ -194,27 +194,23 @@ export const Actions = () => {
             />
           </div>
 
+          {/* attach */}
           <div className="flex items-center gap-2">
-            <p className="font-semibold">پیوست:</p>
             <FormField
               control={control}
               name="files"
               errors={errors}
               renderField={(field) => (
-                <div className="flex flex-wrap items-center gap-2">
-                  {field.value?.map((file) => (
-                    <div
-                      key={file.id}
-                      className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
-                    >
-                      <PopoverCol
-                        title={file.fileName}
-                        className="w-fit"
-                        maxLengthValue={30}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
+                <div className="flex flex-wrap items-center gap-2 min-w-0 max-h-24 overflow-y-auto overflow-x-hidden">
+                  {field.value?.map((file) => {
+                    const isServerFile = file.file?.startsWith("/");
+
+                    return (
+                      <FilePreview
+                        key={file.id}
+                        file={file}
+                        isServerFile={isServerFile}
+                        onRemove={() => {
                           if (!field.value) return;
 
                           const newFiles = [...field.value].filter(
@@ -225,13 +221,10 @@ export const Actions = () => {
                             return field.onChange(null);
                           field.onChange(newFiles);
                         }}
-                        className="hover:text-rose-400 cursor-pointer"
-                        disabled={isPending}
-                      >
-                        <ICONS.Close className="size-4" />
-                      </button>
-                    </div>
-                  ))}
+                      />
+                    );
+                  })}
+
                   <div>
                     <input
                       type="file"
@@ -299,7 +292,7 @@ export const Actions = () => {
                 type={a.label === "افزودن" ? "submit" : "button"}
                 onClick={a.onClick}
                 className={cn(
-                  "min-w-fit! p-1.5! bg-transparent! disabled:bg-gray-300/50! opacity-60 hover:opacity-100 border! border-gray-300! shadow-sm!",
+                  "bg-gray-700!",
                   a.disabled && "cursor-not-allowed",
                 )}
                 disabled={a.disabled}
@@ -307,7 +300,7 @@ export const Actions = () => {
                 {isPending && a.label === "افزودن" ? (
                   <div className="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />
                 ) : (
-                  a.icon
+                  "ثبت"
                 )}
               </ButtonUI>
             </TooltipUI>

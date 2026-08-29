@@ -7,7 +7,6 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 import { useForm } from "react-hook-form";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
@@ -16,6 +15,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useSalesProspectNotesCtx } from "../context/hooks";
 import { createProspectNote } from "../../services";
 import { useParams } from "react-router-dom";
+import { FilePreview } from "@/shared/ui/filePreview";
 
 export default function Actions() {
   const {
@@ -112,6 +112,7 @@ export default function Actions() {
         className="w-full flex flex-col justify-center items-center gap-2"
       >
         <div className="flex flex-col gap-2 w-full px-2">
+          {/* note input */}
           <div className="w-full">
             <FormField
               control={control}
@@ -132,27 +133,23 @@ export default function Actions() {
             />
           </div>
 
+          {/* attach */}
           <div className="flex items-center gap-2">
-            {/* <p className="font-semibold">پیوست:</p> */}
             <FormField
               control={control}
               name="files"
               errors={errors}
               renderField={(field) => (
                 <div className="flex flex-wrap items-center gap-2 min-w-0 max-h-24 overflow-y-auto overflow-x-hidden">
-                  {field.value?.map((file) => (
-                    <div
-                      key={file.id}
-                      className="min-w-0 max-w-full p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
-                    >
-                      <PopoverCol
-                        title={file.fileName}
-                        className="w-fit"
-                        maxLengthValue={30}
-                      />
-                      <button
-                        type="button"
-                        onClick={() => {
+                  {field.value?.map((file) => {
+                    const isServerFile = file.file?.startsWith("/");
+
+                    return (
+                      <FilePreview
+                        key={file.id}
+                        file={file}
+                        isServerFile={isServerFile}
+                        onRemove={() => {
                           if (!field.value) return;
 
                           const newFiles = [...field.value].filter(
@@ -163,13 +160,10 @@ export default function Actions() {
                             return field.onChange(null);
                           field.onChange(newFiles);
                         }}
-                        className="hover:text-rose-400 cursor-pointer"
-                        disabled={isPending}
-                      >
-                        <ICONS.Close className="size-4" />
-                      </button>
-                    </div>
-                  ))}
+                      />
+                    );
+                  })}
+
                   <div>
                     <input
                       type="file"

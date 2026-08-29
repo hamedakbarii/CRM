@@ -415,10 +415,15 @@ export default function SalesProspectDetails() {
         </ButtonUI>
       </div>
 
-      {/* <div className="w-full flex justify-center items-center">
-        <span>این سر نخ در تاریخ</span>
-        <span>{ToShamsiDate(data?.)}</span>
-      </div> */}
+      {data?.converted && (
+        <div className="w-full flex justify-center items-center gap-2 text-gray-500">
+          <span>این سر نخ در تاریخ</span>
+          <span>-</span>
+          <span>توسط</span>
+          <span>-</span>
+          <span>به فرصت تبدیل شد</span>
+        </div>
+      )}
 
       {/* base info */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 my-4">
