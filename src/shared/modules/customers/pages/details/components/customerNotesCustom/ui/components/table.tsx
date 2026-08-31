@@ -62,20 +62,17 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
     {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-    },
-    {
       key: "createDate",
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
       render: (v) => ToShamsiDate(v),
+      width: 100,
     },
     {
       key: "content",
       dataIndex: "content",
       title: "متن",
+      width: 600,
       render: (v, r) => (
         <button
           type="button"
@@ -90,11 +87,24 @@ export const Table = () => {
             }));
             getCustomerNoteById(r.customerNoteId);
           }}
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-primary-dark"
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
       ),
+    },
+    {
+      key: "employeeFullName",
+      dataIndex: "employeeFullName",
+      title: "نام کارمند",
+      width: 150,
+    },
+    {
+      key: "editDate",
+      dataIndex: "editDate",
+      title: "تاریخ ویرایش",
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+      width: 150,
     },
     {
       key: "haveFiles",
@@ -114,9 +124,10 @@ export const Table = () => {
       key: "customerNoteId",
       dataIndex: "customerNoteId",
       title: "عملیات",
+      width: 80,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
+          {/* <TooltipUI title="ویرایش">
             <ButtonUI
               disabled={false}
               className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
@@ -134,7 +145,7 @@ export const Table = () => {
             >
               <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
             </ButtonUI>
-          </TooltipUI>
+          </TooltipUI> */}
           <TooltipUI title="حذف">
             <ButtonUI
               loading={false}

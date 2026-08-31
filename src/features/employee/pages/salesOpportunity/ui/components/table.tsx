@@ -24,13 +24,20 @@ export const Table = () => {
 
   const columns: IColumn<any>[] = [
     {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 50,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
       width: 150,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-sm"
+          className="hover:underline cursor-pointer text-sm text-primary-dark"
           onClick={() => {
             console.log(r);
 
@@ -45,24 +52,30 @@ export const Table = () => {
       ),
     },
     {
-      key: "employeeName",
-      dataIndex: "employeeName",
-      title: "نام کارمند",
+      key: "opportunityAccountName",
+      dataIndex: "opportunityAccountName",
+      title: "حساب",
       width: 50,
     },
     {
-      key: "salesDate",
-      dataIndex: "salesDate",
-      title: "تاریخ فروش",
+      key: "lastUpdateActivityDate",
+      dataIndex: "lastUpdateActivityDate",
+      title: "تاریخ آخرین فعالیت",
       width: 50,
       render: (v) => (v ? ToShamsiDate(v) : "-"),
     },
     {
-      key: "salesProbability",
-      dataIndex: "salesProbability",
-      title: "احتمال فروش",
+      key: "salesOpportunityStage",
+      dataIndex: "salesOpportunityStage",
+      title: "مرحله",
       width: 50,
-      render: (v) => <span>{toPersianDigits(v)}%</span>,
+      render: (v) => v?.title || "-",
+    },
+    {
+      key: "employeeName",
+      dataIndex: "employeeName",
+      title: "کارمند",
+      width: 50,
     },
     {
       key: "amount",
@@ -71,12 +84,20 @@ export const Table = () => {
       width: 50,
       render: (v) => toPersianDigits(v),
     },
-    {
-      key: "opportunityAccountName",
-      dataIndex: "opportunityAccountName",
-      title: "حساب فرصت",
-      width: 50,
-    },
+    // {
+    //   key: "salesDate",
+    //   dataIndex: "salesDate",
+    //   title: "تاریخ فروش",
+    //   width: 50,
+    //   render: (v) => (v ? ToShamsiDate(v) : "-"),
+    // },
+    // {
+    //   key: "salesProbability",
+    //   dataIndex: "salesProbability",
+    //   title: "احتمال فروش",
+    //   width: 50,
+    //   render: (v) => <span>{toPersianDigits(v)}%</span>,
+    // },
   ];
 
   useEffect(() => {

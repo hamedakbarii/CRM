@@ -148,7 +148,7 @@ export default function EditNoteM({
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
-          <p className="font-semibold">پیوست:</p>
+          {/* <p className="font-semibold">پیوست:</p> */}
           <FormField
             control={control}
             name="files"
@@ -245,7 +245,7 @@ export default function EditNoteM({
                 fullWidth
                 label="متن"
                 multiline
-                minRows={8}
+                minRows={10}
                 maxContextLength={MAX_CONTENT_LENGTH}
                 required
               />

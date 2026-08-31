@@ -137,6 +137,7 @@ import {
   Key,
   Section,
   IdCardIcon,
+  Flower2,
 } from "lucide-react";
 
 export const ICONS = {
@@ -278,4 +279,5 @@ export const ICONS = {
   Key,
   Section,
   IdCardIcon,
+  Flower2,
 };

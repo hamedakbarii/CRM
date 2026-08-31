@@ -19,6 +19,11 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import { getCustomerNoteById, updateNote } from "../../services";
 
+const EditCustomerNoteSchema = AddCustomerNoteSchema.omit({
+  customer: true,
+  employee: true,
+});
+
 interface EditCustomerNoteProps {
   onClose: () => void;
 }
@@ -26,7 +31,7 @@ interface EditCustomerNoteProps {
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
-type IForm = z.infer<typeof AddCustomerNoteSchema>;
+type IForm = z.infer<typeof EditCustomerNoteSchema>;
 
 export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
   const {
@@ -36,9 +41,11 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const [data, setData] = useState<any>();
 
+  const getSelectedNoteId = () =>
+    selectedCustomerNote?.customerNoteId ?? selectedCustomerNote?.id;
+
   const fetchData = async () => {
-    const noteId =
-      selectedCustomerNote?.customerNoteId ?? selectedCustomerNote?.id;
+    const noteId = getSelectedNoteId();
     if (!noteId) return;
 
     try {
@@ -64,7 +71,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       content: "",
       files: [],
     },
-    resolver: zodResolver(AddCustomerNoteSchema),
+    resolver: zodResolver(EditCustomerNoteSchema),
   });
 
   useEffect(() => {
@@ -96,9 +103,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm) => {
-      const noteId = selectedCustomerNote?.id;
-
-      console.log(noteId);
+      const noteId = getSelectedNoteId();
 
       if (!noteId) return;
 
@@ -112,15 +117,15 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             }))
         : undefined;
 
-      const { message } = await updateNote(noteId, {
+      const { data } = await updateNote(noteId, {
         content: values.content,
         files: filesToSend,
       });
 
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
       getCustomerNotesList({});
       handleClose();
     },
@@ -136,11 +141,13 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       maxWidth="md"
     >
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, (errors) => {
+          console.error("FORM_ERRORS", errors);
+        })}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
         <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
-          <p className="font-semibold">پیوست:</p>
+          {/* <p className="font-semibold">پیوست:</p> */}
           <FormField
             control={control}
             name="files"
@@ -238,7 +245,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                 fullWidth
                 label="متن"
                 multiline
-                minRows={8}
+                minRows={10}
                 maxContextLength={MAX_CONTENT_LENGTH}
                 required
               />

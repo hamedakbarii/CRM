@@ -44,11 +44,6 @@ export const Table = ({
 
   const columns: IColumn<any["list"][number]>[] = [
     {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-    },
-    {
       key: "createDate",
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
@@ -58,25 +53,32 @@ export const Table = ({
       key: "content",
       dataIndex: "content",
       title: "متن",
-      render: (v) => (
+      render: (v, r) => (
         <button
           type="button"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
 
-            // setSelectedCustomerNote(r);
-            // setActions((prev) => ({
-            //   ...prev,
-            //   edit: true,
-            // }));
-            // getCustomerNoteById(r.customerNoteId);
+            setSelectedNote(r);
+            setEdit(true);
           }}
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-primary-dark"
         >
           {v}
         </button>
       ),
+    },
+    {
+      key: "employeeFullName",
+      dataIndex: "employeeFullName",
+      title: "نام کارمند",
+    },
+    {
+      key: "editDate",
+      dataIndex: "editDate",
+      title: "تاریخ ویرایش",
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
     },
     {
       key: "haveFiles",
@@ -98,7 +100,7 @@ export const Table = ({
       title: "عملیات",
       render: (_, r) => (
         <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
+          {/* <TooltipUI title="ویرایش">
             <ButtonUI
               disabled={false}
               className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
@@ -112,7 +114,7 @@ export const Table = ({
             >
               <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
             </ButtonUI>
-          </TooltipUI>
+          </TooltipUI> */}
           <TooltipUI title="حذف">
             <ButtonUI
               loading={false}

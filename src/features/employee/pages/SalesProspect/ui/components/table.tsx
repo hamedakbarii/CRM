@@ -51,15 +51,21 @@ export const Table = () => {
       dataIndex: "targetFullName",
       title: "نام کامل",
       width: 150,
+      render: (v, r) => (
+        <div className="flex gap-1 justify-center items-center">
+          <span>{r.gender === "آقا" ? r.gender + "ی" : r.gender}</span>
+          <span>{v}</span>
+        </div>
+      ),
     },
     {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 150,
+      width: 250,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-sm"
+          className="hover:underline cursor-pointer text-sm text-primary-dark"
           onClick={() => {
             onNavigate({
               title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesProspectDetails]} ${r.targetFullName}`,
@@ -109,20 +115,6 @@ export const Table = () => {
       width: 150,
       render: (v) => (v ? v : "-"),
     },
-    // {
-    //   key: "targetCompany",
-    //   dataIndex: "targetCompany",
-    //   title: "شرکت هدف",
-    //   width: 150,
-    //   render: (v) => (v ? v : "-"),
-    // },
-    // {
-    //   key: "salesProspectsStatus",
-    //   dataIndex: "salesProspectsStatus",
-    //   title: "وضعیت سرنخ",
-    //   width: 150,
-    //   render: (v) => v?.label || "-",
-    // },
     {
       key: "converted",
       dataIndex: "converted",
@@ -132,8 +124,7 @@ export const Table = () => {
         <div className="w-full flex justify-center items-center">
           {v === true ? (
             <div className="w-full flex justify-center items-center gap-2 bg-green-200 rounded-md p-0.5">
-              {/* <span>تبدیل به فرصت فروش شده</span> */}
-              <span>({r.targetFullName})</span>
+              <span>({r.title})</span>
             </div>
           ) : (
             "-"

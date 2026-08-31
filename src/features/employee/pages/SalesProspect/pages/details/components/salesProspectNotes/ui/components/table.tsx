@@ -71,22 +71,26 @@ export const Table = () => {
     }
   };
 
+  const truncateText = (text: string, maxLength: number = 70) => {
+    if (!text) return text;
+    return text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
+      : text;
+  };
+
   const columns: IColumn<any["list"][number]>[] = [
-    {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-    },
     {
       key: "createDate",
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
+      width: 100,
       render: (v) => ToShamsiDate(v),
     },
     {
       key: "content",
       dataIndex: "content",
       title: "متن",
+      width: 600,
       render: (v, r) => (
         <button
           type="button"
@@ -100,11 +104,25 @@ export const Table = () => {
               edit: true,
             }));
           }}
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-primary-dark"
         >
-          {v}
+          {truncateText(v)}
         </button>
       ),
+    },
+
+    {
+      key: "employeeFullName",
+      dataIndex: "employeeFullName",
+      title: "نام کارمند",
+      width: 150,
+    },
+    {
+      key: "editDate",
+      dataIndex: "editDate",
+      title: "تاریخ ویرایش",
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+      width: 150,
     },
     {
       key: "haveFiles",
@@ -124,27 +142,9 @@ export const Table = () => {
       key: "customerNoteId",
       dataIndex: "customerNoteId",
       title: "عملیات",
+      width: 80,
       render: (_, r) => (
         <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedNote(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-              }}
-            >
-              <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
-
           <TooltipUI title="حذف">
             <ButtonUI
               loading={false}
