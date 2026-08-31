@@ -19,7 +19,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
         pageNumber,
         pageSize,
       });
-      console.log("--res:", res);
+      // console.log("--res:", res);
       setSalesOpportunityList(res);
       return res;
     } catch (err) {

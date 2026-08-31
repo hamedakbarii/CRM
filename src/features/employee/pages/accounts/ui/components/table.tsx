@@ -43,7 +43,7 @@ export default function Table() {
     {
       key: "economicCode",
       dataIndex: "economicCode",
-      title: "کد اکونومی",
+      title: "کد اقتصادی",
       width: 90,
       render: (v) => (v ? toPersianDigits(v) : "-"),
     },

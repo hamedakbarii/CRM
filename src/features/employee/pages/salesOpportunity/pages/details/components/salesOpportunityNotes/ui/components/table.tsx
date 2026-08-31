@@ -12,6 +12,7 @@ import { BadgeUI } from "@/shared/ui/badgeUI";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { deleteOpportunityNote } from "../../services";
 import EditNoteModal from "./editNoteModal";
+import { PopoverCol } from "@/shared/ui/popoverCol";
 
 export const Table = ({
   data,
@@ -65,7 +66,7 @@ export const Table = ({
           }}
           className="hover:underline cursor-pointer text-primary-dark"
         >
-          {v}
+          <PopoverCol title={v} maxLengthValue={70} />
         </button>
       ),
     },

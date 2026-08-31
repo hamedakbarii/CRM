@@ -120,7 +120,7 @@ export default function AddAccount({ onClose }: { onClose: () => void }) {
                 <TextFieldUI
                   {...field}
                   disabled={isPending}
-                  label="کد اکونومی"
+                  label="کد اقتصادی"
                   required
                 />
               )}

@@ -45,10 +45,9 @@ export default function EditModal({ onClose, selectedAccount }: IEditProps) {
       try {
         setIsLoading(true);
         const response = await getAccountById(selectedAccount.id);
-        console.log("--res:", response?.data);
+        // console.log("--res:", response?.data);
 
         if (response?.data) {
-          // ✅ تنظیم مقادیر فرم با داده‌های دریافتی
           reset({
             title: response.data.title || "",
             phoneNumber: response.data.phoneNumber || "",
@@ -172,7 +171,7 @@ export default function EditModal({ onClose, selectedAccount }: IEditProps) {
                 <TextFieldUI
                   {...field}
                   disabled={isPending}
-                  label="کد اکونومی"
+                  label="کد اقتصادی"
                 />
               )}
             />
