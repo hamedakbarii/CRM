@@ -11,19 +11,13 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import {
-  AutocompleteUI,
-  // IAutoCompleteUIOptions,
-} from "@/shared/ui/autoCompleteUI";
+import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerContactsCtx } from "../context/hooks";
 
 import { AddCustomerContactSchema } from "@/shared/modules/customerContacts/schema";
-import {
-  JobPosition,
-  // JobPositionLabels,
-} from "@/shared/constants/enums/jobPosition";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { getPositionsInOrganization } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { useEffect, useState } from "react";

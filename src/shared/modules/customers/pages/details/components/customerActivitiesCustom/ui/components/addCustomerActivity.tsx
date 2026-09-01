@@ -283,9 +283,9 @@ export const AddCustomerActivity = ({
 
   const loadSupportContractOptions = useCallback(
     async (params: ILoadMoreParams, signal?: AbortSignal) => {
-      const customerIdForContract = selectedCustomerId ?? customerId;
+      // const customerIdForContract = selectedCustomerId ?? customerId;
 
-      if (!customerIdForContract) {
+      if (!customerId) {
         return {
           list: [],
           pagination: {
@@ -299,8 +299,8 @@ export const AddCustomerActivity = ({
 
       const { data } = await getSupportContractSelectList(
         {
-          Q: params.searchedValue,
-          CustomerId: customerIdForContract,
+          Q: params.searchedValue,  
+          CustomerId: customerId,
           PageNumber: params.PageNumber,
           PageSize: params.PageSize,
         },

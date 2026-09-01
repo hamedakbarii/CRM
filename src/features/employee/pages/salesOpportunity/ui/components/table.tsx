@@ -82,22 +82,11 @@ export const Table = () => {
       dataIndex: "amount",
       title: "مبلغ",
       width: 50,
-      render: (v) => toPersianDigits(v),
+      render: (v) => {
+        if (!v && v !== 0) return "-";
+        return toPersianDigits(Number(v).toLocaleString("fa-IR"));
+      },
     },
-    // {
-    //   key: "salesDate",
-    //   dataIndex: "salesDate",
-    //   title: "تاریخ فروش",
-    //   width: 50,
-    //   render: (v) => (v ? ToShamsiDate(v) : "-"),
-    // },
-    // {
-    //   key: "salesProbability",
-    //   dataIndex: "salesProbability",
-    //   title: "احتمال فروش",
-    //   width: 50,
-    //   render: (v) => <span>{toPersianDigits(v)}%</span>,
-    // },
   ];
 
   useEffect(() => {

@@ -22,6 +22,7 @@ import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 import { EditableDatePicker } from "@/shared/ui/datePicker/EditableDatePicker";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface SalesOpportunityForm {
   title: string;
@@ -295,7 +296,9 @@ export default function SalesOpportunityDetails() {
 
           <EditableField
             label="مبلغ"
-            value={data?.amount}
+            value={toPersianDigits(
+              Number(data?.amount).toLocaleString("fa-IR"),
+            )}
             name="amount"
             control={control}
             errors={errors}
