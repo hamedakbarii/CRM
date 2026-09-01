@@ -115,6 +115,7 @@ export const AddContactModal = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        {/* name */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -130,6 +131,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
+
+        {/* nationalCode */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -145,6 +148,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
+
+        {/* positionInTheCenter */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -154,7 +159,7 @@ export const AddContactModal = ({
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="نقش در مرکز"
+                label="سمت"
                 selectOption={jobPositionOptions}
                 value={
                   jobPositionOptions.find((o) => o.value === field.value) ||
@@ -166,6 +171,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
+
+        {/* cellPhoneNumber */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -181,6 +188,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
+
+        {/* phoneNumber */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -196,6 +205,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
+
+        {/* emailAddress */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -211,6 +222,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
+
+        {/* address */}
         <div className="space-y-1!">
           <FormField
             control={control}

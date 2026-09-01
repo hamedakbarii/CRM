@@ -1,5 +1,8 @@
 import { ICONS } from "@/shared/constants/icons";
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianTimes,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
@@ -84,7 +87,12 @@ export const Table = () => {
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
       width: 100,
-      render: (v) => ToShamsiDate(v),
+      render: (v, r) => (
+        <div className="flex justify-center items-center gap-2">
+          <span>{toPersianTimes(r.creteTime)}</span>
+          <span>{ToShamsiDate(v)}</span>
+        </div>
+      ),
     },
     {
       key: "content",
@@ -118,11 +126,16 @@ export const Table = () => {
       width: 150,
     },
     {
-      key: "editDate",
-      dataIndex: "editDate",
+      key: "updateDate",
+      dataIndex: "updateDate",
       title: "تاریخ ویرایش",
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
       width: 150,
+      render: (v, r) => (
+        <div className="flex gap-2 justify-center items-center">
+          <span>{toPersianTimes(r.updateTime)}</span>
+          <span>{ToShamsiDate(v)}</span>
+        </div>
+      ),
     },
     {
       key: "haveFiles",

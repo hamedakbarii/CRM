@@ -3,6 +3,7 @@ import { useState } from "react";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { FormField } from "@/shared/ui/formField";
 import { Control, FieldErrors } from "react-hook-form";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface IEditableFieldProps {
   label: string;
@@ -25,17 +26,17 @@ export function EditableField({
 }: IEditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
 
-  const formatNumber = (val: string | number | undefined): string => {
-    if (val === undefined || val === null || val === "") return "-";
+  // const formatNumber = (val: string | number | undefined): string => {
+  //   if (val === undefined || val === null || val === "") return "-";
 
-    const num = typeof val === "number" ? val : Number(val);
-    if (!isNaN(num) && (typeof val === "number" || val.trim() !== "")) {
-      return num.toLocaleString("fa-IR");
-    }
-    return val.toString();
-  };
+  //   const num = typeof val === "number" ? val : Number(val);
+  //   if (!isNaN(num) && (typeof val === "number" || val.trim() !== "")) {
+  //     return num.toLocaleString("fa-IR");
+  //   }
+  //   return val.toString();
+  // };
 
-  const displayValue = value ? formatNumber(value) : "-";
+  // const displayValue = value ? formatNumber(value) : "-";
 
   if (!isEditing) {
     return (
@@ -45,7 +46,7 @@ export function EditableField({
       >
         <p className="text-gray-500 text-sm w-36">{label}:</p>
         <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-[40px] flex items-center">
-          {displayValue}
+          {value ? toPersianDigits(value!) : "-"}
         </p>
       </div>
     );

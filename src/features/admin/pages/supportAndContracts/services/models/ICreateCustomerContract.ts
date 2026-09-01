@@ -7,4 +7,5 @@ export interface ICreateCustomerContactBody {
   position: JobPosition;
   isPrimaryForSoftware: boolean;
   customerId: number;
+  sendMessage: boolean;
 }

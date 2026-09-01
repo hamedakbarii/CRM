@@ -11,7 +11,10 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  // IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerContactsCtx } from "../context/hooks";
@@ -19,19 +22,16 @@ import { useCustomerContactsCtx } from "../context/hooks";
 import { AddCustomerContactSchema } from "@/shared/modules/customerContacts/schema";
 import {
   JobPosition,
-  JobPositionLabels,
+  // JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
+import { getPositionsInOrganization } from "@/shared/services";
+import { ILoadMoreParams } from "@/shared/constants/types";
+import { useEffect, useState } from "react";
 
 interface AddCustomerContactProps {
   onClose: () => void;
 }
 
-const jobPositionOptions = Object.entries(JobPosition)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: JobPositionLabels[v as JobPosition],
-    value: v as JobPosition,
-  }));
 type IForm = z.infer<typeof AddCustomerContactSchema>;
 
 export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
@@ -39,6 +39,9 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     states: { customerId },
     handlers: { getCustomerContactsList },
   } = useCustomerContactsCtx();
+
+  const [positionOptions, setPositionOptions] = useState<any>();
+
   const {
     control,
     formState: { errors },
@@ -60,15 +63,38 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     onClose();
   };
 
+  const loadPositionOptions = async (
+    _params?: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPositionsInOrganization({ signal });
+
+    if (!data) return undefined;
+
+    const options = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPositionOptions(options);
+    return data;
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadPositionOptions();
+  }, []);
+
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      const { message } = await createCustomerContact(
+      const { data } = await createCustomerContact(
         {
           fullName: values.fullName,
-          isPrimaryForSoftware: values.isPrimaryForSoftware,
+          email: values.email ?? undefined,
           phone: values.phone,
           position: values.position,
-          email: values.email ?? undefined,
+          isPrimaryForSoftware: values?.isPrimaryForSoftware,
+          sendMessage: true,
         },
         customerId,
         {
@@ -76,10 +102,10 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
         },
       );
 
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
 
       getCustomerContactsList({});
       handleClose();
@@ -90,7 +116,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
   return (
     <DialogUI
       open
-      title="افزودن مخاطب"
+      title="افزودن مخاطب مشتری"
       onClose={handleClose}
       contentClassName="!pb-14 !pt-4"
     >
@@ -98,6 +124,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        {/* fullName */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -113,6 +140,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* phone */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -129,6 +158,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* position */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -138,11 +169,10 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="نقش"
-                selectOption={jobPositionOptions}
+                label="سمت"
+                selectOption={positionOptions!}
                 value={
-                  jobPositionOptions.find((o) => o.value === field.value) ||
-                  null
+                  positionOptions?.find((o) => o.key === field.value) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -150,6 +180,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* email */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -166,6 +198,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* isPrimaryForSoftware */}
         <div className="!space-y-1">
           <FormField
             control={control}

@@ -25,6 +25,18 @@ export default function Table() {
       dataIndex: "title",
       title: "عنوان",
       width: 90,
+      render: (v, record) => (
+        <p
+          className="text-primary-dark hover:underline"
+          onClick={(e) => {
+            e.stopPropagation();
+            setSelectedAccount(record);
+            setIsShowEditModal(true);
+          }}
+        >
+          {v}
+        </p>
+      ),
     },
     {
       key: "phoneNumber",
@@ -78,11 +90,11 @@ export default function Table() {
           >
             <ICONS.Remove
               size={15}
-              className="text-gray-500 transition-all duration-300 hover:text-red-500"
+              className="text-red-500 transition-all duration-300"
             />
           </span>
 
-          <span
+          {/* <span
             onClick={(e) => {
               e.stopPropagation();
               setSelectedAccount(record);
@@ -94,7 +106,7 @@ export default function Table() {
               size={15}
               className="text-gray-500 transition-all duration-300 hover:text-green-500"
             />
-          </span>
+          </span> */}
         </div>
       ),
     },

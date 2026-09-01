@@ -250,6 +250,15 @@ const createUserNotification = async (
   return res.data;
 };
 
+const getPositionsInOrganization = async ({
+  signal,
+}: {
+  signal?: AbortSignal;
+}) => {
+  const res = await http.get(`V1/share/positions_in_organization`, { signal });
+  return res?.data;
+};
+
 export {
   getUserDetail,
   getCustomersSelectList,
@@ -269,4 +278,5 @@ export {
   getCustomersSelectListNotPagination,
   createUserNotification,
   getTasksSelectList,
+  getPositionsInOrganization,
 };

@@ -21,6 +21,7 @@ import { AddSalesProspectSchema } from "../../schema";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
+  getPositionsInOrganization,
   getProductsSelectList,
   getProvinceSelectList,
 } from "@/shared/services";
@@ -33,7 +34,6 @@ import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
 import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/context";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 import toast from "react-hot-toast";
-// import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -65,6 +65,7 @@ export default function SalesProspectDetails() {
   const [prefixOptions, setPrefixOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [positionOptions, setPositionOptions] = useState<any[]>();
 
   const [isShowConvertModal, setIsShowConvertModal] = useState<boolean>(false);
 
@@ -79,7 +80,7 @@ export default function SalesProspectDetails() {
     telephoneNumber: source?.telephoneNumber ?? "",
     emailAddress: source?.emailAddress ?? "",
     address: source?.address ?? "",
-    post: source?.post ?? "",
+    positionInOrganization: source?.post ?? "",
     webAddress: source?.webAddress ?? "",
     marketerName: source?.marketerName ?? "",
     currentSoftwareName: source?.currentSoftwareName ?? "",
@@ -303,6 +304,28 @@ export default function SalesProspectDetails() {
     return data;
   };
 
+  const loadPositionOptions = async (
+    _params?: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPositionsInOrganization({ signal });
+
+    if (!data) return undefined;
+
+    // ✅ استفاده از value به جای key
+    const options = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPositionOptions(options);
+    return data;
+  };
+
+  useEffect(() => {
+    loadPositionOptions();
+  }, []);
+
   useEffect(() => {
     const getById = async () => {
       if (!id) return;
@@ -367,7 +390,7 @@ export default function SalesProspectDetails() {
           telephoneNumber: values.telephoneNumber,
           emailAddress: values.emailAddress,
           address: values.address,
-          post: values.post,
+          positionInOrganization: values.positionInOrganization,
           webAddress: values.webAddress,
           marketerName: values.marketerName,
           currentSoftwareName: values.currentSoftwareName,
@@ -558,12 +581,18 @@ export default function SalesProspectDetails() {
           errors={errors}
         />
 
-        <EditableField
+        <EditableAutocomplete
+          options={positionOptions!}
           label="سمت"
-          value={data?.post}
-          name="post"
+          value={data?.positionInOrganization}
+          onLoadMore={loadPositionOptions}
+          name="positionInOrganization"
           control={control}
           errors={errors}
+          getDisplayValue={(val) => {
+            const option = positionOptions?.find((opt) => opt.key === val);
+            return option?.label || String(val);
+          }}
         />
 
         <EditableField

@@ -20,7 +20,7 @@ const AddSalesProspectSchema = z.object({
     z.string().email("ایمیل معتبر وارد کنید").optional(),
   ),
   address: z.string("آدرس را وارد کنید").optional(),
-  post: z.string("پست را وارد کنید").optional(),
+  positionInOrganization: z.number().optional(),
   webAddress: z.string("آدرس وب را وارد کنید").optional(),
   iranCityId: z.number("شناسه شهر را وارد کنید").optional(),
   province: z.number("شناسه استان را وارد کنید").optional(),

@@ -98,6 +98,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        {/* fullName */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -113,6 +114,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* phone */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -129,6 +132,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* position */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -150,6 +155,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* email */}
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -166,6 +173,8 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* isPrimaryForSoftware */}
         <div className="!space-y-1">
           <FormField
             control={control}

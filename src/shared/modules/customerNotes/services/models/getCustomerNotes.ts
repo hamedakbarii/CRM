@@ -22,6 +22,8 @@ interface IList {
   customerId: number;
   haveFiles: boolean;
   customerFullName: string;
+  updateTime: string;
+  creteTime: string;
 }
 
 export { IGetCustomerNotesParams, IGetCustomerNotesResponse };

@@ -1,4 +1,7 @@
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianTimes,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
@@ -48,7 +51,12 @@ export const Table = ({
       key: "createDate",
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
-      render: (v) => ToShamsiDate(v),
+      render: (v, r) => (
+        <div className="flex gap-2 justify-center items-center">
+          <span>{toPersianTimes(r.creteTime)}</span>
+          <span>{ToShamsiDate(v)}</span>
+        </div>
+      ),
     },
     {
       key: "content",
@@ -76,10 +84,16 @@ export const Table = ({
       title: "نام کارمند",
     },
     {
-      key: "editDate",
-      dataIndex: "editDate",
+      key: "updateDate",
+      dataIndex: "updateDate",
       title: "تاریخ ویرایش",
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
+      width: 150,
+      render: (v, r) => (
+        <div className="flex gap-2 justify-center items-center">
+          <span>{toPersianTimes(r.updateTime)}</span>
+          <span>{ToShamsiDate(v)}</span>
+        </div>
+      ),
     },
     {
       key: "haveFiles",

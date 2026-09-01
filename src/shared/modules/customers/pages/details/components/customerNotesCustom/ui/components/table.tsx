@@ -1,6 +1,9 @@
 import { useEffect } from "react";
 
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianTimes,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { deleteCustomerNote } from "@/shared/modules/customerNotes/services";
 
 import toast from "@/shared/ui/toast";
@@ -57,7 +60,6 @@ export const Table = () => {
 
   useEffect(() => {
     getCustomerNotesList({});
-    // console.log("hamed", response);
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
@@ -65,8 +67,13 @@ export const Table = () => {
       key: "createDate",
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
-      render: (v) => ToShamsiDate(v),
       width: 100,
+      render: (v, r) => (
+        <div className="flex gap-2 justify-center items-center">
+          <span>{toPersianTimes(r.creteTime)}</span>
+          <span>{ToShamsiDate(v)}</span>
+        </div>
+      ),
     },
     {
       key: "content",
@@ -100,11 +107,16 @@ export const Table = () => {
       width: 150,
     },
     {
-      key: "editDate",
-      dataIndex: "editDate",
+      key: "updateDate",
+      dataIndex: "updateDate",
       title: "تاریخ ویرایش",
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
       width: 150,
+      render: (v, r) => (
+        <div className="flex gap-2 justify-center items-center">
+          <span>{toPersianTimes(r.updateTime)}</span>
+          <span>{v ? ToShamsiDate(v) : "-"}</span>
+        </div>
+      ),
     },
     {
       key: "haveFiles",

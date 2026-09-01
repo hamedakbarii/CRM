@@ -28,7 +28,10 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { useCallback, useState } from "react";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { getProvinceSelectList } from "@/shared/services";
+import {
+  getPositionsInOrganization,
+  getProvinceSelectList,
+} from "@/shared/services";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 
@@ -65,6 +68,9 @@ export default function AddSaleProspect() {
   const [prefixOptions, setPrefixOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [positionOptions, setPositionOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const {
     control,
@@ -83,7 +89,7 @@ export default function AddSaleProspect() {
       address: "",
       iranCityId: undefined,
       province: undefined,
-      post: "",
+      positionInOrganization: undefined,
       webAddress: "",
       marketerName: "",
       currentSoftwareName: "",
@@ -314,6 +320,22 @@ export default function AddSaleProspect() {
 
     return data;
   };
+  const loadPositionOptions = async (
+    _params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPositionsInOrganization({ signal });
+
+    if (!data) return undefined;
+
+    const options = data.map((d) => ({
+      key: d.key,
+      label: d.label,
+    }));
+
+    setPositionOptions(options);
+    return data;
+  };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
@@ -326,7 +348,7 @@ export default function AddSaleProspect() {
           telephoneNumber: values.telephoneNumber,
           emailAddress: values.emailAddress,
           address: values.address,
-          post: values.post,
+          positionInOrganization: values.positionInOrganization,
           webAddress: values.webAddress,
           marketerName: values.marketerName,
           currentSoftwareName: values.currentSoftwareName,
@@ -562,14 +584,16 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        {/* post */}
+        {/* positionInOrganization */}
         <div className="space-y-1!">
           <FormField
             control={control}
-            name="post"
+            name="positionInOrganization"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI
+              <AutocompleteUI
+                selectOption={positionOptions}
+                onLoadMore={loadPositionOptions}
                 {...field}
                 disabled={isPending}
                 fullWidth
