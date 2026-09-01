@@ -30,7 +30,7 @@ export const Table = () => {
       pageNumber,
       pageSize,
       actions,
-      customerActivity,
+      // customerActivity,
     },
     actions: {
       setPageNumber,
@@ -64,50 +64,6 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
-      key: "customerActivityId",
-      dataIndex: "customerActivityId",
-      title: "عملیات",
-      width: 90,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerActivity(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                getCustomerActivityById(r.customerActivityId);
-              }}
-            >
-              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
-            </ButtonUI>
-          </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerActivity(r);
-                handleRemove(r.customerActivityId);
-              }}
-            >
-              <ICONS.Remove className="text-rose-200 size-4 cursor-pointer group-hover:text-rose-600" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
-    },
-    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
@@ -126,17 +82,18 @@ export const Table = () => {
             }));
             getCustomerActivityById(r.customerActivityId);
           }}
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-primary-dark"
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
       ),
     },
     {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
+      key: "employee",
+      dataIndex: "employee",
       title: "نام کارمند",
       width: 250,
+      render: (v) => v?.name || "-",
     },
     {
       key: "completionTime",
@@ -171,13 +128,38 @@ export const Table = () => {
         </div>
       ),
     },
+    {
+      key: "customerActivityId",
+      dataIndex: "customerActivityId",
+      title: "عملیات",
+      width: 90,
+      render: (_, r) => (
+        <div className="flex justify-center items-center">
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerActivity(r);
+                handleRemove(r.customerActivityId);
+              }}
+            >
+              <ICONS.Remove className="size-4 cursor-pointer text-red-500" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
   ];
 
   return (
     <div className="h-full">
       <MuiTable
         loading={isLoading}
-        rowKey="customerActivityId"
+        rowKey={"id" as any}
         columns={columns}
         selectedRow={selectedCustomerActivity}
         data={customerActivitiesList?.list ?? []}
@@ -192,7 +174,7 @@ export const Table = () => {
         }}
       />
 
-      {actions.edit && customerActivity && selectedCustomerActivity && (
+      {actions.edit && (
         <EditCustomerActivity
           onClose={() => {
             setActions((prev) => ({

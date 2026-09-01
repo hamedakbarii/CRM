@@ -10,6 +10,10 @@ import {
   toPersianDigits,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { ICONS } from "@/shared/constants/icons";
+import { deleteOpportunity } from "../../services";
+import toast from "react-hot-toast";
 
 export const Table = () => {
   const {
@@ -21,6 +25,16 @@ export const Table = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
+
+  const handleRemove = async (id: number) => {
+    try {
+      const response = await deleteOpportunity(id);
+      toast.success(response?.data);
+      getAllSalesOpportunityAsync();
+    } catch (error) {
+      console.error("Error deleting opportunity:", error);
+    }
+  };
 
   const columns: IColumn<any>[] = [
     {
@@ -52,6 +66,27 @@ export const Table = () => {
       ),
     },
     {
+      key: "salesOpportunityStage",
+      dataIndex: "salesOpportunityStage",
+      title: "مرحله",
+      width: 50,
+      render: (v) => v?.title || "-",
+    },
+    {
+      key: "updateDate",
+      dataIndex: "updateDate",
+      title: "تاریخ ویرایش",
+      width: 50,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+    },
+    {
+      key: "salesProbability",
+      dataIndex: "salesProbability",
+      title: "احتمال فروش",
+      width: 50,
+      render: (v) => (v ? `${toPersianDigits(v)}%` : "-"),
+    },
+    {
       key: "opportunityAccountName",
       dataIndex: "opportunityAccountName",
       title: "حساب",
@@ -65,11 +100,14 @@ export const Table = () => {
       render: (v) => (v ? ToShamsiDate(v) : "-"),
     },
     {
-      key: "salesOpportunityStage",
-      dataIndex: "salesOpportunityStage",
-      title: "مرحله",
+      key: "amount",
+      dataIndex: "amount",
+      title: "مبلغ کل",
       width: 50,
-      render: (v) => v?.title || "-",
+      render: (v) => {
+        if (!v && v !== 0) return "-";
+        return toPersianDigits(Number(v).toLocaleString("fa-IR"));
+      },
     },
     {
       key: "employeeName",
@@ -78,14 +116,24 @@ export const Table = () => {
       width: 50,
     },
     {
-      key: "amount",
-      dataIndex: "amount",
-      title: "مبلغ",
+      key: "",
+      dataIndex: "",
+      title: "عملیات",
       width: 50,
-      render: (v) => {
-        if (!v && v !== 0) return "-";
-        return toPersianDigits(Number(v).toLocaleString("fa-IR"));
-      },
+      render: (v, r) => (
+        <div className="flex items-center justify-center">
+          <TooltipUI title="حذف" placement="top">
+            <ICONS.Remove
+              size={15}
+              className="text-red-500"
+              onClick={() => {
+                handleRemove(r.id);
+                console.log(v);
+              }}
+            />
+          </TooltipUI>
+        </div>
+      ),
     },
   ];
 

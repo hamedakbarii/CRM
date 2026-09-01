@@ -9,12 +9,12 @@ const MAX_CONTENT_LENGTH = 1_000;
 const AddCustomerActivitySchema = z.object({
   title: z.string("عنوان را وارد کنید").min(1, "عنوان را وارد کنید"),
 
-  employeeOrGroup: z.object(
+  employee: z.object(
     {
-      label: z.string("کارمند یا گروه را انتخاب کنید").min(1, "کارمند یا گروه را انتخاب کنید"),
-      value: z.number("کارمند یا گروه را انتخاب کنید"),
+      name: z.string("کارمند را انتخاب کنید").min(1, "کارمند را انتخاب کنید"),
+      id: z.number("کارمند را انتخاب کنید"),
     },
-    "کارمند یا گروه را انتخاب کنید"
+    "کارمند را انتخاب کنید",
   ),
 
   activityType: z.enum(ActivityType, "نوع فعالیت را مشخص کنید"),
@@ -27,17 +27,20 @@ const AddCustomerActivitySchema = z.object({
     })
     .optional()
     .nullable(),
-  customer: z.object({
-    label: z.string(),
-    value: z.number()
-  }).optional().nullable(),
+  customer: z
+    .object({
+      label: z.string(),
+      value: z.number(),
+    })
+    .optional()
+    .nullable(),
   completionTime: z.custom<DayValue>(
     (data) => {
       return data;
     },
     {
       error: "تاریخ اتمام را انتخاب کنید",
-    }
+    },
   ),
   completionHour: z
     .string({ message: "ساعت اتمام را مشخص کنید" })
@@ -47,7 +50,6 @@ const AddCustomerActivitySchema = z.object({
   reminderDate: z.custom<DayValue>().nullable().optional(),
   reminderHour: z.string().optional(),
   description: z.string().nullable().optional(),
-
 });
 
 export { AddCustomerActivitySchema, MAX_CONTENT_LENGTH };

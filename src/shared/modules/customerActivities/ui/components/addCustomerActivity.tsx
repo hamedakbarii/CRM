@@ -105,9 +105,9 @@ export const AddCustomerActivity = ({
       title: type
         ? ActivityTypeLabel[type]
         : ActivityTypeLabel[ActivityType.Call],
-      employeeOrGroup: employee
-        ? { label: employee.name, value: employee.id }
-        : { label: "", value: 0 },
+      employee: employee
+        ? { name: employee.name, id: employee.id }
+        : { name: "", id: 0 },
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
@@ -401,7 +401,7 @@ export const AddCustomerActivity = ({
         toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
         return;
       }
-      const selectedValue = values.employeeOrGroup.value;
+      const selectedValue = values.employee.id;
 
       let employeeId: number | undefined = undefined;
       let groupId: number | undefined = undefined;
@@ -592,7 +592,7 @@ export const AddCustomerActivity = ({
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
-            name="employeeOrGroup"
+            name="employee"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI

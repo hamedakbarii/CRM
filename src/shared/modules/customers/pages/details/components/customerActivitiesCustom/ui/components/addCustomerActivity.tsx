@@ -136,11 +136,11 @@ export const AddCustomerActivity = ({
       title: type
         ? ActivityTypeLabel[type]
         : ActivityTypeLabel[ActivityType.Call],
-      employeeOrGroup: employee
-        ? { label: employee.name, value: employee.id }
+      employee: employee
+        ? { name: employee.name, id: employee.id }
         : {
-            label: userInfo?.name ?? "",
-            value: userInfo?.employeeId ?? 0,
+            name: userInfo?.name ?? "",
+            id: userInfo?.employeeId ?? 0,
           },
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
@@ -299,7 +299,7 @@ export const AddCustomerActivity = ({
 
       const { data } = await getSupportContractSelectList(
         {
-          Q: params.searchedValue,  
+          Q: params.searchedValue,
           CustomerId: customerId,
           PageNumber: params.PageNumber,
           PageSize: params.PageSize,
@@ -349,53 +349,6 @@ export const AddCustomerActivity = ({
     [selectedCustomerId, customerId, setValue],
   );
 
-  // const loadCustomersOptions = async (
-  //   params: ILoadMoreParams,
-  //   signal?: AbortSignal,
-  // ) => {
-  //   const { data } = await getCustomers(
-  //     {
-  //       Q: params.searchedValue,
-  //       PageNumber: params.PageNumber,
-  //       PageSize: params.PageSize,
-  //     },
-  //     { signal },
-  //   );
-
-  //   if (!data) {
-  //     return {
-  //       list: [],
-  //       pagination: {
-  //         totalCount: 0,
-  //         pageNumber: params.PageNumber || 1,
-  //         pageSize: params.PageSize || 10,
-  //         totalPages: 1,
-  //       },
-  //     };
-  //   }
-
-  //   const newCustomerOptions = data.list.map((d) => ({
-  //     label: d.displayName,
-  //     value: d.customerId,
-  //   }));
-
-  //   setCustomerOptions((prev) =>
-  //     params.PageNumber === 1
-  //       ? [...newCustomerOptions]
-  //       : [...prev, ...newCustomerOptions],
-  //   );
-
-  //   return {
-  //     list: data.list,
-  //     pagination: data.pagination || {
-  //       totalCount: 0,
-  //       pageNumber: params.PageNumber || 1,
-  //       pageSize: params.PageSize || 10,
-  //       totalPages: 1,
-  //     },
-  //   };
-  // };
-
   const handleClose = () => {
     reset();
     onClose();
@@ -412,21 +365,13 @@ export const AddCustomerActivity = ({
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD",
-      )
-        .hour(12)
-        .minute(0)
-        .second(0)
-        .toISOString();
+      ).format("YYYY-MM-DD");
 
       const reminderDate = reminderDateObj
         ? moment(
             `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
             "jYYYY/jMM/jDD",
-          )
-            .hour(12)
-            .minute(0)
-            .second(0)
-            .toISOString()
+          ).format("YYYY-MM-DD")
         : undefined;
 
       const supportContract = values.supportContract;
@@ -437,7 +382,7 @@ export const AddCustomerActivity = ({
       if (customerId === undefined) {
         return;
       }
-      const selectedValue = values.employeeOrGroup.value;
+      const selectedValue = values.employee.id;
 
       let employeeId: number | undefined = undefined;
       let groupId: number | undefined = undefined;
@@ -448,7 +393,7 @@ export const AddCustomerActivity = ({
         groupId = -selectedValue;
       }
 
-      const { message } = await createCustomerActivity(
+      const { data } = await createCustomerActivity(
         customerId,
         {
           title: values.title,
@@ -473,10 +418,10 @@ export const AddCustomerActivity = ({
         },
       );
 
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
       if (revalidateFn) revalidateFn();
       handleClose();
     },
@@ -553,7 +498,9 @@ export const AddCustomerActivity = ({
       maxWidth="md"
     >
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit((values) => {
+          void onSubmit(values as any);
+        })}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3 min-h-[500px] sm:min-h-[400px] "
       >
         <div className="col-span-2 sm:col-span-1">
@@ -620,7 +567,7 @@ export const AddCustomerActivity = ({
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
-            name="employeeOrGroup"
+            name="employee"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI

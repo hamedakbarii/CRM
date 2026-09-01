@@ -61,9 +61,14 @@ const today = utils("fa").getToday();
 
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
-export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivityProps) => {
+export const EditCustomerActivity = ({
+  onClose,
+  employeeId,
+}: EditCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
-  const [customerOptions, setCustomerOptions] = useState<{ label: string; value: number }[]>([]);
+  const [customerOptions, setCustomerOptions] = useState<
+    { label: string; value: number }[]
+  >([]);
   const { userInfo } = useAppSelector((s) => s.user);
   const {
     states: { type, customerActivity, selectedCustomerActivity },
@@ -71,8 +76,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
     onActivityChange,
   } = useCustomerActivitiesCtx();
 
-  // State برای نگهداری customerId انتخاب شده (برای فیلتر قراردادها)
-  const [selectedCustomerId, setSelectedCustomerId] = useState<number | undefined>(undefined);
+  const [selectedCustomerId, setSelectedCustomerId] = useState<
+    number | undefined
+  >(undefined);
 
   const {
     control,
@@ -84,9 +90,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
   } = useForm<IForm>({
     defaultValues: {
       title: "",
-      employeeOrGroup: {
-        label: "",
-        value: 0,
+      employee: {
+        name: "",
+        id: 0,
       },
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
@@ -102,33 +108,36 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
     resolver: zodResolver(AddCustomerActivitySchema),
   });
 
-  // مقداردهی اولیه فرم با داده‌های customerActivity
   useEffect(() => {
-    if (customerActivity && (customerActivity.employeeId || customerActivity.groupId || employeeId)) {
-      let employeeOrGroupValue = { label: "", value: 0 };
+    if (
+      customerActivity &&
+      (customerActivity.employeeId || customerActivity.groupId || employeeId)
+    ) {
+      let employeeOrGroupValue = { name: "", id: 0 };
 
       if (customerActivity.employeeId && selectedCustomerActivity) {
         employeeOrGroupValue = {
-          label: selectedCustomerActivity?.employeeFullName ?? "",
-          value: customerActivity.employeeId,
+          name: selectedCustomerActivity?.employeeFullName ?? "",
+          id: customerActivity.employeeId,
         };
       } else if (employeeId) {
         employeeOrGroupValue = {
-          label: userInfo?.name ?? "کارمند",
-          value: employeeId,
+          name: userInfo?.name ?? "کارمند",
+          id: employeeId,
         };
       } else if (customerActivity.groupId) {
         employeeOrGroupValue = {
-          label: customerActivity.groupName ?? "",
-          value: -customerActivity.groupId,
+          name: customerActivity.groupName ?? "",
+          id: -customerActivity.groupId,
         };
       }
 
       reset({
         title: customerActivity.title ?? "",
-        employeeOrGroup: employeeOrGroupValue,
+        employee: employeeOrGroupValue,
         activityStatus: customerActivity.activityStatus ?? ActivityStatus.Open,
-        priorityLevel: customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
+        priorityLevel:
+          customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
         completionHour: customerActivity.completionHour
           ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
           : "",
@@ -138,9 +147,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
         activityType: customerActivity.type ?? ActivityType.Call,
         supportContract: customerActivity.contractSupport
           ? {
-            label: customerActivity.contractSupport.contractName,
-            value: customerActivity.contractSupport.contractSupportId,
-          }
+              label: customerActivity.contractSupport.contractName,
+              value: customerActivity.contractSupport.contractSupportId,
+            }
           : undefined,
         completionTime: customerActivity.completionTime
           ? convertISOToDayValue(customerActivity.completionTime)
@@ -149,15 +158,8 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
           ? convertISOToDayValue(customerActivity.reminderDate)
           : null,
         description: customerActivity.description ?? "",
-        customer: customerActivity.customerId
-          ? {
-            label: customerActivity.contractSupport?.customerName || "",
-            value: customerActivity.customerId,
-          }
-          : undefined,
       });
 
-      // ست کردن selectedCustomerId برای فیلتر قراردادها
       if (customerActivity.customerId) {
         setSelectedCustomerId(customerActivity.customerId);
       }
@@ -168,11 +170,13 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
 
-  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<IAutoCompleteUIOptions<string, number>[]>([]);
+  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ): Promise<
     { list: { id: number; name: string }[]; pagination: any } | undefined
   > => {
@@ -184,7 +188,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
             PageNumber: params.PageNumber,
             PageSize: params.PageSize,
           },
-          { signal }
+          { signal },
         ),
         getGroupSelectList(
           {
@@ -192,7 +196,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
             PageNumber: params.PageNumber,
             PageSize: params.PageSize,
           },
-          { signal }
+          { signal },
         ),
       ]);
 
@@ -217,7 +221,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
       }
 
       setEmployeeOrGroupOptions((prev) =>
-        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
       );
 
       const combinedList: { id: number; name: string }[] = [];
@@ -270,7 +274,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
           PageNumber: params.PageNumber,
           PageSize: params.PageSize,
         },
-        { signal }
+        { signal },
       );
 
       if (!data) {
@@ -299,7 +303,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
       }));
 
       setSupportContractOptions((prev) =>
-        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+        params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
       );
 
       return {
@@ -312,7 +316,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
         },
       };
     },
-    [selectedCustomerId, setValue]
+    [selectedCustomerId, setValue],
   );
 
   const handleClose = () => {
@@ -327,7 +331,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
       const completionDateObj = values.completionTime;
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
-        "jYYYY/jMM/jDD"
+        "jYYYY/jMM/jDD",
       )
         .hour(12)
         .minute(0)
@@ -339,7 +343,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
       if (reminderDateObj) {
         reminderDate = moment(
           `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
-          "jYYYY/jMM/jDD"
+          "jYYYY/jMM/jDD",
         )
           .hour(12)
           .minute(0)
@@ -349,10 +353,10 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
 
       const supportContract = values.supportContract;
       if (!supportContract) {
-        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .")
+        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
         return;
       }
-      const selectedValue = values.employeeOrGroup.value;
+      const selectedValue = values.employee.id;
       let employeeIdVal: number | undefined = undefined;
       let groupId: number | undefined = undefined;
 
@@ -373,12 +377,16 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
           completionTime,
           priorityLevel: values.priorityLevel,
           reminderDate,
-          reminderHour: values.reminderHour ? String(values.reminderHour) : undefined,
+          reminderHour: values.reminderHour
+            ? String(values.reminderHour)
+            : undefined,
           type: values.activityType,
-          contractSupportId: supportContract ? supportContract.value : undefined,
+          contractSupportId: supportContract
+            ? supportContract.value
+            : undefined,
           description: values.description ?? undefined,
         },
-        { signal }
+        { signal },
       );
       return message;
     },
@@ -393,13 +401,20 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
 
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_CUSTOMER_FORM", error),
   );
 
-  const loadCustomersOptions = async (params: ILoadMoreParams, signal?: AbortSignal) => {
+  const loadCustomersOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
     const { data } = await getCustomers(
-      { Q: params.searchedValue, PageNumber: params.PageNumber, PageSize: params.PageSize },
-      { signal }
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
     );
 
     if (!data) {
@@ -420,7 +435,9 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
     }));
 
     setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newCustomerOptions] : [...prev, ...newCustomerOptions]
+      params.PageNumber === 1
+        ? [...newCustomerOptions]
+        : [...prev, ...newCustomerOptions],
     );
 
     return {
@@ -434,7 +451,6 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
     };
   };
 
-  // نظارت بر تغییر مشتری و به‌روزرسانی قراردادها
   const watchedCustomer = watch("customer");
 
   useEffect(() => {
@@ -451,13 +467,26 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
   // بارگذاری مجدد قراردادها وقتی selectedCustomerId تغییر می‌کند
   useEffect(() => {
     if (selectedCustomerId) {
-      loadSupportContractOptions({ searchedValue: "", PageNumber: 1, PageSize: 10 });
+      loadSupportContractOptions({
+        searchedValue: "",
+        PageNumber: 1,
+        PageSize: 10,
+      });
     }
   }, [selectedCustomerId, loadSupportContractOptions]);
 
   return (
-    <DialogUI open title={`ویرایش فعالیت ${customerActivity?.title}`} onClose={handleClose} contentClassName="!pb-4 !pt-4" maxWidth="md">
-      <form onSubmit={handleSubmit(onSubmit)} className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-h-[500px] sm:min-h-[400px]">
+    <DialogUI
+      open
+      title={`ویرایش فعالیت ${customerActivity?.title}`}
+      onClose={handleClose}
+      contentClassName="!pb-4 !pt-4"
+      maxWidth="md"
+    >
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-h-[500px] sm:min-h-[400px]"
+      >
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -469,7 +498,10 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
                 disabled={isPending}
                 label="نوع فعالیت"
                 selectOption={activityTypeOptions}
-                value={activityTypeOptions.find((o) => o.value === field.value) || null}
+                value={
+                  activityTypeOptions.find((o) => o.value === field.value) ||
+                  null
+                }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
               />
@@ -483,12 +515,15 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
             name="title"
             errors={errors}
             renderField={(field) => (
-              <TextFieldUI {...field} disabled={isPending} label="عنوان" required />
+              <TextFieldUI
+                {...field}
+                disabled={isPending}
+                label="عنوان"
+                required
+              />
             )}
           />
         </div>
-
-
 
         {/* ردیف دوم: سطح اولویت و کارمند/گروه */}
         <div className="col-span-2 sm:col-span-1">
@@ -502,7 +537,11 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
                 disabled={isPending}
                 label="سطح اولویت"
                 selectOption={activityPriorityLevelOptions}
-                value={activityPriorityLevelOptions.find((o) => o.value === field.value) || null}
+                value={
+                  activityPriorityLevelOptions.find(
+                    (o) => o.value === field.value,
+                  ) || null
+                }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
               />
@@ -513,7 +552,7 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
-            name="employeeOrGroup"
+            name="employee"
             errors={errors}
             renderField={(field) => (
               <AutocompleteUI
@@ -535,7 +574,15 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
             name="completionTime"
             errors={errors}
             renderField={(field) => (
-              <DatePickerUI {...field} fullWidth disabled={isPending} label="تاریخ انجام" mode="single" minimummDate={today} required />
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ انجام"
+                mode="single"
+                minimummDate={today}
+                required
+              />
             )}
           />
         </div>
@@ -553,7 +600,11 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
                 size="small"
                 required
                 displayEmpty
-                renderValue={(value) => (value ? timeOptions.find((t) => t.value === value)?.label : "انتخاب ساعت")}
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
               >
                 {timeOptions.map((o) => (
                   <MenuItem key={o.label} value={o.value}>
@@ -574,7 +625,14 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
             name="reminderDate"
             errors={errors}
             renderField={(field) => (
-              <DatePickerUI {...field} fullWidth disabled={isPending} label="تاریخ یادآوری" mode="single" minimummDate={today} />
+              <DatePickerUI
+                {...field}
+                fullWidth
+                disabled={isPending}
+                label="تاریخ یادآوری"
+                mode="single"
+                minimummDate={today}
+              />
             )}
           />
         </div>
@@ -591,7 +649,11 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
                 fullWidth
                 size="small"
                 displayEmpty
-                renderValue={(value) => (value ? timeOptions.find((t) => t.value === value)?.label : "انتخاب ساعت")}
+                renderValue={(value) =>
+                  value
+                    ? timeOptions.find((t) => t.value === value)?.label
+                    : "انتخاب ساعت"
+                }
               >
                 <MenuItem value="" disabled>
                   <span className="text-gray-400">انتخاب ساعت یادآوری</span>
@@ -618,10 +680,13 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                value={field.value ?? {
-                  value: selectedCustomerActivity?.customerId,
-                  label: selectedCustomerActivity?.contractSupport?.customerName
-                }}
+                value={
+                  field.value ?? {
+                    value: selectedCustomerActivity?.customerId,
+                    label:
+                      selectedCustomerActivity?.contractSupport?.customerName,
+                  }
+                }
                 label="انتخاب مشتری"
                 selectOption={customerOptions}
                 onLoadMore={loadCustomersOptions}
@@ -655,7 +720,15 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
             name="description"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI {...field} disabled={isPending} fullWidth label="توضیحات" multiline minRows={3} maxContextLength={MAX_CONTENT_LENGTH} />
+              <TextAreaUI
+                {...field}
+                disabled={isPending}
+                fullWidth
+                label="توضیحات"
+                multiline
+                minRows={3}
+                maxContextLength={MAX_CONTENT_LENGTH}
+              />
             )}
           />
         </div>
@@ -672,7 +745,11 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
                   <Checkbox
                     checked={value === ActivityStatus.Close}
                     onChange={(e) => {
-                      onChange(e.target.checked ? ActivityStatus.Close : ActivityStatus.Open);
+                      onChange(
+                        e.target.checked
+                          ? ActivityStatus.Close
+                          : ActivityStatus.Open,
+                      );
                     }}
                     disabled={isPending}
                     color="secondary"
@@ -686,7 +763,12 @@ export const EditCustomerActivity = ({ onClose, employeeId }: EditCustomerActivi
 
         {/* ردیف هشتم: دکمه‌های submit */}
         <div className="col-span-2">
-          <SubmitButtons loading={isPending} disabled={isPending} cancelLabel="لغو" onCancel={handleClose} />
+          <SubmitButtons
+            loading={isPending}
+            disabled={isPending}
+            cancelLabel="لغو"
+            onCancel={handleClose}
+          />
         </div>
       </form>
     </DialogUI>

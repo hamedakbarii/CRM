@@ -97,6 +97,14 @@ const getSalesOpportunityAccounts = async (
   }
 };
 
+const deleteOpportunity = async (
+  id: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.delete(`V1/sales-opportunities/${id}`, config);
+  return res?.data;
+};
+
 // contacts
 const getOpportunityContacts = async (opportunityId: number) => {
   try {
@@ -116,7 +124,7 @@ export {
   getSourcesSelectList,
   getStagesSelectList,
   getSalesOpportunityAccounts,
-
+  deleteOpportunity,
   // contacts
   getOpportunityContacts,
 };
