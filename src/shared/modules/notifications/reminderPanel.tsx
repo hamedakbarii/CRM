@@ -1,9 +1,8 @@
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { ICONS } from "@/shared/constants/icons";
-import { EditCustomerActivity } from "@/shared/modules/customerActivities/ui/components/editCustomerActivity";
-import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
-import { getUserDetail, getUserNotificationById } from "@/shared/services";
+import { getUserNotificationById } from "@/shared/services";
 import { BadgeUI } from "@/shared/ui/badgeUI";
+
 import {
   HubConnection,
   HubConnectionBuilder,
@@ -39,40 +38,27 @@ interface ApiResponse {
 }
 
 export default function ReminderPanel() {
-  const {
-    handlers: { getCustomerActivityById },
-  } = useCustomerActivitiesCtx();
-
   const [notifications, setNotifications] = useState<Notification[]>([]);
-  const [userId, setUserId] = useState<number | undefined>(1073);
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(50);
   const [totalCount, setTotalCount] = useState<number>(1);
   const [unSeenCount, setUnSeenCount] = useState<number>(1);
-  const [notifId, setNotifId] = useState<number>();
-  const [isEditModalOpen, setIsEditModalOpen] = useState<boolean>(false);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
 
   const connectionRef = useRef<HubConnection | null>(null);
 
-  const { userInfo } = useAppSelector((s) => s.user);
-
   const BASE_URL_API = import.meta.env.VITE_REACT_APP_API_BASE_URL;
   const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
-  useEffect(() => {
-    console.log(totalCount);
-  }, []);
+  const { userInfo } = useAppSelector((s) => s.user);
+  const userId = userInfo?.userId;
 
-  const notifOnClickHandler = async (notif) => {
-    setNotifId(notif.customId);
+  const notifOnClickHandler = async (notif: any) => {
     try {
-      const notificationDetails = await getUserNotificationById(notif.id);
-      setIsEditModalOpen(true);
+      await getUserNotificationById(notif.id);
       loadNotifications(currentPage);
-      console.log("Notification details:", notificationDetails);
     } catch (error) {
       console.error("Error fetching notification:", error);
     }
@@ -82,7 +68,7 @@ export default function ReminderPanel() {
     async (page: number): Promise<void> => {
       try {
         const response = await fetch(
-          `${BASE_URL_API}V1/UserNotification?userId=${userId}&pageNumber=${page}&pageSize=${pageSize}`,
+          `${BASE_URL_API}V1/UserNotification?userId=${userId}&IsToday=true&pageNumber=${page}&pageSize=${pageSize}`,
         );
 
         if (!response.ok) {
@@ -90,7 +76,6 @@ export default function ReminderPanel() {
         }
 
         const result: ApiResponse = await response.json();
-        // console.log(result.data);
 
         setNotifications(result.data.list || []);
         setCurrentPage(result.data.pagination.pageNumber);
@@ -146,7 +131,7 @@ export default function ReminderPanel() {
       const error = err as Error;
       console.log(`خطا اتصال: ${error.message}`);
     }
-  }, [userId, loadNotifications, setTotalCount]);
+  }, [userId, loadNotifications, totalCount]);
 
   const open = Boolean(anchorEl);
   const handleClose = () => {
@@ -157,43 +142,22 @@ export default function ReminderPanel() {
     setAnchorEl(event.currentTarget);
   };
 
-  // set userId
   useEffect(() => {
-    getUserDetail().then((result) => {
-      setUserId(result?.data?.userId);
-    });
-  }, []);
+    if (!isConnected) return;
 
-  // useEffect(() => {
-  //     if (!isConnected) return;
+    const interval = setInterval(() => {
+      loadNotifications(currentPage);
+    }, 30000);
 
-  //     const interval = setInterval(() => {
-  //         loadNotifications(currentPage);
-  //     }, 30000);
+    return () => clearInterval(interval);
+  }, [isConnected, loadNotifications]);
 
-  //     return () => clearInterval(interval);
-  // }, [isConnected, loadNotifications]);
-
-  // useEffect(() => {
-  //   loadNotifications(currentPage);
-  // }, [loadNotifications]);
+  useEffect(() => {
+    loadNotifications(currentPage);
+  }, [loadNotifications]);
 
   useEffect(() => {
     connect();
-  }, []);
-
-  useEffect(() => {
-    const fetchActivity = async () => {
-      if (notifId) {
-        try {
-          getCustomerActivityById(notifId);
-          setIsEditModalOpen(true);
-        } catch (error) {
-          console.error("خطا در دریافت اطلاعات فعالیت:", error);
-        }
-      }
-    };
-    fetchActivity();
   }, []);
 
   return (
@@ -231,14 +195,17 @@ export default function ReminderPanel() {
                     `}
                 >
                   <div className="flex items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-start justify-center gap-1">
                       {notif.type === 0 ? (
                         <ICONS.Admin size={17} color="blue" />
                       ) : (
                         <ICONS.Call size={15} color="green" />
                       )}
-                      <span className="font-medium">{notif.title}</span>
+                      <span className="font-medium text-xs">{notif.title}</span>
                     </div>
+                    <span className="text-xs text-gray-500">
+                      ({notif.type})
+                    </span>
                     <span className="text-xs text-gray-400">
                       ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
                     </span>
@@ -273,16 +240,6 @@ export default function ReminderPanel() {
           />
         )}
       </div>
-
-      {isEditModalOpen && (
-        <EditCustomerActivity
-          onClose={() => {
-            setIsEditModalOpen(false);
-            setNotifId(undefined);
-          }}
-          employeeId={userInfo?.employeeId ?? undefined}
-        />
-      )}
     </div>
   );
 }

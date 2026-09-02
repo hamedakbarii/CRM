@@ -44,7 +44,6 @@ import {
   AdminRoutes,
   AdminRoutesLabel,
 } from "@/app/routes/privateRoutes/admin/types";
-import ReminderPanel from "./components/reminderPanel";
 
 interface ICachedView {
   path: string;
@@ -202,7 +201,7 @@ function AdminLayout() {
           </div>
 
           <div className="flex items-center gap-2 z-10">
-            <ReminderPanel />
+            {/* <ReminderPanel /> */}
             <ProfileSection />
           </div>
         </Toolbar>

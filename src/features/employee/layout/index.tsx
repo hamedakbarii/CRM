@@ -48,7 +48,7 @@ import {
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
 import { Searchbar } from "../../../components/searchbar";
-import ReminderPanel from "./components/reminderPanel";
+import ReminderPanel from "../../../shared/modules/notifications/reminderPanel";
 
 interface ICachedView {
   path: string;
