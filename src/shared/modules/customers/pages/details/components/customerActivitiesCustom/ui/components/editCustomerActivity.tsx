@@ -61,6 +61,10 @@ const activityTypeOptions = Object.entries(ActivityType)
 
 const today = utils("fa").getToday();
 
+const getEmployeeAutocompleteValue = (
+  value?: { name: string; id: number } | null,
+) => (value ? { label: value.name, value: value.id } : null);
+
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
 export const EditCustomerActivity = ({
@@ -79,14 +83,14 @@ export const EditCustomerActivity = ({
   >([]);
 
   const {
-    states: { type, customerActivity, selectedCustomerActivity },
+    states: { type, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
     onActivityChange,
   } = useCustomerActivitiesCtx();
 
   const fetchData = async () => {
     try {
-      const activityId = selectedCustomerActivity?.customerActivityId;
+      const activityId = selectedCustomerActivity?.id;
 
       if (!activityId) return;
 
@@ -127,13 +131,15 @@ export const EditCustomerActivity = ({
   useEffect(() => {
     reset({
       title: data?.title ?? "",
-      employee:
-        data?.employee && typeof data.employee === "object"
-          ? {
-              name: data.employee.name ?? "",
-              id: data.employee.id ?? 0,
-            }
-          : { name: "", id: 0 },
+      employee: data?.employee
+        ? {
+            name: data.employee.name ?? "",
+            id: data.employee.id ?? 0,
+          }
+        : {
+            name: "",
+            id: 0,
+          },
       activityStatus:
         typeof data?.activityStatus === "object"
           ? (data.activityStatus.key ?? ActivityStatus.Open)
@@ -306,9 +312,7 @@ export const EditCustomerActivity = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      const activityId =
-        customerActivity?.customerActivityId ??
-        selectedCustomerActivity?.customerActivityId;
+      const activityId = selectedCustomerActivity?.id;
 
       if (!values.completionTime || !activityId) return;
 
@@ -316,11 +320,7 @@ export const EditCustomerActivity = ({
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD",
-      )
-        .hour(12)
-        .minute(0)
-        .second(0)
-        .toISOString();
+      ).format("YYYY-MM-DD");
 
       const reminderDateObj = values.reminderDate;
       let reminderDate: string | undefined = undefined;
@@ -328,11 +328,7 @@ export const EditCustomerActivity = ({
         reminderDate = moment(
           `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
           "jYYYY/jMM/jDD",
-        )
-          .hour(12)
-          .minute(0)
-          .second(0)
-          .toISOString();
+        ).format("YYYY-MM-DD");
       }
 
       const supportContract = values.supportContract;
@@ -343,7 +339,7 @@ export const EditCustomerActivity = ({
         employeeIdVal = selectedEmployeeId;
       }
 
-      const { message } = await editCustomerActivity(
+      const { data } = await editCustomerActivity(
         {
           id: activityId,
           title: values.title,
@@ -361,15 +357,15 @@ export const EditCustomerActivity = ({
           contractSupportId: supportContract?.value ?? undefined,
           description: values.description ?? undefined,
         },
+        activityId,
         { signal },
       );
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
       getCustomerActivitiesList({});
 
-      // فراخوانی callback برای ریفرش جداول مجاور
       if (onActivityChange) {
         onActivityChange();
       }
@@ -472,6 +468,14 @@ export const EditCustomerActivity = ({
                 disabled={isPending}
                 label="کارمند"
                 selectOption={employeeOrGroupOptions}
+                value={getEmployeeAutocompleteValue(field.value)}
+                onChange={(option) =>
+                  field.onChange(
+                    option
+                      ? { name: option.label, id: option.value as number }
+                      : { name: "", id: 0 },
+                  )
+                }
                 onLoadMore={loadEmployeeOrGroupOptions}
                 required
               />

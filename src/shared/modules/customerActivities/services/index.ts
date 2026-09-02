@@ -56,10 +56,11 @@ const createCustomerActivity = async (
 
 const editCustomerActivity = async (
   body: IEditCustomerActivityBody,
+  activityId: number,
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
-    `V1/CustomerActivity/${body.id}`,
+    `V1/crm-activity/${activityId}`,
     body,
     config,
   );

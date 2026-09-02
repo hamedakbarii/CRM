@@ -332,11 +332,7 @@ export const EditCustomerActivity = ({
       const completionTime = moment(
         `${completionDateObj.year}/${completionDateObj.month}/${completionDateObj.day}`,
         "jYYYY/jMM/jDD",
-      )
-        .hour(12)
-        .minute(0)
-        .second(0)
-        .toISOString();
+      ).format("YYYY-MM-DD");
 
       const reminderDateObj = values.reminderDate;
       let reminderDate: string | undefined = undefined;
@@ -344,11 +340,7 @@ export const EditCustomerActivity = ({
         reminderDate = moment(
           `${reminderDateObj.year}/${reminderDateObj.month}/${reminderDateObj.day}`,
           "jYYYY/jMM/jDD",
-        )
-          .hour(12)
-          .minute(0)
-          .second(0)
-          .toISOString();
+        ).format("YYYY-MM-DD");
       }
 
       const supportContract = values.supportContract;
@@ -386,6 +378,7 @@ export const EditCustomerActivity = ({
             : undefined,
           description: values.description ?? undefined,
         },
+        customerActivity.customerActivityId,
         { signal },
       );
       return message;

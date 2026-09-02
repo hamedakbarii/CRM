@@ -11,7 +11,7 @@ interface IGetCustomerActivitiesParams {
   CompletionTime?: string;
   PageNumber?: number;
   PageSize?: number;
-  StatusActivity? : ActivityStatus
+  StatusActivity?: ActivityStatus;
 }
 
 interface IGetCustomerActivitiesResponse {
@@ -21,6 +21,7 @@ interface IGetCustomerActivitiesResponse {
 }
 
 interface IList {
+  id: number;
   customerActivityId: number;
   description: string;
   type: ActivityType;
@@ -34,7 +35,7 @@ interface IList {
     endDate: string;
     isActive: boolean;
     contractName: string;
-    customerName : string;
+    customerName: string;
     contractId: number;
   } | null;
   title: string;
