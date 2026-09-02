@@ -174,7 +174,7 @@ export default function ReminderPanel() {
       >
         <div className="w-96 flex flex-col items-center justify-center gap-4 p-2">
           {/* Notifications */}
-          <div className="max-h-96 overflow-auto w-full">
+          <div className="min-h-[500px] overflow-auto w-full">
             {notifications.length === 0 ? (
               <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                 {isConnected
@@ -189,26 +189,33 @@ export default function ReminderPanel() {
                   role="alert"
                   aria-label={`اعلان: ${notif.title}`}
                   className={`
-                      transition-all duration-300 rounded-md border shadow-sm my-2
+                      transition-all duration-300 rounded-md border shadow-sm my-2 h-full
                       ${!notif.isSeen ? "bg-primary/10 border-primary" : "bg-white"}
                       ${index === 0 ? "animate-fade-in" : ""}
                     `}
                 >
-                  <div className="flex items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
-                    <div className="flex items-start justify-center gap-1">
+                  <div className="flex flex-col items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
+                    <div className="w-full flex items-center justify-between gap-1">
                       {notif.type === 0 ? (
                         <ICONS.Admin size={17} color="blue" />
                       ) : (
-                        <ICONS.Call size={15} color="green" />
+                        <div className="border rounded-full p-1 border-primary-dark">
+                          <ICONS.Call size={13} color="green" />
+                        </div>
                       )}
+
                       <span className="font-medium text-xs">{notif.title}</span>
                     </div>
-                    <span className="text-xs text-gray-500">
-                      ({notif.type})
-                    </span>
-                    <span className="text-xs text-gray-400">
-                      ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
-                    </span>
+
+                    <div className="w-full flex justify-between items-center">
+                      <span className="text-xs text-gray-500">
+                        ({notif.type})
+                      </span>
+
+                      <span className="text-xs text-gray-400">
+                        ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
+                      </span>
+                    </div>
                   </div>
                 </div>
               ))
