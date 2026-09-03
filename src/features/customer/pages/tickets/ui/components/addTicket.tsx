@@ -56,7 +56,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     if (!userInfo?.customerId) return;
 
@@ -67,7 +67,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -77,7 +77,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -90,24 +90,23 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-
-      const files = values.files?.map(file => ({
-        picture: file.base64,
-        pictureExtension: `.${file.path.split(".").pop()?.toLowerCase() || "png"}`,
-        type: FolderFileTypes.Ticket,
-      })) || [];
-
+      const files =
+        values.files?.map((file) => ({
+          picture: file.base64,
+          pictureExtension: `.${file.path.split(".").pop()?.toLowerCase() || "png"}`,
+          type: FolderFileTypes.Ticket,
+        })) || [];
 
       const { message } = await createTicket(
         {
           title: values.title,
           description: values.description,
           contractSupportId: values.contractSupport.value,
-          file: files
+          file: files,
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -118,7 +117,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
       getTicketsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (

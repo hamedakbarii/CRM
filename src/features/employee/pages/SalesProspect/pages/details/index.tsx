@@ -426,7 +426,7 @@ export default function SalesProspectDetails() {
   }
 
   return (
-    <div className="flex flex-col gap-2 p-2 min-h-full">
+    <div className="flex flex-col gap-2 p-4 min-h-full">
       {/* toggle button */}
       <div>
         <ButtonUI
@@ -434,22 +434,33 @@ export default function SalesProspectDetails() {
           onClick={() => setIsShowConvertModal(true)}
           disabled={data?.converted}
         >
-          تبدیل به فرصت
+          تبدیل به فرصت فروش
         </ButtonUI>
       </div>
 
       {data?.converted && (
-        <div className="w-full flex justify-center items-center gap-2 text-gray-500">
-          <span>این سر نخ در تاریخ</span>
-          <span>-</span>
-          <span>توسط</span>
-          <span>-</span>
-          <span>به فرصت تبدیل شد</span>
+        <div className="flex justify-center items-center gap-3 p-3 mt-4 bg-red-50 border border-red-200 rounded-lg shadow-sm">
+          <span className="text-gray-700 text-sm font-medium">
+            این سر نخ در تاریخ
+          </span>
+          <span className="text-gray-900 text-sm font-semibold bg-white px-2 py-0.5 rounded border border-gray-200">
+            {"-"}
+          </span>
+          <span className="text-gray-700 text-sm font-medium">توسط</span>
+          <span className="text-gray-900 text-sm font-semibold bg-white px-2 py-0.5 rounded border border-gray-200">
+            {"-"}
+          </span>
+          <span className="text-gray-700 text-sm font-medium">
+            به فرصت تبدیل شد
+          </span>
+          <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
+            ✅ تبدیل شده
+          </span>
         </div>
       )}
 
       {/* base info */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 my-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 my-4">
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors col-span-1">
           <p className="text-xs text-gray-400 font-medium mb-1">نام</p>
           <p className="text-sm font-medium text-gray-800">
@@ -463,21 +474,25 @@ export default function SalesProspectDetails() {
           </p>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
-          <p className="text-xs text-gray-400 font-medium mb-1">تلفن</p>
-          <p className="text-sm font-medium text-gray-800">
-            {data?.telephoneNumber || "-"}
-          </p>
-          <p className="text-xs text-gray-500 mt-1">
-            {data?.cellPhoneNumber || "-"}
-          </p>
-        </div>
+        <div className="flex flex-col justify-between bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors col-span-1">
+          <div className="flex gap-2">
+            <p className="text-xs text-gray-400 font-medium mb-1 w-10">تلفن</p>
+            <div className="flex flex-col">
+              <p className="text-sm font-medium text-gray-800">
+                {data?.telephoneNumber || "-"}
+              </p>
+              <p className="text-sm text-gray-500 mt-1">
+                {data?.cellPhoneNumber || "-"}
+              </p>
+            </div>
+          </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
-          <p className="text-xs text-gray-400 font-medium mb-1">ایمیل</p>
-          <p className="text-sm font-medium text-gray-800 truncate">
-            {data?.emailAddress || "-"}
-          </p>
+          <div className="flex gap-2">
+            <p className="text-xs text-gray-400 font-medium mb-1 w-10">ایمیل</p>
+            <p className="text-sm font-medium text-gray-800 truncate">
+              {data?.emailAddress || "-"}
+            </p>
+          </div>
         </div>
 
         <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">

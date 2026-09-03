@@ -21,6 +21,13 @@ export default function Table() {
 
   const columns: IColumn<any>[] = [
     {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 90,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
+    },
+    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
@@ -59,13 +66,7 @@ export default function Table() {
       width: 90,
       render: (v) => (v ? toPersianDigits(v) : "-"),
     },
-    {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      width: 90,
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
-    },
+
     {
       key: "description",
       dataIndex: "description",
@@ -93,20 +94,6 @@ export default function Table() {
               className="text-red-500 transition-all duration-300"
             />
           </span>
-
-          {/* <span
-            onClick={(e) => {
-              e.stopPropagation();
-              setSelectedAccount(record);
-              setIsShowEditModal(true);
-            }}
-            className="cursor-pointer"
-          >
-            <ICONS.Edit
-              size={15}
-              className="text-gray-500 transition-all duration-300 hover:text-green-500"
-            />
-          </span> */}
         </div>
       ),
     },

@@ -192,7 +192,13 @@ export const Table = () => {
   ];
 
   const columns: IColumn<IGetCustomersResponse["list"][number]>[] = [
-    // 1. تصویر
+    {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 100,
+      render: (v) => ToShamsiDate(v),
+    },
     {
       key: "picture",
       dataIndex: "picture",
@@ -219,16 +225,14 @@ export const Table = () => {
         );
       },
     },
-
-    // 2. نام مرکز
     {
       key: "centerName",
       dataIndex: "centerName",
       title: "نام مرکز",
-      width: 180,
+      width: 300,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-sm"
+          className="hover:underline cursor-pointer text-sm text-primary-dark"
           onClick={() => {
             onNavigate({
               title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName}`,

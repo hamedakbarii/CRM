@@ -118,7 +118,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.ProductsAndServices]: "محصولات و خدمات",
   [EmployeeRoutes.ProductsAndServicesDetails]: "جزئیات محصولات و خدمات",
   [EmployeeRoutes.ProductsAndServicesCategories]: "دسته بندی محصولات و خدمات",
-  [EmployeeRoutes.SalesOpportunity]: "فرصت",
+  [EmployeeRoutes.SalesOpportunity]: "فرصت فروش",
   [EmployeeRoutes.NewSalesOpportunity]: "ایجاد فرصت",
   [EmployeeRoutes.SalesOpportunityDetails]: "جزئیات فرصت",
   [EmployeeRoutes.Accounts]: "حساب",

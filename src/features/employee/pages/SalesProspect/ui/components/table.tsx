@@ -13,7 +13,12 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "@/shared/ui/toast";
 import SendSmsModal from "./sendSmsModal";
-import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianTimes,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
+import { PopoverCol } from "@/shared/ui/popoverCol";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 export const Table = () => {
   const {
@@ -44,17 +49,33 @@ export const Table = () => {
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
       width: 120,
-      render: (v) => ToShamsiDate(v),
+      render: (v) => {
+        if (!v) return "-";
+
+        const datePart = v.split("T")[0]; // "2026-08-11"
+        const timePart = v.split("T")[1]?.split(".")[0]; // "08:38:27"
+
+        return (
+          <div className="flex justify-center items-center gap-2">
+            <span className="text-xs text-gray-500">
+              {toPersianTimes(timePart || v)}
+            </span>
+            <span className="text-sm font-medium">
+              {ToShamsiDate(datePart)}
+            </span>
+          </div>
+        );
+      },
     },
     {
       key: "targetFullName",
       dataIndex: "targetFullName",
       title: "نام کامل",
-      width: 150,
+      width: 170,
       render: (v, r) => (
         <div className="flex gap-1 justify-center items-center">
           <span>{r.gender === "آقا" ? r.gender + "ی" : r.gender}</span>
-          <span>{v}</span>
+          <PopoverCol title={v} maxLengthValue={25} />
         </div>
       ),
     },
@@ -73,7 +94,7 @@ export const Table = () => {
             });
           }}
         >
-          {v}
+          <PopoverCol title={v} maxLengthValue={45} />
         </button>
       ),
     },
@@ -81,14 +102,14 @@ export const Table = () => {
       key: "cellPhoneNumber",
       dataIndex: "cellPhoneNumber",
       title: "تلفن همراه",
-      width: 150,
+      width: 120,
       render: (v) => (v ? v : "-"),
     },
     {
       key: "rank",
       dataIndex: "rank",
       title: "رتبه",
-      width: 150,
+      width: 70,
       render: (v) =>
         v && typeof v === "object" && "label" in v ? v.label : v || "-",
     },
@@ -96,7 +117,7 @@ export const Table = () => {
       key: "source",
       dataIndex: "source",
       title: "منبع",
-      width: 150,
+      width: 100,
       render: (v) =>
         v && typeof v === "object" && "label" in v ? v.label : v || "-",
     },
@@ -112,7 +133,7 @@ export const Table = () => {
       key: "city",
       dataIndex: "city",
       title: "شهر",
-      width: 150,
+      width: 100,
       render: (v) => (v ? v : "-"),
     },
     {
@@ -124,7 +145,7 @@ export const Table = () => {
         <div className="w-full flex justify-center items-center">
           {v === true ? (
             <div className="w-full flex justify-center items-center gap-2 bg-green-200 rounded-md p-0.5">
-              <span>({r.title})</span>
+              <PopoverCol title={r.title} maxLengthValue={40} />
             </div>
           ) : (
             "-"
@@ -136,17 +157,19 @@ export const Table = () => {
       key: "",
       dataIndex: "",
       title: "عملیات",
-      width: 150,
+      width: 30,
       render: (_, record) => (
-        <div
-          className="flex justify-center text-gray-500 transition-all duration-300 hover:text-red-500 cursor-pointer"
-          onClick={() => {
-            setSelectedSalesProspect(record);
-            setIsShowDeleteModal(true);
-          }}
-        >
-          <ICONS.Remove size={16} />
-        </div>
+        <TooltipUI placement="top" title="حذف">
+          <div
+            className="flex justify-center text-red-500 cursor-pointer"
+            onClick={() => {
+              setSelectedSalesProspect(record);
+              setIsShowDeleteModal(true);
+            }}
+          >
+            <ICONS.Remove size={16} />
+          </div>
+        </TooltipUI>
       ),
     },
   ];
