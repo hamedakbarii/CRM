@@ -36,7 +36,7 @@ import UrlTab from "./components/urlTab";
 import BasicMenuItem from "./components/basicMenuItem";
 import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
-import Shortcuts from "./components/shortcuts";
+import Shortcuts from "./components/shortcuts/shortcuts";
 
 import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "./types";

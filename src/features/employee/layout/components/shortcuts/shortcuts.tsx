@@ -5,7 +5,6 @@ import Box from "@mui/material/Box";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { AddCustomerActivity } from "@/shared/modules/customerActivities/ui/components/addCustomerActivity";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
@@ -14,6 +13,7 @@ import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
+import { AddCustomerActivityForShortcut } from "./addCustomerActivityForShortCut";
 
 const Shortcuts = () => {
   const {
@@ -122,12 +122,12 @@ const Shortcuts = () => {
           className="!w-full flex justify-between gap-2"
         >
           <ICONS.Activity className="size-5" />
-          <p className="text-sm">ایجاد فعالیت</p>
+          <p className="text-sm">ایجاد فعالیت مشتری</p>
         </MenuItem>
       </Menu>
 
       {actions.addCustomerActivity && (
-        <AddCustomerActivity
+        <AddCustomerActivityForShortcut
           onClose={() => {
             setActions((prev) => ({ ...prev, addCustomerActivity: false }));
           }}

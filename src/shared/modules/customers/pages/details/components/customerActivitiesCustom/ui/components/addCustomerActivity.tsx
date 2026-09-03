@@ -1,5 +1,5 @@
 import moment from "jalali-moment";
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -7,7 +7,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
   getGroupSelectList,
-  getSupportContractSelectList,
+  // getCustomersSelectList,
 } from "@/shared/services";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -124,6 +124,10 @@ export const AddCustomerActivity = ({
     "0",
   )}`;
 
+  const defaultEmployee = userInfo?.employeeId
+    ? { name: userInfo.name, id: userInfo.employeeId }
+    : employee;
+
   const {
     control,
     formState: { errors },
@@ -136,12 +140,7 @@ export const AddCustomerActivity = ({
       title: type
         ? ActivityTypeLabel[type]
         : ActivityTypeLabel[ActivityType.Call],
-      employee: employee
-        ? { name: employee.name, id: employee.id }
-        : {
-            name: userInfo?.name ?? "",
-            id: userInfo?.employeeId ?? 0,
-          },
+      employee: defaultEmployee,
       activityStatus: ActivityStatus.Open,
       priorityLevel: ActivityPriorityLevel.Medium,
       activityType: type ?? ActivityType.Call,
@@ -156,12 +155,21 @@ export const AddCustomerActivity = ({
     resolver: zodResolver(AddCustomerActivitySchema),
   });
 
-  const [supportContractOptions, setSupportContractOptions] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >([]);
+  useEffect(() => {
+    if (userInfo?.employeeId) {
+      setValue("employee", {
+        name: userInfo.name,
+        id: userInfo.employeeId,
+      });
+    }
+  }, [userInfo, setValue]);
+
+  // const [supportContractOptions, setSupportContractOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
+  // >([]);
 
   // const [customerOptions, setCustomerOptions] = useState<
-  //   { label: string; value: number }[]
+  //   IAutoCompleteUIOptions<string, number>[]
   // >([]);
 
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
@@ -202,6 +210,48 @@ export const AddCustomerActivity = ({
       initializeDefaultCustomer();
     }
   }, [customerId, setValue]);
+
+  // const loadCustomersOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   const { data } = await getCustomersSelectList(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
+
+  //   if (!data) {
+  //     return {
+  //       list: [],
+  //       pagination: {
+  //         totalCount: 0,
+  //         pageNumber: params.PageNumber || 1,
+  //         pageSize: params.PageSize || 10,
+  //         totalPages: 1,
+  //       },
+  //     };
+  //   }
+
+  //   const newCustomerOptions = data.list.map((customer) => ({
+  //     label: customer.name,
+  //     value: customer.id,
+  //   }));
+
+  //   setCustomerOptions((prev) =>
+  //     params.PageNumber === 1
+  //       ? newCustomerOptions
+  //       : [...prev, ...newCustomerOptions],
+  //   );
+
+  //   return {
+  //     list: data.list,
+  //     pagination: data.pagination || { totalPages: 1 },
+  //   };
+  // };
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
@@ -281,73 +331,73 @@ export const AddCustomerActivity = ({
     }
   };
 
-  const loadSupportContractOptions = useCallback(
-    async (params: ILoadMoreParams, signal?: AbortSignal) => {
-      // const customerIdForContract = selectedCustomerId ?? customerId;
+  // const loadSupportContractOptions = useCallback(
+  //   async (params: ILoadMoreParams, signal?: AbortSignal) => {
+  //     // const customerIdForContract = selectedCustomerId ?? customerId;
 
-      if (!customerId) {
-        return {
-          list: [],
-          pagination: {
-            totalCount: 0,
-            pageNumber: params.PageNumber || 1,
-            pageSize: params.PageSize || 10,
-            totalPages: 1,
-          },
-        };
-      }
+  //     if (!customerId) {
+  //       return {
+  //         list: [],
+  //         pagination: {
+  //           totalCount: 0,
+  //           pageNumber: params.PageNumber || 1,
+  //           pageSize: params.PageSize || 10,
+  //           totalPages: 1,
+  //         },
+  //       };
+  //     }
 
-      const { data } = await getSupportContractSelectList(
-        {
-          Q: params.searchedValue,
-          CustomerId: customerId,
-          PageNumber: params.PageNumber,
-          PageSize: params.PageSize,
-        },
-        { signal },
-      );
+  //     const { data } = await getSupportContractSelectList(
+  //       {
+  //         Q: params.searchedValue,
+  //         CustomerId: customerId,
+  //         PageNumber: params.PageNumber,
+  //         PageSize: params.PageSize,
+  //       },
+  //       { signal },
+  //     );
 
-      if (!data)
-        return {
-          list: [],
-          pagination: {
-            totalCount: 0,
-            pageNumber: params.PageNumber || 1,
-            pageSize: params.PageSize || 10,
-            totalPages: 1,
-          },
-        };
+  //     if (!data)
+  //       return {
+  //         list: [],
+  //         pagination: {
+  //           totalCount: 0,
+  //           pageNumber: params.PageNumber || 1,
+  //           pageSize: params.PageSize || 10,
+  //           totalPages: 1,
+  //         },
+  //       };
 
-      if (data.list.length === 1) {
-        setValue("supportContract", {
-          label: data.list[0].contractName,
-          value: data.list[0].contractSupportId,
-        });
-      }
+  //     if (data.list.length === 1) {
+  //       setValue("supportContract", {
+  //         label: data.list[0].contractName,
+  //         value: data.list[0].contractSupportId,
+  //       });
+  //     }
 
-      const newSupportContractOptions = data.list.map((d) => ({
-        label: `${d.contractName}`,
-        value: d.contractSupportId,
-      }));
+  //     const newSupportContractOptions = data.list.map((d) => ({
+  //       label: `${d.contractName}`,
+  //       value: d.contractSupportId,
+  //     }));
 
-      setSupportContractOptions((prev) =>
-        params.PageNumber === 1
-          ? [...newSupportContractOptions]
-          : [...prev, ...newSupportContractOptions],
-      );
+  //     setSupportContractOptions((prev) =>
+  //       params.PageNumber === 1
+  //         ? [...newSupportContractOptions]
+  //         : [...prev, ...newSupportContractOptions],
+  //     );
 
-      return {
-        list: data.list,
-        pagination: data.pagination || {
-          totalCount: 0,
-          pageNumber: params.PageNumber || 1,
-          pageSize: params.PageSize || 10,
-          totalPages: 1,
-        },
-      };
-    },
-    [selectedCustomerId, customerId, setValue],
-  );
+  //     return {
+  //       list: data.list,
+  //       pagination: data.pagination || {
+  //         totalCount: 0,
+  //         pageNumber: params.PageNumber || 1,
+  //         pageSize: params.PageSize || 10,
+  //         totalPages: 1,
+  //       },
+  //     };
+  //   },
+  //   [selectedCustomerId, customerId, setValue],
+  // );
 
   const handleClose = () => {
     reset();
@@ -374,15 +424,13 @@ export const AddCustomerActivity = ({
           ).format("YYYY-MM-DD")
         : undefined;
 
-      const supportContract = values.supportContract;
-      if (!supportContract) {
-        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
-        return;
-      }
-      if (customerId === undefined) {
-        return;
-      }
       const selectedValue = values.employee.id;
+      const selectedCustomerId = values.customer?.value ?? customerId;
+
+      if (!selectedCustomerId) {
+        toast.error("لطفا مشتری را انتخاب کنید.");
+        return;
+      }
 
       let employeeId: number | undefined = undefined;
       let groupId: number | undefined = undefined;
@@ -394,7 +442,7 @@ export const AddCustomerActivity = ({
       }
 
       const { data } = await createCustomerActivity(
-        customerId,
+        selectedCustomerId,
         {
           title: values.title,
           employeeId: employeeId,
@@ -408,9 +456,9 @@ export const AddCustomerActivity = ({
             ? String(values.reminderHour)
             : undefined,
           type: values.activityType,
-          contractSupportId: supportContract
-            ? supportContract.value
-            : undefined,
+          // contractSupportId: supportContract
+          //   ? supportContract.value
+          //   : undefined,
           description: values.description ?? undefined,
         },
         {
@@ -469,25 +517,25 @@ export const AddCustomerActivity = ({
 
       if (id !== selectedCustomerId) {
         setSelectedCustomerId(id);
-        setSupportContractOptions([]);
+        // setSupportContractOptions([]);
         setValue("supportContract", null);
       }
     } else if (!customerId) {
       setSelectedCustomerId(undefined);
-      setSupportContractOptions([]);
+      // setSupportContractOptions([]);
       setValue("supportContract", null);
     }
   }, [watchedCustomerValue, customerId, selectedCustomerId, setValue]);
 
-  useEffect(() => {
-    if (selectedCustomerId) {
-      loadSupportContractOptions({
-        searchedValue: "",
-        PageNumber: 1,
-        PageSize: 10,
-      });
-    }
-  }, [selectedCustomerId, loadSupportContractOptions]);
+  // useEffect(() => {
+  //   if (selectedCustomerId) {
+  //     loadSupportContractOptions({
+  //       searchedValue: "",
+  //       PageNumber: 1,
+  //       PageSize: 10,
+  //     });
+  //   }
+  // }, [selectedCustomerId, loadSupportContractOptions]);
 
   return (
     <DialogUI
@@ -575,12 +623,43 @@ export const AddCustomerActivity = ({
                 disabled={isPending}
                 label="کارمند یا گروه"
                 selectOption={employeeOrGroupOptions}
+                value={
+                  field.value
+                    ? { label: field.value.name, value: field.value.id }
+                    : null
+                }
+                onChange={(option) =>
+                  field.onChange(
+                    option
+                      ? { name: option.label, id: option.value as number }
+                      : { name: "", id: 0 },
+                  )
+                }
                 onLoadMore={loadEmployeeOrGroupOptions}
                 required
               />
             )}
           />
         </div>
+
+        {/* <div className="col-span-2 sm:col-span-1">
+          <FormField
+            control={control}
+            name="customer"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                value={field.value ?? null}
+                label="انتخاب مشتری"
+                selectOption={customerOptions}
+                onLoadMore={loadCustomersOptions}
+                required
+              />
+            )}
+          />
+        </div> */}
 
         <div className="col-span-2 sm:col-span-1">
           <FormField
@@ -681,26 +760,8 @@ export const AddCustomerActivity = ({
           />
         </div>
 
-        {/* <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="customer"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                value={field.value ?? null}
-                label="انتخاب مشتری"
-                selectOption={customerOptions}
-                onLoadMore={loadCustomersOptions}
-              />
-            )}
-          />
-        </div> */}
-
         {/* supportContract */}
-        <div className="col-span-2">
+        {/* <div className="col-span-2">
           <FormField
             control={control}
             name="supportContract"
@@ -715,7 +776,7 @@ export const AddCustomerActivity = ({
               />
             )}
           />
-        </div>
+        </div> */}
 
         {/* description */}
         <div className="col-span-2">
