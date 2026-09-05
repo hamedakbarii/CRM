@@ -593,7 +593,7 @@ export default function EditActivity({
         <div className="col-span-2">
           <SubmitButtons
             loading={isSubmitting}
-            submitLabel="ویرایش"
+            submitLabel="ثبت"
             onCancel={closeDialog}
           />
         </div>

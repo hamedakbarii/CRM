@@ -72,6 +72,40 @@ const Shortcuts = () => {
     handleClose();
   };
 
+  const handleNavigateToNewSalesProspect = () => {
+    const newTabsLength =
+      tabItems.filter((t) =>
+        t.path.startsWith(`${EmployeeRoutes.NewSalesProspect}?n=`),
+      ).length + 1;
+
+    const path = `${EmployeeRoutes.NewSalesProspect}?n=${newTabsLength}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${EmployeeRoutesLabel[EmployeeRoutes.NewSalesProspect]} (${toPersianDigits(newTabsLength)})`,
+        path,
+      });
+    }
+    handleClose();
+  };
+
+  const handleNavigateToNewSalesOpportunity = () => {
+    const newTabsLength =
+      tabItems.filter((t) =>
+        t.path.startsWith(`${EmployeeRoutes.NewSalesOpportunity}?n=`),
+      ).length + 1;
+
+    const path = `${EmployeeRoutes.NewSalesOpportunity}?n=${newTabsLength}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${EmployeeRoutesLabel[EmployeeRoutes.NewSalesOpportunity]} (${toPersianDigits(newTabsLength)})`,
+        path,
+      });
+    }
+    handleClose();
+  };
+
   return (
     <>
       <Box className="flex justify-between items-center md:justify-end gap-5">
@@ -105,6 +139,22 @@ const Shortcuts = () => {
         >
           <ICONS.User className="size-5" />
           <p className="text-sm">ایجاد مشتری</p>
+        </MenuItem>
+        <hr className="my-2 text-gray-200/80" />
+        <MenuItem
+          onClick={handleNavigateToNewSalesProspect}
+          className="!w-full flex justify-between gap-2"
+        >
+          <ICONS.UserCircle className="size-5" />
+          <p className="text-sm">ایجاد سرنخ</p>
+        </MenuItem>
+        <hr className="my-2 text-gray-200/80" />
+        <MenuItem
+          onClick={handleNavigateToNewSalesOpportunity}
+          className="!w-full flex justify-between gap-2"
+        >
+          <ICONS.Services className="size-5" />
+          <p className="text-sm">ایجاد فرصت فروش</p>
         </MenuItem>
         <hr className="my-2 text-gray-200/80" />
         <MenuItem

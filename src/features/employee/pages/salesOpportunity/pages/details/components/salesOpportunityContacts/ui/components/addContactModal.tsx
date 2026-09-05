@@ -104,7 +104,7 @@ export const AddContactModal = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm) => {
-      const response = await createOpportunityContact(Number(id), {
+      const { data } = await createOpportunityContact(Number(id), {
         fullName: values.fullName,
         nationalCode: values.nationalCode,
         positionInTheCenter: String(values.positionInTheCenter),
@@ -115,16 +115,7 @@ export const AddContactModal = ({
         employeeId: userInfo?.employeeId,
         follower: String(values.follower),
       });
-
-      const message =
-        response?.message ??
-        (Array.isArray(response?.data) ? response.data[0] : response?.data);
-
-      return message || "عملیات با موفقیت انجام شد";
-    },
-    (message) => {
-      if (message) toast.success(message);
-
+      toast.success(data);
       void onContactAdded();
       handleClose();
     },
@@ -189,7 +180,7 @@ export const AddContactModal = ({
                 label="سمت"
                 selectOption={positionOptions}
                 value={
-                  positionOptions.find((o) => o.value === field.value) || null
+                  positionOptions?.find((o) => o.value === field.value) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -227,6 +218,7 @@ export const AddContactModal = ({
                 disabled={isPending}
                 label="شماره ثابت"
                 onChange={(v) => numberCheck(v, field.onChange)}
+                required
               />
             )}
           />

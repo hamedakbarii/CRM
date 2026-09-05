@@ -5,7 +5,7 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 import {
   getCustomersSelectList,
-  getEmployeeSelectList,
+  // getEmployeeSelectList,
   getUsersSelectList,
 } from "@/shared/services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
@@ -42,8 +42,6 @@ import { ITaskParams } from "../context/interface";
 import { localStoragesName } from "@/shared/constants/enums";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
-
-
 const taskStatusOptions = Object.entries(TaskStatus)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -59,13 +57,12 @@ const priorityOptions = Object.entries(Priority)
 
 export const Table = () => {
   const { userInfo } = useAppSelector((state) => state.user);
-  const [customerId, setCustomerId] = useState<number | null>()
+  const [customerId, setCustomerId] = useState<number | null>();
 
   useEffect(() => {
     const cid = userInfo?.customerId ?? null;
     setCustomerId(cid);
     if (cid) {
-      // این آیتم باعث می‌شود CustomerIds در getTasksList شامل شود
       // eslint-disable-next-line react-hooks/immutability
       setCustomers([{ label: "", value: cid }]);
     }
@@ -90,7 +87,7 @@ export const Table = () => {
       taskStatus,
       priorities,
       users,
-      employees,
+      // employees,
       customers,
     },
     actions: {
@@ -100,7 +97,7 @@ export const Table = () => {
       setTaskStatus,
       setPriorities,
       setUsers,
-      setEmployees,
+      // setEmployees,
       setCustomers,
     },
     handlers: { getTasksList, handlePersistParams },
@@ -109,9 +106,9 @@ export const Table = () => {
   const [userOptions, setUserOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  const [employeeOptions, setEmployeeOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+  // const [employeeOptions, setEmployeeOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number>[]
+  // >([]);
   const [customerOptions, setCustomerOptions] = useState<
     IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
@@ -142,31 +139,31 @@ export const Table = () => {
     return data;
   };
 
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
+  // const loadEmployeeOptions = async (
+  //   params: ILoadMoreParams,
+  //   signal?: AbortSignal,
+  // ) => {
+  //   const { data } = await getEmployeeSelectList(
+  //     {
+  //       Q: params.searchedValue,
+  //       PageNumber: params.PageNumber,
+  //       PageSize: params.PageSize,
+  //     },
+  //     { signal },
+  //   );
+  //   if (!data) return;
 
-    const newOptions = data.list.map((u) => ({
-      label: u.employeeName,
-      value: u.employeeId,
-    }));
+  //   const newOptions = data.list.map((u) => ({
+  //     label: u.employeeName,
+  //     value: u.employeeId,
+  //   }));
 
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
+  //   setEmployeeOptions((prev) =>
+  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
+  //   );
 
-    return data;
-  };
+  //   return data;
+  // };
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
@@ -234,10 +231,6 @@ export const Table = () => {
       taskStatus,
     });
   }, [pageNumber, pageSize, location.pathname, customerId]);
-
-  useEffect(() => {
-    console.log('tasksList:', tasksList);
-  }, [tasksList])
 
   const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
@@ -364,27 +357,27 @@ export const Table = () => {
       onSearch: handleSearch,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
-    {
-      key: "employeeName",
-      dataIndex: "employeeName",
-      title: "انجام دهنده",
-      width: 170,
-      disabled: isLoading,
-      queryDisplayText: employees.length,
-      searchComponent: (
-        <AutocompleteMultipleUI
-          disabled={isLoading}
-          fullWidth
-          label="کارمند"
-          selectOption={employeeOptions}
-          value={employees}
-          onChange={setEmployees}
-          onLoadMore={loadEmployeeOptions}
-        />
-      ),
-      onSearch: handleSearch,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
-    },
+    // {
+    //   key: "employeeName",
+    //   dataIndex: "employeeName",
+    //   title: "انجام دهنده",
+    //   width: 170,
+    //   disabled: isLoading,
+    //   queryDisplayText: employees.length,
+    //   searchComponent: (
+    //     <AutocompleteMultipleUI
+    //       disabled={isLoading}
+    //       fullWidth
+    //       label="کارمند"
+    //       selectOption={employeeOptions}
+    //       value={employees}
+    //       onChange={setEmployees}
+    //       onLoadMore={loadEmployeeOptions}
+    //     />
+    //   ),
+    //   onSearch: handleSearch,
+    //   render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+    // },
     {
       key: "customerName",
       dataIndex: "customerName",

@@ -117,7 +117,7 @@ export const Table = ({ data, onContactAdded }: any) => {
       dataIndex: "position",
       title: "نقش",
       width: 70,
-      render: (v: JobPosition) => JobPositionLabels[v],
+      render: (v: JobPosition) => (v ? JobPositionLabels[v] : "-"),
     },
     {
       key: "isPrimaryForSoftware",

@@ -645,25 +645,6 @@ export const AddCustomerActivityForShortcut = ({
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
-            name="customer"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                value={field.value ?? null}
-                label="انتخاب مشتری"
-                selectOption={customerOptions}
-                onLoadMore={loadCustomersOptions}
-                required
-              />
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
             name="completionTime"
             errors={errors}
             renderField={(field) => (
@@ -777,6 +758,25 @@ export const AddCustomerActivityForShortcut = ({
             )}
           />
         </div> */}
+
+        <div className="col-span-2 ">
+          <FormField
+            control={control}
+            name="customer"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                disabled={isPending}
+                value={field.value ?? null}
+                label="انتخاب مشتری"
+                selectOption={customerOptions}
+                onLoadMore={loadCustomersOptions}
+                required
+              />
+            )}
+          />
+        </div>
 
         {/* description */}
         <div className="col-span-2">

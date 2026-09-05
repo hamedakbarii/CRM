@@ -527,16 +527,6 @@ export const AddCustomerActivity = ({
     }
   }, [watchedCustomerValue, customerId, selectedCustomerId, setValue]);
 
-  // useEffect(() => {
-  //   if (selectedCustomerId) {
-  //     loadSupportContractOptions({
-  //       searchedValue: "",
-  //       PageNumber: 1,
-  //       PageSize: 10,
-  //     });
-  //   }
-  // }, [selectedCustomerId, loadSupportContractOptions]);
-
   return (
     <DialogUI
       open

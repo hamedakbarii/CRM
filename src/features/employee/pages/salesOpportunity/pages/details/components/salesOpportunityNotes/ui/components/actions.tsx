@@ -48,7 +48,6 @@ export const Actions = (data: any) => {
     async (values: any) => {
       const payload = {
         employeeId: values.employee.value,
-        // customerId: values.customer.value,
         content: values.content,
         files: values.files
           ? values.files.map((f) => ({
