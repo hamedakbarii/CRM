@@ -68,11 +68,11 @@ const editCustomerActivity = async (
 };
 
 const deleteCustomerActivity = async (
-  id: number,
+  activityId: number,
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.delete<IResBase<null>>(
-    `V1/CustomerActivity/${id}`,
+    `V1/crm-activity/${activityId}`,
     config,
   );
   return res.data;

@@ -51,8 +51,8 @@ export const Table = () => {
       const res = await deleteCustomerActivity(id);
       if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
+      const { data } = res;
+      toast.success(data);
       getCustomerActivitiesList({});
       setSelectedCustomerActivity(null);
     });
@@ -144,7 +144,7 @@ export const Table = () => {
                 e.stopPropagation();
 
                 setSelectedCustomerActivity(r);
-                handleRemove(r.customerActivityId);
+                handleRemove(r.id);
               }}
             >
               <ICONS.Remove className="size-4 cursor-pointer text-red-500" />

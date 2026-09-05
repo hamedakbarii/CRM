@@ -96,36 +96,6 @@ export const Table = () => {
       ),
     },
     {
-      key: "opportunityAccountName",
-      dataIndex: "opportunityAccountName",
-      title: "حساب",
-      width: 180,
-      render: (v) => (v ? v : "-"),
-    },
-    {
-      key: "lastUpdateActivityDate",
-      dataIndex: "lastUpdateActivityDate",
-      title: "تاریخ آخرین فعالیت",
-      width: 50,
-      render: (v) => {
-        if (!v) return "-";
-
-        const datePart = v.split("T")[0]; // "2026-08-11"
-        const timePart = v.split("T")[1]?.split(".")[0]; // "08:38:27"
-
-        return (
-          <div className="flex justify-center items-center gap-2">
-            <span className="text-xs text-gray-500">
-              {toPersianTimes(timePart || v)}
-            </span>
-            <span className="text-sm font-medium">
-              {ToShamsiDate(datePart)}
-            </span>
-          </div>
-        );
-      },
-    },
-    {
       key: "salesOpportunityStage",
       dataIndex: "salesOpportunityStage",
       title: "مرحله",
@@ -136,12 +106,6 @@ export const Table = () => {
         const stage = stages?.find((item) => item.key === v);
         return stage?.label || `مرحله ${v}`;
       },
-    },
-    {
-      key: "employeeName",
-      dataIndex: "employeeName",
-      title: "کارمند",
-      width: 120,
     },
     {
       key: "updateDate",
@@ -173,6 +137,30 @@ export const Table = () => {
       width: 80,
       render: (v) => (v ? `${toPersianDigits(v)}%` : "-"),
     },
+
+    {
+      key: "lastUpdateActivityDate",
+      dataIndex: "lastUpdateActivityDate",
+      title: "تاریخ آخرین فعالیت",
+      width: 50,
+      render: (v) => {
+        if (!v) return "-";
+
+        const datePart = v.split("T")[0]; // "2026-08-11"
+        const timePart = v.split("T")[1]?.split(".")[0]; // "08:38:27"
+
+        return (
+          <div className="flex justify-center items-center gap-2">
+            <span className="text-xs text-gray-500">
+              {toPersianTimes(timePart || v)}
+            </span>
+            <span className="text-sm font-medium">
+              {ToShamsiDate(datePart)}
+            </span>
+          </div>
+        );
+      },
+    },
     {
       key: "amount",
       dataIndex: "amount",
@@ -182,6 +170,19 @@ export const Table = () => {
         if (!v && v !== 0) return "-";
         return toPersianDigits(Number(v).toLocaleString("fa-IR"));
       },
+    },
+    {
+      key: "opportunityAccountName",
+      dataIndex: "opportunityAccountName",
+      title: "حساب",
+      width: 180,
+      render: (v) => (v ? v : "-"),
+    },
+    {
+      key: "employeeName",
+      dataIndex: "employeeName",
+      title: "کارمند",
+      width: 120,
     },
     {
       key: "",

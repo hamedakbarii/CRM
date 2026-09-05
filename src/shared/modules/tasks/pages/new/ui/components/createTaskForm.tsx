@@ -105,7 +105,7 @@ const CreateTaskForm = () => {
   const form = useForm<any>({
     defaultValues: {
       title: "",
-      taskType: storedTaskType ?? TaskTypes.Bug,
+      taskType: storedTaskType ?? TaskTypes.Task,
       taskStatus: TaskStatus.Pending,
       priority: Priority.Medium,
       dueDate: null,
@@ -129,6 +129,7 @@ const CreateTaskForm = () => {
     clearErrors,
     getValues,
     setValue,
+    watch,
   } = form;
 
   const { clearDraft, markAsSubmitted } = useFormDraft<IForm>({
@@ -344,6 +345,15 @@ const CreateTaskForm = () => {
   useEffect(() => {
     syncCustomers();
   }, [searchParams]);
+
+  const watchedTaskType = watch("taskType");
+
+  // وقتی نوع "باگ" انتخاب می‌شود، اولویت به‌صورت خودکار روی "خیلی فوری" قرار بگیرد
+  useEffect(() => {
+    if (watchedTaskType === TaskTypes.Bug) {
+      setValue("priority", Priority.VeryUrgent);
+    }
+  }, [watchedTaskType, setValue]);
 
   return (
     <form

@@ -8,7 +8,7 @@ import {
   HubConnectionBuilder,
   LogLevel,
 } from "@microsoft/signalr";
-import { Menu, Pagination } from "@mui/material";
+import { Alert, Menu, Pagination, Snackbar } from "@mui/material";
 import moment from "jalali-moment";
 import { MouseEvent, useCallback, useEffect, useRef, useState } from "react";
 
@@ -46,6 +46,8 @@ export default function ReminderPanel() {
   const [totalCount, setTotalCount] = useState<number>(1);
   const [unSeenCount, setUnSeenCount] = useState<number>(1);
   const [anchorEl, setAnchorEl] = useState<null | HTMLElement>(null);
+  const [incomingNotification, setIncomingNotification] =
+    useState<Notification | null>(null);
 
   const connectionRef = useRef<HubConnection | null>(null);
 
@@ -106,6 +108,7 @@ export default function ReminderPanel() {
         .build();
 
       newConnection.on("ReceiveNotification", (notification: Notification) => {
+        setIncomingNotification(notification);
         setNotifications((prev) => {
           const exists = prev.some((n) => n.id === notification.id);
           if (exists) {
@@ -142,6 +145,13 @@ export default function ReminderPanel() {
     setAnchorEl(event.currentTarget);
   };
 
+  const handleIncomingNotificationClick = async () => {
+    if (!incomingNotification) return;
+
+    setIncomingNotification(null);
+    await notifOnClickHandler(incomingNotification);
+  };
+
   useEffect(() => {
     if (!isConnected) return;
 
@@ -162,6 +172,33 @@ export default function ReminderPanel() {
 
   return (
     <div>
+      <Snackbar
+        open={Boolean(incomingNotification)}
+        // open={true}
+        autoHideDuration={8000}
+        onClose={() => setIncomingNotification(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+      >
+        <Alert
+          onClose={() => setIncomingNotification(null)}
+          onClick={handleIncomingNotificationClick}
+          severity="info"
+          variant="filled"
+          className="!cursor-pointer !min-w-[320px] bg-primary-darker!"
+        >
+          <div className="flex flex-col gap-1">
+            <span className="font-semibold">
+              {incomingNotification?.title || "یادآوری فعالیت مشتری"}
+            </span>
+            {incomingNotification?.description && (
+              <span className="text-sm">
+                {incomingNotification.description}
+              </span>
+            )}
+          </div>
+        </Alert>
+      </Snackbar>
+
       <Menu
         anchorEl={anchorEl}
         open={open}
