@@ -259,6 +259,11 @@ const getPositionsInOrganization = async ({
   return res?.data;
 };
 
+const getActivityByReminder = async () => {
+  const res = await http.get(`V1/crm-activity/gat_activity_by_reminder`);
+  return res?.data;
+};
+
 export {
   getUserDetail,
   getCustomersSelectList,
@@ -279,4 +284,5 @@ export {
   createUserNotification,
   getTasksSelectList,
   getPositionsInOrganization,
+  getActivityByReminder,
 };

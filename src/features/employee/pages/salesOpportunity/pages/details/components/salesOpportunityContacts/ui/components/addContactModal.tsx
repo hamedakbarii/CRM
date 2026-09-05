@@ -1,5 +1,5 @@
 import { useForm } from "react-hook-form";
-import { Checkbox, FormControlLabel } from "@mui/material";
+// import { Checkbox, FormControlLabel } from "@mui/material";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import toast from "@/shared/ui/toast";
@@ -12,11 +12,14 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import {
   JobPosition,
-  JobPositionLabels,
+  // JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
 import { createOpportunityContact } from "../../services";
 import { useParams } from "react-router-dom";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { useEffect, useState } from "react";
+import { getPositionsInOrganization } from "@/shared/services";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface AddCustomerContactProps {
   onClose: () => void;
@@ -35,17 +38,19 @@ interface IForm {
   follower: string;
 }
 
-const jobPositionOptions = Object.entries(JobPosition)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: JobPositionLabels[v as JobPosition],
-    value: String(v),
-  }));
+// const jobPositionOptions = Object.entries(JobPosition)
+//   .filter(([, v]) => typeof v === "number")
+//   .map(([, v]) => ({
+//     label: JobPositionLabels[v as JobPosition],
+//     value: String(v),
+//   }));
 
 export const AddContactModal = ({
   onClose,
   onContactAdded,
 }: AddCustomerContactProps) => {
+  const [positionOptions, setPositionOptions] = useState<any>();
+
   const {
     control,
     formState: { errors },
@@ -69,6 +74,28 @@ export const AddContactModal = ({
     reset();
     onClose();
   };
+
+  const loadPositionOptions = async (
+    _params?: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPositionsInOrganization({ signal });
+
+    if (!data) return undefined;
+
+    const options = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPositionOptions(options);
+    return data;
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    loadPositionOptions();
+  }, []);
 
   const params = useParams();
   const id = params.id;
@@ -107,7 +134,7 @@ export const AddContactModal = ({
   return (
     <DialogUI
       open
-      title="افزودن مخاطب"
+      title="افزودن مخاطب فرصت"
       onClose={handleClose}
       contentClassName="!pb-14 !pt-4"
     >
@@ -160,10 +187,9 @@ export const AddContactModal = ({
                 {...field}
                 disabled={isPending}
                 label="سمت"
-                selectOption={jobPositionOptions}
+                selectOption={positionOptions}
                 value={
-                  jobPositionOptions.find((o) => o.value === field.value) ||
-                  null
+                  positionOptions.find((o) => o.value === field.value) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -224,7 +250,7 @@ export const AddContactModal = ({
         </div>
 
         {/* address */}
-        <div className="space-y-1!">
+        <div className="space-y-1! col-span-2">
           <FormField
             control={control}
             name="address"
@@ -234,7 +260,8 @@ export const AddContactModal = ({
             )}
           />
         </div>
-        <div className="space-y-1!">
+
+        {/* <div className="space-y-1!">
           <FormField
             control={control}
             name="follower"
@@ -253,7 +280,7 @@ export const AddContactModal = ({
               />
             )}
           />
-        </div>
+        </div> */}
 
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons

@@ -192,7 +192,6 @@ export const Table = () => {
       await getSalesProspectList({ reset: true });
     } catch (err) {
       console.log("ERROR_IN_DELETE_SALES_PROSPECT", err);
-      toast.error("حذف سرنخ با خطا مواجه شد");
     } finally {
       setIsDeleting(false);
     }

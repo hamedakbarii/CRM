@@ -1,5 +1,4 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
-// import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import {
@@ -19,68 +18,21 @@ export const Table = ({ data }: { data: any }) => {
 
   const columns: IColumn<IGetSalesProspectByIdResponse[][number]>[] = [
     {
-      key: "customerActivityId",
-      dataIndex: "customerActivityId",
-      title: "عملیات",
-      width: 90,
-      render: (_, row) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedActivity(row);
-                setActions((prev) => ({ ...prev, edit: true }));
-              }}
-            >
-              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
-            </ButtonUI>
-          </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              disabled={false}
-              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedActivity(row);
-                setActions((prev) => ({ ...prev, delete: true }));
-              }}
-            >
-              <ICONS.Remove className="text-red-200 size-4 cursor-pointer group-hover:text-red-600" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
-    },
-    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
       width: 200,
-      render: (
-        v,
-        //  r
-      ) => (
+      render: (v, row) => (
         <button
           type="button"
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
 
-            // setSelectedCustomerActivity(r);
-            // setActions((prev) => ({
-            //   ...prev,
-            //   edit: true,
-            // }));
-            // getCustomerActivityById(r.customerActivityId);
+            setSelectedActivity(row);
+            setActions((prev) => ({ ...prev, edit: true }));
           }}
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-primary-dark"
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
@@ -123,6 +75,47 @@ export const Table = ({ data }: { data: any }) => {
             label={v?.length > 0 ? "دارد" : "ندارد"}
             varriant={v?.length > 0 ? "success" : "error"}
           />
+        </div>
+      ),
+    },
+    {
+      key: "customerActivityId",
+      dataIndex: "customerActivityId",
+      title: "عملیات",
+      width: 90,
+      render: (_, row) => (
+        <div className="flex justify-center gap-2">
+          {/* <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedActivity(row);
+                setActions((prev) => ({ ...prev, edit: true }));
+              }}
+            >
+              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI> */}
+
+          <TooltipUI title="حذف">
+            <ButtonUI
+              disabled={false}
+              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedActivity(row);
+                setActions((prev) => ({ ...prev, delete: true }));
+              }}
+            >
+              <ICONS.Remove className="size-4 cursor-pointer text-red-500" />
+            </ButtonUI>
+          </TooltipUI>
         </div>
       ),
     },

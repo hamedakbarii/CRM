@@ -16,7 +16,6 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 import { Checkbox, MenuItem, Select } from "@mui/material";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
@@ -104,7 +103,6 @@ export default function EditActivity({
   const { id: salesOpportunityId } = useParams<{ id: string }>();
   const today = utils("fa").getToday();
   const timeOptions = getHalfHourlyTimeOptions();
-  const { userInfo } = useAppSelector((s) => s.user);
 
   const getRoundedTime = (date: Date) => {
     const minutes = date.getMinutes();
@@ -135,7 +133,6 @@ export default function EditActivity({
     handleSubmit,
     reset,
     setValue,
-    watch,
   } = useForm<any>({
     defaultValues: {
       title: "",
@@ -152,8 +149,6 @@ export default function EditActivity({
       done: false,
     },
   });
-
-  const employeeIdValue = watch("employeeId");
 
   const closeDialog = () => {
     setActions((prev) => ({ ...prev, edit: false }));
@@ -263,10 +258,10 @@ export default function EditActivity({
             extractTimeFromISO(activity.reminderDate) ||
             initialReminderHour,
           description: activity.description || "",
-          employeeId: activity.employee?.employeeId
+          employeeId: activity.employee?.id
             ? {
-                label: activity.employee.employeeName,
-                value: activity.employee.employeeId,
+                label: activity.employee.name,
+                value: activity.employee.id,
               }
             : undefined,
           reminderSent: activity.reminderSent ?? true,
@@ -366,19 +361,6 @@ export default function EditActivity({
   };
 
   useEffect(() => {
-    if (userInfo?.employeeId) {
-      const defaultEmployee: IAutoCompleteUIOptions<string, number> = {
-        label: userInfo.name,
-        value: userInfo.employeeId,
-      };
-
-      if (!employeeIdValue) {
-        setValue("employeeId", defaultEmployee);
-      }
-    }
-  }, [employeeIdValue, setValue, userInfo]);
-
-  useEffect(() => {
     fetchData();
   }, [fetchData]);
 
@@ -465,6 +447,7 @@ export default function EditActivity({
                 disabled={isLoading || isSubmitting}
                 label="کارمند"
                 selectOption={employeeOrGroupOptions}
+                value={field.value ?? null}
                 onLoadMore={loadEmployeeOrGroupOptions}
                 required
               />

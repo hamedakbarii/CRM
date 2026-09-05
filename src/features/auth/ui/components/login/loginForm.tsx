@@ -16,6 +16,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { Captcha } from "@/shared/ui/captcha";
 
 import { LoginSchema } from "@/features/auth/schema";
+import { getActivityByReminder } from "@/shared/services";
 
 type IForm = z.infer<ReturnType<typeof LoginSchema>>;
 interface LoginFormProps {
@@ -60,7 +61,7 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
           username: values.username,
           password: values.password,
         },
-        { signal }
+        { signal },
       );
 
       return data;
@@ -74,13 +75,14 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
 
       dispatch(login(jwtToken));
       dispatch(setUserRoles(roles));
+      getActivityByReminder();
       if (showCaptcha) setShowCaptcha(false);
       onSuccess();
     },
     () => {
       setShowCaptcha(true);
       handleRefresh();
-    }
+    },
   );
 
   return (
