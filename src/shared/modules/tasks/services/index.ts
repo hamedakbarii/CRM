@@ -147,6 +147,11 @@ const getCheckListItem = async () => {
   }
 };
 
+const getEmployeeInfo = async () => {
+  const res = await http.get(`V1/Task/GetEmployeeInfo`);
+  return res?.data;
+};
+
 export {
   getTasks,
   getTask,
@@ -160,4 +165,5 @@ export {
   editTaskComment,
   deleteTaskComment,
   getCheckListItem,
+  getEmployeeInfo,
 };

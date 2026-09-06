@@ -34,36 +34,6 @@ const TasksPage = () => {
     <Container className="!h-screen overflow-auto">
       <TasksProvider>
         <Grid container spacing={2} className="min-h-[calc(100vh-180px)]">
-          {/* <Grid
-            size={{
-              xs: 12,
-              md: isSidebarOpen ? 3 : 0,
-              lg: isSidebarOpen ? 2.5 : 0,
-            }}
-            className={cn(
-              "relative transition-all duration-300",
-
-              isSidebarOpen ? "block" : "hidden md:hidden lg:hidden",
-            )}
-          >
-            <div className="flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
-              <div
-                className={cn(
-                  "flex justify-end mb-2",
-                  isMobile ? "flex" : "hidden",
-                )}
-              >
-                <ButtonUI
-                  className="w-8 h-8 flex items-center justify-center"
-                  color="inherit"
-                  onClick={() => setIsSidebarOpen(false)}
-                >
-                  <ICONS.Close className="w-5 h-5" />
-                </ButtonUI>
-              </div>
-            </div>
-          </Grid> */}
-
           <Grid className="flex flex-col space-y-1! w-full">
             <Stack className="!flex !flex-row justify-between pl-2">
               <div className="flex gap-1 items-center justify-center">

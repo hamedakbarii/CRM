@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
-import { useLocation, useNavigate } from "react-router-dom";
+import {
+  useLocation,
+  // , useNavigate
+} from "react-router-dom";
 
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 import {
-  getCustomersSelectList,
+  // getCustomersSelectList,
   // getEmployeeSelectList,
   getUsersSelectList,
 } from "@/shared/services";
@@ -14,7 +17,7 @@ import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+// import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
@@ -28,10 +31,10 @@ import {
   TaskStatusColor,
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
-import {
-  AdminRoutes,
-  AdminRoutesLabel,
-} from "@/app/routes/privateRoutes/admin/types";
+// import {
+//   AdminRoutes,
+//   AdminRoutesLabel,
+// } from "@/app/routes/privateRoutes/admin/types";
 import {
   TaskTypesIcons,
   TaskTypesLabel,
@@ -71,12 +74,12 @@ export const Table = () => {
   const storedParams = localStorageUtils.getItem(
     localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
-  const {
-    states: { tabItems },
-    handlers: { onNavigate },
-  } = useTabCtx();
+  // const {
+  //   states: { tabItems },
+  //   handlers: { onNavigate },
+  // } = useTabCtx();
   const location = useLocation();
-  const navigate = useNavigate();
+  // const navigate = useNavigate();
   const {
     states: {
       isLoading,
@@ -87,8 +90,7 @@ export const Table = () => {
       taskStatus,
       priorities,
       users,
-      // employees,
-      customers,
+      // customers,
     },
     actions: {
       setPageNumber,
@@ -97,7 +99,6 @@ export const Table = () => {
       setTaskStatus,
       setPriorities,
       setUsers,
-      // setEmployees,
       setCustomers,
     },
     handlers: { getTasksList, handlePersistParams },
@@ -106,12 +107,9 @@ export const Table = () => {
   const [userOptions, setUserOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  // const [employeeOptions, setEmployeeOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number>[]
+  // const [customerOptions, setCustomerOptions] = useState<
+  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
   // >([]);
-  const [customerOptions, setCustomerOptions] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >([]);
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
@@ -139,11 +137,11 @@ export const Table = () => {
     return data;
   };
 
-  // const loadEmployeeOptions = async (
+  // const loadCustomerOptions = async (
   //   params: ILoadMoreParams,
   //   signal?: AbortSignal,
   // ) => {
-  //   const { data } = await getEmployeeSelectList(
+  //   const { data } = await getCustomersSelectList(
   //     {
   //       Q: params.searchedValue,
   //       PageNumber: params.PageNumber,
@@ -153,44 +151,18 @@ export const Table = () => {
   //   );
   //   if (!data) return;
 
-  //   const newOptions = data.list.map((u) => ({
-  //     label: u.employeeName,
-  //     value: u.employeeId,
+  //   const newOptions = data.list.map((c) => ({
+  //     label: c.name,
+  //     value: c.id,
+  //     picture: c.picture?.startsWith("/") ? c.picture : null,
   //   }));
 
-  //   setEmployeeOptions((prev) =>
+  //   setCustomerOptions((prev) =>
   //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
   //   );
 
   //   return data;
   // };
-
-  const loadCustomerOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getCustomersSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
-
-    const newOptions = data.list.map((c) => ({
-      label: c.name,
-      value: c.id,
-      picture: c.picture?.startsWith("/") ? c.picture : null,
-    }));
-
-    setCustomerOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
-
-    return data;
-  };
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,
@@ -255,19 +227,19 @@ export const Table = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
-          onClick={() => {
-            const path = `${AdminRoutes.Tasks}/${r.id}`;
-            const exist = tabItems.find((t) => t.path === path);
-            if (!exist) {
-              onNavigate({
-                title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${v}`,
-                path,
-              });
-            } else {
-              navigate(path);
-            }
-          }}
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-darker"
+          // onClick={() => {
+          //   const path = `${AdminRoutes.Tasks}/${r.id}`;
+          //   const exist = tabItems.find((t) => t.path === path);
+          //   if (!exist) {
+          //     onNavigate({
+          //       title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${v}`,
+          //       path,
+          //     });
+          //   } else {
+          //     navigate(path);
+          //   }
+          // }}
         >
           <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
@@ -357,53 +329,33 @@ export const Table = () => {
       onSearch: handleSearch,
       render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
     },
+
     // {
-    //   key: "employeeName",
-    //   dataIndex: "employeeName",
-    //   title: "انجام دهنده",
-    //   width: 170,
+    //   key: "customerName",
+    //   dataIndex: "customerName",
+    //   title: "مشتری",
+    //   width: 120,
     //   disabled: isLoading,
-    //   queryDisplayText: employees.length,
+    //   queryDisplayText: customers.length,
     //   searchComponent: (
     //     <AutocompleteMultipleUI
     //       disabled={isLoading}
     //       fullWidth
-    //       label="کارمند"
-    //       selectOption={employeeOptions}
-    //       value={employees}
-    //       onChange={setEmployees}
-    //       onLoadMore={loadEmployeeOptions}
+    //       label="مشتری"
+    //       selectOption={customerOptions}
+    //       value={customers}
+    //       onChange={setCustomers}
+    //       onLoadMore={loadCustomerOptions}
     //     />
     //   ),
     //   onSearch: handleSearch,
-    //   render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+    //   render: (v: string[]) => (
+    //     <PopoverCol
+    //       title={v.length > 0 ? v.join("، ") : "-"}
+    //       maxLengthValue={25}
+    //     />
+    //   ),
     // },
-    {
-      key: "customerName",
-      dataIndex: "customerName",
-      title: "مشتری",
-      width: 120,
-      disabled: isLoading,
-      queryDisplayText: customers.length,
-      searchComponent: (
-        <AutocompleteMultipleUI
-          disabled={isLoading}
-          fullWidth
-          label="مشتری"
-          selectOption={customerOptions}
-          value={customers}
-          onChange={setCustomers}
-          onLoadMore={loadCustomerOptions}
-        />
-      ),
-      onSearch: handleSearch,
-      render: (v: string[]) => (
-        <PopoverCol
-          title={v.length > 0 ? v.join("، ") : "-"}
-          maxLengthValue={25}
-        />
-      ),
-    },
     {
       key: "lables",
       dataIndex: "lables",

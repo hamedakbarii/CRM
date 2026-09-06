@@ -95,7 +95,7 @@ export const NewestCustomers = () => {
       width: 180,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-[13px]"
+          className="hover:underline cursor-pointer text-[13px] text-primary-dark"
           onClick={() => {
             onNavigate({
               title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
@@ -123,10 +123,6 @@ export const NewestCustomers = () => {
       },
     },
   ];
-
-  // useEffect(() => {
-  //   console.log("customersList", customersList);
-  // }, [customersList]);
 
   return (
     <CustomersProvider>

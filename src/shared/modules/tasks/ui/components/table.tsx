@@ -344,7 +344,7 @@ export const Table = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-dark"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -567,7 +567,7 @@ export const Table = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-dark"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -800,10 +800,6 @@ export const Table = () => {
 
   const currentColumns =
     taskFilter === TaskFilterType.Done ? completedTasksColumns : defaultColumns;
-
-  // useEffect(() => {
-  //   console.log("--tasks", tasksList);
-  // }, [tasksList]);
 
   return (
     <div className="h-full">

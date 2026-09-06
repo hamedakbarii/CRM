@@ -10,15 +10,13 @@ import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
-import { useTasksCtx } from "./context/hooks";
+import { getEmployeeInfo } from "../services";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 const TasksPageContent = () => {
-  const {
-    states: { tasksList },
-  } = useTasksCtx();
-
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [employeeInfo, setEmployeeInfo] = useState<any>();
 
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
@@ -34,9 +32,19 @@ const TasksPageContent = () => {
     return () => window.removeEventListener("resize", checkScreenSize);
   }, []);
 
-  // useEffect(() => {
-  //   console.log("--task", tasksList);
-  // }, [tasksList]);
+  const fetchEmployeeInfo = async () => {
+    try {
+      const response = await getEmployeeInfo();
+      setEmployeeInfo(response?.data);
+    } catch (err) {
+      console.log(err);
+    }
+  };
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchEmployeeInfo();
+  }, []);
 
   return (
     <Grid container spacing={2} className="min-h-[calc(100vh-130px)] relative">
@@ -61,10 +69,12 @@ const TasksPageContent = () => {
           </div>
 
           <div className="flex items-center gap-1">
-            <div className="flex items-center gap-2">
-              <p className="text-gray-500">تعداد تسک ها:</p>
-              <span>{tasksList?.extraData?.totalTasks}</span>
-            </div>
+            {employeeInfo && (
+              <div className="flex items-center justify-center gap-1 text-gray-500 text-sm">
+                <p>تعداد تسک های من:</p>
+                <span>{toPersianDigits(employeeInfo?.total)}</span>
+              </div>
+            )}
 
             <ResetFilterButton></ResetFilterButton>
 
