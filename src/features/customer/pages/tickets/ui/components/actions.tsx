@@ -15,9 +15,16 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedTicket, ticket },
+    states: {
+      isLoading,
+      //  selectedTicket,
+      ticket,
+    },
     actions: { setSelectedTicket, setTicket },
-    handlers: { getTicketsList, getTicketById },
+    handlers: {
+      getTicketsList,
+      //  getTicketById
+    },
   } = useTicketsCtx();
 
   const {
@@ -56,25 +63,24 @@ export const Actions = () => {
       },
       disabled: isLoading,
     },
-    {
-      label: "ویرایش",
-      icon: (
-        <ICONS.Edit
-          className={cn(
-            "size-5",
-            selectedTicket && !isLoading && "text-sky-600",
-          )}
-        />
-      ),
-      onClick: () => {
-        if (!selectedTicket) return;
+    // {
+    //   label: "ویرایش",
+    //   icon: (
+    //     <ICONS.Edit
+    //       className={cn(
+    //         "size-5",
+    //         selectedTicket && !isLoading && "text-sky-600",
+    //       )}
+    //     />
+    //   ),
+    //   onClick: () => {
+    //     if (!selectedTicket) return;
 
-        setActions((prev) => ({ ...prev, edit: true }));
-        getTicketById(selectedTicket.id);
-      },
-      disabled: !selectedTicket || isLoading,
-    },
-
+    //     setActions((prev) => ({ ...prev, edit: true }));
+    //     getTicketById(selectedTicket.id);
+    //   },
+    //   disabled: !selectedTicket || isLoading,
+    // },
     {
       label: "بازنشانی",
       icon: (
@@ -93,7 +99,7 @@ export const Actions = () => {
           <ButtonUI
             disabled={a.disabled}
             onClick={a.onClick}
-            className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+            className="min-w-fit! p-1.5! bg-transparent! disabled:bg-gray-300/50! opacity-60 hover:opacity-100 border! border-gray-300! shadow-sm!"
           >
             {a.icon}
           </ButtonUI>

@@ -109,20 +109,24 @@ function CustomerLayout() {
   };
 
   const handleTabClose = (tab: ITabItems) => {
+    const closedTabIndex = tabItems.findIndex((item) => item.path === tab.path);
     const list = tabItems.filter((item) => item.path !== tab.path);
+    const tabPath = tab.path.split("?")[0];
 
     setTabItems(list);
 
-    setCache((prev) => prev.filter((c) => c.path !== `/${tab.path}`));
+    setCache((prev) => prev.filter((c) => c.path !== tab.path));
     const isActive =
-      location.pathname === tab.path ||
-      location.pathname.startsWith(`${tab.path}/`);
+      location.pathname === tabPath ||
+      location.pathname.startsWith(`${tabPath}/`);
 
     if (isActive) {
-      const lastTab = list.at(-1);
+      const nextTab = list[closedTabIndex] ?? list[closedTabIndex - 1];
 
-      if (lastTab) {
-        navigate(`/${lastTab.path}`);
+      if (nextTab) {
+        navigate(
+          nextTab.path.startsWith("/") ? nextTab.path : `/${nextTab.path}`,
+        );
       } else {
         navigate("/");
       }
@@ -165,7 +169,8 @@ function CustomerLayout() {
     setTranslateX((prev) => Math.max(prev - STEP, 0));
   };
 
-  const updateCache = useEffectEvent((pathname: string) => {
+  const updateCache = useEffectEvent((currentPath: string) => {
+    const pathname = currentPath.split("?")[0];
     const routes = customerRoutes[0].children!;
     const matches = matchRoutes(routes, { pathname });
 
@@ -174,15 +179,15 @@ function CustomerLayout() {
     const route = matches[matches.length - 1].route;
 
     setCache((prev) => {
-      if (prev.some((c) => c.path === pathname)) {
+      if (prev.some((c) => c.path === currentPath)) {
         return prev;
       }
 
-      return [...prev, { path: pathname, element: route.element }];
+      return [...prev, { path: currentPath, element: route.element }];
     });
 
     if (!tabItems.length) {
-      const path = pathname.slice(1);
+      const path = currentPath.slice(1);
 
       setTabItems([
         {
@@ -223,8 +228,8 @@ function CustomerLayout() {
   }, [tabItems]);
 
   useEffect(() => {
-    updateCache(location.pathname);
-  }, [location.pathname]);
+    updateCache(`${location.pathname}${location.search}`);
+  }, [location.pathname, location.search]);
 
   useClickOutside(wrapperRef, () => setActiveMenu(null));
   return (
@@ -304,10 +309,11 @@ function CustomerLayout() {
                           direction={"row"}
                           alignItems={"center"}
                           spacing={1}
-                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${location.pathname === "/"
-                            ? "border border-b-0 border-slate-600 bg-[#fefefe] text-slate-600"
-                            : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
-                            } `}
+                          className={`min-w-[70px] w-fit h-[30px] rounded-t-[3px] transition-colors duration-200 ${
+                            location.pathname === "/"
+                              ? "border border-b-0 border-slate-600 bg-[#fefefe] text-slate-600"
+                              : "bg-primary/70 hover:bg-primary text-slate-50 border-primary"
+                          } `}
                         >
                           <NavLink
                             to="/"
@@ -334,8 +340,9 @@ function CustomerLayout() {
                   <button
                     onClick={handleNext}
                     disabled={disabledNext}
-                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledNext ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute left-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledNext ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll right"
                   >
@@ -345,8 +352,9 @@ function CustomerLayout() {
                   <button
                     onClick={handleBack}
                     disabled={disabledBack}
-                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${disabledBack ? "opacity-40 cursor-not-allowed" : ""
-                      }`}
+                    className={`absolute right-[2px] top-1/2 -translate-y-1/2 p-[2px] rounded-sm z-10 hover:text-gray-50 text-gray-50/50 transition-colors duration-100 ease-in ${
+                      disabledBack ? "opacity-40 cursor-not-allowed" : ""
+                    }`}
                     type="button"
                     aria-label="Scroll left"
                   >
@@ -377,7 +385,7 @@ function CustomerLayout() {
               <IconButton
                 className={cn(
                   "!text-gray-300 hover:!bg-primary/80 hover:!text-gray-50 !w-[50px] !h-[50px] !mx-auto",
-                  activeMenu?.id === item.id && "!bg-primary !text-gray-50"
+                  activeMenu?.id === item.id && "!bg-primary !text-gray-50",
                 )}
                 size="small"
                 onClick={() => handleMenuClick(item)}
@@ -390,7 +398,7 @@ function CustomerLayout() {
         <Stack
           className={cn(
             "absolute top-0 left-0 bottom-0 z-[100] w-[200px] h-full pt-6 px-4 bg-[#3c454f] opacity-95 rounded-l-md -translate-x-[200px] origin-right transition-all ease-linear duration-300",
-            activeMenu ? "scale-x-100" : "scale-x-0"
+            activeMenu ? "scale-x-100" : "scale-x-0",
           )}
           spacing={2}
         >
@@ -547,7 +555,10 @@ function CustomerLayout() {
           <Stack
             key={path}
             style={{
-              display: path === location.pathname ? "flex" : "none",
+              display:
+                path === `${location.pathname}${location.search}`
+                  ? "flex"
+                  : "none",
               height: "100%",
               overflow: "hidden",
             }}

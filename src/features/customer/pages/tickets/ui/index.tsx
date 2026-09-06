@@ -1,57 +1,18 @@
 import { Grid, Stack } from "@mui/material";
-
-import { Breadcrumb } from "@/shared/ui/breadCrumb";
 import Container from "@/shared/modules/container";
-
 import { TicketsProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-
-import {
-  CustomerRoutes,
-  CustomerRoutesLabel,
-} from "@/app/routes/privateRoutes/customer/types";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
-import { ButtonUI } from "@/shared/ui/buttonUI";
-import { ICONS } from "@/shared/constants/icons";
 
 const TicketsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkScreenSize = () => {
-      const mobileView = window.innerWidth < 768;
-      setIsMobile(mobileView);
-
-      if (!mobileView) {
-        setIsSidebarOpen(true);
-      } else {
-        setIsSidebarOpen(false);
-      }
-    };
-
-    checkScreenSize();
-
-    window.addEventListener("resize", checkScreenSize);
-    return () => window.removeEventListener("resize", checkScreenSize);
-  }, []);
 
   return (
     <Container className="h-screen overflow-auto">
-      <Breadcrumb
-        prevRoutes={[
-          {
-            title: CustomerRoutesLabel[CustomerRoutes.Home],
-            path: CustomerRoutes.Home,
-          },
-        ]}
-        currentRoute={CustomerRoutesLabel[CustomerRoutes.Tickets]}
-      />
-
       <TicketsProvider>
         <Grid container spacing={3} className="h-[calc(100vh-180px)]">
           <Grid
@@ -67,21 +28,6 @@ const TicketsPage = () => {
             )}
           >
             <div className="flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
-              <div
-                className={cn(
-                  "flex justify-end mb-2",
-                  isMobile ? "flex" : "hidden",
-                )}
-              >
-                <ButtonUI
-                  className="w-8 h-8 flex items-center justify-center"
-                  color="inherit"
-                  onClick={() => setIsSidebarOpen(false)}
-                >
-                  <ICONS.Close className="w-5 h-5" />
-                </ButtonUI>
-              </div>
-
               <Sidebar />
             </div>
           </Grid>
@@ -96,7 +42,7 @@ const TicketsPage = () => {
             <Stack className="flex! flex-row! justify-between pl-2">
               <div className="flex gap-1 items-center justify-center">
                 <SidebarToggleButton
-                  disabled={!isMobile}
+                  // disabled={!isMobile}
                   onClick={() => {
                     setIsSidebarOpen(!isSidebarOpen);
                   }}

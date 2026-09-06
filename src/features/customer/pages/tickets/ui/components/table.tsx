@@ -150,9 +150,9 @@ export const Table = () => {
       ),
     },
     {
-      key: "lastResponseDate",
-      dataIndex: "lastResponseDate",
-      title: "تاریخ آخرین پاسخ",
+      key: "",
+      dataIndex: "",
+      title: "عملیات",
       width: 150,
       render: () => (
         <div

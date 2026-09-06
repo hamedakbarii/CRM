@@ -69,7 +69,7 @@ export default function AddTicketForm() {
       const base64 = await convertFileToBase64(file);
 
       newFiles.push({
-        base64: base64.split(",")[1], // حذف data:image/...;base64,
+        base64: base64.split(",")[1],
         name: file.name,
         path: file.name,
       });
@@ -77,9 +77,8 @@ export default function AddTicketForm() {
 
     const updatedFiles = [...uploadedFiles, ...newFiles];
     setUploadedFiles(updatedFiles);
-    setValue("files", updatedFiles); // ✅ آپدیت فرم
+    setValue("files", updatedFiles);
 
-    // ریست کردن input برای انتخاب مجدد فایل
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -93,7 +92,7 @@ export default function AddTicketForm() {
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getSupportContractSelectList(
       {
@@ -101,7 +100,7 @@ export default function AddTicketForm() {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((d) => ({
@@ -109,7 +108,7 @@ export default function AddTicketForm() {
       value: d.contractSupportId,
     }));
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
@@ -129,7 +128,7 @@ export default function AddTicketForm() {
           contractSupportId: values.contractSupport.value,
           file: files as unknown as Parameters<typeof createTicket>[0]["file"],
         },
-        { signal }
+        { signal },
       );
       return message;
     },
@@ -140,7 +139,7 @@ export default function AddTicketForm() {
       setValue("files", []);
       reset();
     },
-    (error) => console.error("ERROR_IN_ADDING_TICKET_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_TICKET_FORM", error),
   );
 
   return (
@@ -209,7 +208,7 @@ export default function AddTicketForm() {
                 />
                 <p className="absolute -bottom-5 left-1 cursor-default bg-white px-1 text-xs text-gray-500">
                   {`${(field.value || "").length.toLocaleString(
-                    "fa-IR"
+                    "fa-IR",
                   )} / ${MAX_DESCRIPTION_LENGTH.toLocaleString("fa-IR")}`}
                 </p>
               </div>
@@ -225,7 +224,6 @@ export default function AddTicketForm() {
             renderField={() => (
               <div className="flex flex-col gap-2">
                 <div className="flex items-center gap-2">
-                  <span >پیوست:</span>
                   <input
                     ref={fileInputRef}
                     type="file"
@@ -241,9 +239,9 @@ export default function AddTicketForm() {
                   >
                     <span>انتخاب فایل</span>
                   </label>
-                  <span className="text-sm text-gray-500">
+                  {/* <span className="text-sm text-gray-500">
                     ({uploadedFiles.length} فایل انتخاب شده)
-                  </span>
+                  </span> */}
                 </div>
 
                 {uploadedFiles.length > 0 && (
