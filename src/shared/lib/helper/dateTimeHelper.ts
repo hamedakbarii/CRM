@@ -255,6 +255,16 @@ export const dateObjectToISOString = (date: {
   return `${gregorianDate}T12:00:00.000Z`;
 };
 
+export const dateObjectToQueryString = (date: {
+  year: number;
+  month: number;
+  day: number;
+}): string => {
+  const m = moment(`${date.year}/${date.month}/${date.day}`, "jYYYY/jM/jD");
+
+  return m.locale("en").format("YYYY-MM-DD");
+};
+
 export function isoToJalali(isoString: string) {
   const m = moment(isoString).locale("fa");
 

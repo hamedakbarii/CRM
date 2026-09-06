@@ -25,8 +25,11 @@ const getCustomerActivities = async (
   return res.data;
 };
 
-const getActivityList = async (params: any) => {
-  const res = await http.get<IResBase<any>>("V1/crm-activity/report", params);
+const getActivityList = async (params: IGetCustomerActivitiesParams) => {
+  const res = await http.get<IResBase<IGetCustomerActivitiesResponse>>(
+    "V1/crm-activity/report",
+    { params },
+  );
   return res?.data;
 };
 

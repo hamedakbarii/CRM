@@ -6,10 +6,12 @@ import { getCustomerActivity, getActivityList } from "../../services";
 import { ICtxValue } from "./interface";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
 import { IGetCustomerActivityResponse } from "../../services/models/getCustomerActivity";
-import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ActivityType } from "@/shared/constants/enums/activityType";
 import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
-import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  convertISOToDayValue,
+  dateObjectToQueryString,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 
 interface CustomerActivitiesProviderProps {
@@ -45,12 +47,7 @@ const CustomerActivitiesProvider = ({
   >(null);
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
-  const [customer, setCustomer] = useState<IAutoCompleteUIOptions<
-    string,
-    number,
-    never,
-    string | null
-  > | null>(null);
+
   const [activityType, setActivityType] = useState<ActivityType | null>(
     type ?? null,
   );
@@ -80,7 +77,6 @@ const CustomerActivitiesProvider = ({
       const { reset } = values;
 
       if (reset) {
-        setCustomer(null);
         setActivityType(type ?? null);
         setPageNumber(1);
         setPageSize(25);
@@ -109,6 +105,9 @@ const CustomerActivitiesProvider = ({
         EmployeeId: employee?.id,
         Type,
         ActivityStatus: Status,
+        CompletionTime: activityCompletionTime
+          ? dateObjectToQueryString(activityCompletionTime)
+          : undefined,
         PageNumber: !reset ? pageNumber : 1,
         PageSize: !reset ? pageSize : 25,
       });
@@ -162,7 +161,6 @@ const CustomerActivitiesProvider = ({
       selectedCustomerActivity,
       pageNumber,
       pageSize,
-      customer,
       actions,
       activityType,
       activityStatus,
@@ -173,7 +171,6 @@ const CustomerActivitiesProvider = ({
       setCustomerActivity,
       setPageNumber,
       setPageSize,
-      setCustomer,
       setActions,
       setActivityType,
       setActivityStatus,

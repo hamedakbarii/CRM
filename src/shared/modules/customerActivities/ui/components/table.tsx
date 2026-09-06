@@ -35,10 +35,6 @@ export const Table = () => {
   } = useCustomerActivitiesCtx();
 
   useEffect(() => {
-    console.log("customerActivity==>", customerActivitiesList);
-  }, [customerActivitiesList]);
-
-  useEffect(() => {
     getCustomerActivitiesList({});
   }, [pageNumber, pageSize]);
 

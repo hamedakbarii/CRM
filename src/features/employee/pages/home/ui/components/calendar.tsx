@@ -203,13 +203,10 @@ const Calendar = () => {
   const handleClick = (date: string) => {
     const mDate = moment(date);
     const isoDate = mDate.format("YYYY-MM-DD");
-    const employeeId = hasRequiredRoles()
-      ? (selectedEmployeeId ?? userInfo?.employeeId)
-      : userInfo?.employeeId;
 
     const path = `${
       EmployeeRoutes.CustomerActivities
-    }?completionTime=${encodeURIComponent(isoDate)}&EmployeeId=${employeeId}`;
+    }?completionTime=${encodeURIComponent(isoDate)}`;
 
     onNavigate({
       title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
