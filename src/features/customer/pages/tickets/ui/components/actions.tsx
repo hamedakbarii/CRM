@@ -1,18 +1,17 @@
 import { useState } from "react";
-// import toast from "@/shared/ui/toast";
-
-// import { deleteTicket } from "../../services";
 import { cn } from "@/shared/lib";
-
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-// import { useConfirm } from "@/app/providers/confirm/useConfirm";
-
 import { useTicketsCtx } from "../context/hooks";
 import { AddTicket } from "./addTicket";
 import { EditTicket } from "./editTicket";
-
 import { ICONS } from "@/shared/constants/icons";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import {
+  CustomerRoutes,
+  CustomerRoutesLabel,
+} from "@/app/routes/privateRoutes/customer/types";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 export const Actions = () => {
   const {
@@ -21,27 +20,15 @@ export const Actions = () => {
     handlers: { getTicketsList, getTicketById },
   } = useTicketsCtx();
 
+  const {
+    states: { tabItems },
+    handlers: { onNavigate },
+  } = useTabCtx();
+
   const [actions, setActions] = useState({
     add: false,
     edit: false,
   });
-  // const confirm = useConfirm();
-
-  // const handleRemove = async () => {
-  //   if (!selectedTicket) return;
-
-  //   await confirm({
-  //     description: "آیا از حذف این تیکت مطمئنید؟",
-  //   }).then(async () => {
-  //     const res = await deleteTicket(selectedTicket.id);
-  //     if (!res) return;
-
-  //     const { message } = res;
-  //     toast.success(message);
-  //     getTicketsList({});
-  //     setSelectedTicket(null);
-  //   });
-  // };
 
   const actionButtons = [
     {
@@ -49,7 +36,24 @@ export const Actions = () => {
       icon: (
         <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
       ),
-      onClick: () => setActions((prev) => ({ ...prev, add: true })),
+      // onClick: () => setActions((prev) => ({ ...prev, add: true })),
+      onClick: () => {
+        const newTabsLength =
+          tabItems.filter((t) =>
+            t.path.startsWith(`${CustomerRoutes.NewTicket}?n=`),
+          ).length + 1;
+
+        const path = `${CustomerRoutes.NewTicket}?n=${newTabsLength}`;
+        const exist = tabItems.find((t) => t.path === path);
+        if (!exist) {
+          onNavigate({
+            title: `${CustomerRoutesLabel[CustomerRoutes.NewTicket]} ${
+              newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+            }`,
+            path,
+          });
+        }
+      },
       disabled: isLoading,
     },
     {
@@ -58,7 +62,7 @@ export const Actions = () => {
         <ICONS.Edit
           className={cn(
             "size-5",
-            selectedTicket && !isLoading && "text-sky-600"
+            selectedTicket && !isLoading && "text-sky-600",
           )}
         />
       ),
@@ -70,19 +74,7 @@ export const Actions = () => {
       },
       disabled: !selectedTicket || isLoading,
     },
-    // {
-    //   label: "حذف",
-    //   icon: (
-    //     <ICONS.Remove
-    //       className={cn(
-    //         "size-5",
-    //         selectedTicket && !isLoading && "text-rose-600 "
-    //       )}
-    //     />
-    //   ),
-    //   onClick: handleRemove,
-    //   disabled: !selectedTicket || isLoading,
-    // },
+
     {
       label: "بازنشانی",
       icon: (

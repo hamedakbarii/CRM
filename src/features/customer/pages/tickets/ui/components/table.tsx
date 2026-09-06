@@ -9,21 +9,26 @@ import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
 import moment from "jalali-moment";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { CustomerRoutes, CustomerRoutesLabel } from "@/app/routes/privateRoutes/customer/types";
+import {
+  CustomerRoutes,
+  CustomerRoutesLabel,
+} from "@/app/routes/privateRoutes/customer/types";
 // import { Navigate } from "react-router-dom";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useNavigate } from "react-router-dom";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
-  const { userInfo } = useAppSelector(state => state.user)
+  const { userInfo } = useAppSelector((state) => state.user);
   // const [customerId, setCustomerId] = useState<number | null>()
 
-  const Navigate = useNavigate()
+  const Navigate = useNavigate();
 
   useEffect(() => {
     // setCustomerId(userInfo?.customerId)
-  }, [userInfo])
+  }, [userInfo]);
 
   const {
     states: { isLoading, ticketsList, selectedTicket, pageNumber, pageSize },
@@ -35,12 +40,15 @@ export const Table = () => {
     states: { tabItems },
     handlers: {
       //  onCloseTab,
-      onNavigate },
+      onNavigate,
+    },
   } = useTabCtx();
 
   useEffect(() => {
     getTicketsList({});
   }, [pageNumber, pageSize]);
+
+  const deleteHandler = () => {};
 
   const columns: IColumn<IGetTicketsResponse["list"][number]>[] = [
     {
@@ -52,27 +60,33 @@ export const Table = () => {
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
-        />)
+        />
+      ),
     },
     {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
       width: 400,
-      render: (v, r) => <div className="transition-all duration-300 hover:underline" onClick={() => {
-        const path = `${CustomerRoutes.Tickets}/${r.id}`;
-        const exist = tabItems.find((t) => t.path === path);
-        if (!exist) {
-          onNavigate({
-            title: `${CustomerRoutesLabel[CustomerRoutes.TicketsAnswer]} ${v}`,
-            path,
-          });
-        } else {
-          Navigate(path);
-        }
-      }}>
-        <span>{v}</span>
-      </div>
+      render: (v, r) => (
+        <div
+          className="transition-all duration-300 hover:underline text-primary-darker"
+          onClick={() => {
+            const path = `${CustomerRoutes.Tickets}/${r.id}`;
+            const exist = tabItems.find((t) => t.path === path);
+            if (!exist) {
+              onNavigate({
+                title: `${CustomerRoutesLabel[CustomerRoutes.TicketsAnswer]} ${v}`,
+                path,
+              });
+            } else {
+              Navigate(path);
+            }
+          }}
+        >
+          <span>{v}</span>
+        </div>
+      ),
     },
     {
       key: "customerName",
@@ -90,13 +104,31 @@ export const Table = () => {
         <div className="flex justify-center items-center">
           {/* <PopoverCol title={''} maxLengthValue={50} />, */}
           <BadgeUI
-            label={v === 0 ? 'باز' : v === 1 ? "درحال انجام" : v === 2 ? 'انجام شده' : v === 3 ? 'بسته شده' : '-'}
+            label={
+              v === 0
+                ? "باز"
+                : v === 1
+                  ? "درحال انجام"
+                  : v === 2
+                    ? "انجام شده"
+                    : v === 3
+                      ? "بسته شده"
+                      : "-"
+            }
             varriant={
-              v === 0 ? 'primary' : v === 1 ? 'error' : v === 2 ? 'success' : v === 3 ? 'inherit' : 'inherit'
+              v === 0
+                ? "primary"
+                : v === 1
+                  ? "error"
+                  : v === 2
+                    ? "success"
+                    : v === 3
+                      ? "inherit"
+                      : "inherit"
             }
           />
         </div>
-      )
+      ),
     },
     {
       key: "description",
@@ -114,9 +146,25 @@ export const Table = () => {
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
-        />)
+        />
+      ),
     },
-
+    {
+      key: "lastResponseDate",
+      dataIndex: "lastResponseDate",
+      title: "تاریخ آخرین پاسخ",
+      width: 150,
+      render: () => (
+        <div
+          className="flex justify-center items-center"
+          onClick={deleteHandler}
+        >
+          <TooltipUI title="حذف" placement="top">
+            <ICONS.Remove size={17} className="text-red-500" />
+          </TooltipUI>
+        </div>
+      ),
+    },
   ];
 
   return (

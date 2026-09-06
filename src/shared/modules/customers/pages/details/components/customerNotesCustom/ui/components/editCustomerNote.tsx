@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { z } from "zod";
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 
@@ -10,14 +10,14 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 import { useCustomerNotesCtx } from "../context/hooks";
 import {
   AddCustomerNoteSchema,
   MAX_CONTENT_LENGTH,
 } from "@/shared/modules/customerNotes/schema";
-import { ICONS } from "@/shared/constants/icons";
 import { getCustomerNoteById, updateNote } from "../../services";
+import { FilePreview } from "@/shared/ui/filePreview";
+import { cn } from "@/shared/lib";
 
 const EditCustomerNoteSchema = AddCustomerNoteSchema.omit({
   customer: true,
@@ -27,9 +27,6 @@ const EditCustomerNoteSchema = AddCustomerNoteSchema.omit({
 interface EditCustomerNoteProps {
   onClose: () => void;
 }
-
-const BASE_URL =
-  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 type IForm = z.infer<typeof EditCustomerNoteSchema>;
 
@@ -91,11 +88,6 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     });
   }, [data, reset]);
 
-  const { fields, append, remove } = useFieldArray({
-    control,
-    name: "files",
-  });
-
   const handleClose = () => {
     reset();
     onClose();
@@ -146,50 +138,42 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         })}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="space-y-1 flex items-center gap-2 sm:col-span-2">
-          {/* <p className="font-semibold">پیوست:</p> */}
+        {/* attach */}
+        <div className="flex items-center gap-2">
           <FormField
             control={control}
             name="files"
             errors={errors}
-            renderField={() => (
-              <div className="flex flex-wrap items-center gap-2">
-                {fields.map((file, index) => (
-                  <div
-                    key={file.id}
-                    className="p-2 bg-gray-500 text-gray-100 text-xs rounded-sm flex flex-wrap items-center gap-2"
-                  >
-                    {file.file?.startsWith("/") ? (
-                      <a href={BASE_URL + file.file} target="_blank">
-                        <PopoverCol
-                          title={file.fileName}
-                          className="w-fit"
-                          maxLengthValue={30}
-                        />
-                      </a>
-                    ) : (
-                      <PopoverCol
-                        title={file.fileName}
-                        className="w-fit"
-                        maxLengthValue={30}
-                      />
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => {
-                        remove(index);
+            renderField={(field) => (
+              <div className="flex flex-wrap items-center gap-2 min-w-0 max-h-24 overflow-y-auto overflow-x-hidden">
+                {field.value?.map((file, index) => {
+                  const isServerFile = file.file?.startsWith("/");
+                  const previewFile = { ...file, id: file.id ?? index };
+
+                  return (
+                    <FilePreview
+                      key={previewFile.id}
+                      file={previewFile}
+                      isServerFile={isServerFile as any}
+                      onRemove={() => {
+                        if (!field.value) return;
+
+                        const newFiles = [...field.value].filter(
+                          (f) => f.id !== file.id,
+                        );
+
+                        if (newFiles.length === 0) return field.onChange(null);
+                        field.onChange(newFiles);
                       }}
-                      className="hover:text-rose-400 cursor-pointer"
-                    >
-                      <ICONS.Close className="size-4" />
-                    </button>
-                  </div>
-                ))}
+                    />
+                  );
+                })}
+
                 <div>
                   <input
                     type="file"
-                    name="file-input"
-                    id="file-input"
+                    name="edit-prospect-note-file-input"
+                    id="edit-prospect-note-file-input"
                     className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
                     onChange={async (e) => {
                       const acceptedFile = e.target.files?.[0];
@@ -209,21 +193,32 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         path: acceptedFile.name,
                       };
 
-                      append({
-                        id: Date.now(),
+                      const lastItem = field.value
+                        ? field.value.at(-1)
+                        : undefined;
+
+                      const fileArray = field.value ? [...field.value] : [];
+                      const newFile = {
+                        id: lastItem ? (lastItem.id ?? 1000) + 1 : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(
                           result.path.split(".").pop() || "png"
-                        ).toLowerCase()}`,
-                      });
+                        ).toLocaleLowerCase()}`,
+                      };
+                      fileArray.push(newFile);
+                      field.onChange(fileArray);
 
                       e.target.value = "";
                     }}
+                    disabled={isPending}
                   />
                   <label
-                    className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                    htmlFor="file-input"
+                    className={cn(
+                      "cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300",
+                      isPending && "opacity-50 cursor-not-allowed",
+                    )}
+                    htmlFor="edit-prospect-note-file-input"
                   >
                     <span>انتخاب فایل</span>
                   </label>

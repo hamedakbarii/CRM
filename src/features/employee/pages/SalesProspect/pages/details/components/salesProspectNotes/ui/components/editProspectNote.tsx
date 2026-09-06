@@ -158,8 +158,8 @@ export default function EditProspectNote() {
                 <div>
                   <input
                     type="file"
-                    name="file-input"
-                    id="file-input"
+                    name="edit-prospect-note-file-input"
+                    id="edit-prospect-note-file-input"
                     className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
                     onChange={async (e) => {
                       const acceptedFile = e.target.files?.[0];
@@ -204,7 +204,7 @@ export default function EditProspectNote() {
                       "cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300",
                       isPending && "opacity-50 cursor-not-allowed",
                     )}
-                    htmlFor="file-input"
+                    htmlFor="edit-prospect-note-file-input"
                   >
                     <span>انتخاب فایل</span>
                   </label>
@@ -214,7 +214,7 @@ export default function EditProspectNote() {
           />
         </div>
 
-        <div className="!space-y-1 sm:col-span-2">
+        <div className="space-y-1! sm:col-span-2">
           <FormField
             control={control}
             name="content"

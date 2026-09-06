@@ -1,17 +1,10 @@
 import { useState } from "react";
-// import toast from "@/shared/ui/toast";
-
-// import { deleteTicket } from "../../services";
 import { cn } from "@/shared/lib";
-
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-// import { useConfirm } from "@/app/providers/confirm/useConfirm";
-
 import { useTicketsCtx } from "../context/hooks";
 import { AddTicket } from "./addTicket";
 import { EditTicket } from "./editTicket";
-
 import { ICONS } from "@/shared/constants/icons";
 import {
   EmployeeRoutes,
@@ -36,23 +29,6 @@ export const Actions = () => {
     add: false,
     edit: false,
   });
-  // const confirm = useConfirm();
-
-  // const handleRemove = async () => {
-  //   if (!selectedTicket) return;
-
-  //   await confirm({
-  //     description: "آیا از حذف این تیکت مطمئنید؟",
-  //   }).then(async () => {
-  //     const res = await deleteTicket(selectedTicket.id);
-  //     if (!res) return;
-
-  //     const { message } = res;
-  //     toast.success(message);
-  //     getTicketsList({});
-  //     setSelectedTicket(null);
-  //   });
-  // };
 
   const actionButtons = [
     {

@@ -8,6 +8,10 @@ enum CustomerRoutes {
    */
   Tickets = "/tickets",
   /**
+   * تیکت جدید
+   */
+  NewTicket = "/tickets/new",
+  /**
    * تیکت
    */
   TicketsAnswer = "/tickets/:id",
@@ -20,6 +24,7 @@ enum CustomerRoutes {
 const CustomerRoutesLabel = {
   [CustomerRoutes.Home]: "میزکار",
   [CustomerRoutes.Tickets]: "تیکت",
+  [CustomerRoutes.NewTicket]: "تیکت جدید",
   [CustomerRoutes.Tasks]: "تسک",
   [CustomerRoutes.TicketsAnswer]: "پاسخ تیکت",
 } as const;

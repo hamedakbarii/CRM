@@ -67,9 +67,19 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         description: ticket.description ?? "",
         // تنظیم فایل‌ها بر اساس ticket.file
         files: ticket.file
-          ? (typeof ticket.file === "string"
-            ? [{ path: ticket.file, name: "File", base64: "", type: "image/png" }]
-            : (ticket.file as any).map((f: any) => ({ ...f, type: f.type || "png" })))
+          ? typeof ticket.file === "string"
+            ? [
+                {
+                  path: ticket.file,
+                  name: "File",
+                  base64: "",
+                  type: "image/png",
+                },
+              ]
+            : (ticket.file as any).map((f: any) => ({
+                ...f,
+                type: f.type || "png",
+              }))
           : null,
       });
     }
@@ -81,7 +91,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     if (!userInfo?.customerId) return;
 
@@ -92,7 +102,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -102,7 +112,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
     }));
 
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -119,7 +129,8 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       let picture: string | undefined;
       let pictureExtension: string | undefined;
 
-      const file = values.files && values.files.length > 0 ? values.files[0] : undefined;
+      const file =
+        values.files && values.files.length > 0 ? values.files[0] : undefined;
 
       if (file && typeof file !== "string") {
         picture = file.base64;
@@ -135,16 +146,18 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
           contractSupportId: values.contractSupport.value,
           file:
             file && picture && pictureExtension
-              ? [{
-                picture,
-                pictureExtension,
-                type: FolderFileTypes.Ticket,
-              }]
+              ? [
+                  {
+                    picture,
+                    pictureExtension,
+                    type: FolderFileTypes.Ticket,
+                  },
+                ]
               : undefined,
         },
         {
           signal,
-        }
+        },
       );
       return message;
     },
@@ -153,7 +166,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       getTicketsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
@@ -188,10 +201,12 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
                   //   ...file,
                   //   type: file.path.split(".").pop()?.toLowerCase() || "png",
                   // }))}
-                  value={field.value?.map((file) => ({
-                    ...file,
-                    type: file.path.split(".").pop()?.toLowerCase() || "png",
-                  })) || []}
+                  value={
+                    field.value?.map((file) => ({
+                      ...file,
+                      type: file.path.split(".").pop()?.toLowerCase() || "png",
+                    })) || []
+                  }
                 />
               </div>
             )}
@@ -222,7 +237,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="قراداد پشتیبانی"
+                label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
               />

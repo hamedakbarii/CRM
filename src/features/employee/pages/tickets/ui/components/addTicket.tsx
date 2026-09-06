@@ -207,7 +207,7 @@ export const AddTicket = ({ onClose }: AddTicketProps) => {
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="قراداد پشتیبانی"
+                label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
               />

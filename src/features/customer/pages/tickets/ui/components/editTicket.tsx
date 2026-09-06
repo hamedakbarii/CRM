@@ -61,9 +61,19 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         title: ticket.title ?? "",
         description: ticket.description ?? "",
         files: ticket.file
-          ? (typeof ticket.file === "string"
-            ? [{ path: ticket.file, name: "File", base64: "", type: "image/png" }]
-            : (ticket.file as any).map((f: any) => ({ ...f, type: f.type || "png" })))
+          ? typeof ticket.file === "string"
+            ? [
+                {
+                  path: ticket.file,
+                  name: "File",
+                  base64: "",
+                  type: "image/png",
+                },
+              ]
+            : (ticket.file as any).map((f: any) => ({
+                ...f,
+                type: f.type || "png",
+              }))
           : [],
       });
     }
@@ -75,7 +85,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
 
   const loadSupportContractOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     if (!userInfo?.customerId) return;
     const { data } = await getSupportContractSelectList(
@@ -85,7 +95,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
     const newOptions = data.list.map((d) => ({
@@ -93,7 +103,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       value: d.contractSupportId,
     }));
     setSupportContractOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
     return data;
   };
@@ -108,7 +118,8 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       if (!userInfo?.employeeId || !ticket) return;
 
       // اصلاح: استفاده از values.files
-      const files = values.files && values.files.length > 0 ? values.files[0] : undefined;
+      const files =
+        values.files && values.files.length > 0 ? values.files[0] : undefined;
 
       let picture: string | undefined;
       let pictureExtension: string | undefined;
@@ -128,16 +139,18 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
           contractSupportId: values.contractSupport.value,
           file:
             files && picture && pictureExtension
-              ? [{
-                picture,
-                pictureExtension,
-                type: FolderFileTypes.Ticket,
-              }]
+              ? [
+                  {
+                    picture,
+                    pictureExtension,
+                    type: FolderFileTypes.Ticket,
+                  },
+                ]
               : undefined,
         },
         {
           signal,
-        }
+        },
       );
       return message;
     },
@@ -146,7 +159,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
       getTicketsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_EDITING_TICKET_FORM", error)
+    (error) => console.error("ERROR_IN_EDITING_TICKET_FORM", error),
   );
 
   return (
@@ -178,10 +191,13 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
                     imageClassName="size-[150px]"
                     inputLabel={<ICONS.Image />}
                     // اضافه کردن map برای رفع خطای تایپ
-                    value={field.value?.map((file) => ({
-                      ...file,
-                      type: file.path.split(".").pop()?.toLowerCase() || "png",
-                    })) || []}
+                    value={
+                      field.value?.map((file) => ({
+                        ...file,
+                        type:
+                          file.path.split(".").pop()?.toLowerCase() || "png",
+                      })) || []
+                    }
                   />
                 </div>
               </div>
@@ -212,7 +228,7 @@ export const EditTicket = ({ onClose }: EditTicketProps) => {
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="قراداد پشتیبانی"
+                label="قرارداد پشتیبانی"
                 selectOption={supportContractOptions}
                 onLoadMore={loadSupportContractOptions}
               />
