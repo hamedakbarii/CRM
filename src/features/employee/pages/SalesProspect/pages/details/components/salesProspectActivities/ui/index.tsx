@@ -9,10 +9,12 @@ import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 
 interface ISalesProspectActivitiesProps {
   data: IGetSalesProspectByIdResponse;
+  canManage: boolean;
 }
 
 export default function SalesProspectActivities({
   data,
+  canManage,
 }: ISalesProspectActivitiesProps) {
   const [activityList, setActivityList] = useState<any[]>([]);
   const [closedActivities, setClosedActivities] = useState<any[]>([]);
@@ -57,16 +59,15 @@ export default function SalesProspectActivities({
         <div className={cn("w-full border border-gray-200 rounded-sm")}>
           <div className="flex items-center gap-2">
             <h1 className="p-3">فعالیت های انجام نشده سرنخ</h1>
-            <Actions />
+            {canManage && <Actions />}
           </div>
 
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            <Table data={openedActivities} />
+            <Table data={openedActivities} canManage={canManage} />
           </div>
         </div>
-
 
         <div className={cn("w-full border border-gray-200 rounded-sm")}>
           <div className="flex items-center gap-2">
@@ -76,7 +77,7 @@ export default function SalesProspectActivities({
           <hr className="text-gray-300" />
 
           <div className="p-2 h-5/6">
-            <Table data={closedActivities} />
+            <Table data={closedActivities} canManage={canManage} />
           </div>
         </div>
       </div>

@@ -746,10 +746,17 @@ export default function SalesProspectDetails() {
       </form>
 
       <div className="flex flex-col gap-10 my-10 mx-5">
-        {data && <SalesProspectActivities data={data} />}
+        {data && (
+          <SalesProspectActivities data={data} canManage={!data.converted} />
+        )}
 
         <SalesProspectNotesProvider>
-          {data && <SalesProspectNotes title="یادداشت های سرنخ" />}
+          {data && (
+            <SalesProspectNotes
+              title="یادداشت های سرنخ"
+              canManage={!data.converted}
+            />
+          )}
         </SalesProspectNotesProvider>
       </div>
 

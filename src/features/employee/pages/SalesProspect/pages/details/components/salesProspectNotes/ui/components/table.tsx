@@ -14,9 +14,9 @@ import { deleteProspectNote } from "../../services";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "react-hot-toast";
-import EditNote from "./editNote";
+import EditNote from "./editProspectNote";
 
-export const Table = () => {
+export const Table = ({ canManage }: { canManage: boolean }) => {
   const {
     states: { actions, selectedNote, notesVersion },
     actions: { setSelectedNote, setActions },
@@ -99,24 +99,27 @@ export const Table = () => {
       dataIndex: "content",
       title: "متن",
       width: 600,
-      render: (v, r) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
+      render: (v, r) =>
+        canManage ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
 
-            setSelectedNote(r);
-            setActions((prev) => ({
-              ...prev,
-              edit: true,
-            }));
-          }}
-          className="hover:underline cursor-pointer text-primary-dark"
-        >
-          {truncateText(v)}
-        </button>
-      ),
+              setSelectedNote(r);
+              setActions((prev) => ({
+                ...prev,
+                edit: true,
+              }));
+            }}
+            className="hover:underline cursor-pointer text-primary-dark"
+          >
+            {truncateText(v)}
+          </button>
+        ) : (
+          <span>{truncateText(v)}</span>
+        ),
     },
 
     {
@@ -156,28 +159,29 @@ export const Table = () => {
       dataIndex: "customerNoteId",
       title: "عملیات",
       width: 80,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+      render: (_, r) =>
+        canManage ? (
+          <div className="flex justify-center gap-2">
+            <TooltipUI title="حذف">
+              <ButtonUI
+                loading={false}
+                className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
 
-                setSelectedNote(r);
-                setActions((prev) => ({
-                  ...prev,
-                  delete: true,
-                }));
-              }}
-            >
-              <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
+                  setSelectedNote(r);
+                  setActions((prev) => ({
+                    ...prev,
+                    delete: true,
+                  }));
+                }}
+              >
+                <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
+              </ButtonUI>
+            </TooltipUI>
+          </div>
+        ) : null,
     },
   ];
 

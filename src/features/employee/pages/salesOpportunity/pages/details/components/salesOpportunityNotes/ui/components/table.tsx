@@ -14,7 +14,7 @@ import { ICONS } from "@/shared/constants/icons";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { deleteOpportunityNote } from "../../services";
-import EditNoteModal from "./editNoteModal";
+import EditNoteModal from "./editOpportunityNoteModal";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 export const Table = ({

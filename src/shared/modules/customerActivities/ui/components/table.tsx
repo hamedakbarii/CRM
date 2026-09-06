@@ -1,28 +1,16 @@
 import { useEffect } from "react";
-
 import {
   toPersianTimes,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
-// import { deleteCustomerActivity } from "../../services";
-
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-// import { ButtonUI } from "@/shared/ui/buttonUI";
-// import { useConfirm } from "@/app/providers/confirm/useConfirm";
-
 import { useCustomerActivitiesCtx } from "../context/hooks";
 import { EditCustomerActivity } from "./editCustomerActivity";
-// import toast from "@/shared/ui/toast";
-
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
-// import {
-//   ActivityType,
-//   ActivityTypeLabel,
-// } from "@/shared/constants/enums/activityType";
 import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
@@ -50,29 +38,9 @@ export const Table = () => {
     console.log("customerActivity==>", customerActivitiesList);
   }, [customerActivitiesList]);
 
-  // const confirm = useConfirm();
-
-  // const handleRemove = async (id: number) => {
-  //   await confirm({
-  //     description: "آیا از حذف این فعالیت مطمئنید؟",
-  //   }).then(async () => {
-  //     const res = await deleteCustomerActivity(id);
-  //     if (!res) return;
-
-  //     const { message } = res;
-  //     toast.success(message);
-  //     getCustomerActivitiesList({});
-  //     setSelectedCustomerActivity(null);
-  //   });
-  // };
-
   useEffect(() => {
     getCustomerActivitiesList({});
   }, [pageNumber, pageSize]);
-
-  // useEffect(() => {
-  //   console.log("--customerActivity:", customerActivity);
-  // }, [customerActivity]);
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
@@ -176,7 +144,7 @@ export const Table = () => {
       title: "توضیحات",
       width: 120,
       render: (v) => (
-        <div className="flex justify-center">{v?.length > 0 ? "دارد" : ""}</div>
+        <div className="flex justify-center">{v?.length ? v : "-"}</div>
       ),
     },
   ];

@@ -12,7 +12,13 @@ import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { IGetSalesProspectByIdResponse } from "@/features/employee/pages/SalesProspect/services/types";
 
-export const Table = ({ data }: { data: any }) => {
+export const Table = ({
+  data,
+  canManage,
+}: {
+  data: any;
+  canManage: boolean;
+}) => {
   const {
     actions: { setSelectedActivity, setActions },
   } = useSalesProspectActivitiesCtx();
@@ -23,24 +29,27 @@ export const Table = ({ data }: { data: any }) => {
       dataIndex: "title",
       title: "عنوان",
       width: 200,
-      render: (v, r) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
+      render: (v, r) =>
+        canManage ? (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
 
-            setSelectedActivity(r);
-            setActions((prev) => ({
-              ...prev,
-              edit: true,
-            }));
-          }}
-          className="hover:underline cursor-pointer text-primary-dark"
-        >
+              setSelectedActivity(r);
+              setActions((prev) => ({
+                ...prev,
+                edit: true,
+              }));
+            }}
+            className="hover:underline cursor-pointer text-primary-dark"
+          >
+            <PopoverCol title={v} maxLengthValue={50} />
+          </button>
+        ) : (
           <PopoverCol title={v} maxLengthValue={50} />
-        </button>
-      ),
+        ),
     },
     {
       key: "employee",
@@ -88,9 +97,10 @@ export const Table = ({ data }: { data: any }) => {
       dataIndex: "customerActivityId",
       title: "عملیات",
       width: 90,
-      render: (_, r) => (
-        <div className="flex justify-center items-center">
-          {/* <TooltipUI title="ویرایش">
+      render: (_, r) =>
+        canManage ? (
+          <div className="flex justify-center items-center">
+            {/* <TooltipUI title="ویرایش">
             <ButtonUI
               disabled={false}
               className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
@@ -109,26 +119,26 @@ export const Table = ({ data }: { data: any }) => {
             </ButtonUI>
           </TooltipUI> */}
 
-          <TooltipUI title="حذف">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+            <TooltipUI title="حذف">
+              <ButtonUI
+                disabled={false}
+                className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
 
-                setSelectedActivity(r);
-                setActions((prev) => ({
-                  ...prev,
-                  delete: true,
-                }));
-              }}
-            >
-              <ICONS.Remove className="size-4 cursor-pointer text-red-500 hover:opacity-70" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
+                  setSelectedActivity(r);
+                  setActions((prev) => ({
+                    ...prev,
+                    delete: true,
+                  }));
+                }}
+              >
+                <ICONS.Remove className="size-4 cursor-pointer text-red-500 hover:opacity-70" />
+              </ButtonUI>
+            </TooltipUI>
+          </div>
+        ) : null,
     },
   ];
 

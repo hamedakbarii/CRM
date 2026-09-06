@@ -6,13 +6,14 @@ import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { useEffect, useState } from "react";
+import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
-import { useSalesOpportunityNotesCtx } from "../context/hooks";
+import { useSalesProspectNotesCtx } from "../context/hooks";
 import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
-import { getOpportunityNoteById, updateOpportunityNote } from "../../services";
-import { FilePreview } from "@/shared/ui/filePreview";
+import { getProspectNoteById, updateProspectNote } from "../../services";
 import { cn } from "@/shared/lib";
+import { FilePreview } from "@/shared/ui/filePreview";
 
 type IForm = {
   employee?: IAutoCompleteUIOptions<string, number>;
@@ -25,17 +26,14 @@ type IForm = {
   }>;
 };
 
-export default function EditNoteM({
-  salesOpportunityId,
-}: {
-  salesOpportunityId: number;
-}) {
+export default function EditProspectNote() {
   const {
     states: { selectedNote },
-    actions: { setEdit },
-    handlers: { getOpportunityNotesList },
-  } = useSalesOpportunityNotesCtx();
+    actions: { setActions, setNotesVersion },
+  } = useSalesProspectNotesCtx();
 
+  const { salesProspectId } = useParams<{ salesProspectId: string }>();
+  const prospectId = Number(salesProspectId);
   const [isLoading, setIsLoading] = useState(true);
 
   const {
@@ -47,18 +45,12 @@ export default function EditNoteM({
     defaultValues: { content: "", files: [] },
   });
 
-  const noteId = selectedNote?.salesOpportunityNoteId ?? selectedNote?.id;
-
   useEffect(() => {
-    if (!noteId || !salesOpportunityId) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsLoading(false);
-      return;
-    }
+    if (!selectedNote?.id || !prospectId) return;
 
     let isMounted = true;
 
-    getOpportunityNoteById(noteId)
+    getProspectNoteById(selectedNote.id)
       .then((response) => {
         if (!isMounted) return;
         const note = response?.data ?? response;
@@ -86,20 +78,19 @@ export default function EditNoteM({
     return () => {
       isMounted = false;
     };
-  }, [noteId, reset, salesOpportunityId]);
+  }, [prospectId, reset, selectedNote?.id]);
 
   const handleClose = () => {
     reset();
-    setEdit(false);
-    setIsLoading(true);
+    setActions((prev) => ({ ...prev, edit: false }));
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!noteId || !salesOpportunityId || !values.employee) return;
+      if (!selectedNote?.id || !prospectId || !values.employee) return;
 
-      const response = await updateOpportunityNote(
-        noteId,
+      const response = await updateProspectNote(
+        selectedNote.id,
         {
           employeeId: values.employee.value,
           content: values.content,
@@ -116,7 +107,7 @@ export default function EditNoteM({
     },
     (message) => {
       toast.success(message || "یادداشت با موفقیت ویرایش شد");
-      getOpportunityNotesList(salesOpportunityId);
+      setNotesVersion((version) => version + 1);
       handleClose();
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
@@ -125,7 +116,7 @@ export default function EditNoteM({
   return (
     <DialogUI
       open
-      title="ویرایش یادداشت فرصت"
+      title="ویرایش یادداشت سرنخ"
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
       maxWidth="md"
@@ -223,8 +214,7 @@ export default function EditNoteM({
           />
         </div>
 
-        {/* text */}
-        <div className="space-y-1! sm:col-span-2">
+        <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}
             name="content"
@@ -243,7 +233,6 @@ export default function EditNoteM({
             )}
           />
         </div>
-
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}
