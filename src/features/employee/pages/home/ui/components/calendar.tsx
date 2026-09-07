@@ -38,7 +38,8 @@ interface IHighlightedDay {
 
 const EventContent: React.FC<{
   event: { extendedProps: IHighlightedDay; start: Date };
-}> = ({ event }) => {
+  onActivityClick: (date: Date, activityStatus: 0 | 1) => void;
+}> = ({ event, onActivityClick }) => {
   const { countOpen, countClose } = event.extendedProps;
   const eventDate = event.start;
 
@@ -54,22 +55,35 @@ const EventContent: React.FC<{
     return (
       <div className="flex items-center justify-center gap-1 w-full h-full">
         {countOpen >= 0 && (
-          <div className="" title={`فعالیت باز: ${toPersianDigits(countOpen)}`}>
+          <button
+            type="button"
+            className="cursor-pointer"
+            title={`فعالیت باز: ${toPersianDigits(countOpen)}`}
+            onClick={(clickEvent) => {
+              clickEvent.stopPropagation();
+              onActivityClick(eventDate, 0);
+            }}
+          >
             <div className="w-6 h-6 bg-red-500 flex items-center justify-center text-[10px] text-white font-bold">
               {toPersianDigits(countOpen)}
             </div>
-          </div>
+          </button>
         )}
 
         {countClose >= 0 && (
-          <div
-            className=""
+          <button
+            type="button"
+            className="cursor-pointer"
             title={`فعالیت بسته: ${toPersianDigits(countClose)}`}
+            onClick={(clickEvent) => {
+              clickEvent.stopPropagation();
+              onActivityClick(eventDate, 1);
+            }}
           >
             <div className="w-6 h-6 bg-green-500 flex items-center justify-center text-[10px] text-white font-bold">
               {toPersianDigits(countClose)}
             </div>
-          </div>
+          </button>
         )}
 
         {countOpen === 0 && countClose === 0 && (
@@ -79,18 +93,38 @@ const EventContent: React.FC<{
         )}
       </div>
     );
-  } else {
-    return (
-      <div className="flex items-center justify-center gap-2 w-full h-full">
+  }
+
+  return (
+    <div className="flex items-center justify-center gap-2 w-full h-full">
+      <button
+        type="button"
+        className="cursor-pointer"
+        title={`فعالیت باز: ${toPersianDigits(countOpen)}`}
+        onClick={(clickEvent) => {
+          clickEvent.stopPropagation();
+          onActivityClick(eventDate, 0);
+        }}
+      >
         <div className="w-6 h-6 bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
           {toPersianDigits(countOpen)}
         </div>
+      </button>
+      <button
+        type="button"
+        className="cursor-pointer"
+        title={`فعالیت بسته: ${toPersianDigits(countClose)}`}
+        onClick={(clickEvent) => {
+          clickEvent.stopPropagation();
+          onActivityClick(eventDate, 1);
+        }}
+      >
         <div className="w-6 h-6 bg-gray-400 flex items-center justify-center text-[10px] text-white font-bold">
           {toPersianDigits(countClose)}
         </div>
-      </div>
-    );
-  }
+      </button>
+    </div>
+  );
 };
 
 const Calendar = () => {
@@ -200,18 +234,22 @@ const Calendar = () => {
     }
   }, [hasRequiredRoles()]);
 
-  const handleClick = (date: string) => {
+  const handleClick = (date: string, activityStatus?: 0 | 1) => {
     const mDate = moment(date);
     const isoDate = mDate.format("YYYY-MM-DD");
 
     const path = `${
       EmployeeRoutes.CustomerActivities
-    }?completionTime=${encodeURIComponent(isoDate)}`;
+    }?ActivityStatus=${activityStatus ?? ""}&completionTime=${encodeURIComponent(isoDate)}`;
 
     onNavigate({
       title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path,
     });
+  };
+
+  const handleActivityClick = (date: Date, activityStatus: 0 | 1) => {
+    handleClick(date.toISOString(), activityStatus);
   };
 
   const renderCalendar = () => (
@@ -238,6 +276,7 @@ const Calendar = () => {
           if (!selectedDate) return;
           const normalizedDate = moment(selectedDate).format("YYYY-MM-DD");
           handleClick(normalizedDate);
+          // console.log("test", e.event._def.extendedProps);
         }}
         dateClick={(e) => {
           handleClick(e.dateStr);
@@ -256,7 +295,17 @@ const Calendar = () => {
           },
           allDay: true,
         }))}
-        eventContent={EventContent}
+        eventContent={(event) => (
+          <EventContent
+            event={
+              event.event as unknown as {
+                extendedProps: IHighlightedDay;
+                start: Date;
+              }
+            }
+            onActivityClick={handleActivityClick}
+          />
+        )}
         firstDay={6}
         direction="rtl"
         dayMaxEvents={3}

@@ -6,6 +6,7 @@ import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 
 import { ActivityType } from "@/shared/constants/enums/activityType";
+import { ActivityStatus } from "@/shared/constants/enums/activityStatus";
 import { useEffect, useState } from "react";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { cn } from "@/shared/lib";
@@ -18,6 +19,7 @@ interface CustomerActivitiesProps {
     name: string;
   };
   type?: ActivityType;
+  status?: ActivityStatus;
   completionTime?: string;
   withFilter?: boolean;
 }
@@ -26,6 +28,7 @@ const CustomerActivities = ({
   customerId,
   employee,
   type,
+  status,
   completionTime,
   withFilter,
 }: CustomerActivitiesProps) => {
@@ -55,6 +58,7 @@ const CustomerActivities = ({
         customerId={customerId}
         employee={employee}
         type={type}
+        status={status}
         completionTime={completionTime}
       >
         <Grid
@@ -97,6 +101,7 @@ const CustomerActivities = ({
       customerId={customerId}
       employee={employee}
       type={type}
+      status={status}
       completionTime={completionTime}
     >
       <Grid container spacing={3} className="h-full">
