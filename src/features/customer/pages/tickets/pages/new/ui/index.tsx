@@ -16,6 +16,7 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 interface IFileWithPreview {
   base64: string;
@@ -32,6 +33,8 @@ export default function AddTicketForm() {
   const [supportContractOptions, setSupportContractOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const {
     control,
@@ -96,6 +99,7 @@ export default function AddTicketForm() {
   ) => {
     const { data } = await getSupportContractSelectList(
       {
+        CustomerId: userInfo?.customerId || 0,
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,

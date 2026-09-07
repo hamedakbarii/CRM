@@ -172,7 +172,7 @@ const Shortcuts = () => {
           className="!w-full flex justify-between gap-2"
         >
           <ICONS.Activity className="size-5" />
-          <p className="text-sm">ایجاد فعالیت مشتری</p>
+          <p className="text-sm">ایجاد فعالیت</p>
         </MenuItem>
       </Menu>
 

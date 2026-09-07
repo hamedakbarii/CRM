@@ -329,7 +329,7 @@ export default function AddSaleProspect() {
     if (!data) return undefined;
 
     const options = data.map((d) => ({
-      key: d.key,
+      value: d.key,
       label: d.label,
     }));
 
@@ -469,6 +469,10 @@ export default function AddSaleProspect() {
                 disabled={isPending}
                 fullWidth
                 label="شماره همراه"
+                inputProps={{
+                  maxLength: 11,
+                  pattern: "[0-9]*",
+                }}
               />
             )}
           />
@@ -486,83 +490,12 @@ export default function AddSaleProspect() {
                 disabled={isPending}
                 fullWidth
                 label="شماره ثابت"
+                inputProps={{
+                  maxLength: 11,
+                  pattern: "[0-9]*",
+                }}
               />
             )}
-          />
-        </div>
-
-        {/* address */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="address"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="آدرس"
-              />
-            )}
-          />
-        </div>
-
-        {/* province */}
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="province"
-            errors={errors}
-            renderField={(field) => {
-              const selected =
-                provinceOptions?.find((p) => p.value === field.value) ?? null;
-
-              return (
-                <AutocompleteUI
-                  // disabled={disabled}
-                  label="استان"
-                  selectOption={provinceOptions}
-                  value={selected}
-                  onChange={(o) => {
-                    // store the primitive value in the form field, but pass the option to loader
-                    field.onChange(o ? (o.value as number) : undefined);
-                    loadCityOptions(
-                      o as IAutoCompleteUIOptions<string, number> | null,
-                      true,
-                    );
-                  }}
-                  required
-                  onLoadMore={loadProvinceOptions}
-                />
-              );
-            }}
-          />
-        </div>
-
-        {/* city */}
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="iranCityId"
-            errors={errors}
-            renderField={(field) => {
-              const selected =
-                cityOptions?.find((c) => c.value === field.value) ?? null;
-
-              return (
-                <AutocompleteUI
-                  // disabled={disabled}
-                  label="شهر"
-                  required
-                  selectOption={cityOptions}
-                  value={selected}
-                  onChange={(o) =>
-                    field.onChange(o ? (o.value as number) : undefined)
-                  }
-                />
-              );
-            }}
           />
         </div>
 
@@ -584,6 +517,83 @@ export default function AddSaleProspect() {
           />
         </div>
 
+        <div className="flex gap-2 col-span-full">
+          {/* address */}
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="address"
+              errors={errors}
+              renderField={(field) => (
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="آدرس"
+                />
+              )}
+            />
+          </div>
+
+          {/* province */}
+          <div className="w-[300px]">
+            <FormField
+              control={control}
+              name="province"
+              errors={errors}
+              renderField={(field) => {
+                const selected =
+                  provinceOptions?.find((p) => p.value === field.value) ?? null;
+
+                return (
+                  <AutocompleteUI
+                    // disabled={disabled}
+                    label="استان"
+                    selectOption={provinceOptions}
+                    value={selected}
+                    onChange={(o) => {
+                      // store the primitive value in the form field, but pass the option to loader
+                      field.onChange(o ? (o.value as number) : undefined);
+                      loadCityOptions(
+                        o as IAutoCompleteUIOptions<string, number> | null,
+                        true,
+                      );
+                    }}
+                    required
+                    onLoadMore={loadProvinceOptions}
+                  />
+                );
+              }}
+            />
+          </div>
+
+          {/* city */}
+          <div className="w-[300px]">
+            <FormField
+              control={control}
+              name="iranCityId"
+              errors={errors}
+              renderField={(field) => {
+                const selected =
+                  cityOptions?.find((c) => c.value === field.value) ?? null;
+
+                return (
+                  <AutocompleteUI
+                    // disabled={disabled}
+                    label="شهر"
+                    required
+                    selectOption={cityOptions}
+                    value={selected}
+                    onChange={(o) =>
+                      field.onChange(o ? (o.value as number) : undefined)
+                    }
+                  />
+                );
+              }}
+            />
+          </div>
+        </div>
+
         {/* positionInOrganization */}
         <div className="space-y-1!">
           <FormField
@@ -594,10 +604,13 @@ export default function AddSaleProspect() {
               <AutocompleteUI
                 selectOption={positionOptions}
                 onLoadMore={loadPositionOptions}
-                {...field}
+                value={
+                  positionOptions.find((x) => x.value === field.value) ?? null
+                }
                 disabled={isPending}
                 fullWidth
                 label="سمت"
+                onChange={(option) => field.onChange(option?.value)}
               />
             )}
           />
