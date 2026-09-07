@@ -10,13 +10,13 @@ import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
 import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
-import { getEmployeeInfo } from "../services";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+// import { getEmployeeInfo } from "../services";
+// import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 const TasksPageContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
-  const [employeeInfo, setEmployeeInfo] = useState<any>();
+  // const [employeeInfo, setEmployeeInfo] = useState<any>();
 
   const closeSidebar = useCallback(() => setIsSidebarOpen(false), []);
 
@@ -34,8 +34,8 @@ const TasksPageContent = () => {
 
   const fetchEmployeeInfo = async () => {
     try {
-      const response = await getEmployeeInfo();
-      setEmployeeInfo(response?.data);
+      // const response = await getEmployeeInfo();
+      // setEmployeeInfo(response?.data);
     } catch (err) {
       console.log(err);
     }
@@ -69,12 +69,12 @@ const TasksPageContent = () => {
           </div>
 
           <div className="flex items-center gap-1">
-            {employeeInfo && (
+            {/* {employeeInfo && (
               <div className="flex items-center justify-center gap-1 text-gray-500 text-sm">
                 <p>تعداد تسک های من:</p>
-                <span>{toPersianDigits(employeeInfo?.total)}</span>
+                <span>{toPersianDigits(0)}</span>
               </div>
-            )}
+            )} */}
 
             <ResetFilterButton></ResetFilterButton>
 

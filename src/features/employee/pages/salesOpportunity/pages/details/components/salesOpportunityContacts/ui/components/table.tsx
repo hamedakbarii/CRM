@@ -10,7 +10,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerContactsResponse } from "@/shared/modules/customerContacts/services/models/getCustomerContacts";
 import {
-  JobPosition,
+  // JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
 import { ICONS } from "@/shared/constants/icons";
@@ -40,48 +40,30 @@ export const Table = ({ data, onContactAdded }: any) => {
 
   const columns: IColumn<IGetCustomerContactsResponse>[] = [
     {
-      key: "id",
-      dataIndex: "id",
-      title: "عملیات",
-      width: 100,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+      key: "fullName",
+      dataIndex: "fullName",
+      title: "نام",
+      width: 90,
+      render: (v, r) =>
+        v ? (
+          <span
+            className="text-primary-dark hover:underline"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
 
-                setSelectedContact(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                // getCustomerContactById(r.id);
-              }}
-            >
-              <ICONS.Edit className="text-sky-300 size-4 cursor-pointer group-hover:text-sky-600" />
-            </ButtonUI>
-          </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                // setSelectedCustomerContact(r);
-                handleRemove(r.id);
-              }}
-            >
-              <ICONS.Remove className="text-rose-300 group-hover:text-rose-600 size-4 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
+              setSelectedContact(r);
+              setActions((prev) => ({
+                ...prev,
+                edit: true,
+              }));
+            }}
+          >
+            {v}
+          </span>
+        ) : (
+          "-"
+        ),
     },
     {
       key: "phone",
@@ -100,24 +82,18 @@ export const Table = ({ data, onContactAdded }: any) => {
       width: 150,
     },
     {
-      key: "fullName",
-      dataIndex: "fullName",
-      title: "نام",
-      width: 90,
+      key: "email",
+      dataIndex: "email",
+      title: "ایمیل",
+      width: 100,
+      render: (v: string | null) => (v ? v : "-"),
     },
-    // {
-    //   key: "email",
-    //   dataIndex: "email",
-    //   title: "ایمیل",
-    //   width: 100,
-    //   render: (v: string | null) => (v ? v : "-"),
-    // },
     {
       key: "position",
       dataIndex: "position",
       title: "نقش",
       width: 70,
-      render: (v: JobPosition) => (v ? JobPositionLabels[v] : "-"),
+      render: (v) => (v ? JobPositionLabels[v?.label] : "-"),
     },
     {
       key: "isPrimaryForSoftware",
@@ -130,6 +106,31 @@ export const Table = ({ data, onContactAdded }: any) => {
             label={v ? "بله" : "خیر"}
             varriant={v ? "success" : "error"}
           />
+        </div>
+      ),
+    },
+    {
+      key: "id",
+      dataIndex: "id",
+      title: "عملیات",
+      width: 100,
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                // setSelectedCustomerContact(r);
+                handleRemove(r.id);
+              }}
+            >
+              <ICONS.Remove className="text-rose-300 group-hover:text-rose-600 size-4 cursor-pointer" />
+            </ButtonUI>
+          </TooltipUI>
         </div>
       ),
     },

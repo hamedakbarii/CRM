@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Checkbox, FormControlLabel } from "@mui/material";
+// import { Checkbox, FormControlLabel } from "@mui/material";
 
 import { editCustomerContact } from "@/shared/modules/customerContacts/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -210,7 +210,7 @@ export const EditOpportunityContactModal = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        {/* <div className="!space-y-1">
           <FormField
             control={control}
             name="isPrimaryForSoftware"
@@ -230,7 +230,7 @@ export const EditOpportunityContactModal = ({
               />
             )}
           />
-        </div>
+        </div> */}
 
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
