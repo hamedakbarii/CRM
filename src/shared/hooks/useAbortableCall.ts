@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 
 type WithValues<TValues, TResult> = (
   values: TValues,
-  options: { signal: AbortSignal }
+  options: { signal: AbortSignal },
 ) => Promise<TResult | undefined>;
 
 type SignalOnly<TResult> = (options: {
@@ -11,7 +11,7 @@ type SignalOnly<TResult> = (options: {
 
 type OnSuccess<TResult> =
   | ((
-      result: TResult
+      result: TResult,
     ) => void | null | undefined | Promise<void | null | undefined>)
   | undefined;
 
@@ -26,14 +26,16 @@ export function useAbortableCall<TValues, TResult>(
   asyncFn: WithValues<TValues, TResult>,
   onSuccess?: OnSuccess<TResult>,
   onError?: (err: unknown) => void,
-  onLoad?: (isPending: boolean) => void
+  onLoad?: (isPending: boolean) => void,
+  preventDuplicate?: boolean,
 ): CommonReturn<(values: TValues) => void>;
 
 export function useAbortableCall<TResult>(
   asyncFn: SignalOnly<TResult>,
   onSuccess?: OnSuccess<TResult>,
   onError?: (err: unknown) => void,
-  onLoad?: (isPending: boolean) => void
+  onLoad?: (isPending: boolean) => void,
+  preventDuplicate?: boolean,
 ): CommonReturn<() => void>;
 
 // ─── Implementation ────────────────────────────────────────
@@ -41,7 +43,8 @@ export function useAbortableCall<TValues, TResult>(
   asyncFn: WithValues<TValues, TResult> | SignalOnly<TResult>,
   onSuccess?: OnSuccess<TResult>,
   onError?: (err: unknown) => void,
-  onLoad?: (isPending: boolean) => void
+  onLoad?: (isPending: boolean) => void,
+  preventDuplicate = false,
 ) {
   const controllerRef = useRef<AbortController | null>(null);
   const [isPending, setIsPending] = useState(false);
@@ -49,6 +52,8 @@ export function useAbortableCall<TValues, TResult>(
 
   const onSubmit = useCallback(
     async (values?: TValues) => {
+      if (preventDuplicate && controllerRef.current) return;
+
       controllerRef.current?.abort();
 
       const controller = new AbortController();
@@ -84,7 +89,7 @@ export function useAbortableCall<TValues, TResult>(
         }
       }
     },
-    [asyncFn, onError, onLoad, onSuccess]
+    [asyncFn, onError, onLoad, onSuccess, preventDuplicate],
   );
 
   useEffect(() => {

@@ -71,6 +71,7 @@ export default function AddSaleProspect() {
   const [positionOptions, setPositionOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [loading, setLoading] = useState(false);
 
   const {
     control,
@@ -339,6 +340,7 @@ export default function AddSaleProspect() {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
+      setLoading(true);
       const { data } = await createSalesProspect(
         {
           title: values.title,
@@ -377,10 +379,11 @@ export default function AddSaleProspect() {
       getSalesProspectList({});
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
+    undefined,
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)}>
+    <form onSubmit={handleSubmit(onSubmit)} className="relative h-full">
       <div className="grid grid-cols-3 gap-4 p-6">
         {/* title */}
         <div className="space-y-1! ">
@@ -421,6 +424,7 @@ export default function AddSaleProspect() {
               )}
             />
           </div>
+
           {/* targetFullName */}
           <div className="w-full">
             <FormField
@@ -517,26 +521,9 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        <div className="flex gap-2 col-span-full">
-          {/* address */}
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="address"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="آدرس"
-                />
-              )}
-            />
-          </div>
-
+        <div className="flex gap-4 col-span-full">
           {/* province */}
-          <div className="w-[300px]">
+          <div className="w-[350px]">
             <FormField
               control={control}
               name="province"
@@ -568,7 +555,7 @@ export default function AddSaleProspect() {
           </div>
 
           {/* city */}
-          <div className="w-[300px]">
+          <div className="w-[350px]">
             <FormField
               control={control}
               name="iranCityId"
@@ -590,6 +577,22 @@ export default function AddSaleProspect() {
                   />
                 );
               }}
+            />
+          </div>
+          {/* address */}
+          <div className="w-full">
+            <FormField
+              control={control}
+              name="address"
+              errors={errors}
+              renderField={(field) => (
+                <TextFieldUI
+                  {...field}
+                  disabled={isPending}
+                  fullWidth
+                  label="آدرس"
+                />
+              )}
             />
           </div>
         </div>
@@ -641,9 +644,6 @@ export default function AddSaleProspect() {
             errors={errors}
             renderField={(field) => (
               <FormControl fullWidth size="small">
-                {/* <InputLabel id="sales-prospect-product-label">
-                    محصول
-                  </InputLabel> */}
                 <Select
                   required
                   {...field}
@@ -653,9 +653,6 @@ export default function AddSaleProspect() {
                   onChange={(e) => field.onChange(Number(e.target.value))}
                   displayEmpty
                 >
-                  {/* <MenuItem value="">
-                      <em>انتخاب محصول</em>
-                    </MenuItem> */}
                   {productsList?.list?.map((o) => (
                     <MenuItem key={o.id} value={o.id}>
                       {o.name}
@@ -764,7 +761,7 @@ export default function AddSaleProspect() {
         </div>
 
         {/* hasAnySoftwareYet */}
-        <div className="space-y-1!">
+        <div className="space-y-1! col-span-1">
           <FormField
             control={control}
             name="hasAnySoftwareYet"
@@ -780,7 +777,7 @@ export default function AddSaleProspect() {
                     size="small"
                   />
                 }
-                label="آیا تاکنون نرم‌افزاری داشته است؟"
+                label="محصول قبلی داشته است؟"
               />
             )}
           />
@@ -798,7 +795,7 @@ export default function AddSaleProspect() {
                   {...field}
                   disabled={isPending}
                   fullWidth
-                  label="نام نرم‌افزار جاری"
+                  label="نام محصول قبلی"
                 />
               )}
             />
@@ -806,10 +803,10 @@ export default function AddSaleProspect() {
         )}
       </div>
 
-      <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
+      <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
         <SubmitButtons
-          loading={isPending}
-          disabled={isPending}
+          loading={loading}
+          disabled={loading}
           isShowCancelBtn={false}
         />
       </div>

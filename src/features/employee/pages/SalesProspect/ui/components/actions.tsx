@@ -6,11 +6,9 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import { cn } from "@/shared/lib";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-// import { useState } from "react";
 import { useSalesProspectCtx } from "../context/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-// import AddSaleProspect from "./add";
 
 export default function Actions() {
   const {

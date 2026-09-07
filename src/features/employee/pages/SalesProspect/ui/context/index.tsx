@@ -32,19 +32,6 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
 
       const { reset } = values;
 
-      // if (reset) {
-      //   setName("");
-      //   setTicketStatus("");
-      //   setCustomer(null);
-      //   setCreateDateRange({
-      //     from: null,
-      //     to: null,
-      //   });
-      //   setPageNumber(1);
-      //   setPageSize(25);
-      //   localStorageUtils.removeItem(localStoragesName.ticketParamsKey);
-      // }
-
       setSalesProspectList({} as IGetSalesProspectResponse);
 
       const response = await getAllSalesProspect(

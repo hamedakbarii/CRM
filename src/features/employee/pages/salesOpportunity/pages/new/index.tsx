@@ -9,7 +9,6 @@ import {
   createSalesOpportunity,
   getSalesOpportunityAccounts,
   getSourcesSelectList,
-  // getStagesSelectList,
 } from "../../services";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
@@ -48,6 +47,8 @@ export default function NewSalesOpportunity() {
     IAutoCompleteUIOptions<string, number>[]
   >([]);
 
+  const [loading, setLoading] = useState(false);
+
   const today = utils("fa").getToday();
   const { userInfo } = useAppSelector((s) => s.user);
 
@@ -59,8 +60,8 @@ export default function NewSalesOpportunity() {
     defaultValues: {
       title: "",
       salesDate: today,
-      salesProbability: undefined,
-      amount: undefined,
+      salesProbability: 0,
+      amount: 0,
       opportunityAccountId: undefined,
       salesOpportunityStage: 0,
       employeeId: userInfo?.employeeId ?? undefined,
@@ -161,6 +162,8 @@ export default function NewSalesOpportunity() {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      setLoading(true);
+
       const salesDate = values.salesDate
         ? moment
             .from(
@@ -378,7 +381,11 @@ export default function NewSalesOpportunity() {
         </div>
 
         <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
-          <SubmitButtons isShowCancelBtn={false} />
+          <SubmitButtons
+            isShowCancelBtn={false}
+            loading={loading}
+            disabled={loading}
+          />
         </div>
       </form>
     </div>
