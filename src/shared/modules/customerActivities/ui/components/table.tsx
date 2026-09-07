@@ -126,10 +126,10 @@ export const Table = () => {
       dataIndex: "activityStatus",
       title: "وضعیت فعالیت",
       width: 120,
-      render: (v: boolean) => (
+      render: (v) => (
         <BadgeUI
-          label={v ? "انجام شده" : "انجام نشده"}
-          varriant={v ? "success" : "error"}
+          label={v.label}
+          varriant={v.label === "انجام شده" ? "success" : "error"}
           className="mx-auto"
         />
       ),

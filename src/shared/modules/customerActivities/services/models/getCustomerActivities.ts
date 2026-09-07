@@ -44,7 +44,10 @@ interface IList {
   reminderDate: string;
   reminderHour: string;
   priorityLevel: ActivityPriorityLevel;
-  activityStatus: ActivityStatus;
+  activityStatus: {
+    label: string;
+    key: number;
+  };
 }
 
 interface IExtraData {

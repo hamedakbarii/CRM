@@ -26,7 +26,7 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
   getPositionsInOrganization,
@@ -77,6 +77,7 @@ export default function AddSaleProspect() {
     control,
     formState: { errors },
     handleSubmit,
+    getValues,
     setValue,
     watch,
   } = useForm<IFormValues, any, IFormOutput>({
@@ -107,6 +108,21 @@ export default function AddSaleProspect() {
   });
 
   const hasAnySoftware = watch("hasAnySoftwareYet");
+  const targetCompanyWasEdited = useRef(false);
+  const autoFilledTargetCompany = useRef("");
+
+  const handleTitleChange = (title: string) => {
+    const currentTargetCompany = getValues("targetCompany");
+    const isStillAutoFilled =
+      !targetCompanyWasEdited.current &&
+      (currentTargetCompany === "" ||
+        currentTargetCompany === autoFilledTargetCompany.current);
+
+    if (isStillAutoFilled) {
+      setValue("targetCompany", title, { shouldDirty: true });
+      autoFilledTargetCompany.current = title;
+    }
+  };
 
   const loadProvinceOptions = useCallback(
     async (
@@ -384,7 +400,7 @@ export default function AddSaleProspect() {
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="relative h-full">
-      <div className="grid grid-cols-3 gap-4 p-6">
+      <div className="grid grid-cols-3 gap-6 p-6">
         {/* title */}
         <div className="space-y-1! ">
           <FormField
@@ -398,6 +414,10 @@ export default function AddSaleProspect() {
                 fullWidth
                 label="عنوان"
                 required
+                onChange={(value) => {
+                  field.onChange(value);
+                  handleTitleChange(value);
+                }}
               />
             )}
           />
@@ -456,6 +476,12 @@ export default function AddSaleProspect() {
                 disabled={isPending}
                 fullWidth
                 label="نام سازمان"
+                onChange={(value) => {
+                  if (value !== autoFilledTargetCompany.current) {
+                    targetCompanyWasEdited.current = true;
+                  }
+                  field.onChange(value);
+                }}
               />
             )}
           />
@@ -521,66 +547,70 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        <div className="flex gap-4 col-span-full">
-          {/* province */}
-          <div className="w-[350px]">
-            <FormField
-              control={control}
-              name="province"
-              errors={errors}
-              renderField={(field) => {
-                const selected =
-                  provinceOptions?.find((p) => p.value === field.value) ?? null;
+        <div className="col-span-full grid grid-cols-3 gap-6">
+          <div className="col-span-1 flex w-full">
+            {/* province */}
+            <div className="w-full">
+              <FormField
+                control={control}
+                name="province"
+                errors={errors}
+                renderField={(field) => {
+                  const selected =
+                    provinceOptions?.find((p) => p.value === field.value) ??
+                    null;
 
-                return (
-                  <AutocompleteUI
-                    // disabled={disabled}
-                    label="استان"
-                    selectOption={provinceOptions}
-                    value={selected}
-                    onChange={(o) => {
-                      // store the primitive value in the form field, but pass the option to loader
-                      field.onChange(o ? (o.value as number) : undefined);
-                      loadCityOptions(
-                        o as IAutoCompleteUIOptions<string, number> | null,
-                        true,
-                      );
-                    }}
-                    required
-                    onLoadMore={loadProvinceOptions}
-                  />
-                );
-              }}
-            />
+                  return (
+                    <AutocompleteUI
+                      // disabled={disabled}
+                      label="استان"
+                      selectOption={provinceOptions}
+                      value={selected}
+                      onChange={(o) => {
+                        // store the primitive value in the form field, but pass the option to loader
+                        field.onChange(o ? (o.value as number) : undefined);
+                        loadCityOptions(
+                          o as IAutoCompleteUIOptions<string, number> | null,
+                          true,
+                        );
+                      }}
+                      required
+                      onLoadMore={loadProvinceOptions}
+                    />
+                  );
+                }}
+              />
+            </div>
+
+            {/* city */}
+            <div className="w-full">
+              <FormField
+                control={control}
+                name="iranCityId"
+                errors={errors}
+                renderField={(field) => {
+                  const selected =
+                    cityOptions?.find((c) => c.value === field.value) ?? null;
+
+                  return (
+                    <AutocompleteUI
+                      // disabled={disabled}
+                      label="شهر"
+                      required
+                      selectOption={cityOptions}
+                      value={selected}
+                      onChange={(o) =>
+                        field.onChange(o ? (o.value as number) : undefined)
+                      }
+                    />
+                  );
+                }}
+              />
+            </div>
           </div>
 
-          {/* city */}
-          <div className="w-[350px]">
-            <FormField
-              control={control}
-              name="iranCityId"
-              errors={errors}
-              renderField={(field) => {
-                const selected =
-                  cityOptions?.find((c) => c.value === field.value) ?? null;
-
-                return (
-                  <AutocompleteUI
-                    // disabled={disabled}
-                    label="شهر"
-                    required
-                    selectOption={cityOptions}
-                    value={selected}
-                    onChange={(o) =>
-                      field.onChange(o ? (o.value as number) : undefined)
-                    }
-                  />
-                );
-              }}
-            />
-          </div>
           {/* address */}
-          <div className="w-full">
+          <div className="col-span-2">
             <FormField
               control={control}
               name="address"
@@ -760,47 +790,49 @@ export default function AddSaleProspect() {
           />
         </div>
 
-        {/* hasAnySoftwareYet */}
-        <div className="space-y-1! col-span-1">
-          <FormField
-            control={control}
-            name="hasAnySoftwareYet"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                control={
-                  <Checkbox
-                    {...field}
-                    checked={Boolean(field.value)}
-                    onChange={(_, checked) => field.onChange(checked)}
-                    size="small"
-                  />
-                }
-                label="محصول قبلی داشته است؟"
-              />
-            )}
-          />
-        </div>
-
-        {/* currentSoftwareName */}
-        {hasAnySoftware === true && (
-          <div className="space-y-1!">
+        <div className="col-span-2 flex items-center">
+          {/* hasAnySoftwareYet */}
+          <div className="w-[300px]">
             <FormField
               control={control}
-              name="currentSoftwareName"
+              name="hasAnySoftwareYet"
               errors={errors}
               renderField={(field) => (
-                <TextFieldUI
-                  {...field}
+                <FormControlLabel
                   disabled={isPending}
-                  fullWidth
-                  label="نام محصول قبلی"
+                  control={
+                    <Checkbox
+                      {...field}
+                      checked={Boolean(field.value)}
+                      onChange={(_, checked) => field.onChange(checked)}
+                      size="small"
+                    />
+                  }
+                  label="محصول قبلی داشته است؟"
                 />
               )}
             />
           </div>
-        )}
+
+          {/* currentSoftwareName */}
+          {hasAnySoftware === true && (
+            <div className="space-y-1! w-full">
+              <FormField
+                control={control}
+                name="currentSoftwareName"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="نام محصول قبلی"
+                  />
+                )}
+              />
+            </div>
+          )}
+        </div>
       </div>
 
       <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
