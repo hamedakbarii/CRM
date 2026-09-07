@@ -127,7 +127,7 @@ const ProfileSection = () => {
           className="!w-full flex justify-between gap-2"
         >
           <ICONS.Key className="size-5" />
-          <p className="text-sm">تغییر پسوررد</p>
+          <p className="text-sm">تغییر رمز عبور</p>
         </MenuItem>
 
         <hr className="my-2 text-gray-200/80" />

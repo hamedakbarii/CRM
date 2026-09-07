@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import {
@@ -16,6 +15,8 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ICONS } from "@/shared/constants/icons";
 import { deleteOpportunity, getStagesSelectList } from "../../services";
 import toast from "react-hot-toast";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 interface Stage {
   key: number;
@@ -30,18 +31,36 @@ export const Table = () => {
   } = useSalesOpportunityCtx();
 
   const [stages, setStages] = useState<Stage[]>([]);
+  const [isShowDeleteModal, setIsShowDeleteModal] = useState(false);
+  const [selectedOpportunityForDelete, setSelectedOpportunityForDelete] =
+    useState<any>();
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const {
     handlers: { onNavigate },
   } = useTabCtx();
 
-  const handleRemove = async (id: number) => {
+  const closeDeleteModal = () => {
+    if (isDeleting) return;
+    setIsShowDeleteModal(false);
+    setSelectedOpportunityForDelete(undefined);
+  };
+
+  const deleteHandler = async () => {
+    const opportunityId = selectedOpportunityForDelete?.id;
+    if (!opportunityId) return;
+
+    setIsDeleting(true);
     try {
-      const response = await deleteOpportunity(id);
+      const response = await deleteOpportunity(opportunityId);
       toast.success(response?.data);
-      getAllSalesOpportunityAsync();
+      await getAllSalesOpportunityAsync();
+      setIsShowDeleteModal(false);
+      setSelectedOpportunityForDelete(undefined);
     } catch (error) {
       console.error("Error deleting opportunity:", error);
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -189,15 +208,15 @@ export const Table = () => {
       dataIndex: "",
       title: "عملیات",
       width: 20,
-      render: (v, r) => (
+      render: (_v, r) => (
         <div className="flex items-center justify-center">
           <TooltipUI title="حذف" placement="top">
             <ICONS.Remove
               size={15}
               className="text-red-500"
               onClick={() => {
-                handleRemove(r.id);
-                console.log(v);
+                setSelectedOpportunityForDelete(r);
+                setIsShowDeleteModal(true);
               }}
             />
           </TooltipUI>
@@ -209,7 +228,7 @@ export const Table = () => {
   useEffect(() => {
     getAllSalesOpportunityAsync();
     fetchStages();
-  }, []);
+  }, [getAllSalesOpportunityAsync]);
 
   return (
     <div className="h-full">
@@ -233,6 +252,39 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
+
+      <DialogUI
+        open={isShowDeleteModal}
+        onClose={closeDeleteModal}
+        title="حذف فرصت"
+        maxWidth="sm"
+        fullWidth
+      >
+        <div className="p-4">
+          <p className="mb-4 text-center text-gray-700">
+            آیا از حذف فرصت{" "}
+            <span className="font-bold text-red-500">
+              {selectedOpportunityForDelete?.title}
+            </span>{" "}
+            اطمینان دارید؟
+          </p>
+          <p className="mb-6 text-center text-sm text-gray-500">
+            این عملیات غیرقابل بازگشت است.
+          </p>
+
+          <div className="flex justify-center gap-4">
+            <SubmitButtons
+              submitLabel="حذف"
+              isShowCancelBtn
+              onCancel={closeDeleteModal}
+              onSubmit={deleteHandler}
+              loading={isDeleting}
+              disabled={isDeleting}
+              submitColor="error"
+            />
+          </div>
+        </div>
+      </DialogUI>
     </div>
   );
 };

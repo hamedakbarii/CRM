@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 interface EmployeeOption {
   employeeId: number;
   employeeName: string;
+  userId: number;
 }
 
 interface MentionEditorProps {
@@ -108,7 +109,7 @@ export default function MentionEditor({
 
     const mention = document.createElement("span");
     mention.className = "mention";
-    mention.dataset.id = String(employee.employeeId);
+    mention.dataset.id = String(employee?.userId);
     mention.contentEditable = "false";
     mention.textContent = `@${employee.employeeName}`;
 
