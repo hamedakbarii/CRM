@@ -11,10 +11,9 @@ import toast from "react-hot-toast";
 import { createOpportunityNote } from "../../services";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import { FormField } from "@/shared/ui/formField";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { FilePreview } from "@/shared/ui/filePreview";
+import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
 
 export const Actions = (data: any) => {
   const {
@@ -39,7 +38,7 @@ export const Actions = (data: any) => {
             label: "کارمند",
             value: 1,
           },
-      content: "",
+      htmlContent: "",
       files: null,
     },
   });
@@ -48,7 +47,7 @@ export const Actions = (data: any) => {
     async (values: any) => {
       const payload = {
         employeeId: values.employee.value,
-        content: values.content,
+        htmlContent: values.htmlContent,
         files: values.files
           ? values.files.map((f) => ({
               file: f.file,
@@ -85,7 +84,7 @@ export const Actions = (data: any) => {
               label: "کارمند",
               value: 1,
             },
-        content: "",
+        htmlContent: "",
         files: null,
       });
     },
@@ -118,18 +117,13 @@ export const Actions = (data: any) => {
           <div className="w-full">
             <FormField
               control={control}
-              name="content"
+              name="htmlContent"
               errors={errors}
               renderField={(field) => (
-                <TextAreaUI
-                  {...field}
+                <MentionEditor
+                  value={field.value}
+                  onChange={field.onChange}
                   disabled={isPending}
-                  fullWidth
-                  multiline
-                  minRows={1}
-                  maxContextLength={MAX_CONTENT_LENGTH}
-                  label="یادداشت جدید..."
-                  placeholder="متن یادداشت را وارد کنید..."
                 />
               )}
             />

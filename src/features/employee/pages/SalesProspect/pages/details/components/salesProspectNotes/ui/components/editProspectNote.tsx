@@ -4,20 +4,19 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSalesProspectNotesCtx } from "../context/hooks";
-import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { getProspectNoteById, updateProspectNote } from "../../services";
 import { cn } from "@/shared/lib";
 import { FilePreview } from "@/shared/ui/filePreview";
+import MentionEditor from "./mentionEditor";
 
 type IForm = {
   employee?: IAutoCompleteUIOptions<string, number>;
-  content: string;
+  htmlContent: string;
   files: Array<{
     id: number;
     file?: string;
@@ -42,7 +41,7 @@ export default function EditProspectNote() {
     handleSubmit,
     reset,
   } = useForm<IForm>({
-    defaultValues: { content: "", files: [] },
+    defaultValues: { htmlContent: "", files: [] },
   });
 
   useEffect(() => {
@@ -58,7 +57,8 @@ export default function EditProspectNote() {
           employee: note?.employeeId
             ? { label: note.employeeFullName, value: note.employeeId }
             : undefined,
-          content: note?.content ?? note?.message ?? "",
+          htmlContent:
+            note?.htmlContent ?? note?.content ?? note?.message ?? "",
           files:
             note?.files?.map((file: any, index: number) => ({
               id: file.id ?? index,
@@ -93,7 +93,7 @@ export default function EditProspectNote() {
         selectedNote.id,
         {
           employeeId: values.employee.value,
-          content: values.content,
+          htmlContent: values.htmlContent,
           files: values.files?.map(({ file, fileExtension, fileName }) => ({
             file,
             fileExtension,
@@ -197,12 +197,13 @@ export default function EditProspectNote() {
 
                       e.target.value = "";
                     }}
-                    disabled={isPending}
+                    disabled={isPending || isLoading}
                   />
                   <label
                     className={cn(
                       "cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300",
-                      isPending && "opacity-50 cursor-not-allowed",
+                      (isPending || isLoading) &&
+                        "opacity-50 cursor-not-allowed",
                     )}
                     htmlFor="edit-prospect-note-file-input"
                   >
@@ -217,26 +218,21 @@ export default function EditProspectNote() {
         <div className="space-y-1! sm:col-span-2">
           <FormField
             control={control}
-            name="content"
+            name="htmlContent"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI
-                {...field}
+              <MentionEditor
+                value={field.value}
+                onChange={field.onChange}
                 disabled={isPending || isLoading}
-                fullWidth
-                label="متن"
-                multiline
-                minRows={10}
-                maxContextLength={MAX_CONTENT_LENGTH}
-                required
               />
             )}
           />
         </div>
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
-            loading={isPending}
-            disabled={isPending}
+            loading={isPending || isLoading}
+            disabled={isPending || isLoading}
             cancelLabel="لغو"
             onCancel={handleClose}
           />

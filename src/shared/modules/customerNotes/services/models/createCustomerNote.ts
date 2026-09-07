@@ -1,6 +1,7 @@
 export interface ICreateCustomerNoteBody {
   employeeId: number;
-  content: string;
+  htmlContent?: string;
+  content?: string;
   files?: {
     file: string;
     fileExtension: string;

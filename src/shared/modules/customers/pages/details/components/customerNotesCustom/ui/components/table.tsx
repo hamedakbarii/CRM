@@ -8,7 +8,6 @@ import { deleteCustomerNote } from "@/shared/modules/customerNotes/services";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
-import { PopoverCol } from "@/shared/ui/popoverCol";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useCustomerNotesCtx } from "../context/hooks";
@@ -20,6 +19,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import { BadgeUI } from "@/shared/ui/badgeUI";
+import MentionContent from "@/shared/ui/mentionContent";
 
 export const Table = () => {
   const {
@@ -96,7 +96,10 @@ export const Table = () => {
           }}
           className="hover:underline cursor-pointer text-primary-dark"
         >
-          <PopoverCol title={v} maxLengthValue={50} />
+          <MentionContent
+            html={v}
+            className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-right"
+          />
         </button>
       ),
     },

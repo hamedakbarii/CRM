@@ -8,16 +8,13 @@ import fileHelper from "@/shared/lib/helper/fileHelper";
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { useCustomerNotesCtx } from "../context/hooks";
-import {
-  AddCustomerNoteSchema,
-  MAX_CONTENT_LENGTH,
-} from "@/shared/modules/customerNotes/schema";
+import { AddCustomerNoteSchema } from "@/shared/modules/customerNotes/schema";
 import { getCustomerNoteById, updateNote } from "../../services";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { cn } from "@/shared/lib";
+import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
 
 const EditCustomerNoteSchema = AddCustomerNoteSchema.omit({
   customer: true,
@@ -110,7 +107,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         : undefined;
 
       const { data } = await updateNote(noteId, {
-        content: values.content,
+        htmlContent: values.content,
         files: filesToSend,
       });
 
@@ -234,15 +231,10 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             name="content"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI
-                {...field}
+              <MentionEditor
+                value={field.value}
+                onChange={field.onChange}
                 disabled={isPending}
-                fullWidth
-                label="متن"
-                multiline
-                minRows={10}
-                maxContextLength={MAX_CONTENT_LENGTH}
-                required
               />
             )}
           />

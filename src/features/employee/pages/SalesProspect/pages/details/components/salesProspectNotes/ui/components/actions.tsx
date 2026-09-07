@@ -5,8 +5,6 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 // import AddNotes from "./addNotes";
 import { FormField } from "@/shared/ui/formField";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { useForm } from "react-hook-form";
 import fileHelper from "@/shared/lib/helper/fileHelper";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
@@ -16,6 +14,7 @@ import { useSalesProspectNotesCtx } from "../context/hooks";
 import { createProspectNote } from "../../services";
 import { useParams } from "react-router-dom";
 import { FilePreview } from "@/shared/ui/filePreview";
+import MentionEditor from "./mentionEditor";
 
 export default function Actions() {
   const {
@@ -53,7 +52,7 @@ export default function Actions() {
     async (values: any) => {
       const payload = {
         employeeId: values.employee.value,
-        content: values.content,
+        htmlContent: values.content,
         files: values.files
           ? values.files.map((f) => ({
               file: f.file,
@@ -119,15 +118,10 @@ export default function Actions() {
               name="content"
               errors={errors}
               renderField={(field) => (
-                <TextAreaUI
-                  {...field}
+                <MentionEditor
+                  value={field.value}
+                  onChange={field.onChange}
                   disabled={isPending}
-                  fullWidth
-                  multiline
-                  minRows={1}
-                  maxContextLength={MAX_CONTENT_LENGTH}
-                  label="یادداشت جدید..."
-                  placeholder="متن یادداشت را وارد کنید..."
                 />
               )}
             />

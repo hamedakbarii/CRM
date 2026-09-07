@@ -15,6 +15,7 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "react-hot-toast";
 import EditNote from "./editProspectNote";
+import MentionContent from "@/shared/ui/mentionContent";
 
 export const Table = ({ canManage }: { canManage: boolean }) => {
   const {
@@ -74,13 +75,6 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
     }
   };
 
-  const truncateText = (text: string, maxLength: number = 70) => {
-    if (!text) return text;
-    return text.length > maxLength
-      ? `${text.substring(0, maxLength)}...`
-      : text;
-  };
-
   const columns: IColumn<any["list"][number]>[] = [
     {
       key: "createDate",
@@ -115,10 +109,16 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
             }}
             className="hover:underline cursor-pointer text-primary-dark"
           >
-            {truncateText(v)}
+            <MentionContent
+              html={v}
+              className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-right"
+            />
           </button>
         ) : (
-          <span>{truncateText(v)}</span>
+          <MentionContent
+            html={v}
+            className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-right"
+          />
         ),
     },
 

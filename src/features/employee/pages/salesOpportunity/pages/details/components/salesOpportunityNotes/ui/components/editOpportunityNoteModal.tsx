@@ -4,19 +4,18 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import toast from "react-hot-toast";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
-import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { getOpportunityNoteById, updateOpportunityNote } from "../../services";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { cn } from "@/shared/lib";
+import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
 
 type IForm = {
   employee?: IAutoCompleteUIOptions<string, number>;
-  content: string;
+  htmlContent: string;
   files: Array<{
     id: number;
     file?: string;
@@ -44,7 +43,7 @@ export default function EditOpportunityNoteModal({
     handleSubmit,
     reset,
   } = useForm<IForm>({
-    defaultValues: { content: "", files: [] },
+    defaultValues: { htmlContent: "", files: [] },
   });
 
   const noteId = selectedNote?.salesOpportunityNoteId ?? selectedNote?.id;
@@ -66,7 +65,8 @@ export default function EditOpportunityNoteModal({
           employee: note?.employeeId
             ? { label: note.employeeFullName, value: note.employeeId }
             : undefined,
-          content: note?.content ?? note?.message ?? "",
+          htmlContent:
+            note?.htmlContent ?? note?.content ?? note?.message ?? "",
           files:
             note?.files?.map((file: any, index: number) => ({
               id: file.id ?? index,
@@ -102,7 +102,7 @@ export default function EditOpportunityNoteModal({
         noteId,
         {
           employeeId: values.employee.value,
-          content: values.content,
+          htmlContent: values.htmlContent,
           files: values.files?.map(({ file, fileExtension, fileName }) => ({
             file,
             fileExtension,
@@ -206,12 +206,13 @@ export default function EditOpportunityNoteModal({
 
                       e.target.value = "";
                     }}
-                    disabled={isPending}
+                    disabled={isPending || isLoading}
                   />
                   <label
                     className={cn(
                       "cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300",
-                      isPending && "opacity-50 cursor-not-allowed",
+                      (isPending || isLoading) &&
+                        "opacity-50 cursor-not-allowed",
                     )}
                     htmlFor="file-input"
                   >
@@ -227,18 +228,13 @@ export default function EditOpportunityNoteModal({
         <div className="space-y-1! sm:col-span-2">
           <FormField
             control={control}
-            name="content"
+            name="htmlContent"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI
-                {...field}
+              <MentionEditor
+                value={field.value}
+                onChange={field.onChange}
                 disabled={isPending || isLoading}
-                fullWidth
-                label="متن"
-                multiline
-                minRows={10}
-                maxContextLength={MAX_CONTENT_LENGTH}
-                required
               />
             )}
           />
@@ -246,8 +242,8 @@ export default function EditOpportunityNoteModal({
 
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
-            loading={isPending}
-            disabled={isPending}
+            loading={isPending || isLoading}
+            disabled={isPending || isLoading}
             cancelLabel="لغو"
             onCancel={handleClose}
           />

@@ -7,13 +7,12 @@ import { ICONS } from "@/shared/constants/icons";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { FormField } from "@/shared/ui/formField";
 import { useForm } from "react-hook-form";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import fileHelper from "@/shared/lib/helper/fileHelper";
-import { MAX_CONTENT_LENGTH } from "@/shared/modules/customerActivities/schema";
 import { createCustomerNote } from "@/shared/modules/customerNotes/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import toast from "react-hot-toast";
 import { FilePreview } from "@/shared/ui/filePreview";
+import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
 
 export const Actions = () => {
   const { userType, userInfo } = useAppSelector((s) => s.user);
@@ -50,7 +49,7 @@ export const Actions = () => {
             label: "کارمند",
             value: 1,
           },
-      content: "",
+      htmlContent: "",
       files: [],
     },
   });
@@ -59,7 +58,7 @@ export const Actions = () => {
     async (values: any, { signal }) => {
       const payload = {
         employeeId: values.employee.value,
-        content: values.content,
+        htmlContent: values.htmlContent,
         files: values.files?.length
           ? values.files.map((f) => ({
               file: f.file,
@@ -105,7 +104,7 @@ export const Actions = () => {
               label: "کارمند",
               value: 1,
             },
-        content: "",
+        htmlContent: "",
         files: [],
       });
     },
@@ -177,18 +176,13 @@ export const Actions = () => {
           <div className="w-full">
             <FormField
               control={control}
-              name="content"
+              name="htmlContent"
               errors={errors}
               renderField={(field) => (
-                <TextAreaUI
-                  {...field}
+                <MentionEditor
+                  value={field.value}
+                  onChange={field.onChange}
                   disabled={isPending || isLoading}
-                  fullWidth
-                  multiline
-                  minRows={1}
-                  maxContextLength={MAX_CONTENT_LENGTH}
-                  label="یادداشت جدید..."
-                  placeholder="متن یادداشت را وارد کنید..."
                 />
               )}
             />
