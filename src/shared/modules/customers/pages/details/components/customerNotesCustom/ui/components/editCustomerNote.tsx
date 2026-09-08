@@ -14,7 +14,8 @@ import { AddCustomerNoteSchema } from "@/shared/modules/customerNotes/schema";
 import { getCustomerNoteById, updateNote } from "../../services";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { cn } from "@/shared/lib";
-import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
+// import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
+import EditMentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/editMentionEditor";
 
 const EditCustomerNoteSchema = AddCustomerNoteSchema.omit({
   customer: true,
@@ -231,7 +232,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
             name="content"
             errors={errors}
             renderField={(field) => (
-              <MentionEditor
+              <EditMentionEditor
                 value={field.value}
                 onChange={field.onChange}
                 disabled={isPending}

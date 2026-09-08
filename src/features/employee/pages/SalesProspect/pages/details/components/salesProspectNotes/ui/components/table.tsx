@@ -14,8 +14,8 @@ import { deleteProspectNote } from "../../services";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "react-hot-toast";
-import EditNote from "./editProspectNote";
 import MentionContent from "@/shared/ui/mentionContent";
+import EditProspectNote from "./editProspectNote";
 
 export const Table = ({ canManage }: { canManage: boolean }) => {
   const {
@@ -239,7 +239,7 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
         </div>
       </DialogUI>
 
-      {actions.edit && <EditNote />}
+      {actions.edit && <EditProspectNote />}
     </div>
   );
 };

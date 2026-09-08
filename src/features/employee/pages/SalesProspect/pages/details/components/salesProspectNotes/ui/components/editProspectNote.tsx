@@ -12,7 +12,8 @@ import { useSalesProspectNotesCtx } from "../context/hooks";
 import { getProspectNoteById, updateProspectNote } from "../../services";
 import { cn } from "@/shared/lib";
 import { FilePreview } from "@/shared/ui/filePreview";
-import MentionEditor from "./mentionEditor";
+// import MentionEditor from "./mentionEditor";
+import EditMentionEditor from "./editMentionEditor";
 
 type IForm = {
   employee?: IAutoCompleteUIOptions<string, number>;
@@ -221,7 +222,7 @@ export default function EditProspectNote() {
             name="htmlContent"
             errors={errors}
             renderField={(field) => (
-              <MentionEditor
+              <EditMentionEditor
                 value={field.value}
                 onChange={field.onChange}
                 disabled={isPending || isLoading}

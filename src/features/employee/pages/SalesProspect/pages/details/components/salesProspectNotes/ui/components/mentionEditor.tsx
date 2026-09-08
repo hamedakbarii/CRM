@@ -42,11 +42,11 @@ export default function MentionEditor({
     }
   }, [value]);
 
-  useEffect(() => {
-    if (value && editorRef.current && editorRef.current.innerHTML !== value) {
-      editorRef.current.innerHTML = value;
-    }
-  }, [value]);
+  // useEffect(() => {
+  //   if (value && editorRef.current && editorRef.current.innerHTML !== value) {
+  //     editorRef.current.innerHTML = value;
+  //   }
+  // }, [value]);
 
   const closeList = () => {
     setIsListOpen(false);
