@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { editCustomerActivity } from "../../services";
+import { editCustomerActivity } from "@/shared/modules/customerActivities/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
   getEmployeeSelectList,
@@ -21,7 +21,10 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { useCustomerActivitiesCtx } from "../context/hooks";
-import { AddCustomerActivitySchema, MAX_CONTENT_LENGTH } from "../../schema";
+import {
+  AddCustomerActivitySchema,
+  MAX_CONTENT_LENGTH,
+} from "@/shared/modules/customerActivities/schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import {
@@ -35,8 +38,7 @@ import {
 } from "@/shared/constants/enums/activityPriorityLevel";
 import { getHalfHourlyTimeOptions } from "@/shared/lib/helper/generateTimeSpliting";
 import { Checkbox, MenuItem, Select } from "@mui/material";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import { getCustomers } from "@/shared/modules/customers/services";
+import { getCustomerActivityById } from "@/shared/modules/customers/pages/details/components/customerActivitiesCustom/services";
 
 interface EditCustomerActivityProps {
   employeeId?: number;
@@ -59,26 +61,45 @@ const activityTypeOptions = Object.entries(ActivityType)
 
 const today = utils("fa").getToday();
 
+const getEmployeeAutocompleteValue = (
+  value?: { name: string; id: number } | null,
+) => (value ? { label: value.name, value: value.id } : null);
+
 type IForm = z.infer<typeof AddCustomerActivitySchema>;
 
 export const EditCustomerActivity = ({
   onClose,
-  employeeId,
 }: EditCustomerActivityProps) => {
   const timeOptions = getHalfHourlyTimeOptions();
-  const [customerOptions, setCustomerOptions] = useState<
-    { label: string; value: number }[]
+
+  const [data, setData] = useState<any>();
+
+  const [supportContractOptions, setSupportContractOptions] = useState<
+    IAutoCompleteUIOptions<string, number, never, string | null>[]
   >([]);
-  const { userInfo } = useAppSelector((s) => s.user);
+
+  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
   const {
-    states: { type, customerActivity, selectedCustomerActivity },
+    states: { type, selectedCustomerActivity },
     handlers: { getCustomerActivitiesList },
     onActivityChange,
   } = useCustomerActivitiesCtx();
 
-  const [selectedCustomerId, setSelectedCustomerId] = useState<
-    number | undefined
-  >(undefined);
+  const fetchData = async () => {
+    try {
+      const activityId = selectedCustomerActivity?.id;
+
+      if (!activityId) return;
+
+      const response = await getCustomerActivityById(activityId);
+      setData(response?.data ?? response);
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   const {
     control,
@@ -86,7 +107,6 @@ export const EditCustomerActivity = ({
     handleSubmit,
     reset,
     setValue,
-    watch,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -109,70 +129,50 @@ export const EditCustomerActivity = ({
   });
 
   useEffect(() => {
-    if (
-      customerActivity &&
-      (customerActivity.employeeId || customerActivity.groupId || employeeId)
-    ) {
-      let employeeOrGroupValue = { name: "", id: 0 };
-
-      if (customerActivity.employeeId && selectedCustomerActivity) {
-        employeeOrGroupValue = {
-          name: selectedCustomerActivity?.employeeFullName ?? "",
-          id: customerActivity.employeeId,
-        };
-      } else if (employeeId) {
-        employeeOrGroupValue = {
-          name: userInfo?.name ?? "کارمند",
-          id: employeeId,
-        };
-      } else if (customerActivity.groupId) {
-        employeeOrGroupValue = {
-          name: customerActivity.groupName ?? "",
-          id: -customerActivity.groupId,
-        };
-      }
-
-      reset({
-        title: customerActivity.title ?? "",
-        employee: employeeOrGroupValue,
-        activityStatus: customerActivity.activityStatus ?? ActivityStatus.Open,
-        priorityLevel:
-          customerActivity.priorityLevel ?? ActivityPriorityLevel.Medium,
-        completionHour: customerActivity.completionHour
-          ? moment(customerActivity.completionHour, "HH:mm").format("HH:mm")
-          : "",
-        reminderHour: customerActivity.reminderHour
-          ? moment(customerActivity.reminderHour, "HH:mm").format("HH:mm")
-          : "",
-        activityType: customerActivity.type ?? ActivityType.Call,
-        supportContract: customerActivity.contractSupport
-          ? {
-              label: customerActivity.contractSupport.contractName,
-              value: customerActivity.contractSupport.contractSupportId,
-            }
-          : undefined,
-        completionTime: customerActivity.completionTime
-          ? convertISOToDayValue(customerActivity.completionTime)
-          : null,
-        reminderDate: customerActivity.reminderDate
-          ? convertISOToDayValue(customerActivity.reminderDate)
-          : null,
-        description: customerActivity.description ?? "",
-      });
-
-      if (customerActivity.customerId) {
-        setSelectedCustomerId(customerActivity.customerId);
-      }
-    }
-  }, [customerActivity, selectedCustomerActivity, reset, employeeId, userInfo]);
-
-  const [supportContractOptions, setSupportContractOptions] = useState<
-    IAutoCompleteUIOptions<string, number, never, string | null>[]
-  >([]);
-
-  const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+    reset({
+      title: data?.title ?? "",
+      employee: data?.employee
+        ? {
+            name: data.employee.name ?? "",
+            id: data.employee.id ?? 0,
+          }
+        : {
+            name: "",
+            id: 0,
+          },
+      activityStatus:
+        typeof data?.activityStatus === "object"
+          ? (data.activityStatus.key ?? ActivityStatus.Open)
+          : (data?.activityStatus ?? ActivityStatus.Open),
+      priorityLevel:
+        typeof data?.priorityLevel === "object"
+          ? (data.priorityLevel.key ?? ActivityPriorityLevel.Medium)
+          : (data?.priorityLevel ?? ActivityPriorityLevel.Medium),
+      completionHour: data?.completionHour
+        ? moment(data.completionHour, ["HH:mm:ss", "HH:mm"]).format("HH:mm")
+        : "",
+      reminderHour: data?.reminderHour
+        ? moment(data.reminderHour, ["HH:mm:ss", "HH:mm"]).format("HH:mm")
+        : "",
+      activityType:
+        typeof data?.activityType === "object"
+          ? (data.activityType.key ?? ActivityType.Call)
+          : (data?.activityType ?? ActivityType.Call),
+      supportContract: data?.contractSupport
+        ? {
+            label: data.contractSupport.contractName,
+            value: data.contractSupport.contractSupportId,
+          }
+        : undefined,
+      completionTime: data?.completionTime
+        ? convertISOToDayValue(data.completionTime)
+        : null,
+      reminderDate: data?.reminderDate
+        ? convertISOToDayValue(data.reminderDate)
+        : null,
+      description: data?.description ?? "",
+    });
+  }, [reset, data]);
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
@@ -252,25 +252,12 @@ export const EditCustomerActivity = ({
     }
   };
 
-  // تابع بارگذاری قراردادها با استفاده از selectedCustomerId
   const loadSupportContractOptions = useCallback(
     async (params: ILoadMoreParams, signal?: AbortSignal) => {
-      if (!selectedCustomerId) {
-        return {
-          list: [],
-          pagination: {
-            totalCount: 0,
-            pageNumber: params.PageNumber || 1,
-            pageSize: params.PageSize || 10,
-            totalPages: 1,
-          },
-        };
-      }
-
       const { data } = await getSupportContractSelectList(
         {
           Q: params.searchedValue,
-          CustomerId: selectedCustomerId,
+          CustomerId: 0,
           PageNumber: params.PageNumber,
           PageSize: params.PageSize,
         },
@@ -289,7 +276,6 @@ export const EditCustomerActivity = ({
         };
       }
 
-      // انتخاب خودکار اگر فقط یک قرارداد وجود دارد
       if (data.list.length === 1 && params.PageNumber === 1) {
         setValue("supportContract", {
           label: data.list[0].contractName,
@@ -316,7 +302,7 @@ export const EditCustomerActivity = ({
         },
       };
     },
-    [selectedCustomerId, setValue],
+    [setValue],
   );
 
   const handleClose = () => {
@@ -326,7 +312,9 @@ export const EditCustomerActivity = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      if (!values.completionTime || !customerActivity) return;
+      const activityId = selectedCustomerActivity?.id;
+
+      if (!values.completionTime || !activityId) return;
 
       const completionDateObj = values.completionTime;
       const completionTime = moment(
@@ -344,26 +332,19 @@ export const EditCustomerActivity = ({
       }
 
       const supportContract = values.supportContract;
-      if (!supportContract) {
-        toast.error("لطفا قرارداد پشتیبانی را انتخاب کنید .");
-        return;
-      }
-      const selectedValue = values.employee.id;
+      const selectedEmployeeId = values.employee?.id;
       let employeeIdVal: number | undefined = undefined;
-      let groupId: number | undefined = undefined;
 
-      if (selectedValue > 0) {
-        employeeIdVal = selectedValue;
-      } else if (selectedValue < 0) {
-        groupId = -selectedValue;
+      if (selectedEmployeeId && selectedEmployeeId > 0) {
+        employeeIdVal = selectedEmployeeId;
       }
 
-      const { message } = await editCustomerActivity(
+      const { data } = await editCustomerActivity(
         {
-          id: customerActivity.customerActivityId,
+          id: activityId,
           title: values.title,
           employeeId: employeeIdVal || undefined,
-          groupId: groupId,
+          groupId: undefined,
           activityStatus: values.activityStatus,
           completionHour: String(values.completionHour),
           completionTime,
@@ -373,21 +354,18 @@ export const EditCustomerActivity = ({
             ? String(values.reminderHour)
             : undefined,
           type: values.activityType,
-          contractSupportId: supportContract
-            ? supportContract.value
-            : undefined,
+          contractSupportId: supportContract?.value ?? undefined,
           description: values.description ?? undefined,
         },
-        customerActivity.customerActivityId,
+        activityId,
         { signal },
       );
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
       getCustomerActivitiesList({});
 
-      // فراخوانی callback برای ریفرش جداول مجاور
       if (onActivityChange) {
         onActivityChange();
       }
@@ -397,81 +375,15 @@ export const EditCustomerActivity = ({
     (error) => console.error("ERROR_IN_EDITING_CUSTOMER_FORM", error),
   );
 
-  const loadCustomersOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getCustomers(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-
-    if (!data) {
-      return {
-        list: [],
-        pagination: {
-          totalCount: 0,
-          pageNumber: params.PageNumber || 1,
-          pageSize: params.PageSize || 10,
-          totalPages: 1,
-        },
-      };
-    }
-
-    const newCustomerOptions = data.list.map((d) => ({
-      label: d.displayName,
-      value: d.customerId,
-    }));
-
-    setCustomerOptions((prev) =>
-      params.PageNumber === 1
-        ? [...newCustomerOptions]
-        : [...prev, ...newCustomerOptions],
-    );
-
-    return {
-      list: data.list,
-      pagination: data.pagination || {
-        totalCount: 0,
-        pageNumber: params.PageNumber || 1,
-        pageSize: params.PageSize || 10,
-        totalPages: 1,
-      },
-    };
-  };
-
-  const watchedCustomer = watch("customer");
-
   useEffect(() => {
-    if (watchedCustomer && watchedCustomer.value) {
-      const customerIdValue = watchedCustomer.value;
-      if (customerIdValue !== selectedCustomerId) {
-        setSelectedCustomerId(customerIdValue);
-        setSupportContractOptions([]);
-        setValue("supportContract", null);
-      }
-    }
-  }, [watchedCustomer, selectedCustomerId, setValue]);
-
-  // بارگذاری مجدد قراردادها وقتی selectedCustomerId تغییر می‌کند
-  useEffect(() => {
-    if (selectedCustomerId) {
-      loadSupportContractOptions({
-        searchedValue: "",
-        PageNumber: 1,
-        PageSize: 10,
-      });
-    }
-  }, [selectedCustomerId, loadSupportContractOptions]);
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    fetchData();
+  }, []);
 
   return (
     <DialogUI
       open
-      title={`ویرایش فعالیت ${customerActivity?.title}`}
+      title={`ویرایش فعالیت`}
       onClose={handleClose}
       contentClassName="!pb-4 !pt-4"
       maxWidth="md"
@@ -480,6 +392,7 @@ export const EditCustomerActivity = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-4 min-h-[500px] sm:min-h-[400px]"
       >
+        {/* activityType */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -501,7 +414,8 @@ export const EditCustomerActivity = ({
             )}
           />
         </div>
-        {/* ردیف اول: عنوان و نوع فعالیت */}
+
+        {/* title */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -518,7 +432,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {/* ردیف دوم: سطح اولویت و کارمند/گروه */}
+        {/* priorityLevel */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -542,6 +456,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
+        {/* employee */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -551,8 +466,16 @@ export const EditCustomerActivity = ({
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="کارمند یا گروه"
+                label="کارمند"
                 selectOption={employeeOrGroupOptions}
+                value={getEmployeeAutocompleteValue(field.value)}
+                onChange={(option) =>
+                  field.onChange(
+                    option
+                      ? { name: option.label, id: option.value as number }
+                      : { name: "", id: 0 },
+                  )
+                }
                 onLoadMore={loadEmployeeOrGroupOptions}
                 required
               />
@@ -560,7 +483,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {/* ردیف سوم: تاریخ انجام و ساعت انجام */}
+        {/* completionTime */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -580,6 +503,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
+        {/* completionHour */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -611,7 +535,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {/* ردیف چهارم: تاریخ یادآوری و ساعت یادآوری */}
+        {/* reminderDate */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -630,6 +554,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
+        {/* reminderHour */}
         <div className="col-span-2 sm:col-span-1">
           <FormField
             control={control}
@@ -663,32 +588,8 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {/* ردیف پنجم: انتخاب مشتری و قرارداد پشتیبانی */}
-        <div className="col-span-2 sm:col-span-1">
-          <FormField
-            control={control}
-            name="customer"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                value={
-                  field.value ?? {
-                    value: selectedCustomerActivity?.customerId,
-                    label:
-                      selectedCustomerActivity?.contractSupport?.customerName,
-                  }
-                }
-                label="انتخاب مشتری"
-                selectOption={customerOptions}
-                onLoadMore={loadCustomersOptions}
-              />
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 sm:col-span-1">
+        {/* supportContract */}
+        <div className="col-span-2">
           <FormField
             control={control}
             name="supportContract"
@@ -706,7 +607,7 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {/* ردیف ششم: توضیحات (تمام عرض) */}
+        {/* description */}
         <div className="col-span-2">
           <FormField
             control={control}
@@ -726,7 +627,6 @@ export const EditCustomerActivity = ({
           />
         </div>
 
-        {/* ردیف هفتم: وضعیت انجام (فقط در صورت عدم وجود type از props) */}
         {type === undefined && (
           <div className="flex items-center col-span-2">
             <FormField
@@ -754,7 +654,6 @@ export const EditCustomerActivity = ({
           </div>
         )}
 
-        {/* ردیف هشتم: دکمه‌های submit */}
         <div className="col-span-2">
           <SubmitButtons
             loading={isPending}

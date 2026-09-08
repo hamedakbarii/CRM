@@ -14,12 +14,10 @@ export default function SalesOpportunityStages({
   onStageChange,
 }: SalesOpportunityStagesProps) {
   const [isFinalModalOpen, setIsFinalModalOpen] = useState(false);
+  const [isBackModalOpen, setIsBackModalOpen] = useState(false);
+  const [pendingStage, setPendingStage] = useState<number | null>(null);
 
   if (!stages.length) return null;
-
-  // -----------------------------
-  // مراحل نهایی
-  // -----------------------------
 
   const successStage = stages.find((stage) => stage.label === "فروش موفق");
 
@@ -85,6 +83,24 @@ export default function SalesOpportunityStages({
     // فقط مقدار انتخاب شده را به parent می‌فرستیم
     // API اینجا صدا زده نمی‌شود
     onStageChange?.(stageId);
+  };
+
+  const handleStageClick = (stageId: number, stageIndex: number) => {
+    if (currentIndex !== -1 && stageIndex < currentIndex) {
+      setPendingStage(stageId);
+      setIsBackModalOpen(true);
+      return;
+    }
+
+    onStageChange?.(stageId);
+  };
+
+  const handleBackStageChange = () => {
+    if (pendingStage === null) return;
+
+    onStageChange?.(pendingStage);
+    setPendingStage(null);
+    setIsBackModalOpen(false);
   };
 
   return (
@@ -163,7 +179,7 @@ export default function SalesOpportunityStages({
                 ) : (
                   <button
                     type="button"
-                    onClick={() => onStageChange?.(stage.value)}
+                    onClick={() => handleStageClick(stage.value, index)}
                     className={`
                       relative
                       flex h-10 min-w-[150px]
@@ -320,6 +336,49 @@ export default function SalesOpportunityStages({
                 "
               >
                 انصراف
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {isBackModalOpen && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/40 p-4"
+          onClick={() => {
+            setIsBackModalOpen(false);
+            setPendingStage(null);
+          }}
+        >
+          <div
+            dir="rtl"
+            className="w-full max-w-sm rounded-xl bg-white p-5 shadow-2xl"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <h3 className="text-base font-semibold text-gray-800">
+              بازگشت به مرحله قبل
+            </h3>
+            <p className="mt-2 text-sm text-gray-500">
+              آیا از بازگشت به این مرحله اطمینان دارید؟
+            </p>
+
+            <div className="mt-5 flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => {
+                  setIsBackModalOpen(false);
+                  setPendingStage(null);
+                }}
+                className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
+              >
+                انصراف
+              </button>
+              <button
+                type="button"
+                onClick={handleBackStageChange}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+              >
+                تأیید
               </button>
             </div>
           </div>

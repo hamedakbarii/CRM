@@ -63,8 +63,6 @@ export default function SalesOpportunityDetails() {
 
     try {
       const response = await getSalesOpportunityById(id);
-      console.log(response?.data);
-
       setData(response?.data);
     } catch (err) {
       console.log(err);
@@ -233,7 +231,6 @@ export default function SalesOpportunityDetails() {
   const onSubmit = async (formData: SalesOpportunityForm) => {
     const path = location.pathname;
     try {
-      // console.log("Form data:", formData);
       await updateSalesOpportunity(id, formData as any);
 
       await fetchData();
@@ -255,6 +252,25 @@ export default function SalesOpportunityDetails() {
       shouldValidate: true,
     });
   };
+
+  useEffect(() => {
+    const stage = watch("salesOpportunityStage");
+
+    const probabilityMap: Record<number, number> = {
+      1: 20,
+      2: 40,
+      3: 60,
+      4: 80,
+      5: 100,
+    };
+
+    const probability = probabilityMap[stage] || 0;
+
+    setValue("salesProbability", probability, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
+  }, [watch("salesOpportunityStage")]);
 
   return (
     <div className="w-full min-h-full p-4 flex flex-col gap-5">
@@ -288,7 +304,7 @@ export default function SalesOpportunityDetails() {
 
           <EditableField
             label="احتمال فروش"
-            value={data?.salesProbability}
+            value={watch("salesProbability")}
             name="salesProbability"
             control={control}
             errors={errors}

@@ -22,7 +22,7 @@ export const Table = () => {
       pageNumber,
       pageSize,
       actions,
-      customerActivity,
+      // customerActivity,
     },
     actions: {
       setPageNumber,
@@ -66,7 +66,7 @@ export const Table = () => {
             }));
             getCustomerActivityById(r.customerActivityId);
           }}
-          className="hover:underline cursor-pointer"
+          className="hover:underline cursor-pointer text-primary-dark"
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
@@ -164,7 +164,7 @@ export const Table = () => {
         }}
       />
 
-      {actions.edit && customerActivity && selectedCustomerActivity && (
+      {actions.edit && (
         <EditCustomerActivity
           onClose={() => {
             setActions((prev) => ({
