@@ -1,0 +1,101 @@
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
+import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
+import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
+import { Card } from "@/shared/ui/card";
+import { PopoverCol } from "@/shared/ui/popoverCol";
+import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
+import { useEffect } from "react";
+import { useNavigate } from "react-router-dom";
+
+export default function MyActivitiesList() {
+  const navigate = useNavigate();
+  const {
+    states: { tabItems },
+    handlers: { onNavigate },
+  } = useTabCtx();
+
+  const {
+    states: { isLoading, customerActivitiesList },
+    actions: { setSelectedCustomerActivity, setActions },
+    handlers: { getCustomerActivitiesList, getCustomerActivityById },
+  } = useCustomerActivitiesCtx();
+
+  useEffect(() => {
+    getCustomerActivitiesList({});
+  }, []);
+
+  const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
+    {
+      key: "recordType",
+      dataIndex: "recordType",
+      title: "نوع فعالیت",
+      width: 120,
+      render: (v) =>
+        v && typeof v === "object" && "label" in v ? v.label : v || "-",
+    },
+    {
+      key: "title",
+      dataIndex: "title",
+      title: "عنوان",
+      width: 200,
+      render: (v, r) => (
+        <button
+          type="button"
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+
+            setSelectedCustomerActivity(r);
+            setActions((prev) => ({
+              ...prev,
+              edit: true,
+            }));
+            getCustomerActivityById(r.customerActivityId);
+          }}
+          className="hover:underline cursor-pointer text-primary-dark"
+        >
+          <PopoverCol title={v} maxLengthValue={50} />
+        </button>
+      ),
+    },
+  ];
+
+  return (
+    <Card title="لیست فعالیت های من" className="w-full md:w-1/2">
+      <div className="h-full">
+        <MuiTable
+          loading={isLoading}
+          rowKey="id"
+          columns={columns}
+          data={customerActivitiesList?.list ?? []}
+          showHeader={false}
+          tableFooter={
+            <div className="flex justify-center w-full my-auto">
+              <button
+                onClick={() => {
+                  const path = `${EmployeeRoutes.CustomerActivities}`;
+                  const exist = tabItems.find((t) => t.path === path);
+                  if (!exist) {
+                    onNavigate({
+                      title: `${EmployeeRoutesLabel[EmployeeRoutes.Customers]}`,
+                      path,
+                    });
+                  } else {
+                    navigate(path);
+                  }
+                }}
+                className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
+              >
+                نمایش همه
+              </button>
+            </div>
+          }
+        />
+      </div>
+    </Card>
+  );
+}

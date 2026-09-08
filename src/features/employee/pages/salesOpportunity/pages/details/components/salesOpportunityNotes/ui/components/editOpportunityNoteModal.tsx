@@ -11,7 +11,6 @@ import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { getOpportunityNoteById, updateOpportunityNote } from "../../services";
 import { FilePreview } from "@/shared/ui/filePreview";
 import { cn } from "@/shared/lib";
-// import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
 import EditMentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/editMentionEditor";
 
 type IForm = {

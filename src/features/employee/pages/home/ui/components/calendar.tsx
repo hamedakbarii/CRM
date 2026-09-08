@@ -276,7 +276,6 @@ const Calendar = () => {
           if (!selectedDate) return;
           const normalizedDate = moment(selectedDate).format("YYYY-MM-DD");
           handleClick(normalizedDate);
-          // console.log("test", e.event._def.extendedProps);
         }}
         dateClick={(e) => {
           handleClick(e.dateStr);
@@ -360,7 +359,7 @@ const Calendar = () => {
     <CustomerActivitiesProvider>
       <Card
         title={`فعالیت های ${userInfo?.name}`}
-        className="size-full"
+        className="w-full h-[630px]"
         actions={<CalendarActions />}
       >
         {isPending ? (

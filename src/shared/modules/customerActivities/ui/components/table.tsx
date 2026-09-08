@@ -115,6 +115,13 @@ export const Table = () => {
       render: (v) => (v ? ToShamsiDate(v) : "-"),
     },
     {
+      key: "employee",
+      dataIndex: "employee",
+      title: "کارمند",
+      width: 200,
+      render: (v) => v?.name,
+    },
+    {
       key: "completionHour",
       dataIndex: "completionHour",
       title: "زمان انجام",

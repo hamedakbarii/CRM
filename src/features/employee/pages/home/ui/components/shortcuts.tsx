@@ -19,9 +19,9 @@ interface IShortcutItems {
 
 export const Shortcuts = () => {
   const {
-    states: {
-      //  tabItems
-    },
+    // states: {
+    //   //  tabItems
+    // },
     handlers: { onNavigate },
   } = useTabCtx();
 
@@ -48,10 +48,14 @@ export const Shortcuts = () => {
       label: EmployeeRoutesLabel[EmployeeRoutes.Tasks],
       path: EmployeeRoutes.Tasks,
     },
-    // {
-    //   label: EmployeeRoutesLabel[EmployeeRoutes.NewTask],
-    //   ...calculateAddTaskTab(),
-    // },
+    {
+      label: EmployeeRoutesLabel[EmployeeRoutes.SalesProspect],
+      path: EmployeeRoutes.SalesProspect,
+    },
+    {
+      label: EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity],
+      path: EmployeeRoutes.SalesOpportunity,
+    },
     {
       label: EmployeeRoutesLabel[EmployeeRoutes.Customers],
       path: EmployeeRoutes.Customers,
@@ -60,10 +64,6 @@ export const Shortcuts = () => {
       label: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
       path: EmployeeRoutes.CustomerActivities,
     },
-    // {
-    //   label: EmployeeRoutesLabel[EmployeeRoutes.CustomerNotes],
-    //   path: EmployeeRoutes.CustomerNotes,
-    // },
     {
       label: EmployeeRoutesLabel[EmployeeRoutes.Tickets],
       path: EmployeeRoutes.Tickets,
@@ -74,7 +74,7 @@ export const Shortcuts = () => {
     <Stack className="p-3 space-y-4">
       <h3 className="font-semibold text-gray-600 text-center">میانبرها</h3>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
         {shortCutItems.map((item) => (
           <ButtonUI
             key={item.path}
