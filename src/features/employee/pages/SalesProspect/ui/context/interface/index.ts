@@ -17,6 +17,7 @@ interface IStates {
   selectedSalesProspect: IGetSalesProspectList | null;
   isLoading: boolean;
   productsList: any;
+  onlyMyProspects: boolean;
   actions: {
     sendSms: boolean;
   };
@@ -29,9 +30,13 @@ interface IActions {
     SetStateAction<IGetSalesProspectList | null>
   >;
   setActions: Dispatch<SetStateAction<{ sendSms: boolean }>>;
+  setOnlyMyProspects: Dispatch<SetStateAction<boolean>>;
 }
 
 interface IHandlers {
   addSalesProspect: () => void;
-  getSalesProspectList: (values: { reset?: boolean }) => void;
+  getSalesProspectList: (values: {
+    reset?: boolean;
+    employeeId?: number | null;
+  }) => void;
 }

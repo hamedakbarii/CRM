@@ -141,6 +141,7 @@ const CustomerActivitiesProvider = ({
   useEffect(() => {
     getCustomerActivitiesList({});
   }, [activityCompletionTime]);
+
   useEffect(() => {
     updateActivityCompletionTime(
       completionTime ? convertISOToDayValue(completionTime) : null,

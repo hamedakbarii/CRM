@@ -1,5 +1,7 @@
 import { Dispatch, SetStateAction } from "react";
 
+export type SalesOpportunityFilter = "all" | "mine" | "success" | "failed";
+
 interface ICtxValue {
   states: IStates;
   actions: IActions;
@@ -12,6 +14,7 @@ interface IStates {
   isLoading: boolean;
   salesOpportunityList: any;
   selectedSalesOpportunity: any;
+  opportunityFilter: SalesOpportunityFilter;
 }
 interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
@@ -19,9 +22,14 @@ interface IActions {
   setIsLoading: Dispatch<SetStateAction<boolean>>;
   setSalesOpportunityList: Dispatch<SetStateAction<any>>;
   setSelectedSalesOpportunity: Dispatch<SetStateAction<any>>;
+  setOpportunityFilter: Dispatch<SetStateAction<SalesOpportunityFilter>>;
 }
 interface IHandlers {
-  getAllSalesOpportunityAsync: any;
+  getAllSalesOpportunityAsync: (values?: {
+    reset?: boolean;
+    employeeId?: number | null;
+    salesOpportunityStage?: number | null;
+  }) => Promise<any>;
 }
 
 interface ISalesOpportunityDetails {

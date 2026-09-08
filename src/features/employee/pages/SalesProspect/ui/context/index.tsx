@@ -8,17 +8,19 @@ import {
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { UserInfo } from "@/shared/modules/customers/pages/shared/ui/userInfo";
 import { getProductsSelectList } from "@/shared/services";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const SalesProspectCtx = createContext<ICtxValue | null>(null);
 
 const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState<number>(1);
-  const [pageSize, setPageSize] = useState<number>(10);
+  const [pageSize, setPageSize] = useState<number>(25);
   const [salesProspectList, setSalesProspectList] =
     useState<IGetSalesProspectResponse>({} as IGetSalesProspectResponse);
   const [selectedSalesProspect, setSelectedSalesProspect] =
     useState<IGetSalesProspectList | null>(null);
   const [productsList, setProductsList] = useState<any>();
+  const [onlyMyProspects, setOnlyMyProspects] = useState(false);
   const [actions, setActions] = useState({
     sendSms: false,
   });
@@ -27,7 +29,10 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     isPending: isGetSalesProspectListLoading,
     onSubmit: getSalesProspectList,
   } = useAbortableCall(
-    async (values: { reset?: boolean }, { signal }) => {
+    async (
+      values: { reset?: boolean; employeeId?: number | null },
+      { signal },
+    ) => {
       if (!UserInfo) return null;
 
       const { reset } = values;
@@ -38,6 +43,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
         {
           Page: !reset ? pageNumber : 1,
           PageSize: !reset ? pageSize : 25,
+          employeeId: values.employeeId,
         },
         { signal },
       );
@@ -70,6 +76,23 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
   const addSalesProspect = async () => {};
 
   const isLoading = isGetSalesProspectListLoading;
+  const currentEmployeeId = useAppSelector(
+    (state) => state.user.userInfo?.employeeId,
+  );
+
+  const getFilteredSalesProspectList = (values: {
+    reset?: boolean;
+    employeeId?: number | null;
+  }) => {
+    const employeeId =
+      values.employeeId !== undefined
+        ? values.employeeId
+        : onlyMyProspects
+          ? currentEmployeeId
+          : null;
+
+    return getSalesProspectList({ ...values, employeeId });
+  };
 
   const values: ICtxValue = {
     states: {
@@ -79,6 +102,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       selectedSalesProspect,
       isLoading,
       productsList,
+      onlyMyProspects,
       actions,
     },
     actions: {
@@ -86,9 +110,10 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       setPageSize,
       setSelectedSalesProspect,
       setActions,
+      setOnlyMyProspects,
     },
     handlers: {
-      getSalesProspectList,
+      getSalesProspectList: getFilteredSalesProspectList,
       addSalesProspect,
     },
   };
