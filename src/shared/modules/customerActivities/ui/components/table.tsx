@@ -73,9 +73,9 @@ export const Table = () => {
       ),
     },
     {
-      key: "contractSupport",
-      dataIndex: "contractSupport",
-      title: "نام مشتری",
+      key: "",
+      dataIndex: "",
+      title: "نام هدف",
       width: 180,
       render: (v) =>
         v ? (

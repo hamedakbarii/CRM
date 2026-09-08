@@ -211,7 +211,7 @@ export default function ReminderPanel() {
       >
         <div className="w-96 flex flex-col items-center justify-center gap-4 p-2">
           {/* Notifications */}
-          <div className="min-h-[500px] overflow-auto w-full">
+          <div className="min-h-[700px] overflow-auto w-full">
             {notifications.length === 0 ? (
               <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                 {isConnected
