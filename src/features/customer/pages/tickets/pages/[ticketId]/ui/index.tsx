@@ -24,7 +24,10 @@ import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 type AnswerTicketFormData = z.infer<typeof AnswerTicketSchema>;
 
 export default function AnswerTicketPage() {
-  const { ticketId } = useParams<{ ticketId: string }>();
+  const params = useParams<{ id: string }>();
+  const ticketId = params.id;
+  console.log("ticketId", ticketId);
+
   const [ticket, setTicket] = useState<IGetTicketResponse | null | undefined>(
     undefined,
   );
@@ -96,11 +99,9 @@ export default function AnswerTicketPage() {
 
   // load data
   useEffect(() => {
-    if (ticketId) {
-      getTicketById(Number(ticketId));
-      fetchTicketMessages(Number(ticketId));
-    }
-  }, [ticketId]);
+    getTicketById(Number(ticketId));
+    fetchTicketMessages(Number(ticketId));
+  }, []);
 
   return (
     <TicketsProvider>
@@ -113,7 +114,7 @@ export default function AnswerTicketPage() {
         <div className="bg-gray-100 p-4 rounded-sm w-full mt-10 flex flex-col">
           <span className="text-center">{ticket?.title}</span>
           <div className="flex justify-start gap-2">
-            <img src="/images/noProfile.png" alt={ticket?.customerName} />
+            {/* <img src={customerPicture} alt={ticket?.customerName} /> */}
             <p>{ticket?.customerName}</p>
           </div>
 
@@ -121,17 +122,7 @@ export default function AnswerTicketPage() {
             <div className="flex gap-2">
               <span>تاریخ ایجاد:</span>
               <p className="text-gray-600">
-                {ticket?.createdAt
-                  ? ToShamsiDate(ticket.createdAt)
-                  : "اطلاعات موجود نیست"}
-              </p>
-            </div>
-            <div className="flex gap-2">
-              <span>تاریخ آخرین تغییر:</span>
-              <p className="text-gray-600">
-                {ticket?.lastResponseDate
-                  ? ToShamsiDate(ticket.lastResponseDate)
-                  : "اطلاعات موجود نیست"}
+                {ticket?.createdAt ? ToShamsiDate(ticket.createdAt) : "-"}
               </p>
             </div>
           </div>

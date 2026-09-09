@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/preserve-manual-memoization */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import {
   EmployeeRoutes,
@@ -16,31 +18,8 @@ import {
 import { Alert, Menu, Pagination, Snackbar } from "@mui/material";
 import moment from "jalali-moment";
 import { MouseEvent, useCallback, useEffect, useRef, useState } from "react";
-
-interface Notification {
-  id?: number;
-  title: string;
-  description?: string;
-  createDate: string;
-  isSeen: boolean;
-  customId: number;
-  type: number | string;
-}
-
-interface ApiResponse {
-  data: {
-    list: Notification[];
-    pagination: {
-      pageNumber: number;
-      pageSize: number;
-      totalCount: number;
-      totalPages: number;
-    };
-    extraData: {
-      unSeenCount: number;
-    };
-  };
-}
+import { getUserNotifications } from "./services";
+import { Notification } from "./interface";
 
 export default function ReminderPanel() {
   const {
@@ -60,7 +39,6 @@ export default function ReminderPanel() {
 
   const connectionRef = useRef<HubConnection | null>(null);
 
-  const BASE_URL_API = import.meta.env.VITE_REACT_APP_API_BASE_URL;
   const BASE_URL = import.meta.env.VITE_REACT_APP_BASE_URL;
 
   const { userInfo } = useAppSelector((s) => s.user);
@@ -112,22 +90,16 @@ export default function ReminderPanel() {
   const loadNotifications = useCallback(
     async (page: number): Promise<void> => {
       try {
-        const response = await fetch(
-          `${BASE_URL_API}V1/UserNotification?userId=${userId}&IsToday=true&pageNumber=${page}&pageSize=${pageSize}`,
-        );
+        const response = await getUserNotifications(userId!, page, pageSize);
 
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
+        console.log("response", response);
 
-        const result: ApiResponse = await response.json();
-
-        setNotifications(result.data.list || []);
-        setCurrentPage(result.data.pagination.pageNumber);
-        setTotalPages(result.data?.pagination.totalPages);
-        setPageSize(result.data.pagination.pageSize);
-        setTotalCount(result.data.pagination.totalCount);
-        setUnSeenCount(result.data.extraData.unSeenCount);
+        setNotifications(response.data.list || []);
+        setCurrentPage(response.data.pagination.pageNumber);
+        setTotalPages(response.data?.pagination.totalPages);
+        setPageSize(response.data.pagination.pageSize);
+        setTotalCount(response.data.pagination.totalCount);
+        setUnSeenCount(response.data.extraData.unSeenCount);
       } catch (err: unknown) {
         const error = err as Error;
         console.log(`❌ خطا لود: ${error.message}`);
@@ -213,11 +185,14 @@ export default function ReminderPanel() {
     connect();
   }, []);
 
+  const unseenNotifications = notifications.filter(
+    (item) => item.isSeen === false,
+  );
+
   return (
     <div>
       <Snackbar
         open={Boolean(incomingNotification)}
-        // open={true}
         autoHideDuration={8000}
         onClose={() => setIncomingNotification(null)}
         anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
@@ -255,14 +230,14 @@ export default function ReminderPanel() {
         <div className="w-96 flex flex-col items-center justify-center gap-4 p-2">
           {/* Notifications */}
           <div className="min-h-[700px] overflow-auto w-full">
-            {notifications?.length === 0 ? (
+            {unseenNotifications.length === 0 ? (
               <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                 {isConnected
                   ? "اعلان جدیدی ندارید"
                   : "در حال بارگذاری اعلان‌ها..."}
               </div>
             ) : (
-              notifications.map((notif, index) => (
+              unseenNotifications.map((notif, index) => (
                 <div
                   onClick={() => notifOnClickHandler(notif)}
                   key={notif.id ?? index}
@@ -270,7 +245,7 @@ export default function ReminderPanel() {
                   aria-label={`اعلان: ${notif.title}`}
                   className={`
                       transition-all duration-300 rounded-md border shadow-sm my-2 h-full
-                      ${!notif.isSeen ? "bg-primary/10 border-primary" : "bg-white"}
+                      bg-primary/10 border-primary
                       ${index === 0 ? "animate-fade-in" : ""}
                     `}
                 >
@@ -301,6 +276,28 @@ export default function ReminderPanel() {
               ))
             )}
           </div>
+
+          {/* Show All */}
+          {unseenNotifications?.length > 0 && (
+            <div className="text-sm underline text-primary-dark">
+              <button
+                type="button"
+                className="cursor-pointer hover:underline"
+                onClick={() => {
+                  const path = EmployeeRoutes.NotificationsAndRemindersListPage;
+                  onNavigate({
+                    title:
+                      EmployeeRoutesLabel[
+                        EmployeeRoutes.NotificationsAndRemindersListPage
+                      ],
+                    path,
+                  });
+                }}
+              >
+                نمایش همه
+              </button>
+            </div>
+          )}
 
           <Pagination
             count={totalPages}

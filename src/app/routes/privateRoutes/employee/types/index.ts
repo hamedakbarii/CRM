@@ -95,6 +95,10 @@ enum EmployeeRoutes {
    * حساب
    */
   Accounts = "/accounts",
+  /**
+   * لیست اعلان ها و یادآوری ها
+   */
+  NotificationsAndRemindersListPage = "/NotificationsAndRemindersListPage",
 }
 
 const EmployeeRoutesLabel = {
@@ -122,6 +126,8 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.NewSalesOpportunity]: "ایجاد فرصت",
   [EmployeeRoutes.SalesOpportunityDetails]: "جزئیات فرصت",
   [EmployeeRoutes.Accounts]: "حساب",
+  [EmployeeRoutes.NotificationsAndRemindersListPage]:
+    "لیست اعلان ها و یادآوری ها",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];
