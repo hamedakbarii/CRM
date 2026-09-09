@@ -128,7 +128,7 @@ export const NewestCustomers = () => {
     <CustomersProvider>
       <Card
         title="جدیدترین مشتری‌ها"
-        className="w-full md:w-1/2"
+        className="w-full"
         actions={<NewestCustomersActions />}
       >
         <div className="h-full">

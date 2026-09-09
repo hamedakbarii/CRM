@@ -74,7 +74,7 @@ export const Shortcuts = () => {
     <Stack className="p-3 space-y-4">
       <h3 className="font-semibold text-gray-600 text-center">میانبرها</h3>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3">
+      <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6 gap-3">
         {shortCutItems.map((item) => (
           <ButtonUI
             key={item.path}

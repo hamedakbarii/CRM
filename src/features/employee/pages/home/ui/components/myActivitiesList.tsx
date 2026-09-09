@@ -65,8 +65,8 @@ export default function MyActivitiesList() {
   ];
 
   return (
-    <Card title="لیست فعالیت های من" className="w-full md:w-1/2">
-      <div className="h-full">
+    <Card title="لیست فعالیت های امروز من" className="w-full! h-full!">
+      <div className="size-full!">
         <MuiTable
           loading={isLoading}
           rowKey="id"
