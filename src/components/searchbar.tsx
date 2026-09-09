@@ -16,7 +16,7 @@ import {
 } from "@/app/routes/privateRoutes/employee/types";
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
 import { IGetTasksSelectListResponse } from "@/shared/services/models/tasksSelectList";
-import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+// import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 import { MenuItem, Pagination, Select } from "@mui/material";
 import {
   TaskStatus,
@@ -206,13 +206,6 @@ export const Searchbar = () => {
               className="group flex items-center gap-2.5 cursor-pointer w-full text-right bg-gray-100 p-2 text-sm"
               onClick={() => handleNavigateToCustomer(c)}
             >
-              <div className="size-5 rounded-full overflow-hidden shrink-0">
-                <img
-                  src={getImageSrc(c.picture || "")}
-                  alt={c.name}
-                  className="object-fill"
-                />
-              </div>
               <PopoverCol title={c.name} className="group-hover:underline" />
             </button>
           ))}

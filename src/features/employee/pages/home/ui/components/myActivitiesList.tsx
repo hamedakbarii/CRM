@@ -16,6 +16,7 @@ import { useNavigate } from "react-router-dom";
 
 export default function MyActivitiesList() {
   const navigate = useNavigate();
+
   const {
     states: { tabItems },
     handlers: { onNavigate },
@@ -23,13 +24,60 @@ export default function MyActivitiesList() {
 
   const {
     states: { isLoading, customerActivitiesList },
-    actions: { setSelectedCustomerActivity, setActions },
-    handlers: { getCustomerActivitiesList, getCustomerActivityById },
+    // actions: { setSelectedCustomerActivity, setActions },
+    handlers: { getCustomerActivitiesList },
   } = useCustomerActivitiesCtx();
 
   useEffect(() => {
     getCustomerActivitiesList({});
   }, []);
+
+  const navigateHandler = (
+    record: IGetCustomerActivitiesResponse["list"][number] & {
+      recordType?: { key: number; label: string };
+      customerId?: number;
+    },
+  ) => {
+    const recordTypeKey = record.recordType?.key;
+
+    if (recordTypeKey === 1) {
+      const path = EmployeeRoutes.SalesProspectDetails.replace(
+        ":salesProspectId",
+        String(record.id),
+      );
+
+      onNavigate({
+        title: EmployeeRoutesLabel[EmployeeRoutes.SalesProspectDetails],
+        path,
+      });
+      return;
+    }
+
+    if (recordTypeKey === 2) {
+      const path = EmployeeRoutes.SalesOpportunityDetails.replace(
+        ":id",
+        String(record.id),
+      );
+
+      onNavigate({
+        title: EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunityDetails],
+        path,
+      });
+      return;
+    }
+
+    if (recordTypeKey === 3) {
+      const path = EmployeeRoutes.CustomerDetails.replace(
+        ":customerId",
+        String(record.customerId ?? record.id),
+      );
+
+      onNavigate({
+        title: EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails],
+        path: `${path}#customer-activities`,
+      });
+    }
+  };
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
@@ -48,18 +96,8 @@ export default function MyActivitiesList() {
       render: (v, r) => (
         <button
           type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            setSelectedCustomerActivity(r);
-            setActions((prev) => ({
-              ...prev,
-              edit: true,
-            }));
-            getCustomerActivityById(r.customerActivityId);
-          }}
           className="hover:underline cursor-pointer text-primary-dark"
+          onClick={() => navigateHandler(r)}
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>

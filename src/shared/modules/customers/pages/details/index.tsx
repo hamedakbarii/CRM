@@ -183,7 +183,7 @@ const CustomerDetails = ({
         className="min-h-[300px]"
       />
 
-      <Stack className="!flex-col lg:!flex-row gap-3">
+      <Stack id="customer-activities" className="!flex-col lg:!flex-row gap-3">
         <CustomerActivitiesCustom
           key={`open-${refreshKey}`}
           title={`فعالیت‌های ${ActivityStatusLabel[ActivityStatus.Open]} مشتری`}

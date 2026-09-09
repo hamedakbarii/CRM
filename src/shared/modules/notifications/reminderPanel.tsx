@@ -1,3 +1,8 @@
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { ICONS } from "@/shared/constants/icons";
 import { getUserNotificationById } from "@/shared/services";
@@ -19,7 +24,7 @@ interface Notification {
   createDate: string;
   isSeen: boolean;
   customId: number;
-  type: number;
+  type: number | string;
 }
 
 interface ApiResponse {
@@ -38,6 +43,10 @@ interface ApiResponse {
 }
 
 export default function ReminderPanel() {
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [isConnected, setIsConnected] = useState<boolean>(false);
   const [currentPage, setCurrentPage] = useState<number>(1);
@@ -57,13 +66,47 @@ export default function ReminderPanel() {
   const { userInfo } = useAppSelector((s) => s.user);
   const userId = userInfo?.userId;
 
-  const notifOnClickHandler = async (notif: any) => {
-    try {
-      await getUserNotificationById(notif.id);
-      loadNotifications(currentPage);
-    } catch (error) {
-      console.error("Error fetching notification:", error);
+  const notifOnClickHandler = (notif: Notification) => {
+    const type = String(notif.type ?? "");
+    const targetId = String(notif.customId);
+
+    getUserNotificationById(notif.id!);
+
+    if (type.includes("سرنخ") || type === "1") {
+      const path = EmployeeRoutes.SalesProspectDetails.replace(
+        ":salesProspectId",
+        targetId,
+      );
+
+      onNavigate({
+        title: EmployeeRoutesLabel[EmployeeRoutes.SalesProspectDetails],
+        path,
+      });
+      return;
     }
+
+    if (type.includes("فرصت") || type === "2") {
+      const path = EmployeeRoutes.SalesOpportunityDetails.replace(
+        ":id",
+        targetId,
+      );
+
+      onNavigate({
+        title: EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunityDetails],
+        path,
+      });
+      return;
+    }
+
+    const path = EmployeeRoutes.CustomerDetails.replace(
+      ":customerId",
+      targetId,
+    );
+
+    onNavigate({
+      title: EmployeeRoutesLabel[EmployeeRoutes.CustomerDetails],
+      path,
+    });
   };
 
   const loadNotifications = useCallback(
@@ -160,7 +203,7 @@ export default function ReminderPanel() {
     }, 30000);
 
     return () => clearInterval(interval);
-  }, [isConnected, loadNotifications]);
+  }, [isConnected]);
 
   useEffect(() => {
     loadNotifications(currentPage);
@@ -212,7 +255,7 @@ export default function ReminderPanel() {
         <div className="w-96 flex flex-col items-center justify-center gap-4 p-2">
           {/* Notifications */}
           <div className="min-h-[700px] overflow-auto w-full">
-            {notifications.length === 0 ? (
+            {notifications?.length === 0 ? (
               <div className="text-center py-6 text-gray-500 bg-gray-50 rounded-lg border border-gray-200">
                 {isConnected
                   ? "اعلان جدیدی ندارید"

@@ -95,21 +95,13 @@ const ProfileSection = () => {
         ) : (
           <ICONS.User />
         )}
+
         <hr className="mb-2 text-gray-200/80" />
-        <Tooltip title="Alt+O">
-          <MenuItem
-            onClick={handleChangeWorkplaceClick}
-            className="!w-full flex justify-between gap-2"
-          >
-            <ICONS.WorkPlace className="size-5" />
-            <p className="text-sm">تغییر نقش</p>
-          </MenuItem>
-        </Tooltip>
-        <hr className="my-2 text-gray-200/80" />
+
         <Tooltip title="Alt+Q">
           <MenuItem
             onClick={handleLogoutClick}
-            className="!w-full flex justify-between gap-2"
+            className="w-full! flex justify-between gap-2"
           >
             <ICONS.LogOut className="size-5" />
             <p className="text-sm">خروج</p>

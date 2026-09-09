@@ -26,7 +26,7 @@ type AnswerTicketFormData = z.infer<typeof AnswerTicketSchema>;
 export default function AnswerTicketPage() {
   const { ticketId } = useParams<{ ticketId: string }>();
   const [ticket, setTicket] = useState<IGetTicketResponse | null | undefined>(
-    undefined
+    undefined,
   );
   const [isShowEditor, setIsShowEditor] = useState<boolean>(false);
   const [messages, setMessages] = useState<ITicketMessage[]>([]);
@@ -41,7 +41,7 @@ export default function AnswerTicketPage() {
     (data) => {
       setTicket(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_TICKET", error)
+    (error) => console.log("ERROR_IN_GETTING_TICKET", error),
   );
 
   // getMessages
@@ -55,7 +55,7 @@ export default function AnswerTicketPage() {
         setMessages(data.list.reverse());
       }
     },
-    (error) => console.log("ERROR_IN_GETTING_MESSAGES", error)
+    (error) => console.log("ERROR_IN_GETTING_MESSAGES", error),
   );
 
   // sendMessage
@@ -72,7 +72,7 @@ export default function AnswerTicketPage() {
         setIsShowEditor(false);
         reset();
       },
-      (error) => console.log("ERROR_IN_SENDING_MESSAGE", error)
+      (error) => console.log("ERROR_IN_SENDING_MESSAGE", error),
     );
 
   const {
@@ -101,13 +101,6 @@ export default function AnswerTicketPage() {
       fetchTicketMessages(Number(ticketId));
     }
   }, [ticketId]);
-
-  useEffect(() => {
-    console.log("--ticket:", ticket);
-  }, [ticket]);
-  useEffect(() => {
-    console.log("--messages:", messages);
-  }, [messages]);
 
   return (
     <TicketsProvider>

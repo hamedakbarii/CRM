@@ -4,7 +4,10 @@ import {
   // , useNavigate
 } from "react-router-dom";
 
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianDigits,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 import {
   // getCustomersSelectList,
@@ -228,18 +231,6 @@ export const Table = () => {
         <button
           type="button"
           className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-darker"
-          // onClick={() => {
-          //   const path = `${AdminRoutes.Tasks}/${r.id}`;
-          //   const exist = tabItems.find((t) => t.path === path);
-          //   if (!exist) {
-          //     onNavigate({
-          //       title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${v}`,
-          //       path,
-          //     });
-          //   } else {
-          //     navigate(path);
-          //   }
-          // }}
         >
           <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
@@ -247,6 +238,13 @@ export const Table = () => {
           <PopoverCol title={v} maxLengthValue={70} className="w-full" />
         </button>
       ),
+    },
+    {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 400,
+      render: (v) => (v ? ToShamsiDate(v) : "-"),
     },
     {
       key: "taskStatus",
