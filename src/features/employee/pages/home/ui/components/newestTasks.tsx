@@ -158,7 +158,7 @@ export const NewestTasks = () => {
       {" "}
       <Card
         title="آخرین تسک‌ها"
-        className="w-full"
+        className="w-full rounded-none"
         actions={<NewestTasksActions />}
       >
         <div className="h-full">

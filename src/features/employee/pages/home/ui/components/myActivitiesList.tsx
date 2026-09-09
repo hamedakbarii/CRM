@@ -3,11 +3,14 @@ import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
+import { ICONS } from "@/shared/constants/icons";
 import { IGetCustomerActivitiesResponse } from "@/shared/modules/customerActivities/services/models/getCustomerActivities";
 import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 import { Card } from "@/shared/ui/card";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -65,7 +68,22 @@ export default function MyActivitiesList() {
   ];
 
   return (
-    <Card title="لیست فعالیت های امروز من" className="w-full! h-full!">
+    <Card
+      title="لیست فعالیت های امروز من"
+      className="w-full! h-full! rounded-none"
+      actions={
+        <div>
+          <TooltipUI title={""} placement="bottom">
+            <ButtonUI
+              onClick={() => {}}
+              className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+            >
+              <ICONS.Refresh className="size-5 text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      }
+    >
       <div className="size-full!">
         <MuiTable
           loading={isLoading}
@@ -81,7 +99,7 @@ export default function MyActivitiesList() {
                   const exist = tabItems.find((t) => t.path === path);
                   if (!exist) {
                     onNavigate({
-                      title: `${EmployeeRoutesLabel[EmployeeRoutes.Customers]}`,
+                      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities]}`,
                       path,
                     });
                   } else {

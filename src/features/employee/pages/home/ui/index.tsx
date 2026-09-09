@@ -5,25 +5,44 @@ import { Shortcuts } from "./components/shortcuts";
 import { NewestTasks } from "./components/newestTasks";
 import { NewestCustomers } from "./components/newestCustomers";
 import MyActivitiesList from "./components/myActivitiesList";
+import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 const Calendar = lazy(() => import("./components/calendar"));
 
 const EmployeeHomePage = () => {
+  const { userInfo } = useAppSelector((s) => s.user);
+  const employee = userInfo?.employeeId;
+  const getTodayDateString = (): string => {
+    const date = new Date();
+
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, "0");
+    const day = String(date.getDate()).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+  };
+
   return (
     <Stack component="main" className="w-full! flex! xl:flex-row! xl:h-screen!">
       <Stack className="w-full h-full! flex flex-col gap-2 xl:gap-0">
-        <Stack className="min-h-[250px] border border-gray-300 rounded-sm flex justify-center items-center">
+        <Stack className="min-h-[250px] border border-gray-300 flex justify-center items-center">
           Chart Section
         </Stack>
 
-        <Stack className="border border-gray-300 rounded-sm">
+        <Stack className="border border-gray-300">
           <Shortcuts />
         </Stack>
 
-        <Stack className="w-full! xl:h-full! grid! sm:grid-cols-2! lg:grid-cols-3! gap-2">
+        <Stack className="w-full! xl:h-full! grid! sm:grid-cols-2! lg:grid-cols-3! gap-2 xl:gap-0">
           <NewestTasks />
           <NewestCustomers />
           <div className="w-full xl:h-full! col-span-2 lg:col-span-1">
-            <MyActivitiesList />
+            <CustomerActivitiesProvider
+              employee={employee as any}
+              completionTime={getTodayDateString()}
+            >
+              <MyActivitiesList />
+            </CustomerActivitiesProvider>
           </div>
         </Stack>
       </Stack>
