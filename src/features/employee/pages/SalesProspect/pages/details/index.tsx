@@ -426,9 +426,9 @@ export default function SalesProspectDetails() {
   }
 
   return (
-    <div className="flex flex-col gap-2 p-4 min-h-full">
+    <div className="flex flex-col gap-2 p-4 min-h-full relative">
       {/* toggle button */}
-      <div>
+      <div className="flex justify-end">
         <ButtonUI
           className="text-white! bg-gray-700! disabled:bg-gray-400!"
           onClick={() => setIsShowConvertModal(true)}
@@ -737,19 +737,11 @@ export default function SalesProspectDetails() {
         </div>
 
         <div className="flex justify-center items-center w-full col-span-3">
-          <SubmitButtons
-            isShowCancelBtn={false}
-            submitLabel="ویرایش"
-            disabled={data?.converted}
-          />
+          <SubmitButtons isShowCancelBtn={false} disabled={data?.converted} />
         </div>
       </form>
 
       <div className="flex flex-col gap-10 my-10 mx-5">
-        {data && (
-          <SalesProspectActivities data={data} canManage={!data.converted} />
-        )}
-
         <SalesProspectNotesProvider>
           {data && (
             <SalesProspectNotes
@@ -758,6 +750,10 @@ export default function SalesProspectDetails() {
             />
           )}
         </SalesProspectNotesProvider>
+
+        {data && (
+          <SalesProspectActivities data={data} canManage={!data.converted} />
+        )}
       </div>
 
       {isShowConvertModal && (

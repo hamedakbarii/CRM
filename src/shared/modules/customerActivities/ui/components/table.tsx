@@ -40,6 +40,13 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      width: 120,
+      render: (v) => ToShamsiDate(v),
+    },
+    {
       key: "recordType",
       dataIndex: "recordType",
       title: "نوع فعالیت",
@@ -73,39 +80,10 @@ export const Table = () => {
       ),
     },
     {
-      key: "",
-      dataIndex: "",
+      key: "recordTypeName",
+      dataIndex: "recordTypeName",
       title: "نام هدف",
       width: 180,
-      render: (v) =>
-        v ? (
-          <div className="flex items-center justify-center gap-1.5">
-            <span>{v.customerName}</span>
-            <TooltipUI
-              title={
-                <div className="space-y-1 py-1 px-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold">بازه قرارداد:</span>
-                    <span>{`${ToShamsiDate(v.startDate)} - ${ToShamsiDate(
-                      v.endDate,
-                    )}`}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <span className="font-semibold">وضعیت:</span>
-                    <BadgeUI
-                      label={v.isActive ? "فعال" : "غیرفعال"}
-                      varriant={v.isActive ? "success" : "error"}
-                    />
-                  </div>
-                </div>
-              }
-            >
-              <ICONS.MoreInfo className="size-4.5" />
-            </TooltipUI>
-          </div>
-        ) : (
-          "-"
-        ),
     },
     {
       key: "completionTime",

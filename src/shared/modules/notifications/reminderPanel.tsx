@@ -320,7 +320,7 @@ export default function ReminderPanel() {
           <BadgeUI
             label={<span className="text-xs">{unSeenCount}</span>}
             varriant="red"
-            className="absolute -top-3 -right-3 rounded-full size-7 flex justify-center items-center"
+            className="absolute -top-2 -right-2 rounded-full size-5.5 flex justify-center items-center"
           />
         )}
       </div>

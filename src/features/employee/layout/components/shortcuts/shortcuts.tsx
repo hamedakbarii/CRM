@@ -129,9 +129,13 @@ const Shortcuts = () => {
           },
         }}
       >
-        <p className="text-center font-semibold mt-0.5 mb-2.5">
-          دسترسی سریع برای
-        </p>
+        <MenuItem
+          onClick={handleAddTask}
+          className="!w-full flex justify-between gap-2"
+        >
+          <ICONS.Task className="size-5" />
+          <p className="text-sm">ایجاد تسک</p>
+        </MenuItem>
         <hr className="mb-2 text-gray-200/80" />
         <MenuItem
           onClick={handleNavigateToNewCustomer}
@@ -139,6 +143,16 @@ const Shortcuts = () => {
         >
           <ICONS.User className="size-5" />
           <p className="text-sm">ایجاد مشتری</p>
+        </MenuItem>
+        <hr className="my-2 text-gray-200/80" />
+        <MenuItem
+          onClick={() =>
+            setActions((prev) => ({ ...prev, addCustomerActivity: true }))
+          }
+          className="!w-full flex justify-between gap-2"
+        >
+          <ICONS.Activity className="size-5" />
+          <p className="text-sm">ایجاد فعالیت</p>
         </MenuItem>
         <hr className="my-2 text-gray-200/80" />
         <MenuItem
@@ -155,24 +169,6 @@ const Shortcuts = () => {
         >
           <ICONS.Services className="size-5" />
           <p className="text-sm">ایجاد فرصت فروش</p>
-        </MenuItem>
-        <hr className="my-2 text-gray-200/80" />
-        <MenuItem
-          onClick={handleAddTask}
-          className="!w-full flex justify-between gap-2"
-        >
-          <ICONS.Task className="size-5" />
-          <p className="text-sm">ایجاد تسک</p>
-        </MenuItem>
-        <hr className="my-2 text-gray-200/80" />
-        <MenuItem
-          onClick={() =>
-            setActions((prev) => ({ ...prev, addCustomerActivity: true }))
-          }
-          className="!w-full flex justify-between gap-2"
-        >
-          <ICONS.Activity className="size-5" />
-          <p className="text-sm">ایجاد فعالیت</p>
         </MenuItem>
       </Menu>
 

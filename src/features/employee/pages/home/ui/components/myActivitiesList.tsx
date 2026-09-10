@@ -81,18 +81,10 @@ export default function MyActivitiesList() {
 
   const columns: IColumn<IGetCustomerActivitiesResponse["list"][number]>[] = [
     {
-      key: "recordType",
-      dataIndex: "recordType",
-      title: "نوع فعالیت",
-      width: 120,
-      render: (v) =>
-        v && typeof v === "object" && "label" in v ? v.label : v || "-",
-    },
-    {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 200,
+      width: 10,
       render: (v, r) => (
         <button
           type="button"
@@ -101,6 +93,18 @@ export default function MyActivitiesList() {
         >
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
+      ),
+    },
+    {
+      key: "recordTypeName",
+      dataIndex: "recordTypeName",
+      title: "مرتبط با...",
+      width: 200,
+      render: (v, r) => (
+        <div className="flex">
+          <span>{r?.recordType?.label}</span>
+          <PopoverCol title={`(${v})`} maxLengthValue={25} />
+        </div>
       ),
     },
   ];

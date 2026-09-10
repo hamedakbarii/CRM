@@ -4,6 +4,7 @@ import { Notification } from "@/shared/modules/notifications/interface";
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useEffect, useMemo, useState } from "react";
 import moment from "jalali-moment";
+import http from "@/app/config/intereptor";
 
 type NotificationMode = "notifications" | "reminders";
 
@@ -19,18 +20,10 @@ export default function NotificationsAndRemindersListPage() {
     if (!userId) return;
 
     try {
-      const response = await fetch(
-        `${BASE_URL_API}V1/UserNotification?userId=${userId}&IsToday=false&pageNumber=1&pageSize=100`,
+      const response = await http.get(
+        `${BASE_URL_API}V1/UserNotification?UserId=16&IsToday=false&PageNumber=1&PageSize=100`,
       );
-
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-      }
-
-      const result = await response.json();
-      const list = Array.isArray(result?.data?.list) ? result.data.list : [];
-
-      setNotifications(list);
+      setNotifications(response?.data?.data?.list);
     } catch (err) {
       console.log("ERROR_IN_GETTING_NOTIFICATIONS", err);
     }

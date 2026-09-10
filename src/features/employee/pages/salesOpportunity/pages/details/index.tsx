@@ -364,13 +364,13 @@ export default function SalesOpportunityDetails() {
         </div>
 
         <div className="mt-10">
-          <SubmitButtons isShowCancelBtn={false} submitLabel="ویرایش" />
+          <SubmitButtons isShowCancelBtn={false} />
         </div>
       </form>
 
+      <div>{data && <SalesOpportunityNotes data={data} />}</div>
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
       <div>{data && <SalesOpportunityContacts {...data} />}</div>
-      <div>{data && <SalesOpportunityNotes data={data} />}</div>
     </div>
   );
 }

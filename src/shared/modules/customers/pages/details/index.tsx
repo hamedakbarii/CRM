@@ -147,6 +147,21 @@ const CustomerDetails = ({
         onActivityChange={onActivityChange}
       />
 
+      <CustomerNotesCustom
+        title="یادداشت های مشتری"
+        customerInfo={
+          customer
+            ? {
+                id: Number(customer.customerId),
+                name: customer.centerName,
+                picture: customer.picture ?? null,
+              }
+            : undefined
+        }
+        employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
+        className="min-h-[300px]"
+      />
+
       <Stack className="!flex-col lg:!flex-row gap-3">
         <CustomerContactsCustom
           customerId={customer.customerId}
@@ -167,21 +182,6 @@ const CustomerDetails = ({
           className="w-full lg:w-1/2"
         />
       </Stack>
-
-      <CustomerNotesCustom
-        title="یادداشت های مشتری"
-        customerInfo={
-          customer
-            ? {
-                id: Number(customer.customerId),
-                name: customer.centerName,
-                picture: customer.picture ?? null,
-              }
-            : undefined
-        }
-        employeeId={userInfo?.employeeId ? userInfo.employeeId : undefined}
-        className="min-h-[300px]"
-      />
 
       <Stack id="customer-activities" className="!flex-col lg:!flex-row gap-3">
         <CustomerActivitiesCustom

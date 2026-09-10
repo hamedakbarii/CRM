@@ -21,6 +21,7 @@ interface IGetCustomerActivitiesResponse {
 }
 
 interface IList {
+  recordType: any;
   id: number;
   customerActivityId: number;
   description: string;
