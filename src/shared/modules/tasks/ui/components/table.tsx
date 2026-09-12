@@ -288,8 +288,9 @@ export const Table = () => {
 
     const baseUrl = window.location.origin;
     const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.id}`;
+    const taskTypeLabel = TaskTypesLabel[task.type] ?? "-";
 
-    let text = `تسک ${toPersianDigits(task.id)} : ${task.title}`;
+    let text = `${taskTypeLabel} ${toPersianDigits(task.id)} : ${task.title}`;
     if (task.customerName?.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }

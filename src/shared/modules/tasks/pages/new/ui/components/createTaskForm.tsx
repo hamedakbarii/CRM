@@ -48,7 +48,6 @@ import {
 import { localStoragesName } from "@/shared/constants/enums";
 import { ITaskFields } from "../../../shared/types";
 import { FilePreview } from "@/shared/ui/filePreview";
-// import ImageTextEditor from "./imageTextEditor";
 import NewEditor from "./NewEditor";
 
 const priorityOptions = Object.entries(Priority)
@@ -97,7 +96,6 @@ const CreateTaskForm = () => {
     localStoragesName.taskFieldsKey,
   ) as ITaskFields | undefined;
   const storedTaskType = storedFields?.taskType;
-  // const storedTaskLabels = storedFields?.taskLabels;
 
   const location = useLocation();
   const [searchParams] = useSearchParams();
