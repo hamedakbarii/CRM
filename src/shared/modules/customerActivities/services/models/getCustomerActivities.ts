@@ -49,6 +49,7 @@ interface IList {
     label: string;
     key: number;
   };
+  recordTypeId: number;
 }
 
 interface IExtraData {

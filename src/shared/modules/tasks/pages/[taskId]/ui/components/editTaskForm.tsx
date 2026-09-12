@@ -412,7 +412,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const handleCopyToClipboard = async () => {
     const values = getValues();
 
-    let taskInfo = `${task?.type} ${toPersianDigits(task?.id ?? 0)} : ${values.title ?? "-"}`;
+    let taskInfo = `تسک ${toPersianDigits(task?.id ?? 0)} : ${values.title ?? "-"}`;
     if (values.customers?.length) {
       taskInfo += `\n${values.customers?.length ? `مشتری: ${values.customers.map((c) => c.label).join(", ")}` : ""} `;
     }

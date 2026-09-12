@@ -1,5 +1,7 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { createContext, useEffect, useEffectEvent, useState } from "react";
 
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomerActivity, getActivityList } from "../../services";
 
@@ -38,6 +40,9 @@ const CustomerActivitiesProvider = ({
   children,
   onActivityChange,
 }: CustomerActivitiesProviderProps) => {
+  const userToken = useAppSelector((state) => state.user.token);
+  const hasAuthToken = !!userToken?.token;
+
   const [customerActivitiesList, setCustomerActivitiesList] =
     useState<IGetCustomerActivitiesResponse | null>(null);
   const [customerActivity, setCustomerActivity] =
@@ -74,6 +79,11 @@ const CustomerActivitiesProvider = ({
     onSubmit: getCustomerActivitiesList,
   } = useAbortableCall(
     async (values: { reset?: boolean }) => {
+      if (!hasAuthToken) {
+        setCustomerActivitiesList(null);
+        return null;
+      }
+
       const { reset } = values;
 
       if (reset) {
@@ -139,8 +149,13 @@ const CustomerActivitiesProvider = ({
   );
 
   useEffect(() => {
+    if (!hasAuthToken) {
+      setCustomerActivitiesList(null);
+      return;
+    }
+
     getCustomerActivitiesList({});
-  }, [activityCompletionTime]);
+  }, [activityCompletionTime, hasAuthToken]);
 
   useEffect(() => {
     updateActivityCompletionTime(

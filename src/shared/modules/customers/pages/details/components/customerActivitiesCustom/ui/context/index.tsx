@@ -1,4 +1,6 @@
 import { createContext, useState } from "react";
+
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import {
   getCustomerActivities,
   getCustomerActivity,
@@ -33,6 +35,9 @@ const CustomerActivitiesProvider = ({
   children,
   onActivityChange,
 }: CustomerActivitiesProviderProps) => {
+  const userToken = useAppSelector((state) => state.user.token);
+  const hasAuthToken = !!userToken?.token;
+
   const [customerActivitiesList, setCustomerActivitiesList] =
     useState<IGetCustomerActivitiesResponse | null>(null);
   const [customerActivity, setCustomerActivity] =
@@ -58,6 +63,11 @@ const CustomerActivitiesProvider = ({
     onSubmit: getCustomerActivitiesList,
   } = useAbortableCall(
     async (values: { reset?: boolean }, { signal }) => {
+      if (!hasAuthToken) {
+        setCustomerActivitiesList(null);
+        return null;
+      }
+
       const { reset } = values;
       if (reset) {
         setCustomer(null);

@@ -56,7 +56,7 @@ export default function MyActivitiesList() {
     if (recordTypeKey === 2) {
       const path = EmployeeRoutes.SalesOpportunityDetails.replace(
         ":id",
-        String(record.id),
+        String(record.recordTypeId),
       );
 
       onNavigate({
@@ -69,7 +69,7 @@ export default function MyActivitiesList() {
     if (recordTypeKey === 3) {
       const path = EmployeeRoutes.CustomerDetails.replace(
         ":customerId",
-        String(record.customerId ?? record.id),
+        String(record.recordTypeId),
       );
 
       onNavigate({
@@ -84,13 +84,9 @@ export default function MyActivitiesList() {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 10,
-      render: (v, r) => (
-        <button
-          type="button"
-          className="hover:underline cursor-pointer text-primary-dark"
-          onClick={() => navigateHandler(r)}
-        >
+      width: 50,
+      render: (v) => (
+        <button type="button">
           <PopoverCol title={v} maxLengthValue={50} />
         </button>
       ),
@@ -99,9 +95,12 @@ export default function MyActivitiesList() {
       key: "recordTypeName",
       dataIndex: "recordTypeName",
       title: "مرتبط با...",
-      width: 200,
+      width: 100,
       render: (v, r) => (
-        <div className="flex">
+        <div
+          className="flex hover:underline cursor-pointer text-primary-dark"
+          onClick={() => navigateHandler(r)}
+        >
           <span>{r?.recordType?.label}</span>
           <PopoverCol title={`(${v})`} maxLengthValue={25} />
         </div>
@@ -115,9 +114,11 @@ export default function MyActivitiesList() {
       className="w-full! h-full! rounded-none"
       actions={
         <div>
-          <TooltipUI title={""} placement="bottom">
+          <TooltipUI title={"بازنشانی"} placement="bottom">
             <ButtonUI
-              onClick={() => {}}
+              onClick={() => {
+                getCustomerActivitiesList({});
+              }}
               className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
             >
               <ICONS.Refresh className="size-5 text-sky-600" />

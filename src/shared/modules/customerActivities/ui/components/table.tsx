@@ -5,13 +5,13 @@ import {
 } from "@/shared/lib/helper/dateTimeHelper";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
+// import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import { useCustomerActivitiesCtx } from "../context/hooks";
 import { EditCustomerActivity } from "./editCustomerActivity";
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerActivitiesResponse } from "../../services/models/getCustomerActivities";
-import { ICONS } from "@/shared/constants/icons";
+// import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
   const {
@@ -84,6 +84,7 @@ export const Table = () => {
       dataIndex: "recordTypeName",
       title: "نام هدف",
       width: 180,
+      render: (v) => (v ? v : "-"),
     },
     {
       key: "completionTime",
