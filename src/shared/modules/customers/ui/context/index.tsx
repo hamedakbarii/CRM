@@ -205,7 +205,9 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
       const currentFilter = reset
         ? CustomerFilterTypeEnum.All
         : (filterStatus ?? customerFilter);
-      const current = filtersByState[currentFilter];
+      const current = reset
+        ? defaultFilterState
+        : filtersByState[currentFilter];
 
       if (reset) {
         updateCurrentFilters(defaultFilterState);

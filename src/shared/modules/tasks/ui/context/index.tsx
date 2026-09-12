@@ -233,7 +233,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
         const currentFilter = reset
           ? TaskFilterType.All
           : (FilterStatus ?? taskFilter);
-        const current = getCurrentFilters();
+        const current = reset ? createDefaultFilters() : getCurrentFilters();
 
         if (reset) {
           const defaultFilters: IFilterState = createDefaultFilters();

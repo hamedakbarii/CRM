@@ -1,25 +1,24 @@
-// ✅ SidebarFilterContainer.tsx - کامل اصلاح شده
 import React, { useRef, useEffect, ReactNode } from "react";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { cn } from "@/shared/lib";
 
 interface SidebarFilterContainerProps {
-  isOpen?: boolean; // ✅ اختیاری - default true
+  isOpen?: boolean;
   isMobile: boolean;
-  onClose?: () => void; // ✅ اختیاری
+  onClose?: () => void;
   children: ReactNode;
   className?: string;
-  alwaysVisible?: boolean; // ✅ برای دسکتاپ همیشه可见
+  alwaysVisible?: boolean;
 }
 
 export const SidebarFilterContainer: React.FC<SidebarFilterContainerProps> = ({
-  isOpen = false, // ✅ default: true
+  isOpen = false,
   isMobile,
   onClose,
   children,
   className,
-  alwaysVisible = false, // ✅ دسکتاپ همیشه باز
+  alwaysVisible = false,
 }) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const showSidebar =
@@ -37,7 +36,6 @@ export const SidebarFilterContainer: React.FC<SidebarFilterContainerProps> = ({
       }
     };
 
-    // ✅ فقط موبایل overflow مخفی کند
     if (isMobile && showSidebar) {
       document.body.style.overflow = "hidden";
     } else {
@@ -54,17 +52,15 @@ export const SidebarFilterContainer: React.FC<SidebarFilterContainerProps> = ({
     };
   }, [showSidebar, isMobile, onClose]);
 
-  // ✅ همیشه رندر شود (فقط مخفی/نمایش)
   if (!showSidebar && isMobile) return null;
 
   const sidebarClass = cn(
     "fixed top-[103px] start-0 h-full z-50 transition-all duration-300 ease-out",
-    showSidebar ? "-translate-x-15" : "translate-x-full" // ✅ translate درست
+    showSidebar ? "-translate-x-15" : "translate-x-full",
   );
 
   return (
     <>
-      {/* Backdrop - فقط موبایل */}
       {showSidebar && (
         <div
           className="fixed inset-0 bg-black/30 z-40 transition-all duration-300 ease-out animate-fade-in"
@@ -72,19 +68,18 @@ export const SidebarFilterContainer: React.FC<SidebarFilterContainerProps> = ({
         />
       )}
 
-      {/* Sidebar Container */}
       <div
         ref={sidebarRef}
         className={sidebarClass}
         style={{
           width: isMobile ? "85%" : "25%",
-          maxWidth: isMobile ? "320px" : "400px", // ✅ maxWidth بهتر
+          maxWidth: isMobile ? "320px" : "400px",
         }}
       >
         <div
           className={cn(
             "w-full h-full flex flex-col gap-4 bg-white p-4 shadow-2xl rounded-r-lg",
-            className
+            className,
           )}
         >
           {/* Close Button */}

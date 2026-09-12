@@ -138,6 +138,7 @@ export const Sidebar = () => {
         handlePersistParams();
         getTasksList({});
       }}
+      onRemoveFilters={() => getTasksList({ reset: true })}
     >
       <TextFieldUI
         disabled={isLoading}

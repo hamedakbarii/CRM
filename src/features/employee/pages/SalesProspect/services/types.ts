@@ -2,6 +2,7 @@ export interface IGetSalesProspectResponse {
   message: string;
   errors: any[];
   statusCode: number;
+  list: IGetSalesProspectList[];
   data: {
     list: IGetSalesProspectList[];
     pagination: IGetSalesProspectPagination;

@@ -210,8 +210,26 @@ export const Sidebar = () => {
           productId: null,
         });
       }}
+      onRemoveFilters={() => {
+        setName("");
+        setAccountType(null);
+        setCenterType(null);
+        setIranCity(null);
+        setSoftwareStatus(null);
+        setServiceType(null);
+        setServerType(null);
+        setStatus(null);
+        setManagementFollowUp(null);
+        setCenterDetailsTypes([]);
+        setDepartmentTypes([]);
+        setDuePurchesDateRange({ from: null, to: null });
+        setProductId(null);
+        setSelectedProduct(undefined);
+        setLocalProduct(null);
+        getCustomersList({ reset: true, productId: null });
+      }}
     >
-      <div className="overflow-auto flex flex-col gap-2">
+      <div className="overflow-auto flex flex-col gap-2 pt-2">
         <TextFieldUI
           disabled={isLoading}
           label="نام مشتری"

@@ -1,5 +1,10 @@
 import { useState, useRef, useEffect } from "react";
 
+import { IResBase } from "@/app/config/intereptor/base";
+import { getAllSalesProspect } from "@/features/employee/pages/SalesProspect/services";
+import { getAllSalesOpportunity } from "@/features/employee/pages/salesOpportunity/services";
+import { IGetSalesProspectResponse } from "@/features/employee/pages/SalesProspect/services/types";
+
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getCustomersSelectList } from "@/shared/services";
 import { getTasksSelectList } from "@/shared/services";
@@ -16,7 +21,6 @@ import {
 } from "@/app/routes/privateRoutes/employee/types";
 import { IGetCustomersSelectListResponse } from "@/shared/services/models/customersSelectList";
 import { IGetTasksSelectListResponse } from "@/shared/services/models/tasksSelectList";
-// import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
 import { MenuItem, Pagination, Select } from "@mui/material";
 import {
   TaskStatus,
@@ -30,19 +34,28 @@ import {
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { localStoragesName } from "@/shared/constants/enums";
 
-type SearchType = "customer" | "task";
+type SearchType = "customer" | "task" | "salesProspect" | "salesOpportunity";
 
 type CustomerListType = IGetCustomersSelectListResponse["list"][number];
 type TaskListType = IGetTasksSelectListResponse["list"][number];
+type SalesProspectListType = IGetSalesProspectResponse["data"]["list"][number];
+type SalesProspectSearchResponse = IResBase<IGetSalesProspectResponse>;
+type SalesOpportunitySearchResponse = IResBase<{
+  list: any[];
+  pagination: any;
+}>;
 
 type SearchResultType =
   | { type: "customer"; data: IGetCustomersSelectListResponse | null }
-  | { type: "task"; data: IGetTasksSelectListResponse | null };
+  | { type: "task"; data: IGetTasksSelectListResponse | null }
+  | { type: "salesProspect"; data: SalesProspectSearchResponse | null }
+  | { type: "salesOpportunity"; data: SalesOpportunitySearchResponse | null };
 
 export const Searchbar = () => {
   const {
     handlers: { onNavigate },
   } = useTabCtx();
+
   const storedSearchBarType = localStorageUtils.getItem(
     localStoragesName.searchBarTypeKey,
   );
@@ -53,6 +66,10 @@ export const Searchbar = () => {
   const [customers, setCustomers] =
     useState<IGetCustomersSelectListResponse | null>(null);
   const [tasks, setTasks] = useState<IGetTasksSelectListResponse | null>(null);
+  const [salesProspects, setSalesProspects] =
+    useState<SalesProspectSearchResponse | null>(null);
+  const [salesOpportunities, setSalesOpportunities] =
+    useState<SalesOpportunitySearchResponse | null>(null);
   const [showList, setShowList] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -92,6 +109,34 @@ export const Searchbar = () => {
     setShowList(false);
   };
 
+  const handleNavigateToSalesProspect = (
+    salesProspect: SalesProspectListType,
+  ) => {
+    const path = EmployeeRoutes.SalesProspectDetails.replace(
+      ":salesProspectId",
+      String(salesProspect.id),
+    );
+
+    onNavigate({
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesProspectDetails]} ${salesProspect.title}`,
+      path,
+    });
+    setShowList(false);
+  };
+
+  const handleNavigateToSalesOpportunity = (salesOpportunity: any) => {
+    const path = EmployeeRoutes.SalesOpportunityDetails.replace(
+      ":id",
+      String(salesOpportunity.id),
+    );
+
+    onNavigate({
+      title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunityDetails]} ${salesOpportunity.title}`,
+      path,
+    });
+    setShowList(false);
+  };
+
   const handlePageChange = async (page: number) => {
     if (!query) return;
 
@@ -108,7 +153,9 @@ export const Searchbar = () => {
 
       setCustomers(data);
       setTasks(null);
-    } else {
+      setSalesProspects(null);
+      setSalesOpportunities(null);
+    } else if (currentType === "task") {
       const { data } = await getTasksSelectList({
         Q: query,
         PageNumber: page,
@@ -117,6 +164,30 @@ export const Searchbar = () => {
 
       setTasks(data as any);
       setCustomers(null);
+      setSalesProspects(null);
+      setSalesOpportunities(null);
+    } else if (currentType === "salesProspect") {
+      const response = await getAllSalesProspect({
+        Title: query,
+        PageNumber: page,
+        PageSize: 5,
+      });
+
+      setSalesProspects(response);
+      setCustomers(null);
+      setTasks(null);
+      setSalesOpportunities(null);
+    } else {
+      const response = await getAllSalesOpportunity({
+        Title: query,
+        PageNumber: page,
+        PageSize: 5,
+      });
+
+      setSalesOpportunities(response);
+      setCustomers(null);
+      setTasks(null);
+      setSalesProspects(null);
     }
   };
 
@@ -141,7 +212,9 @@ export const Searchbar = () => {
           { signal },
         );
         return { type: "customer", data } as SearchResultType;
-      } else {
+      }
+
+      if (searchType === "task") {
         const { data } = await getTasksSelectList(
           {
             Q: query,
@@ -152,6 +225,34 @@ export const Searchbar = () => {
         );
         return { type: "task", data } as SearchResultType;
       }
+
+      if (searchType === "salesProspect") {
+        const response = await getAllSalesProspect(
+          {
+            Title: query,
+            PageNumber: 1,
+            PageSize: 5,
+          },
+          { signal },
+        );
+        return {
+          type: "salesProspect",
+          data: response,
+        } as SearchResultType;
+      }
+
+      const response = await getAllSalesOpportunity(
+        {
+          Title: query,
+          PageNumber: 1,
+          PageSize: 5,
+        },
+        { signal },
+      );
+      return {
+        type: "salesOpportunity",
+        data: response,
+      } as SearchResultType;
     },
     (result: SearchResultType | undefined) => {
       if (!result) return;
@@ -164,8 +265,13 @@ export const Searchbar = () => {
         }
         setCustomers(data);
         setTasks(null);
+        setSalesProspects(null);
+        setSalesOpportunities(null);
         setShowList(true);
-      } else {
+        return;
+      }
+
+      if (result.type === "task") {
         const { data } = result;
         if (data && data.list.length === 1) {
           const task = data.list[0];
@@ -173,8 +279,36 @@ export const Searchbar = () => {
         }
         setTasks(data);
         setCustomers(null);
+        setSalesProspects(null);
+        setSalesOpportunities(null);
         setShowList(true);
+        return;
       }
+
+      if (result.type === "salesProspect") {
+        const { data } = result;
+        if (data && data.data?.data?.list?.length === 1) {
+          const prospect = data.data.data.list[0];
+          return handleNavigateToSalesProspect(prospect);
+        }
+        setSalesProspects(data);
+        setTasks(null);
+        setCustomers(null);
+        setSalesOpportunities(null);
+        setShowList(true);
+        return;
+      }
+
+      const { data } = result;
+      if (data && data.data?.list?.length === 1) {
+        const opportunity = data.data.list[0];
+        return handleNavigateToSalesOpportunity(opportunity);
+      }
+      setSalesOpportunities(data);
+      setTasks(null);
+      setCustomers(null);
+      setSalesProspects(null);
+      setShowList(true);
     },
   );
 
@@ -182,6 +316,8 @@ export const Searchbar = () => {
     if (!value) {
       setCustomers(null);
       setTasks(null);
+      setSalesProspects(null);
+      setSalesOpportunities(null);
       setCurrentPage(1);
     }
     setQuery(value);
@@ -221,7 +357,9 @@ export const Searchbar = () => {
           )}
         </div>
       );
-    } else {
+    }
+
+    if (searchType === "task") {
       if (!tasks) return null;
 
       if (tasks.list.length === 0) {
@@ -283,11 +421,74 @@ export const Searchbar = () => {
         </div>
       );
     }
-  };
 
-  // useEffect(() => {
-  //   console.log("--tasks:", tasks);
-  // }, [tasks]);
+    if (searchType === "salesProspect") {
+      if (!salesProspects) return null;
+
+      console.log("zzzz", salesProspects);
+
+      if (salesProspects.data?.list?.length === 0) {
+        return <p className="text-center">سرنخ با مشخصات وارد شده یافت نشد.</p>;
+      }
+
+      return (
+        <div className="space-y-2 size-full">
+          {salesProspects.data?.list?.map((p) => (
+            <button
+              type="button"
+              key={p.id}
+              className="group flex items-center gap-2.5 cursor-pointer w-full text-right bg-gray-100 p-2 text-sm"
+              onClick={() => handleNavigateToSalesProspect(p)}
+            >
+              <PopoverCol title={p.title} className="group-hover:underline" />
+            </button>
+          ))}
+          {salesProspects.data?.data?.pagination?.totalPages &&
+            salesProspects.data.data.pagination.totalPages > 1 && (
+              <div className="flex justify-center mt-10">
+                <Pagination
+                  size="small"
+                  count={salesProspects.data.data.pagination.totalPages}
+                  page={currentPage}
+                  onChange={(_, page) => handlePageChange(page)}
+                />
+              </div>
+            )}
+        </div>
+      );
+    }
+
+    if (!salesOpportunities) return null;
+
+    if (salesOpportunities.data?.list?.length === 0) {
+      return <p className="text-center">فرصت با مشخصات وارد شده یافت نشد.</p>;
+    }
+
+    return (
+      <div className="space-y-2 size-full">
+        {salesOpportunities.data?.list?.map((o: any) => (
+          <button
+            type="button"
+            key={o.id}
+            className="group flex items-center gap-2.5 cursor-pointer w-full text-right bg-gray-100 p-2 text-sm"
+            onClick={() => handleNavigateToSalesOpportunity(o)}
+          >
+            <PopoverCol title={o.title} className="group-hover:underline" />
+          </button>
+        ))}
+        {salesOpportunities.data?.pagination?.totalPages > 1 && (
+          <div className="flex justify-center mt-10">
+            <Pagination
+              size="small"
+              count={salesOpportunities.data?.pagination?.totalPages}
+              page={currentPage}
+              onChange={(_, page) => handlePageChange(page)}
+            />
+          </div>
+        )}
+      </div>
+    );
+  };
 
   return (
     <form
@@ -299,14 +500,22 @@ export const Searchbar = () => {
         <TextFieldUI
           fullWidth
           placeholder={
-            searchType === "customer" ? "جستجوی مشتری" : "جستجوی تسک"
+            searchType === "customer"
+              ? "جستجوی مشتری"
+              : searchType === "task"
+                ? "جستجوی تسک"
+                : searchType === "salesProspect"
+                  ? "جستجوی سرنخ"
+                  : "جستجوی فرصت"
           }
           value={query}
           onChange={handleQueryChange}
           onFocus={() => {
             if (
               (searchType === "customer" && customers) ||
-              (searchType === "task" && tasks)
+              (searchType === "task" && tasks) ||
+              (searchType === "salesProspect" && salesProspects) ||
+              (searchType === "salesOpportunity" && salesOpportunities)
             ) {
               setShowList(true);
             }
@@ -331,6 +540,8 @@ export const Searchbar = () => {
                 setQuery("");
                 setCustomers(null);
                 setTasks(null);
+                setSalesProspects(null);
+                setSalesOpportunities(null);
                 setShowList(false);
                 setCurrentPage(1);
               }}
@@ -375,6 +586,8 @@ export const Searchbar = () => {
             >
               <MenuItem value="customer">مشتری</MenuItem>
               <MenuItem value="task">تسک</MenuItem>
+              <MenuItem value="salesProspect">سرنخ</MenuItem>
+              <MenuItem value="salesOpportunity">فرصت</MenuItem>
             </Select>
           </div>
         </div>
@@ -390,23 +603,39 @@ export const Searchbar = () => {
       {showList && isPending && (
         <div className="w-full min-h-44 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3 flex items-center justify-center gap-2">
           <ICONS.Loader className="size-5.5 animate-spin" />
-          درحال دریافت لیست {searchType === "customer" ? "مشتریان" : "تسک‌ها"}
+          درحال دریافت لیست{" "}
+          {searchType === "customer"
+            ? "مشتریان"
+            : searchType === "task"
+              ? "تسک‌ها"
+              : searchType === "salesProspect"
+                ? "سرنخ‌ها"
+                : "فرصت‌ها"}
           ...
         </div>
       )}
 
-      {showList && !isPending && (customers !== null || tasks !== null) && (
-        <div
-          className={cn(
-            "w-full h-87.5 min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3",
-            ((searchType === "customer" && customers?.list.length) ||
-              (searchType === "task" && tasks?.list.length)) &&
-              "items-start",
-          )}
-        >
-          {renderResults()}
-        </div>
-      )}
+      {showList &&
+        !isPending &&
+        (customers !== null ||
+          tasks !== null ||
+          salesProspects !== null ||
+          salesOpportunities !== null) && (
+          <div
+            className={cn(
+              "w-full h-87.5 min-h-20 border border-gray-300 rounded-sm absolute top-full right-1/2 translate-x-1/2 z-10 bg-gray-50 p-3",
+              ((searchType === "customer" && customers?.list.length) ||
+                (searchType === "task" && tasks?.list.length) ||
+                (searchType === "salesProspect" &&
+                  salesProspects?.data?.data?.list?.length) ||
+                (searchType === "salesOpportunity" &&
+                  salesOpportunities?.data?.list?.length)) &&
+                "items-start",
+            )}
+          >
+            {renderResults()}
+          </div>
+        )}
     </form>
   );
 };
