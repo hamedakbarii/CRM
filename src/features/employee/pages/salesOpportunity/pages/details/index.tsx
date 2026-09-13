@@ -6,6 +6,7 @@ import {
   getSalesOpportunityById,
   getSourcesSelectList,
   getStagesSelectList,
+  returnToProspect,
   updateSalesOpportunity,
 } from "../../services";
 import { useForm } from "react-hook-form";
@@ -23,6 +24,9 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 import { EditableDatePicker } from "@/shared/ui/datePicker/EditableDatePicker";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import toast from "react-hot-toast";
 
 interface SalesOpportunityForm {
   title: string;
@@ -54,6 +58,7 @@ export default function SalesOpportunityDetails() {
   const [sourcesOptions, setSourcesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [isShowReturnModal, setIsShowReturnModal] = useState(false);
 
   const params = useParams();
   const id = params.id;
@@ -212,6 +217,16 @@ export default function SalesOpportunityDetails() {
     },
   });
 
+  const returnToProspectHandler = async () => {
+    if (!id) return;
+
+    const response = await returnToProspect(+id);
+    toast.success(response.data);
+    setIsShowReturnModal(false);
+    const path = `${location.pathname}${location.search}`;
+    onCloseTab(path);
+  };
+
   useEffect(() => {
     if (!data) return;
 
@@ -274,7 +289,20 @@ export default function SalesOpportunityDetails() {
 
   return (
     <div className="w-full min-h-full p-4 flex flex-col gap-5">
-      <div>جزئیات فرصت</div>
+      <div className="w-full flex justify-between">
+        <div>جزئیات فرصت</div>
+
+        {data?.prospectId != null && (
+          <ButtonUI
+            className="bg-gray-700!"
+            onClick={() => {
+              setIsShowReturnModal(true);
+            }}
+          >
+            بازگشت به سرنخ
+          </ButtonUI>
+        )}
+      </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
         <div className="mb-10">
@@ -371,6 +399,37 @@ export default function SalesOpportunityDetails() {
       <div>{data && <SalesOpportunityNotes data={data} />}</div>
       <div>{data && <SalesOpportunityActivity {...data} />}</div>
       <div>{data && <SalesOpportunityContacts {...data} />}</div>
+
+      {isShowReturnModal && (
+        <DialogUI
+          open
+          title="بازگشت از فرصت به سرنخ"
+          onClose={() => {
+            setIsShowReturnModal(false);
+          }}
+        >
+          <div className="flex flex-col justify-center items-center gap-10">
+            <div className="pt-10">
+              آیا از بازگشت این فرصت به سرنخ اطمینان دارید؟
+            </div>
+
+            <div className="flex gap-2">
+              <ButtonUI
+                onClick={returnToProspectHandler}
+                className="bg-gray-700!"
+              >
+                ثبت
+              </ButtonUI>
+              <ButtonUI
+                onClick={() => setIsShowReturnModal(false)}
+                className="bg-red-500!"
+              >
+                لغو
+              </ButtonUI>
+            </div>
+          </div>
+        </DialogUI>
+      )}
     </div>
   );
 }

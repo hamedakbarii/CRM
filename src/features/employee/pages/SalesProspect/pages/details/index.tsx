@@ -34,6 +34,7 @@ import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
 import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/context";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 import toast from "react-hot-toast";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -444,11 +445,11 @@ export default function SalesProspectDetails() {
             این سر نخ در تاریخ
           </span>
           <span className="text-gray-900 text-sm font-semibold bg-white px-2 py-0.5 rounded border border-gray-200">
-            {"-"}
+            {ToShamsiDate(data?.createDate)}
           </span>
           <span className="text-gray-700 text-sm font-medium">توسط</span>
           <span className="text-gray-900 text-sm font-semibold bg-white px-2 py-0.5 rounded border border-gray-200">
-            {"-"}
+            {data?.employee?.name}
           </span>
           <span className="text-gray-700 text-sm font-medium">
             به فرصت تبدیل شد

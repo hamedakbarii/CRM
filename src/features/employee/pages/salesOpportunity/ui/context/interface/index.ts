@@ -49,6 +49,7 @@ interface ISalesOpportunityDetails {
   openedActivities: [];
   closedActivities: [];
   contacts: [];
+  prospectId: number;
 }
 
 export { ICtxValue, ISalesOpportunityDetails };

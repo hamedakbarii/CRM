@@ -12,7 +12,7 @@ import {
 } from "@/app/routes/privateRoutes/customer/types";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { useNavigate } from "react-router-dom";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
+// import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ICONS } from "@/shared/constants/icons";
 import { deleteTicket } from "../../services";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -142,24 +142,24 @@ export const Table = () => {
         />
       ),
     },
-    {
-      key: "",
-      dataIndex: "",
-      title: "عملیات",
-      width: 150,
-      render: () => (
-        <div
-          className="flex justify-center items-center"
-          onClick={() => {
-            setIsShowDeleteModal(true);
-          }}
-        >
-          <TooltipUI title="حذف" placement="top">
-            <ICONS.Remove size={17} className="text-red-500" />
-          </TooltipUI>
-        </div>
-      ),
-    },
+    // {
+    //   key: "",
+    //   dataIndex: "",
+    //   title: "عملیات",
+    //   width: 150,
+    //   render: () => (
+    //     <div
+    //       className="flex justify-center items-center"
+    //       onClick={() => {
+    //         setIsShowDeleteModal(true);
+    //       }}
+    //     >
+    //       <TooltipUI title="حذف" placement="top">
+    //         <ICONS.Remove size={17} className="text-red-500" />
+    //       </TooltipUI>
+    //     </div>
+    //   ),
+    // },
   ];
 
   return (

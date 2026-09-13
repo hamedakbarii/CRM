@@ -106,6 +106,13 @@ const deleteOpportunity = async (
   return res?.data;
 };
 
+const returnToProspect = async (opportunityId: number) => {
+  const res = await http.delete(
+    `V1/sales-opportunities/${opportunityId}/return_to_prospect`,
+  );
+  return res?.data;
+};
+
 // contacts
 const getOpportunityContacts = async (opportunityId: number) => {
   try {
@@ -128,4 +135,5 @@ export {
   deleteOpportunity,
   // contacts
   getOpportunityContacts,
+  returnToProspect,
 };

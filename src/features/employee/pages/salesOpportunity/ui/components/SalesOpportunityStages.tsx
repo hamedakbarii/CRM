@@ -365,6 +365,13 @@ export default function SalesOpportunityStages({
             <div className="mt-5 flex justify-end gap-2">
               <button
                 type="button"
+                onClick={handleBackStageChange}
+                className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
+              >
+                تأیید
+              </button>
+              <button
+                type="button"
                 onClick={() => {
                   setIsBackModalOpen(false);
                   setPendingStage(null);
@@ -372,13 +379,6 @@ export default function SalesOpportunityStages({
                 className="rounded-lg border border-gray-200 px-4 py-2 text-sm text-gray-600 hover:bg-gray-50"
               >
                 انصراف
-              </button>
-              <button
-                type="button"
-                onClick={handleBackStageChange}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700"
-              >
-                تأیید
               </button>
             </div>
           </div>

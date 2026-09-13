@@ -208,15 +208,8 @@ export const Table = () => {
     );
     if (!data) return;
 
-    const truncateText = (text: string, maxLength: number = 30) => {
-      if (!text) return text;
-      return text?.length > maxLength
-        ? `${text.substring(0, maxLength)}...`
-        : text;
-    };
-
     const newOptions = data.list.map((c) => ({
-      label: truncateText(c.name, 20),
+      label: c.name,
       value: c.id,
       picture: c.picture?.startsWith("/") ? c.picture : null,
     }));
