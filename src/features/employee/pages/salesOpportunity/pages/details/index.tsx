@@ -12,7 +12,6 @@ import {
 import { useForm } from "react-hook-form";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { EditableField } from "../../../SalesProspect/pages/details/components/editableField";
-import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/EditableAutocomplete";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { getEmployeeSelectList } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
@@ -27,6 +26,7 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import toast from "react-hot-toast";
+import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/editableAutocomplete";
 
 interface SalesOpportunityForm {
   title: string;

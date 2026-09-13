@@ -28,13 +28,13 @@ import {
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IGetSalesProspectByIdResponse } from "../../services/types";
 import { EditableField } from "./components/editableField";
-import { EditableAutocomplete } from "./components/EditableAutocomplete";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import ConvertToOpportunityModal from "./components/convertToOpportunityModal";
 import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/context";
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 import toast from "react-hot-toast";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { EditableAutocomplete } from "./components/editableAutocomplete";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -81,7 +81,7 @@ export default function SalesProspectDetails() {
     telephoneNumber: source?.telephoneNumber ?? "",
     emailAddress: source?.emailAddress ?? "",
     address: source?.address ?? "",
-    positionInOrganization: source?.post ?? "",
+    positionInOrganization: source?.positionInOrganization ?? undefined,
     webAddress: source?.webAddress ?? "",
     marketerName: source?.marketerName ?? "",
     currentSoftwareName: source?.currentSoftwareName ?? "",
@@ -403,6 +403,7 @@ export default function SalesProspectDetails() {
           rank: values.rank,
           hasAnySoftwareYet: values.hasAnySoftwareYet,
           iranCityId: values.iranCityId,
+          salesProspectPrefix: values.salesProspectPrefix,
         },
         { signal },
       );
@@ -414,6 +415,8 @@ export default function SalesProspectDetails() {
 
   const onerror = (formErrors: unknown) => {
     console.error("SALES_PROSPECT_FORM_VALIDATION_ERROR", formErrors);
+    const firstError = Object.values(formErrors as Record<string, any>)[0];
+    toast.error(firstError?.message || "اطلاعات فرم معتبر نیست");
   };
 
   const hasAnySoftware = watch("hasAnySoftwareYet");
@@ -429,15 +432,16 @@ export default function SalesProspectDetails() {
   return (
     <div className="flex flex-col gap-2 p-4 min-h-full relative">
       {/* toggle button */}
-      <div className="flex justify-end">
-        <ButtonUI
-          className="text-white! bg-gray-700! disabled:bg-gray-400!"
-          onClick={() => setIsShowConvertModal(true)}
-          disabled={data?.converted}
-        >
-          تبدیل به فرصت فروش
-        </ButtonUI>
-      </div>
+      {!data?.converted && (
+        <div className="flex justify-end">
+          <ButtonUI
+            className="text-white! bg-gray-700! disabled:bg-gray-400!"
+            onClick={() => setIsShowConvertModal(true)}
+          >
+            تبدیل به فرصت فروش
+          </ButtonUI>
+        </div>
+      )}
 
       {data?.converted && (
         <div className="flex justify-center items-center gap-3 p-3 mt-4 bg-red-50 border border-red-200 rounded-lg shadow-sm">
@@ -462,7 +466,7 @@ export default function SalesProspectDetails() {
 
       {/* base info */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 my-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors col-span-1">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors col-span-1">
           <p className="text-xs text-gray-400 font-medium mb-1">نام</p>
           <p className="text-sm font-medium text-gray-800">
             {data?.targetFullName || "-"}
@@ -475,7 +479,7 @@ export default function SalesProspectDetails() {
           </p>
         </div>
 
-        <div className="flex flex-col justify-between bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors col-span-1">
+        <div className="flex flex-col justify-between bg-white rounded-lg border border-gray-200 p-3 transition-colors col-span-1">
           <div className="flex gap-2">
             <p className="text-xs text-gray-400 font-medium mb-1 w-10">تلفن</p>
             <div className="flex flex-col">
@@ -496,7 +500,7 @@ export default function SalesProspectDetails() {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors">
           <p className="text-xs text-gray-400 font-medium mb-1">وضعیت</p>
           <span
             className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
@@ -511,14 +515,14 @@ export default function SalesProspectDetails() {
           </span>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors">
           <p className="text-xs text-gray-400 font-medium mb-1">رتبه</p>
           <p className="text-sm font-medium text-gray-800">
             {data?.rank?.label || "-"}
           </p>
         </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 hover:border-blue-400 transition-colors">
+        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors">
           <p className="text-xs text-gray-400 font-medium mb-1">کارمند</p>
           <p className="text-sm font-medium text-gray-800">
             {data?.employee?.name || "-"}
@@ -536,6 +540,7 @@ export default function SalesProspectDetails() {
           name="title"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableAutocomplete
@@ -543,9 +548,10 @@ export default function SalesProspectDetails() {
           onLoadMore={loadSalesProspectGenderOptions}
           options={prefixOptions}
           value={data?.gender}
-          name="gender"
+          name="salesProspectPrefix"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableField
@@ -554,6 +560,7 @@ export default function SalesProspectDetails() {
           name="targetFullName"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableField
@@ -562,6 +569,7 @@ export default function SalesProspectDetails() {
           name="targetCompany"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableField
@@ -570,6 +578,7 @@ export default function SalesProspectDetails() {
           name="cellPhoneNumber"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableField
@@ -578,6 +587,7 @@ export default function SalesProspectDetails() {
           name="telephoneNumber"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableField
@@ -587,6 +597,7 @@ export default function SalesProspectDetails() {
           control={control}
           errors={errors}
           type="email"
+          disabled={data?.converted}
         />
 
         <EditableField
@@ -595,6 +606,7 @@ export default function SalesProspectDetails() {
           name="address"
           control={control}
           errors={errors}
+          disabled={data?.converted}
         />
 
         <EditableAutocomplete
@@ -604,6 +616,7 @@ export default function SalesProspectDetails() {
           onLoadMore={loadPositionOptions}
           name="positionInOrganization"
           control={control}
+          disabled={data?.converted}
           errors={errors}
           getDisplayValue={(val) => {
             const option = positionOptions?.find((opt) => opt.key === val);
@@ -616,12 +629,14 @@ export default function SalesProspectDetails() {
           value={data?.webAddress}
           name="webAddress"
           control={control}
+          disabled={data?.converted}
           errors={errors}
         />
 
         <EditableField
           label="نام بازاریاب"
           value={data?.marketerName}
+          disabled={data?.converted}
           name="marketerName"
           control={control}
           errors={errors}
@@ -633,6 +648,7 @@ export default function SalesProspectDetails() {
           name="numberOfPersonnel"
           control={control}
           errors={errors}
+          disabled={data?.converted}
           type="number"
         />
 
@@ -643,6 +659,7 @@ export default function SalesProspectDetails() {
           control={control}
           errors={errors}
           options={productsOptions}
+          disabled={data?.converted}
           onLoadMore={loadProductsOptions}
           getDisplayValue={(val) => {
             return data?.product?.name || String(val);
@@ -654,6 +671,7 @@ export default function SalesProspectDetails() {
           value={data?.province?.id}
           name="province"
           control={control}
+          disabled={data?.converted}
           errors={errors}
           options={provinceOptions}
           onLoadMore={loadProvinceOptions}
@@ -666,6 +684,7 @@ export default function SalesProspectDetails() {
           label="شهر"
           value={data?.city?.id}
           name="iranCityId"
+          disabled={data?.converted}
           control={control}
           errors={errors}
           options={cityOptions}
@@ -679,6 +698,7 @@ export default function SalesProspectDetails() {
           value={data?.source?.key}
           name="source"
           control={control}
+          disabled={data?.converted}
           errors={errors}
           options={sourceOptions}
           onLoadMore={loadSalesProspectSourceOptions}
@@ -688,6 +708,7 @@ export default function SalesProspectDetails() {
           label="وضعیت سرنخ"
           value={data?.salesProspectsStatus?.label}
           name="salesProspectsStatus"
+          disabled={data?.converted}
           control={control}
           errors={errors}
           options={statusOptions}
@@ -698,6 +719,7 @@ export default function SalesProspectDetails() {
           label="رتبه"
           value={data?.rank?.label}
           name="rank"
+          disabled={data?.converted}
           control={control}
           errors={errors}
           options={rankOptions}
@@ -714,7 +736,11 @@ export default function SalesProspectDetails() {
               renderField={(field) => (
                 <FormControlLabel
                   control={
-                    <Checkbox {...field} checked={Boolean(field.value)} />
+                    <Checkbox
+                      {...field}
+                      checked={Boolean(field.value)}
+                      disabled={data?.converted}
+                    />
                   }
                   label=""
                 />
@@ -737,9 +763,11 @@ export default function SalesProspectDetails() {
           )}
         </div>
 
-        <div className="flex justify-center items-center w-full col-span-3">
-          <SubmitButtons isShowCancelBtn={false} disabled={data?.converted} />
-        </div>
+        {!data?.converted && (
+          <div className="flex justify-center items-center w-full col-span-3">
+            <SubmitButtons isShowCancelBtn={false} disabled={data?.converted} />
+          </div>
+        )}
       </form>
 
       <div className="flex flex-col gap-10 my-10 mx-5">

@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { FormField } from "@/shared/ui/formField";
-import { Control, FieldErrors } from "react-hook-form";
+import { Control, FieldErrors, useWatch } from "react-hook-form";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface IEditableFieldProps {
@@ -13,6 +13,7 @@ interface IEditableFieldProps {
   errors: FieldErrors<any>;
   type?: string;
   placeholder?: string;
+  disabled?: boolean;
 }
 
 export function EditableField({
@@ -23,18 +24,29 @@ export function EditableField({
   errors,
   type = "text",
   placeholder = "مقدار را وارد کنید",
+  disabled = false,
 }: IEditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const watchedValue = useWatch({ control, name });
+  const displayValue = watchedValue !== undefined ? watchedValue : value;
 
   if (!isEditing) {
     return (
       <div
-        className="flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 rounded transition-colors"
-        onClick={() => setIsEditing(true)}
+        className={`flex items-center gap-1 cursor-pointer ${disabled ? "hover:bg-gray-100" : ""} p-1 rounded transition-colors`}
+        onClick={() => {
+          if (disabled) return;
+
+          setIsEditing(true);
+        }}
       >
         <p className="text-gray-500 text-sm w-36">{label}:</p>
-        <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-[40px] flex items-center">
-          {value ? toPersianDigits(value!) : "-"}
+        <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-10 flex items-center">
+          {displayValue !== undefined &&
+          displayValue !== null &&
+          displayValue !== ""
+            ? toPersianDigits(displayValue)
+            : "-"}
         </p>
       </div>
     );
@@ -56,6 +68,7 @@ export function EditableField({
             placeholder={placeholder}
             onBlur={() => setIsEditing(false)}
             autoFocus
+            disabled={disabled}
           />
         )}
       />

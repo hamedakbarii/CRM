@@ -1,4 +1,11 @@
-import { createContext, ReactNode, useCallback, useRef, useState } from "react";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { ICtxValue, SalesOpportunityFilter } from "./interface";
 import { getAllSalesOpportunity } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
@@ -33,7 +40,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       try {
         const res = await getAllSalesOpportunity({
           pageNumber: values?.reset ? 1 : pageNumber,
-          pageSize: values?.reset ? 25 : pageSize,
+          pageSize: values?.reset ? 10 : pageSize,
           employeeId:
             values?.employeeId !== undefined
               ? values.employeeId
@@ -54,6 +61,10 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
     },
     [pageNumber, pageSize],
   );
+
+  useEffect(() => {
+    getAllSalesOpportunityAsync();
+  }, [getAllSalesOpportunityAsync]);
 
   const value: ICtxValue = {
     states: {

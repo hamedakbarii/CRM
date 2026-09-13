@@ -1,13 +1,13 @@
-// shared/ui/editableAutocomplete/index.tsx
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { FormField } from "@/shared/ui/formField";
-import { Control, FieldErrors } from "react-hook-form";
+import { Control, FieldErrors, useWatch } from "react-hook-form";
 import { IconButton } from "@mui/material";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { ICONS } from "@/shared/constants/icons";
 
 interface IEditableAutocompleteProps {
   label: string;
@@ -20,6 +20,7 @@ interface IEditableAutocompleteProps {
   getDisplayValue?: (value: any) => string;
   placeholder?: string;
   className?: string;
+  disabled?: boolean;
 }
 
 export function EditableAutocomplete({
@@ -33,46 +34,45 @@ export function EditableAutocomplete({
   getDisplayValue,
   placeholder = "انتخاب کنید",
   className = "",
+  disabled = false,
 }: IEditableAutocompleteProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [displayText, setDisplayText] = useState<string>("-");
-
-  // به‌روزرسانی متن نمایشی
-  useEffect(() => {
-    if (value !== undefined && value !== null) {
-      const found = options.find((opt) => opt.value === value);
-      if (found) {
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setDisplayText(found.label);
-      } else if (getDisplayValue) {
-        setDisplayText(getDisplayValue(value));
-      } else {
-        setDisplayText(String(value));
-      }
-    } else {
-      setDisplayText("-");
-    }
-  }, [value, options, getDisplayValue]);
+  const watchedValue = useWatch({ control, name });
+  const displayValue = watchedValue !== undefined ? watchedValue : value;
+  const selectedOption = options?.find(
+    (option) => option.value === displayValue,
+  );
+  const displayText =
+    selectedOption?.label ??
+    (displayValue !== undefined && displayValue !== null
+      ? (getDisplayValue?.(displayValue) ?? String(displayValue))
+      : "-");
 
   if (!isEditing) {
     return (
       <div className={`flex items-center gap-1 group ${className}`}>
         <p className="text-gray-500 text-sm w-36">{label}:</p>
         <div
-          className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-[40px] cursor-pointer hover:bg-gray-50 px-2 rounded transition-colors"
-          onClick={() => setIsEditing(true)}
+          className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-10 cursor-pointer hover:bg-gray-50 px-2 rounded transition-colors"
+          onClick={() => {
+            if (disabled) return;
+
+            setIsEditing(true);
+          }}
         >
           <p className="text-sm flex-1">{displayText}</p>
-          <IconButton
-            size="small"
-            className="opacity-0 group-hover:opacity-100 transition-opacity"
-            onClick={(e) => {
-              e.stopPropagation();
-              setIsEditing(true);
-            }}
-          >
-            {/* <EditIcon fontSize="small" /> */}
-          </IconButton>
+          {!disabled && (
+            <IconButton
+              size="small"
+              className="opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsEditing(true);
+              }}
+            >
+              <ICONS.Edit size={15} />
+            </IconButton>
+          )}
         </div>
       </div>
     );
@@ -98,6 +98,7 @@ export function EditableAutocomplete({
                 field.onChange(option?.value);
                 setIsEditing(false);
               }}
+              disabled={disabled}
               autoFocus
             />
           )}

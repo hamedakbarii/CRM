@@ -25,7 +25,13 @@ interface Stage {
 
 export const Table = () => {
   const {
-    states: { isLoading, selectedSalesOpportunity, salesOpportunityList },
+    states: {
+      isLoading,
+      pageNumber,
+      pageSize,
+      selectedSalesOpportunity,
+      salesOpportunityList,
+    },
     actions: { setPageNumber, setPageSize, setSelectedSalesOpportunity },
     handlers: { getAllSalesOpportunityAsync },
   } = useSalesOpportunityCtx();
@@ -226,9 +232,8 @@ export const Table = () => {
   ];
 
   useEffect(() => {
-    getAllSalesOpportunityAsync();
     fetchStages();
-  }, [getAllSalesOpportunityAsync]);
+  }, []);
 
   return (
     <div className="h-full">
@@ -242,10 +247,10 @@ export const Table = () => {
             ? salesOpportunityList?.data?.list
             : []
         }
-        pageNumber={salesOpportunityList?.data?.pagination.pageNumber}
+        pageNumber={pageNumber}
         totalPages={salesOpportunityList?.data?.pagination.totalPages}
         totalCount={salesOpportunityList?.data?.pagination.totalCount}
-        pageSize={salesOpportunityList?.data?.pagination.pageSize}
+        pageSize={pageSize}
         onClick={setSelectedSalesOpportunity}
         onPaginationLoad={(pn, ps) => {
           setPageNumber(pn + 1);
@@ -253,6 +258,7 @@ export const Table = () => {
         }}
       />
 
+      {/* Delete Modal */}
       <DialogUI
         open={isShowDeleteModal}
         onClose={closeDeleteModal}

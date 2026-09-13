@@ -144,7 +144,15 @@ export const Table = () => {
       render: (v, r) => (
         <div className="w-full flex justify-center items-center">
           {v === true ? (
-            <div className="w-full flex justify-center items-center gap-2 bg-green-200 rounded-md p-0.5">
+            <div
+              className="w-full flex justify-center items-center gap-2 bg-green-200 rounded-md p-0.5"
+              onClick={() => {
+                onNavigate({
+                  title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunityDetails]}`,
+                  path: `${EmployeeRoutes.SalesOpportunity}/details/${r.opportunityId}`,
+                });
+              }}
+            >
               <PopoverCol title={r.title} maxLengthValue={40} />
             </div>
           ) : (
