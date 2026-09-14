@@ -22,14 +22,13 @@ import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 import { EditableDatePicker } from "@/shared/ui/datePicker/EditableDatePicker";
-import {
-  toPersianDigits,
-  // ToShamsiDate,
-} from "@/shared/lib/helper/dateTimeHelper";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import toast from "react-hot-toast";
 import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/editableAutocomplete";
+import ReasonsModal from "./components/reasonsModal";
+import { cn } from "@/shared/lib";
 
 interface SalesOpportunityForm {
   title: string;
@@ -42,6 +41,11 @@ interface SalesOpportunityForm {
   salesOpportunitySource: number;
   nextStep: string;
 }
+
+// 👇 مرحله «ناموفق» - مقدار واقعی رو از بک‌اند تنظیم کن
+const LOST_STAGE_ID = 6;
+// 👇 مرحله «موفق/برنده» - برای مخفی کردن دکمه دلایل بعد از موفقیت
+const WON_STAGE_ID = 5;
 
 export default function SalesOpportunityDetails() {
   const {
@@ -63,6 +67,8 @@ export default function SalesOpportunityDetails() {
   >([]);
   const [isShowReturnModal, setIsShowReturnModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
+  const [pendingStageId, setPendingStageId] = useState<number | null>(null);
 
   const params = useParams();
   const id = params.id;
@@ -262,17 +268,34 @@ export default function SalesOpportunityDetails() {
     }
   };
 
-  useEffect(() => {
-    fetchData();
-    loadStagesOptions({});
-    loadSourcesOptions({});
-  }, []);
-
   const handleStageChange = (stageId: number) => {
+    // 👇 اگه مرحله «ناموفق» بود، اول مودال دلایل رو باز کن
+    if (stageId === LOST_STAGE_ID) {
+      setPendingStageId(stageId);
+      setIsShowReasonsModal(true);
+      return;
+    }
+
     setValue("salesOpportunityStage", stageId, {
       shouldDirty: true,
       shouldValidate: true,
     });
+  };
+
+  const handleReasonsSuccess = () => {
+    if (pendingStageId !== null) {
+      setValue("salesOpportunityStage", pendingStageId, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+    setIsShowReasonsModal(false);
+    setPendingStageId(null);
+  };
+
+  const handleReasonsClose = () => {
+    setIsShowReasonsModal(false);
+    setPendingStageId(null);
   };
 
   useEffect(() => {
@@ -284,6 +307,7 @@ export default function SalesOpportunityDetails() {
       3: 60,
       4: 80,
       5: 100,
+      [LOST_STAGE_ID]: 0,
     };
 
     const probability = probabilityMap[stage] || 0;
@@ -293,6 +317,12 @@ export default function SalesOpportunityDetails() {
       shouldValidate: true,
     });
   }, [watch("salesOpportunityStage")]);
+
+  useEffect(() => {
+    fetchData();
+    loadStagesOptions({});
+    loadSourcesOptions({});
+  }, []);
 
   if (isLoading) {
     return (
@@ -310,9 +340,9 @@ export default function SalesOpportunityDetails() {
     );
   }
 
-  // const currentStageLabel = stagesOptions.find(
-  //   (s) => s.value === watch("salesOpportunityStage"),
-  // )?.label;
+  const currentStage = watch("salesOpportunityStage");
+  const isLost = currentStage === LOST_STAGE_ID;
+  const isWon = currentStage === WON_STAGE_ID;
 
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
@@ -335,6 +365,20 @@ export default function SalesOpportunityDetails() {
                       برگرفته از سرنخ
                     </span>
                   )}
+
+                  {isLost && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 ring-1 ring-inset ring-red-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-red-500" />
+                      ناموفق
+                    </span>
+                  )}
+
+                  {isWon && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      موفق
+                    </span>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
@@ -349,14 +393,25 @@ export default function SalesOpportunityDetails() {
               </div>
             </div>
 
-            {data?.prospectId != null && (
-              <ButtonUI
-                className="!min-h-10 !rounded-xl !bg-slate-900 !px-5 !text-white shadow-sm transition-all hover:!bg-slate-800 hover:shadow-md"
-                onClick={() => setIsShowReturnModal(true)}
-              >
-                بازگشت به سرنخ
-              </ButtonUI>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              {/* {isLost && (
+                <ButtonUI
+                  className="!min-h-10 !rounded-xl !bg-amber-500 !px-5 !text-white shadow-sm transition-all hover:!bg-amber-600 hover:shadow-md"
+                  onClick={() => setIsShowReasonsModal(true)}
+                >
+                  مشاهده دلایل ناموفق
+                </ButtonUI>
+              )} */}
+
+              {data?.prospectId != null && (
+                <ButtonUI
+                  className="!min-h-10 !rounded-xl !bg-slate-900 !px-5 !text-white shadow-sm transition-all hover:!bg-slate-800 hover:shadow-md"
+                  onClick={() => setIsShowReturnModal(true)}
+                >
+                  بازگشت به سرنخ
+                </ButtonUI>
+              )}
+            </div>
           </div>
         </section>
 
@@ -386,7 +441,10 @@ export default function SalesOpportunityDetails() {
               </span>
               <div className="h-1.5 w-full max-w-[100px] overflow-hidden rounded-full bg-slate-100">
                 <div
-                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  className={cn(
+                    "h-full rounded-full transition-all",
+                    isLost ? "bg-red-500" : "bg-emerald-500",
+                  )}
                   style={{ width: `${watch("salesProbability") || 0}%` }}
                 />
               </div>
@@ -418,14 +476,11 @@ export default function SalesOpportunityDetails() {
             <h2 className="text-base font-bold text-slate-900">
               مراحل فرصت فروش
             </h2>
-            {/* <p className="mt-1 text-xs text-slate-500">
-              مرحله فعلی: {currentStageLabel || "-"}
-            </p> */}
           </div>
           <div className="p-5 sm:p-6">
             <SalesOpportunityStages
               stages={stagesOptions}
-              currentStage={watch("salesOpportunityStage")}
+              currentStage={currentStage}
               onStageChange={handleStageChange}
             />
           </div>
@@ -589,6 +644,15 @@ export default function SalesOpportunityDetails() {
               </div>
             </div>
           </DialogUI>
+        )}
+
+        {/* Reasons modal - دلایل ناموفق بودن */}
+        {isShowReasonsModal && (
+          <ReasonsModal
+            opportunityId={Number(id)}
+            onClose={handleReasonsClose}
+            onSuccess={handleReasonsSuccess}
+          />
         )}
       </div>
     </div>

@@ -49,7 +49,7 @@ interface IProvinceOption extends IAutoCompleteUIOptions<string, number> {
 
 export default function SalesProspectDetails() {
   const {
-    handlers: { onNavigate },
+    handlers: { onNavigate, onCloseTab },
   } = useTabCtx();
 
   const [data, setData] = useState<IGetSalesProspectByIdResponse>();
@@ -360,6 +360,8 @@ export default function SalesProspectDetails() {
       );
 
       toast.success(response?.data as any);
+      const path = `${location.pathname}${location.search}`;
+      onCloseTab(path);
       return response;
     },
   );

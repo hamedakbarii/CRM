@@ -124,6 +124,11 @@ const getOpportunityContacts = async (opportunityId: number) => {
   }
 };
 
+const ReasonOfUnsuccessfulSales = async () => {
+  const res = await http.get(`V1/reason_of_unsuccessful_sales`);
+  return res?.data;
+};
+
 export {
   getAllSalesOpportunity,
   createSalesOpportunity,
@@ -136,4 +141,5 @@ export {
   // contacts
   getOpportunityContacts,
   returnToProspect,
+  ReasonOfUnsuccessfulSales,
 };
