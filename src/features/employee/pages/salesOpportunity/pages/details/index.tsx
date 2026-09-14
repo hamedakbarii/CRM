@@ -22,7 +22,10 @@ import SalesOpportunityStages from "../../ui/components/SalesOpportunityStages";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import SalesOpportunityNotes from "./components/salesOpportunityNotes/ui";
 import { EditableDatePicker } from "@/shared/ui/datePicker/EditableDatePicker";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import {
+  toPersianDigits,
+  // ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import toast from "react-hot-toast";
@@ -59,6 +62,7 @@ export default function SalesOpportunityDetails() {
     IAutoCompleteUIOptions<string, number>[]
   >([]);
   const [isShowReturnModal, setIsShowReturnModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   const params = useParams();
   const id = params.id;
@@ -66,11 +70,14 @@ export default function SalesOpportunityDetails() {
   const fetchData = async () => {
     if (!id) return;
 
+    setIsLoading(true);
     try {
       const response = await getSalesOpportunityById(id);
       setData(response?.data);
     } catch (err) {
       console.log(err);
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -287,149 +294,312 @@ export default function SalesOpportunityDetails() {
     });
   }, [watch("salesOpportunityStage")]);
 
-  return (
-    <div className="w-full min-h-full p-4 flex flex-col gap-5">
-      <div className="w-full flex justify-between">
-        <div>جزئیات فرصت</div>
-
-        {data?.prospectId != null && (
-          <ButtonUI
-            className="bg-gray-700!"
-            onClick={() => {
-              setIsShowReturnModal(true);
-            }}
-          >
-            بازگشت به سرنخ
-          </ButtonUI>
-        )}
+  if (isLoading) {
+    return (
+      <div
+        dir="rtl"
+        className="min-h-[70vh] flex items-center justify-center bg-slate-50/60 rounded-2xl"
+      >
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-slate-700 animate-spin" />
+          <p className="text-sm font-medium text-slate-500">
+            در حال دریافت اطلاعات فرصت فروش...
+          </p>
+        </div>
       </div>
+    );
+  }
 
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col">
-        <div className="mb-10">
-          <SalesOpportunityStages
-            stages={stagesOptions}
-            currentStage={watch("salesOpportunityStage")}
-            onStageChange={handleStageChange}
-          />
-        </div>
+  const currentStageLabel = stagesOptions.find(
+    (s) => s.value === watch("salesOpportunityStage"),
+  )?.label;
 
-        <div className="grid gap-2 grid-cols-2">
-          <EditableField
-            label="موضوع"
-            value={data?.title}
-            name="title"
-            control={control}
-            errors={errors}
-          />
+  return (
+    <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
+      <div className="mx-auto max-w-[1600px] space-y-5">
+        {/* Header */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-slate-900 via-slate-700 to-slate-400" />
 
-          <EditableDatePicker
-            label="تاریخ فروش"
-            value={data?.salesDate}
-            name="salesDate"
-            control={control}
-            errors={errors}
-          />
+          <div className="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              <div className="min-w-0">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
+                    {data?.title || "فرصت فروش"}
+                  </h1>
 
-          <EditableField
-            label="احتمال فروش"
-            value={watch("salesProbability")}
-            name="salesProbability"
-            control={control}
-            errors={errors}
-          />
+                  {data?.prospectId != null && (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                      برگرفته از سرنخ
+                    </span>
+                  )}
+                </div>
 
-          <EditableField
-            label="مبلغ"
-            value={toPersianDigits(
-              Number(data?.amount).toLocaleString("fa-IR"),
-            )}
-            name="amount"
-            control={control}
-            errors={errors}
-          />
-
-          <EditableAutocomplete
-            label="حساب فرصت"
-            value={data?.opportunityAccountName}
-            name="opportunityAccountId"
-            control={control}
-            errors={errors}
-            options={accountsOptions}
-            onLoadMore={loadAccountsOptions}
-            getDisplayValue={(val) =>
-              data?.opportunityAccountName || String(val)
-            }
-          />
-
-          <EditableAutocomplete
-            label="نام کارمند"
-            value={data?.employeeName}
-            name="employeeId"
-            control={control}
-            errors={errors}
-            options={employeeOptions}
-            onLoadMore={loadEmployeeOptions}
-            getDisplayValue={(val) => data?.employeeName || String(val)}
-          />
-
-          <EditableAutocomplete
-            label="منبع سرنخ"
-            value={data?.salesOpportunitySource}
-            name="salesOpportunitySource"
-            control={control}
-            errors={errors}
-            options={sourcesOptions}
-            onLoadMore={loadSourcesOptions}
-          />
-
-          <EditableField
-            label="قدم بعدی"
-            value={data?.nextStep}
-            name="nextStep"
-            control={control}
-            errors={errors}
-          />
-        </div>
-
-        <div className="mt-10">
-          <SubmitButtons isShowCancelBtn={false} />
-        </div>
-      </form>
-
-      <div>{data && <SalesOpportunityNotes data={data} />}</div>
-      <div>{data && <SalesOpportunityActivity {...data} />}</div>
-      <div>{data && <SalesOpportunityContacts {...data} />}</div>
-
-      {isShowReturnModal && (
-        <DialogUI
-          open
-          title="بازگشت از فرصت به سرنخ"
-          onClose={() => {
-            setIsShowReturnModal(false);
-          }}
-        >
-          <div className="flex flex-col justify-center items-center gap-10">
-            <div className="pt-10">
-              آیا از بازگشت این فرصت به سرنخ اطمینان دارید؟
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+                  <span>{data?.opportunityAccountName || "حساب ثبت نشده"}</span>
+                  {data?.employeeName && (
+                    <>
+                      <span className="hidden sm:inline">•</span>
+                      <span className="truncate">{data.employeeName}</span>
+                    </>
+                  )}
+                </div>
+              </div>
             </div>
 
-            <div className="flex gap-2">
+            {data?.prospectId != null && (
               <ButtonUI
-                onClick={returnToProspectHandler}
-                className="bg-gray-700!"
+                className="!min-h-10 !rounded-xl !bg-slate-900 !px-5 !text-white shadow-sm transition-all hover:!bg-slate-800 hover:shadow-md"
+                onClick={() => setIsShowReturnModal(true)}
               >
-                ثبت
+                بازگشت به سرنخ
               </ButtonUI>
-              <ButtonUI
-                onClick={() => setIsShowReturnModal(false)}
-                className="bg-red-500!"
-              >
-                لغو
-              </ButtonUI>
+            )}
+          </div>
+        </section>
+
+        {/* Summary */}
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">موضوع</p>
+            <p className="truncate text-sm font-bold text-slate-800">
+              {data?.title || "-"}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">حساب فرصت</p>
+            <p className="truncate text-sm font-semibold text-slate-800">
+              {data?.opportunityAccountName || "ثبت نشده"}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">
+              احتمال فروش
+            </p>
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-bold text-slate-800">
+                {toPersianDigits(watch("salesProbability") || 0)}٪
+              </span>
+              <div className="h-1.5 w-full max-w-[100px] overflow-hidden rounded-full bg-slate-100">
+                <div
+                  className="h-full rounded-full bg-emerald-500 transition-all"
+                  style={{ width: `${watch("salesProbability") || 0}%` }}
+                />
+              </div>
             </div>
           </div>
-        </DialogUI>
-      )}
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">مبلغ</p>
+            <p className="text-sm font-bold text-slate-800">
+              {data?.amount
+                ? toPersianDigits(Number(data.amount).toLocaleString("fa-IR"))
+                : "-"}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">
+              مسئول پیگیری
+            </p>
+            <p className="truncate text-sm font-bold text-slate-800">
+              {data?.employeeName || "-"}
+            </p>
+          </div>
+        </section>
+
+        {/* Stages */}
+        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+            <h2 className="text-base font-bold text-slate-900">
+              مراحل فرصت فروش
+            </h2>
+            <p className="mt-1 text-xs text-slate-500">
+              مرحله فعلی: {currentStageLabel || "-"}
+            </p>
+          </div>
+          <div className="p-5 sm:p-6">
+            <SalesOpportunityStages
+              stages={stagesOptions}
+              currentStage={watch("salesOpportunityStage")}
+              onStageChange={handleStageChange}
+            />
+          </div>
+        </section>
+
+        {/* Main form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+        >
+          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+            <h2 className="text-base font-bold text-slate-900">
+              اطلاعات فرصت فروش
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+            <EditableField
+              label="موضوع"
+              value={data?.title}
+              name="title"
+              control={control}
+              errors={errors}
+            />
+
+            <EditableDatePicker
+              label="تاریخ فروش"
+              value={data?.salesDate}
+              name="salesDate"
+              control={control}
+              errors={errors}
+            />
+
+            <EditableField
+              label="احتمال فروش"
+              value={watch("salesProbability")}
+              name="salesProbability"
+              control={control}
+              errors={errors}
+            />
+
+            <EditableField
+              label="مبلغ"
+              value={toPersianDigits(
+                Number(data?.amount).toLocaleString("fa-IR"),
+              )}
+              name="amount"
+              control={control}
+              errors={errors}
+            />
+
+            <EditableAutocomplete
+              label="حساب فرصت"
+              value={data?.opportunityAccountName}
+              name="opportunityAccountId"
+              control={control}
+              errors={errors}
+              options={accountsOptions}
+              onLoadMore={loadAccountsOptions}
+              getDisplayValue={(val) =>
+                data?.opportunityAccountName || String(val)
+              }
+            />
+
+            <EditableAutocomplete
+              label="نام کارمند"
+              value={data?.employeeName}
+              name="employeeId"
+              control={control}
+              errors={errors}
+              options={employeeOptions}
+              onLoadMore={loadEmployeeOptions}
+              getDisplayValue={(val) => data?.employeeName || String(val)}
+            />
+
+            <EditableAutocomplete
+              label="منبع سرنخ"
+              value={data?.salesOpportunitySource}
+              name="salesOpportunitySource"
+              control={control}
+              errors={errors}
+              options={sourcesOptions}
+              onLoadMore={loadSourcesOptions}
+            />
+
+            <EditableField
+              label="قدم بعدی"
+              value={data?.nextStep}
+              name="nextStep"
+              control={control}
+              errors={errors}
+            />
+          </div>
+
+          <div className="flex justify-end border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-6">
+            <SubmitButtons isShowCancelBtn={false} />
+          </div>
+        </form>
+
+        {/* Notes / Activities / Contacts */}
+        <div className="grid gap-5">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+              <h2 className="text-base font-bold text-slate-900">
+                یادداشت‌های فرصت
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                یادداشت‌ها و توضیحات مرتبط با این فرصت فروش
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              {data && <SalesOpportunityNotes data={data} />}
+            </div>
+          </section>
+
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+              <h2 className="text-base font-bold text-slate-900">
+                فعالیت‌های فرصت
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                تاریخچه فعالیت‌ها و پیگیری‌های انجام‌شده
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              {data && <SalesOpportunityActivity {...data} />}
+            </div>
+          </section>
+
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+              <h2 className="text-base font-bold text-slate-900">
+                مخاطبین فرصت
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                افراد و راه‌های ارتباطی مرتبط با این فرصت
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              {data && <SalesOpportunityContacts {...data} />}
+            </div>
+          </section>
+        </div>
+
+        {/* Return to prospect modal */}
+        {isShowReturnModal && (
+          <DialogUI
+            open
+            title="بازگشت از فرصت به سرنخ"
+            onClose={() => setIsShowReturnModal(false)}
+          >
+            <div className="flex flex-col justify-center items-center gap-10">
+              <div className="pt-10 text-slate-700">
+                آیا از بازگشت این فرصت به سرنخ اطمینان دارید؟
+              </div>
+
+              <div className="flex gap-2">
+                <ButtonUI
+                  onClick={returnToProspectHandler}
+                  className="bg-slate-900! hover:bg-slate-800!"
+                >
+                  ثبت
+                </ButtonUI>
+                <ButtonUI
+                  onClick={() => setIsShowReturnModal(false)}
+                  className="bg-red-500! hover:bg-red-600!"
+                >
+                  لغو
+                </ButtonUI>
+              </div>
+            </div>
+          </DialogUI>
+        )}
+      </div>
     </div>
   );
 }

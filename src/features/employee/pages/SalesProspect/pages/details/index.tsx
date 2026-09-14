@@ -504,7 +504,13 @@ export default function SalesProspectDetails() {
                 <span className="rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800">
                   {data?.employee?.name || "-"}
                 </span>
-                <span className="text-slate-600">به فرصت تبدیل شد.</span>
+                <div className="text-slate-600">
+                  به فرصت
+                  <span className="rounded-lg border border-slate-200 bg-white mx-1.5 px-2.5 font-semibold text-slate-800">
+                    {" " + data?.title}
+                  </span>{" "}
+                  تبدیل شد.
+                </div>
               </div>
             </div>
           </section>
