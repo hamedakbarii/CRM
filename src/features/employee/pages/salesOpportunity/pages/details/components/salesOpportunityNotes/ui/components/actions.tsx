@@ -14,6 +14,7 @@ import { FormField } from "@/shared/ui/formField";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { FilePreview } from "@/shared/ui/filePreview";
 import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
+import { useState } from "react";
 
 export const Actions = (data: any) => {
   const {
@@ -21,12 +22,14 @@ export const Actions = (data: any) => {
   } = useSalesOpportunityNotesCtx();
 
   const { userInfo } = useAppSelector((s) => s.user);
+  const [isFocused, setIsFocused] = useState(false);
 
   const {
     control,
     formState: { errors },
     handleSubmit,
     reset,
+    watch,
   } = useForm<any>({
     defaultValues: {
       employee: userInfo
@@ -42,6 +45,9 @@ export const Actions = (data: any) => {
       files: null,
     },
   });
+
+  const htmlContent = watch("htmlContent");
+  const files = watch("files");
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any) => {
@@ -94,6 +100,11 @@ export const Actions = (data: any) => {
   );
 
   const handleFormSubmit = handleSubmit(onSubmit);
+  const hasContent =
+    (htmlContent && htmlContent !== "<p></p>" && htmlContent.trim() !== "") ||
+    (files && files.length > 0);
+
+  const shouldShowSubmit = isFocused || hasContent;
 
   const actionButtons = [
     {
@@ -110,6 +121,8 @@ export const Actions = (data: any) => {
     <div className="flex items-center gap-2 w-full">
       <form
         onSubmit={handleFormSubmit}
+        onFocusCapture={() => setIsFocused(true)}
+        onBlurCapture={() => setIsFocused(false)}
         className="w-full flex flex-col justify-center items-center gap-2"
       >
         <div className="flex flex-col items-start justify-center gap-2 w-full px-2">
@@ -220,7 +233,14 @@ export const Actions = (data: any) => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            "flex items-center gap-2 transition-all duration-300 ease-out",
+            shouldShowSubmit
+              ? "opacity-100 translate-y-0 max-h-20"
+              : "opacity-0 -translate-y-2 max-h-0 overflow-hidden pointer-events-none",
+          )}
+        >
           {actionButtons.map((a) => (
             <TooltipUI key={a.label} title={a.label} placement="bottom">
               <ButtonUI

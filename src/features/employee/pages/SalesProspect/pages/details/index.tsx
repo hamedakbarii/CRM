@@ -13,7 +13,6 @@ import SalesProspectNotes from "./components/salesProspectNotes/ui";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { FormField } from "@/shared/ui/formField";
 import { useForm } from "react-hook-form";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox, FormControlLabel } from "@mui/material";
 import z from "zod";
@@ -590,7 +589,7 @@ export default function SalesProspectDetails() {
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
             <EditableField
-              label="موضوع"
+              label="موضوع:"
               value={data?.title}
               name="title"
               control={control}
@@ -601,7 +600,7 @@ export default function SalesProspectDetails() {
             <div className="grid grid-cols-[auto_1fr] items-center gap-2">
               <div className="min-w-[76px]">
                 <EditableAutocomplete
-                  label="پیشوند"
+                  label="نام کامل"
                   onLoadMore={loadSalesProspectGenderOptions}
                   options={prefixOptions}
                   value={data?.gender}
@@ -611,14 +610,16 @@ export default function SalesProspectDetails() {
                   disabled={data?.converted}
                 />
               </div>
-              <EditableField
-                label="نام کامل"
-                value={data?.targetFullName}
-                name="targetFullName"
-                control={control}
-                errors={errors}
-                disabled={data?.converted}
-              />
+              <div className="mr-[-100px]">
+                <EditableField
+                  label=""
+                  value={data?.targetFullName}
+                  name="targetFullName"
+                  control={control}
+                  errors={errors}
+                  disabled={data?.converted}
+                />
+              </div>
             </div>
 
             <EditableField
@@ -813,11 +814,15 @@ export default function SalesProspectDetails() {
                       control={control}
                       name="currentSoftwareName"
                       errors={errors}
-                      renderField={(field) => (
-                        <TextFieldUI
-                          {...field}
-                          fullWidth
-                          label="نام محصول قبلی"
+                      renderField={() => (
+                        <EditableField
+                          label="تعداد پرسنل"
+                          value={data?.currentSoftwareName}
+                          name="currentSoftwareName"
+                          control={control}
+                          errors={errors}
+                          disabled={data?.converted}
+                          type="text"
                         />
                       )}
                     />

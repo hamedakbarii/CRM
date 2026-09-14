@@ -2,8 +2,6 @@ import { ICONS } from "@/shared/constants/icons";
 import { cn } from "@/shared/lib";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-
-// import AddNotes from "./addNotes";
 import { FormField } from "@/shared/ui/formField";
 import { useForm } from "react-hook-form";
 import fileHelper from "@/shared/lib/helper/fileHelper";
@@ -15,6 +13,7 @@ import { createProspectNote } from "../../services";
 import { useParams } from "react-router-dom";
 import { FilePreview } from "@/shared/ui/filePreview";
 import MentionEditor from "./mentionEditor";
+import { useState } from "react";
 
 export default function Actions() {
   const {
@@ -22,8 +21,10 @@ export default function Actions() {
   } = useSalesProspectNotesCtx();
 
   const { userInfo } = useAppSelector((s) => s.user);
+  const [isFocused, setIsFocused] = useState(false);
+
   const params = useParams();
-  console.log(params);
+  // console.log(params);
 
   const id = Number(params.salesProspectId);
 
@@ -32,6 +33,7 @@ export default function Actions() {
     formState: { errors },
     handleSubmit,
     reset,
+    watch,
   } = useForm<any>({
     defaultValues: {
       employee: userInfo
@@ -47,6 +49,9 @@ export default function Actions() {
       files: null,
     },
   });
+
+  const htmlContent = watch("htmlContent");
+  const files = watch("files");
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any) => {
@@ -96,11 +101,18 @@ export default function Actions() {
 
   const handleFormSubmit = handleSubmit(onSubmit);
 
+  const hasContent =
+    (htmlContent && htmlContent !== "<p></p>" && htmlContent.trim() !== "") ||
+    (files && files.length > 0);
+
+  const shouldShowSubmit = isFocused || hasContent;
+
   const actionButtons = [
     {
       icon: <ICONS.Add className={cn("size-5", "text-green-600")} />,
       onClick: handleFormSubmit,
       label: "افزودن یادداشت",
+      disabled: isPending,
     },
   ];
 
@@ -108,6 +120,8 @@ export default function Actions() {
     <div className="flex items-center gap-2 w-full">
       <form
         onSubmit={handleFormSubmit}
+        onFocusCapture={() => setIsFocused(true)}
+        onBlurCapture={() => setIsFocused(false)}
         className="w-full flex flex-col justify-center items-center gap-2"
       >
         <div className="flex flex-col gap-2 w-full px-2">
@@ -218,14 +232,24 @@ export default function Actions() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            "flex items-center gap-2 transition-all duration-300 ease-out",
+            shouldShowSubmit
+              ? "opacity-100 translate-y-0 max-h-20"
+              : "opacity-0 -translate-y-2 max-h-0 overflow-hidden pointer-events-none",
+          )}
+        >
           {actionButtons.map((a) => (
             <TooltipUI key={a.label} title={a.label} placement="bottom">
               <ButtonUI
                 type={a.label === "افزودن" ? "submit" : "button"}
                 onClick={a.onClick}
-                className={cn("bg-gray-700!")}
-                // disabled={a.disabled}
+                className={cn(
+                  "bg-gray-700!",
+                  a.disabled && "cursor-not-allowed",
+                )}
+                disabled={a.disabled}
               >
                 {isPending && a.label === "افزودن" ? (
                   <div className="w-5 h-5 border-2 border-green-600 border-t-transparent rounded-full animate-spin" />

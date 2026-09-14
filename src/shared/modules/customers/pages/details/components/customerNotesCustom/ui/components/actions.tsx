@@ -13,10 +13,12 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import toast from "react-hot-toast";
 import { FilePreview } from "@/shared/ui/filePreview";
 import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
+import { useState } from "react";
 
 export const Actions = () => {
   const { userType, userInfo } = useAppSelector((s) => s.user);
   const isAdmin = userType === 2;
+  const [isFocused, setIsFocused] = useState(false);
 
   const {
     states: { isLoading, actions, customerInfo },
@@ -29,6 +31,7 @@ export const Actions = () => {
     formState: { errors },
     handleSubmit,
     reset,
+    watch,
   } = useForm<any>({
     defaultValues: {
       customer: customerInfo
@@ -53,6 +56,15 @@ export const Actions = () => {
       files: [],
     },
   });
+
+  const htmlContent = watch("htmlContent");
+  const files = watch("files");
+
+  const hasContent =
+    (htmlContent && htmlContent !== "<p></p>" && htmlContent.trim() !== "") ||
+    (files && files.length > 0);
+
+  const shouldShowSubmit = isFocused || hasContent;
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
@@ -115,31 +127,6 @@ export const Actions = () => {
 
   const handleFormSubmit = handleSubmit(onSubmit);
 
-  // const handleReset = () => {
-  //   reset({
-  //     customer: customerInfo
-  //       ? {
-  //           label: customerInfo.name ?? "مشتری",
-  //           value: customerInfo.id ?? 1,
-  //         }
-  //       : {
-  //           label: "مشتری",
-  //           value: 1,
-  //         },
-  //     employee: userInfo
-  //       ? {
-  //           label: userInfo.name ?? "کارمند",
-  //           value: userInfo.employeeId ?? 1,
-  //         }
-  //       : {
-  //           label: "کارمند",
-  //           value: 1,
-  //         },
-  //     content: "",
-  //     files: [],
-  //   });
-  // };
-
   const actionButtons = [
     {
       label: isAdmin ? "ادمین نمیتواند پیام بگذارد" : "افزودن",
@@ -151,25 +138,14 @@ export const Actions = () => {
       onClick: handleFormSubmit,
       disabled: isLoading || isAdmin || isPending,
     },
-    // {
-    //   label: "بازنشانی",
-    //   icon: (
-    //     <ICONS.Refresh
-    //       className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
-    //     />
-    //   ),
-    //   onClick: () => {
-    //     handleReset();
-    //     getCustomerNotesList({ reset: true });
-    //   },
-    //   disabled: isLoading || isPending,
-    // },
   ];
 
   return (
     <div className="flex items-center gap-2 p-2 overflow-hidden w-full">
       <form
         onSubmit={handleFormSubmit}
+        onFocusCapture={() => setIsFocused(true)}
+        onBlurCapture={() => setIsFocused(false)}
         className="w-full flex flex-col justify-center items-center gap-2"
       >
         <div className="flex flex-col items-start justify-center gap-2 w-full">
@@ -279,7 +255,14 @@ export const Actions = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div
+          className={cn(
+            "flex items-center gap-2 transition-all duration-300 ease-out",
+            shouldShowSubmit
+              ? "opacity-100 translate-y-0 max-h-20"
+              : "opacity-0 -translate-y-2 max-h-0 overflow-hidden pointer-events-none",
+          )}
+        >
           {actionButtons.map((a) => (
             <TooltipUI key={a.label} title={a.label} placement="bottom">
               <ButtonUI
