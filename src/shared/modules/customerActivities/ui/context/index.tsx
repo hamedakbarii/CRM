@@ -27,6 +27,7 @@ interface CustomerActivitiesProviderProps {
   completionTime?: string;
   children: React.ReactNode;
   onActivityChange?: () => void;
+  initialFetch?: boolean;
 }
 
 const CustomerActivitiesContext = createContext<ICtxValue | null>(null);
@@ -39,6 +40,7 @@ const CustomerActivitiesProvider = ({
   completionTime,
   children,
   onActivityChange,
+  initialFetch = true,
 }: CustomerActivitiesProviderProps) => {
   const userToken = useAppSelector((state) => state.user.token);
   const hasAuthToken = !!userToken?.token;
@@ -149,13 +151,15 @@ const CustomerActivitiesProvider = ({
   );
 
   useEffect(() => {
+    if (!initialFetch) return;
+
     if (!hasAuthToken) {
       setCustomerActivitiesList(null);
       return;
     }
 
     getCustomerActivitiesList({});
-  }, [activityCompletionTime, hasAuthToken]);
+  }, [activityCompletionTime, hasAuthToken, initialFetch]);
 
   useEffect(() => {
     updateActivityCompletionTime(

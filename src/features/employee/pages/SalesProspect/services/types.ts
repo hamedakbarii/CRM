@@ -78,4 +78,5 @@ export interface IGetSalesProspectByIdResponse {
   gender: string;
   positionInOrganization: number;
   createDate: string;
+  opportunityId: number;
 }

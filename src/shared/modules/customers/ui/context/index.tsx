@@ -55,7 +55,13 @@ const defaultFilterState: ICustomerFilterState = {
   productId: null,
 };
 
-const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
+const CustomersProvider = ({
+  children,
+  initialFetch = true,
+}: {
+  children: React.ReactNode;
+  initialFetch?: boolean;
+}) => {
   const storedData = localStorageUtils.getItem(
     localStoragesName.customerParamsKey,
   ) as any;
@@ -307,6 +313,8 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
   );
 
   useEffect(() => {
+    if (!initialFetch) return;
+
     const current = getCurrentFilters();
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setPageNumber(current.pageNumber);
@@ -328,7 +336,7 @@ const CustomersProvider = ({ children }: { children: React.ReactNode }) => {
     getCustomersList({ filterStatus: customerFilter });
     setContactName(current.contactName);
     setContactPhone(current.contactPhone);
-  }, [customerFilter]);
+  }, [customerFilter, initialFetch]);
 
   const { isPending: isGetCustomerByIdLoading, onSubmit: getCustomerById } =
     useAbortableCall(

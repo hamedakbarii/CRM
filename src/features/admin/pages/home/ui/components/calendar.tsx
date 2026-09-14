@@ -190,7 +190,7 @@ const Calendar = () => {
   };
 
   return (
-    <CustomerActivitiesProvider>
+    <CustomerActivitiesProvider initialFetch={false}>
       <Card
         title="فعالیت ‌های"
         className="size-full"

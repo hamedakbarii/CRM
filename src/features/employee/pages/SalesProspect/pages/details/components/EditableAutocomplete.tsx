@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
@@ -37,6 +37,7 @@ export function EditableAutocomplete({
   disabled = false,
 }: IEditableAutocompleteProps) {
   const [isEditing, setIsEditing] = useState(false);
+  const editContainerRef = useRef<HTMLDivElement>(null);
   const watchedValue = useWatch({ control, name });
   const displayValue = watchedValue !== undefined ? watchedValue : value;
   const selectedOption = options?.find(
@@ -47,6 +48,22 @@ export function EditableAutocomplete({
     (displayValue !== undefined && displayValue !== null
       ? (getDisplayValue?.(displayValue) ?? String(displayValue))
       : "-");
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    const handleDocumentMouseDown = (event: MouseEvent) => {
+      if (!editContainerRef.current?.contains(event.target as Node)) {
+        setIsEditing(false);
+      }
+    };
+
+    document.addEventListener("click", handleDocumentMouseDown);
+
+    return () => {
+      document.removeEventListener("click", handleDocumentMouseDown);
+    };
+  }, [isEditing]);
 
   if (!isEditing) {
     return (
@@ -79,7 +96,10 @@ export function EditableAutocomplete({
   }
 
   return (
-    <div className={`flex items-center gap-1 ${className}`}>
+    <div
+      ref={editContainerRef}
+      className={`flex items-center gap-1 ${className}`}
+    >
       <p className="text-gray-500 text-sm w-36">{label}:</p>
       <div className="!space-y-1 w-full">
         <FormField

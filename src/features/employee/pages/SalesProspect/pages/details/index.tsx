@@ -34,6 +34,11 @@ import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProv
 import toast from "react-hot-toast";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { EditableAutocomplete } from "./components/editableAutocomplete";
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
+import {
+  EmployeeRoutes,
+  EmployeeRoutesLabel,
+} from "@/app/routes/privateRoutes/employee/types";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -43,6 +48,10 @@ interface IProvinceOption extends IAutoCompleteUIOptions<string, number> {
 }
 
 export default function SalesProspectDetails() {
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+
   const [data, setData] = useState<IGetSalesProspectByIdResponse>();
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
@@ -321,6 +330,54 @@ export default function SalesProspectDetails() {
     return data;
   };
 
+  const { onSubmit } = useAbortableCall(
+    async (values: IFormOutput, { signal }) => {
+      const response = await updateSalesProspect(
+        id,
+        {
+          title: values.title,
+          targetFullName: values.targetFullName,
+          targetCompany: values.targetCompany,
+          cellPhoneNumber: values.cellPhoneNumber,
+          telephoneNumber: values.telephoneNumber,
+          emailAddress: values.emailAddress,
+          address: values.address,
+          positionInOrganization: values.positionInOrganization,
+          webAddress: values.webAddress,
+          marketerName: values.marketerName,
+          currentSoftwareName: values.currentSoftwareName,
+          productId: values.productId,
+          source: values.source,
+          salesProspectsStatus: values.salesProspectsStatus,
+          employeeId: values.employeeId,
+          numberOfPersonnel: values.numberOfPersonnel,
+          rank: values.rank,
+          hasAnySoftwareYet: values.hasAnySoftwareYet,
+          iranCityId: values.iranCityId,
+          salesProspectPrefix: values.salesProspectPrefix,
+        },
+        { signal },
+      );
+
+      toast.success(response?.data as any);
+      return response;
+    },
+  );
+
+  const onerror = (formErrors: unknown) => {
+    console.error("SALES_PROSPECT_FORM_VALIDATION_ERROR", formErrors);
+    const firstError = Object.values(formErrors as Record<string, any>)[0];
+    toast.error(firstError?.message || "اطلاعات فرم معتبر نیست");
+  };
+
+  const hasAnySoftware = watch("hasAnySoftwareYet");
+
+  useEffect(() => {
+    if (data) {
+      reset(buildDefaultValues(data));
+    }
+  }, [data, reset]);
+
   useEffect(() => {
     loadPositionOptions();
   }, []);
@@ -371,59 +428,11 @@ export default function SalesProspectDetails() {
     getById();
   }, [id]);
 
-  useEffect(() => {
-    if (data) {
-      reset(buildDefaultValues(data));
-    }
-  }, [data, reset]);
-
-  const { onSubmit } = useAbortableCall(
-    async (values: IFormOutput, { signal }) => {
-      const response = await updateSalesProspect(
-        id,
-        {
-          title: values.title,
-          targetFullName: values.targetFullName,
-          targetCompany: values.targetCompany,
-          cellPhoneNumber: values.cellPhoneNumber,
-          telephoneNumber: values.telephoneNumber,
-          emailAddress: values.emailAddress,
-          address: values.address,
-          positionInOrganization: values.positionInOrganization,
-          webAddress: values.webAddress,
-          marketerName: values.marketerName,
-          currentSoftwareName: values.currentSoftwareName,
-          productId: values.productId,
-          source: values.source,
-          salesProspectsStatus: values.salesProspectsStatus,
-          employeeId: values.employeeId,
-          numberOfPersonnel: values.numberOfPersonnel,
-          rank: values.rank,
-          hasAnySoftwareYet: values.hasAnySoftwareYet,
-          iranCityId: values.iranCityId,
-          salesProspectPrefix: values.salesProspectPrefix,
-        },
-        { signal },
-      );
-
-      toast.success(response?.data as any);
-      return response;
-    },
-  );
-
-  const onerror = (formErrors: unknown) => {
-    console.error("SALES_PROSPECT_FORM_VALIDATION_ERROR", formErrors);
-    const firstError = Object.values(formErrors as Record<string, any>)[0];
-    toast.error(firstError?.message || "اطلاعات فرم معتبر نیست");
-  };
-
-  const hasAnySoftware = watch("hasAnySoftwareYet");
-
   if (isLoading) {
     return (
       <div
         dir="rtl"
-        className="min-h-[70vh] flex items-center justify-center bg-slate-50/60 rounded-2xl"
+        className="h-screen flex items-center justify-center rounded-2xl"
       >
         <div className="flex flex-col items-center gap-4">
           <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-slate-700 animate-spin" />
@@ -489,11 +498,12 @@ export default function SalesProspectDetails() {
 
         {/* Conversion notice */}
         {data?.converted && (
-          <section className="rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-white p-4 shadow-sm">
+          <section className="rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-white p-4 shadow-sm flex justify-center items-center">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
                 ✓
               </div>
+
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-7">
                 <span className="text-slate-600">این سرنخ در تاریخ</span>
                 <span className="rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800">
@@ -505,7 +515,15 @@ export default function SalesProspectDetails() {
                 </span>
                 <div className="text-slate-600">
                   به فرصت
-                  <span className="rounded-lg border border-slate-200 bg-white mx-1.5 px-2.5 font-semibold text-slate-800">
+                  <span
+                    className="rounded-lg border border-slate-200 bg-white mx-1.5 px-2.5 font-semibold text-slate-800 cursor-pointer"
+                    onClick={() => {
+                      onNavigate({
+                        title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunityDetails]}`,
+                        path: `${EmployeeRoutes.SalesOpportunity}/details/${data?.opportunityId}`,
+                      });
+                    }}
+                  >
                     {" " + data?.title}
                   </span>{" "}
                   تبدیل شد.
@@ -623,7 +641,7 @@ export default function SalesProspectDetails() {
             </div>
 
             <EditableField
-              label="نام سازمان"
+              label="نام سازمان:"
               value={data?.targetCompany}
               name="targetCompany"
               control={control}

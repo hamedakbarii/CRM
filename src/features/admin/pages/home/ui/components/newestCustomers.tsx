@@ -128,7 +128,7 @@ export const NewestCustomers = () => {
   ];
 
   return (
-    <CustomersProvider>
+    <CustomersProvider initialFetch={false}>
       <Card
         title="جدیدترین مشتری‌ها"
         className="w-full md:w-1/2"

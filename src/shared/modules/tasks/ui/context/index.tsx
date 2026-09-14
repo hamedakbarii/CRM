@@ -47,7 +47,13 @@ interface IFilterState {
   showMyTask: boolean;
 }
 
-const TasksProvider = ({ children }: { children: React.ReactNode }) => {
+const TasksProvider = ({
+  children,
+  initialFetch = true,
+}: {
+  children: React.ReactNode;
+  initialFetch?: boolean;
+}) => {
   const today = utils("fa").getToday();
   const { userInfo } = useAppSelector((s) => s.user);
   const storedData = localStorageUtils.getItem(localStoragesName.taskParamsKey);
@@ -360,6 +366,8 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   );
 
   useEffect(() => {
+    if (!initialFetch) return;
+
     const current = getCurrentFilters();
 
     const normalizedTaskBoard = (() => {
@@ -398,7 +406,7 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
     if (taskFilter !== TaskFilterType.Registered) {
       getTasksList({ FilterStatus: taskFilter });
     }
-  }, [taskFilter]);
+  }, [initialFetch, taskFilter]);
 
   // eslint-disable-next-line react-hooks/preserve-manual-memoization
   const getRegisteredTasks = useCallback(async () => {
@@ -416,13 +424,15 @@ const TasksProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   useEffect(() => {
+    if (!initialFetch) return;
+
     if (taskFilter !== TaskFilterType.Registered) {
       getTasksList({ FilterStatus: taskFilter });
     } else {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       getRegisteredTasks();
     }
-  }, []);
+  }, [initialFetch, taskFilter]);
 
   const { isPending: isGetTaskByIdLoading, onSubmit: getTaskById } =
     useAbortableCall(

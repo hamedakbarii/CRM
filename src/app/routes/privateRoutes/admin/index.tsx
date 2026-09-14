@@ -56,7 +56,6 @@ const WorkingHours = lazy(
 );
 
 import { AdminRoutes } from "./types";
-import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
 import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
 
@@ -67,11 +66,9 @@ const adminRoutes: RouteObject[] = [
     path: AdminRoutes.Home,
     element: (
       <TabProvider>
-        <CustomerActivitiesProvider>
-          <Suspense fallback={loadingFallback}>
-            <AdminLayout />
-          </Suspense>
-        </CustomerActivitiesProvider>
+        <Suspense fallback={loadingFallback}>
+          <AdminLayout />
+        </Suspense>
       </TabProvider>
     ),
     errorElement: <Error />,
