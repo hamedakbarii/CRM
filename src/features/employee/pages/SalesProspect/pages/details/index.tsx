@@ -313,7 +313,6 @@ export default function SalesProspectDetails() {
 
     if (!data) return undefined;
 
-    // ✅ استفاده از value به جای key
     const options = data.map((d) => ({
       label: d.label,
       value: d.key,
@@ -543,28 +542,34 @@ export default function SalesProspectDetails() {
           disabled={data?.converted}
         />
 
-        <EditableAutocomplete
-          label="پیشوند"
-          onLoadMore={loadSalesProspectGenderOptions}
-          options={prefixOptions}
-          value={data?.gender}
-          name="salesProspectPrefix"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
+        <div className="w-full flex items-center">
+          <div className="">
+            <EditableAutocomplete
+              label="نام کامل"
+              onLoadMore={loadSalesProspectGenderOptions}
+              options={prefixOptions}
+              value={data?.gender}
+              name="salesProspectPrefix"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
+            />
+          </div>
+
+          <div className="w-full mr-[-100px]">
+            <EditableField
+              label=""
+              value={data?.targetFullName}
+              name="targetFullName"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
+            />
+          </div>
+        </div>
 
         <EditableField
-          label="نام کامل"
-          value={data?.targetFullName}
-          name="targetFullName"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
-
-        <EditableField
-          label="نام سازمان"
+          label="نام سازمان:"
           value={data?.targetCompany}
           name="targetCompany"
           control={control}
@@ -573,7 +578,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="شماره تلفن همراه"
+          label="شماره تلفن همراه:"
           value={data?.cellPhoneNumber}
           name="cellPhoneNumber"
           control={control}
@@ -582,7 +587,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="شماره تلفن ثابت"
+          label="شماره تلفن ثابت:"
           value={data?.telephoneNumber}
           name="telephoneNumber"
           control={control}
@@ -591,7 +596,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="آدرس ایمیل"
+          label="آدرس ایمیل:"
           value={data?.emailAddress}
           name="emailAddress"
           control={control}
@@ -601,7 +606,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="آدرس"
+          label="آدرس:"
           value={data?.address}
           name="address"
           control={control}
@@ -625,7 +630,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="آدرس وبسایت"
+          label="آدرس وبسایت:"
           value={data?.webAddress}
           name="webAddress"
           control={control}
@@ -634,7 +639,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="نام بازاریاب"
+          label="نام بازاریاب:"
           value={data?.marketerName}
           disabled={data?.converted}
           name="marketerName"
@@ -643,7 +648,7 @@ export default function SalesProspectDetails() {
         />
 
         <EditableField
-          label="تعداد پرسنل"
+          label="تعداد پرسنل:"
           value={data?.numberOfPersonnel}
           name="numberOfPersonnel"
           control={control}

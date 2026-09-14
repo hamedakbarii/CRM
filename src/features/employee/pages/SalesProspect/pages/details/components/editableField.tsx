@@ -40,7 +40,7 @@ export function EditableField({
           setIsEditing(true);
         }}
       >
-        <p className="text-gray-500 text-sm w-36">{label}:</p>
+        <p className="text-gray-500 text-sm w-36">{label}</p>
         <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-10 flex items-center">
           {displayValue !== undefined &&
           displayValue !== null &&
@@ -54,7 +54,7 @@ export function EditableField({
 
   return (
     <div className="flex items-center gap-1">
-      <p className="text-gray-500 text-sm w-36">{label}:</p>
+      <p className="text-gray-500 text-sm w-36">{label}</p>
       <FormField
         control={control}
         name={name}
