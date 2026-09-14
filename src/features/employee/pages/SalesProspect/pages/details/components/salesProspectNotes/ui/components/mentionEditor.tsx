@@ -42,12 +42,6 @@ export default function MentionEditor({
     }
   }, [value]);
 
-  // useEffect(() => {
-  //   if (value && editorRef.current && editorRef.current.innerHTML !== value) {
-  //     editorRef.current.innerHTML = value;
-  //   }
-  // }, [value]);
-
   const closeList = () => {
     setIsListOpen(false);
     rangeRef.current = null;
@@ -170,7 +164,7 @@ export default function MentionEditor({
         role="textbox"
         aria-multiline="true"
         data-placeholder="متن یادداشت را وارد کنید..."
-        className="min-h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm leading-7 outline-none focus:border-gray-500 empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]"
+        className="min-h-14 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm leading-7 outline-none focus:border-gray-500 empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]"
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}

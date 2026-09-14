@@ -310,9 +310,9 @@ export default function SalesOpportunityDetails() {
     );
   }
 
-  const currentStageLabel = stagesOptions.find(
-    (s) => s.value === watch("salesOpportunityStage"),
-  )?.label;
+  // const currentStageLabel = stagesOptions.find(
+  //   (s) => s.value === watch("salesOpportunityStage"),
+  // )?.label;
 
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
@@ -414,13 +414,13 @@ export default function SalesOpportunityDetails() {
 
         {/* Stages */}
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2 sm:px-6">
             <h2 className="text-base font-bold text-slate-900">
               مراحل فرصت فروش
             </h2>
-            <p className="mt-1 text-xs text-slate-500">
+            {/* <p className="mt-1 text-xs text-slate-500">
               مرحله فعلی: {currentStageLabel || "-"}
-            </p>
+            </p> */}
           </div>
           <div className="p-5 sm:p-6">
             <SalesOpportunityStages
@@ -436,7 +436,7 @@ export default function SalesOpportunityDetails() {
           onSubmit={handleSubmit(onSubmit)}
           className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
         >
-          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2 sm:px-6">
             <h2 className="text-base font-bold text-slate-900">
               اطلاعات فرصت فروش
             </h2>
@@ -528,13 +528,10 @@ export default function SalesOpportunityDetails() {
         {/* Notes / Activities / Contacts */}
         <div className="grid gap-5">
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
                 یادداشت‌های فرصت
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                یادداشت‌ها و توضیحات مرتبط با این فرصت فروش
-              </p>
             </div>
             <div className="p-4 sm:p-5">
               {data && <SalesOpportunityNotes data={data} />}
@@ -542,13 +539,10 @@ export default function SalesOpportunityDetails() {
           </section>
 
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
                 فعالیت‌های فرصت
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                تاریخچه فعالیت‌ها و پیگیری‌های انجام‌شده
-              </p>
             </div>
             <div className="p-4 sm:p-5">
               {data && <SalesOpportunityActivity {...data} />}
@@ -556,13 +550,10 @@ export default function SalesOpportunityDetails() {
           </section>
 
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
                 مخاطبین فرصت
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                افراد و راه‌های ارتباطی مرتبط با این فرصت
-              </p>
             </div>
             <div className="p-4 sm:p-5">
               {data && <SalesOpportunityContacts {...data} />}

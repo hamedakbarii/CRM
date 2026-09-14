@@ -24,8 +24,6 @@ export default function Actions() {
   const [isFocused, setIsFocused] = useState(false);
 
   const params = useParams();
-  // console.log(params);
-
   const id = Number(params.salesProspectId);
 
   const {

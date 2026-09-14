@@ -446,21 +446,20 @@ export default function SalesProspectDetails() {
 
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
-      <div className="mx-auto max-w-[1600px] space-y-5">
+      <div className="mx-auto max-w-400 space-y-5">
         {/* Header */}
         <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-slate-900 via-slate-700 to-slate-400" />
 
           <div className="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex min-w-0 items-center gap-4">
-              {/* <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white shadow-sm">
-                {data?.targetFullName?.trim()?.charAt(0) || "س"}
-              </div> */}
-
               <div className="min-w-0">
                 <div className="mb-1 flex flex-wrap items-center gap-2">
                   <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
-                    {data?.targetFullName || "سرنخ فروش"}
+                    {data?.targetCompany || "سرنخ فروش"}
+                    <span className="mx-2 text-lg text-gray-500">
+                      ({data?.title})
+                    </span>
                   </h1>
 
                   {data?.converted ? (
@@ -474,7 +473,7 @@ export default function SalesProspectDetails() {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
-                  <span>{data?.targetCompany || "سازمان ثبت نشده"}</span>
+                  <span>{data?.targetFullName || "سازمان ثبت نشده"}</span>
                   {data?.emailAddress && (
                     <span className="hidden sm:inline">•</span>
                   )}
@@ -534,19 +533,7 @@ export default function SalesProspectDetails() {
         )}
 
         {/* Summary */}
-        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-            <p className="mb-2 text-xs font-medium text-slate-400">
-              نام و سازمان
-            </p>
-            <p className="truncate text-sm font-bold text-slate-800">
-              {data?.targetFullName || "-"}
-            </p>
-            <p className="mt-1 truncate text-xs text-slate-500">
-              {data?.targetCompany || "سازمان ثبت نشده"}
-            </p>
-          </div>
-
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
             <p className="mb-2 text-xs font-medium text-slate-400">ارتباط</p>
             <div className="space-y-1">
@@ -598,11 +585,8 @@ export default function SalesProspectDetails() {
           className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
           onSubmit={handleSubmit(onSubmit, onerror)}
         >
-          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2 sm:px-6">
             <h2 className="text-base font-bold text-slate-900">اطلاعات سرنخ</h2>
-            {/* <p className="mt-1 text-xs text-slate-500">
-              برای ویرایش هر مقدار، روی فیلد مربوطه کلیک کنید.
-            </p> */}
           </div>
 
           <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
@@ -650,7 +634,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="شماره تلفن همراه"
+              label="شماره تلفن همراه:"
               value={data?.cellPhoneNumber}
               name="cellPhoneNumber"
               control={control}
@@ -659,7 +643,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="شماره تلفن ثابت"
+              label="شماره تلفن ثابت:"
               value={data?.telephoneNumber}
               name="telephoneNumber"
               control={control}
@@ -668,7 +652,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="آدرس ایمیل"
+              label="آدرس ایمیل:"
               value={data?.emailAddress}
               name="emailAddress"
               control={control}
@@ -678,7 +662,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="آدرس"
+              label="آدرس:"
               value={data?.address}
               name="address"
               control={control}
@@ -704,7 +688,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="آدرس وب‌سایت"
+              label="آدرس وب‌سایت:"
               value={data?.webAddress}
               name="webAddress"
               control={control}
@@ -713,7 +697,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="نام بازاریاب"
+              label="نام بازاریاب:"
               value={data?.marketerName}
               disabled={data?.converted}
               name="marketerName"
@@ -722,7 +706,7 @@ export default function SalesProspectDetails() {
             />
 
             <EditableField
-              label="تعداد پرسنل"
+              label="تعداد پرسنل:"
               value={data?.numberOfPersonnel}
               name="numberOfPersonnel"
               control={control}
@@ -799,7 +783,7 @@ export default function SalesProspectDetails() {
               onLoadMore={loadSalesProspectRanksOptions}
             />
 
-            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:col-span-2 lg:col-span-3">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-1.5 sm:col-span-2 lg:col-span-3">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
                 <div className="flex items-center gap-2 lg:min-w-[250px]">
                   <FormField
@@ -834,7 +818,7 @@ export default function SalesProspectDetails() {
                       errors={errors}
                       renderField={() => (
                         <EditableField
-                          label="تعداد پرسنل"
+                          label="نام محصول فعلی:"
                           value={data?.currentSoftwareName}
                           name="currentSoftwareName"
                           control={control}
@@ -863,15 +847,12 @@ export default function SalesProspectDetails() {
         {/* Notes & Activities */}
         <div className="grid gap-5">
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
                 یادداشت‌های سرنخ
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                یادداشت‌ها و توضیحات مرتبط با این سرنخ
-              </p>
             </div>
-            <div className="p-4 sm:p-5">
+            <div className="mt-[-10px]">
               <SalesProspectNotesProvider>
                 {data && (
                   <SalesProspectNotes title="" canManage={!data.converted} />
@@ -881,13 +862,10 @@ export default function SalesProspectDetails() {
           </section>
 
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
                 فعالیت‌های سرنخ
               </h2>
-              <p className="mt-1 text-xs text-slate-500">
-                تاریخچه فعالیت‌ها و پیگیری‌های انجام‌شده
-              </p>
             </div>
             <div className="p-4 sm:p-5">
               {data && (

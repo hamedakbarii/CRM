@@ -12,7 +12,7 @@ export default function SalesProspectNotes({
   canManage,
 }: ISalesProspectNotesProps) {
   return (
-    <div className={cn("border border-gray-200 rounded-sm mb-10")}>
+    <div className={cn(" rounded-sm ")}>
       <div className="flex flex-col items-start gap-2 pb-2">
         <h1 className="p-3">{title}</h1>
         {canManage && <Actions />}

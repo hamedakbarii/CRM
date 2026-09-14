@@ -140,7 +140,6 @@ export default function AddSaleProspect() {
         );
 
         if (!data) {
-          // setProvinces(null);
           return undefined;
         }
 
@@ -150,7 +149,6 @@ export default function AddSaleProspect() {
           cities: item.cities,
         }));
 
-        // setProvinces(data);
         setProvinceOptions((prev) =>
           params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
         );
@@ -163,12 +161,12 @@ export default function AddSaleProspect() {
     },
     [],
   );
+
   const loadCityOptions = useCallback(
     (
       province: IAutoCompleteUIOptions<string, number> | null,
       autoSelectFirst: boolean = true,
     ) => {
-      // Always reset city first
       setValue("iranCityId", undefined);
 
       if (!province) {
@@ -176,7 +174,6 @@ export default function AddSaleProspect() {
         return;
       }
 
-      // Find province from provinceOptions (which includes cities)
       const targetProvince = provinceOptions.find(
         (p) => p.value === province.value,
       );
@@ -193,7 +190,6 @@ export default function AddSaleProspect() {
 
       setCityOptions(options);
 
-      // Check if current city exists in new options
       const currentCity = watch("iranCityId");
       const isCurrentCityValid =
         currentCity !== undefined &&
@@ -207,6 +203,7 @@ export default function AddSaleProspect() {
     },
     [provinceOptions, setValue, watch],
   );
+
   const loadSalesProspectSourceOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -239,6 +236,7 @@ export default function AddSaleProspect() {
 
     return data;
   };
+
   const loadSalesProspectStatusOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -251,8 +249,6 @@ export default function AddSaleProspect() {
       },
       { signal },
     );
-
-    console.log("data", data);
 
     if (!data) return;
 
@@ -273,6 +269,7 @@ export default function AddSaleProspect() {
 
     return data;
   };
+
   const loadSalesProspectRanksOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -305,6 +302,7 @@ export default function AddSaleProspect() {
 
     return data;
   };
+
   const loadSalesProspectGenderOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -337,6 +335,7 @@ export default function AddSaleProspect() {
 
     return data;
   };
+
   const loadPositionOptions = async (
     _params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -399,158 +398,185 @@ export default function AddSaleProspect() {
   );
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="relative h-full">
-      <div className="grid grid-cols-3 gap-6 p-6">
-        {/* title */}
-        <div className="space-y-1! ">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="عنوان"
-                required
-                onChange={(value) => {
-                  field.onChange(value);
-                  handleTitleChange(value);
-                }}
-              />
-            )}
-          />
-        </div>
+    <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
+      <div className="mx-auto max-w-[1600px] space-y-5">
+        {/* Header */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-slate-900 via-slate-700 to-slate-400" />
 
-        <div className="flex">
-          {/* gender */}
-          <div className="w-[200px]">
-            <FormField
-              control={control}
-              name="salesProspectPrefix"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  selectOption={prefixOptions}
-                  value={
-                    prefixOptions.find((x) => x.value === field.value) ?? null
-                  }
-                  label="پیشوند"
-                  onLoadMore={loadSalesProspectGenderOptions}
-                  onChange={(option) => field.onChange(option?.value)}
-                />
-              )}
-            />
+          <div className="flex flex-col gap-2 p-5 sm:p-6">
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">
+                افزودن سرنخ فروش
+              </h1>
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-1 text-xs font-semibold text-sky-700 ring-1 ring-inset ring-sky-200">
+                <span className="h-1.5 w-1.5 rounded-full bg-sky-500" />
+                جدید
+              </span>
+            </div>
+            <p className="text-sm text-slate-500">
+              اطلاعات سرنخ جدید را وارد کنید. فیلدهای ستاره‌دار الزامی هستند.
+            </p>
           </div>
+        </section>
 
-          {/* targetFullName */}
-          <div className="w-full">
-            <FormField
-              control={control}
-              name="targetFullName"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="نام کامل"
-                  required
+        {/* Form */}
+        <form
+          onSubmit={handleSubmit(onSubmit)}
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+        >
+          {/* بخش ۱: اطلاعات پایه */}
+          <section>
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
+              <h2 className="text-sm font-bold text-slate-800">
+                اطلاعات پایه
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+              {/* title */}
+              <FormField
+                control={control}
+                name="title"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="عنوان"
+                    required
+                    onChange={(value) => {
+                      field.onChange(value);
+                      handleTitleChange(value);
+                    }}
+                  />
+                )}
+              />
+
+              {/* gender + targetFullName */}
+              <div className="grid grid-cols-[130px_1fr] items-start gap-2 lg:col-span-2">
+                <FormField
+                  control={control}
+                  name="salesProspectPrefix"
+                  errors={errors}
+                  renderField={(field) => (
+                    <AutocompleteUI
+                      {...field}
+                      selectOption={prefixOptions}
+                      value={
+                        prefixOptions.find((x) => x.value === field.value) ??
+                        null
+                      }
+                      label="پیشوند"
+                      onLoadMore={loadSalesProspectGenderOptions}
+                      onChange={(option) => field.onChange(option?.value)}
+                    />
+                  )}
                 />
-              )}
-            />
-          </div>
-        </div>
+                <FormField
+                  control={control}
+                  name="targetFullName"
+                  errors={errors}
+                  renderField={(field) => (
+                    <TextFieldUI
+                      {...field}
+                      disabled={isPending}
+                      fullWidth
+                      label="نام کامل"
+                      required
+                    />
+                  )}
+                />
+              </div>
 
-        {/* targetCompany */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="targetCompany"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="نام سازمان"
-                onChange={(value) => {
-                  if (value !== autoFilledTargetCompany.current) {
-                    targetCompanyWasEdited.current = true;
-                  }
-                  field.onChange(value);
-                }}
+              {/* targetCompany */}
+              <FormField
+                control={control}
+                name="targetCompany"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="نام سازمان"
+                    onChange={(value) => {
+                      if (value !== autoFilledTargetCompany.current) {
+                        targetCompanyWasEdited.current = true;
+                      }
+                      field.onChange(value);
+                    }}
+                  />
+                )}
               />
-            )}
-          />
-        </div>
+            </div>
+          </section>
 
-        {/* cellPhoneNumber */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="cellPhoneNumber"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="شماره همراه"
-                inputProps={{
-                  maxLength: 11,
-                  pattern: "[0-9]*",
-                }}
+          {/* بخش ۲: اطلاعات تماس و موقعیت */}
+          <section className="border-t border-slate-100">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
+              <h2 className="text-sm font-bold text-slate-800">
+                اطلاعات تماس و موقعیت
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+              {/* cellPhoneNumber */}
+              <FormField
+                control={control}
+                name="cellPhoneNumber"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="شماره همراه"
+                    inputProps={{
+                      maxLength: 11,
+                      pattern: "[0-9]*",
+                    }}
+                  />
+                )}
               />
-            )}
-          />
-        </div>
 
-        {/* telephoneNumber */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="telephoneNumber"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="شماره ثابت"
-                inputProps={{
-                  maxLength: 11,
-                  pattern: "[0-9]*",
-                }}
+              {/* telephoneNumber */}
+              <FormField
+                control={control}
+                name="telephoneNumber"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="شماره ثابت"
+                    inputProps={{
+                      maxLength: 11,
+                      pattern: "[0-9]*",
+                    }}
+                  />
+                )}
               />
-            )}
-          />
-        </div>
 
-        {/* emailAddress */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="emailAddress"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="ایمیل"
-                type="email"
+              {/* emailAddress */}
+              <FormField
+                control={control}
+                name="emailAddress"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="ایمیل"
+                    type="email"
+                  />
+                )}
               />
-            )}
-          />
-        </div>
 
-        <div className="col-span-full grid grid-cols-3 gap-6">
-          <div className="col-span-1 flex w-full">
-            {/* province */}
-            <div className="w-full">
+              {/* province */}
               <FormField
                 control={control}
                 name="province"
@@ -562,12 +588,10 @@ export default function AddSaleProspect() {
 
                   return (
                     <AutocompleteUI
-                      // disabled={disabled}
                       label="استان"
                       selectOption={provinceOptions}
                       value={selected}
                       onChange={(o) => {
-                        // store the primitive value in the form field, but pass the option to loader
                         field.onChange(o ? (o.value as number) : undefined);
                         loadCityOptions(
                           o as IAutoCompleteUIOptions<string, number> | null,
@@ -580,10 +604,8 @@ export default function AddSaleProspect() {
                   );
                 }}
               />
-            </div>
 
-            {/* city */}
-            <div className="w-full">
+              {/* city */}
               <FormField
                 control={control}
                 name="iranCityId"
@@ -594,7 +616,6 @@ export default function AddSaleProspect() {
 
                   return (
                     <AutocompleteUI
-                      // disabled={disabled}
                       label="شهر"
                       required
                       selectOption={cityOptions}
@@ -606,242 +627,252 @@ export default function AddSaleProspect() {
                   );
                 }}
               />
-            </div>
-          </div>
 
-          {/* address */}
-          <div className="col-span-2">
-            <FormField
-              control={control}
-              name="address"
-              errors={errors}
-              renderField={(field) => (
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="آدرس"
-                />
-              )}
-            />
-          </div>
-        </div>
-
-        {/* positionInOrganization */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="positionInOrganization"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                selectOption={positionOptions}
-                onLoadMore={loadPositionOptions}
-                value={
-                  positionOptions.find((x) => x.value === field.value) ?? null
-                }
-                disabled={isPending}
-                fullWidth
-                label="سمت"
-                onChange={(option) => field.onChange(option?.value)}
-              />
-            )}
-          />
-        </div>
-
-        {/* webAddress */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="webAddress"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="آدرس وب"
-              />
-            )}
-          />
-        </div>
-
-        {/* product */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="productId"
-            errors={errors}
-            renderField={(field) => (
-              <FormControl fullWidth size="small">
-                <Select
-                  required
-                  {...field}
-                  labelId="sales-prospect-product-label"
-                  label=""
-                  value={field.value ?? ""}
-                  onChange={(e) => field.onChange(Number(e.target.value))}
-                  displayEmpty
-                >
-                  {productsList?.list?.map((o) => (
-                    <MenuItem key={o.id} value={o.id}>
-                      {o.name}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
-            )}
-          />
-        </div>
-
-        {/* source */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="source"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                value={
-                  sourceOptions.find((x) => x.value === field.value) ?? null
-                }
-                selectOption={sourceOptions}
-                label="منبع"
-                onLoadMore={loadSalesProspectSourceOptions}
-                onChange={(option) => field.onChange(option?.value)}
-              />
-            )}
-          />
-        </div>
-
-        {/* Status */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="salesProspectsStatus"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                value={
-                  statusOptions.find((x) => x.value === field.value) ?? null
-                }
-                selectOption={statusOptions}
-                label="وضعیت"
-                onLoadMore={loadSalesProspectStatusOptions}
-                onChange={(option) => field.onChange(option?.value)}
-              />
-            )}
-          />
-        </div>
-
-        {/* numberOfPersonnel */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="numberOfPersonnel"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="تعداد پرسنل"
-                type="number"
-              />
-            )}
-          />
-        </div>
-
-        {/* rank */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="rank"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                selectOption={rankOptions}
-                value={rankOptions.find((x) => x.value === field.value) ?? null}
-                label="رتبه"
-                onLoadMore={loadSalesProspectRanksOptions}
-                onChange={(option) => field.onChange(option?.value)}
-              />
-            )}
-          />
-        </div>
-
-        {/* marketerName */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="marketerName"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="نام بازاریاب"
-              />
-            )}
-          />
-        </div>
-
-        <div className="col-span-2 flex items-center">
-          {/* hasAnySoftwareYet */}
-          <div className="w-[300px]">
-            <FormField
-              control={control}
-              name="hasAnySoftwareYet"
-              errors={errors}
-              renderField={(field) => (
-                <FormControlLabel
-                  disabled={isPending}
-                  control={
-                    <Checkbox
+              {/* address - full width */}
+              <div className="sm:col-span-2 lg:col-span-3">
+                <FormField
+                  control={control}
+                  name="address"
+                  errors={errors}
+                  renderField={(field) => (
+                    <TextFieldUI
                       {...field}
-                      checked={Boolean(field.value)}
-                      onChange={(_, checked) => field.onChange(checked)}
-                      size="small"
+                      disabled={isPending}
+                      fullWidth
+                      label="آدرس"
                     />
-                  }
-                  label="محصول قبلی داشته است؟"
+                  )}
                 />
-              )}
-            />
-          </div>
+              </div>
+            </div>
+          </section>
 
-          {/* currentSoftwareName */}
-          {hasAnySoftware === true && (
-            <div className="space-y-1! w-full">
+          {/* بخش ۳: اطلاعات سازمانی و فروش */}
+          <section className="border-t border-slate-100">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
+              <h2 className="text-sm font-bold text-slate-800">
+                اطلاعات سازمانی و فروش
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
+              {/* positionInOrganization */}
               <FormField
                 control={control}
-                name="currentSoftwareName"
+                name="positionInOrganization"
+                errors={errors}
+                renderField={(field) => (
+                  <AutocompleteUI
+                    selectOption={positionOptions}
+                    onLoadMore={loadPositionOptions}
+                    value={
+                      positionOptions.find((x) => x.value === field.value) ??
+                      null
+                    }
+                    disabled={isPending}
+                    fullWidth
+                    label="سمت"
+                    onChange={(option) => field.onChange(option?.value)}
+                  />
+                )}
+              />
+
+              {/* webAddress */}
+              <FormField
+                control={control}
+                name="webAddress"
                 errors={errors}
                 renderField={(field) => (
                   <TextFieldUI
                     {...field}
                     disabled={isPending}
                     fullWidth
-                    label="نام محصول قبلی"
+                    label="آدرس وب"
+                  />
+                )}
+              />
+
+              {/* product */}
+              <FormField
+                control={control}
+                name="productId"
+                errors={errors}
+                renderField={(field) => (
+                  <FormControl fullWidth size="small">
+                    <Select
+                      required
+                      {...field}
+                      labelId="sales-prospect-product-label"
+                      label=""
+                      value={field.value ?? ""}
+                      onChange={(e) => field.onChange(Number(e.target.value))}
+                      displayEmpty
+                    >
+                      {productsList?.list?.map((o) => (
+                        <MenuItem key={o.id} value={o.id}>
+                          {o.name}
+                        </MenuItem>
+                      ))}
+                    </Select>
+                  </FormControl>
+                )}
+              />
+
+              {/* source */}
+              <FormField
+                control={control}
+                name="source"
+                errors={errors}
+                renderField={(field) => (
+                  <AutocompleteUI
+                    {...field}
+                    value={
+                      sourceOptions.find((x) => x.value === field.value) ??
+                      null
+                    }
+                    selectOption={sourceOptions}
+                    label="منبع"
+                    onLoadMore={loadSalesProspectSourceOptions}
+                    onChange={(option) => field.onChange(option?.value)}
+                  />
+                )}
+              />
+
+              {/* Status */}
+              <FormField
+                control={control}
+                name="salesProspectsStatus"
+                errors={errors}
+                renderField={(field) => (
+                  <AutocompleteUI
+                    {...field}
+                    value={
+                      statusOptions.find((x) => x.value === field.value) ??
+                      null
+                    }
+                    selectOption={statusOptions}
+                    label="وضعیت"
+                    onLoadMore={loadSalesProspectStatusOptions}
+                    onChange={(option) => field.onChange(option?.value)}
+                  />
+                )}
+              />
+
+              {/* numberOfPersonnel */}
+              <FormField
+                control={control}
+                name="numberOfPersonnel"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="تعداد پرسنل"
+                    type="number"
+                  />
+                )}
+              />
+
+              {/* rank */}
+              <FormField
+                control={control}
+                name="rank"
+                errors={errors}
+                renderField={(field) => (
+                  <AutocompleteUI
+                    {...field}
+                    selectOption={rankOptions}
+                    value={
+                      rankOptions.find((x) => x.value === field.value) ?? null
+                    }
+                    label="رتبه"
+                    onLoadMore={loadSalesProspectRanksOptions}
+                    onChange={(option) => field.onChange(option?.value)}
+                  />
+                )}
+              />
+
+              {/* marketerName */}
+              <FormField
+                control={control}
+                name="marketerName"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="نام بازاریاب"
                   />
                 )}
               />
             </div>
-          )}
-        </div>
-      </div>
+          </section>
 
-      <div className="absolute bottom-0 left-1/2 -translate-x-1/2">
-        <SubmitButtons
-          loading={loading}
-          disabled={loading}
-          isShowCancelBtn={false}
-        />
+          {/* بخش ۴: محصول قبلی */}
+          <section className="border-t border-slate-100 p-5 sm:p-6">
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="flex items-center gap-2 lg:min-w-[250px]">
+                  <FormField
+                    control={control}
+                    name="hasAnySoftwareYet"
+                    errors={errors}
+                    renderField={(field) => (
+                      <FormControlLabel
+                        disabled={isPending}
+                        className="!m-0"
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={Boolean(field.value)}
+                            onChange={(_, checked) =>
+                              field.onChange(checked)
+                            }
+                            size="small"
+                          />
+                        }
+                        label=""
+                      />
+                    )}
+                  />
+                  <p className="text-sm font-medium text-slate-700">
+                    آیا محصول قبلی دارد؟
+                  </p>
+                </div>
+
+                {hasAnySoftware === true && (
+                  <div className="w-full lg:max-w-xl">
+                    <FormField
+                      control={control}
+                      name="currentSoftwareName"
+                      errors={errors}
+                      renderField={(field) => (
+                        <TextFieldUI
+                          {...field}
+                          disabled={isPending}
+                          fullWidth
+                          label="نام محصول قبلی"
+                        />
+                      )}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
+          {/* Footer */}
+          <div className="flex justify-end border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-6">
+            <SubmitButtons
+              loading={loading}
+              disabled={loading}
+              isShowCancelBtn={false}
+            />
+          </div>
+        </form>
       </div>
-    </form>
+    </div>
   );
 }
