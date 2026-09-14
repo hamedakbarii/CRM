@@ -422,380 +422,462 @@ export default function SalesProspectDetails() {
 
   if (isLoading) {
     return (
-      <div>
-        <p>loading...</p>
+      <div
+        dir="rtl"
+        className="min-h-[70vh] flex items-center justify-center bg-slate-50/60 rounded-2xl"
+      >
+        <div className="flex flex-col items-center gap-4">
+          <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-slate-700 animate-spin" />
+          <p className="text-sm font-medium text-slate-500">
+            در حال دریافت اطلاعات سرنخ...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col gap-2 p-4 min-h-full relative">
-      {/* toggle button */}
-      {!data?.converted && (
-        <div className="flex justify-end">
-          <ButtonUI
-            className="text-white! bg-gray-700! disabled:bg-gray-400!"
-            onClick={() => setIsShowConvertModal(true)}
-          >
-            تبدیل به فرصت فروش
-          </ButtonUI>
-        </div>
-      )}
+    <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
+      <div className="mx-auto max-w-[1600px] space-y-5">
+        {/* Header */}
+        <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-slate-900 via-slate-700 to-slate-400" />
 
-      {data?.converted && (
-        <div className="flex justify-center items-center gap-3 p-3 mt-4 bg-red-50 border border-red-200 rounded-lg shadow-sm">
-          <span className="text-gray-700 text-sm font-medium">
-            این سر نخ در تاریخ
-          </span>
-          <span className="text-gray-900 text-sm font-semibold bg-white px-2 py-0.5 rounded border border-gray-200">
-            {ToShamsiDate(data?.createDate)}
-          </span>
-          <span className="text-gray-700 text-sm font-medium">توسط</span>
-          <span className="text-gray-900 text-sm font-semibold bg-white px-2 py-0.5 rounded border border-gray-200">
-            {data?.employee?.name}
-          </span>
-          <span className="text-gray-700 text-sm font-medium">
-            به فرصت تبدیل شد
-          </span>
-          <span className="text-xs text-green-600 bg-green-100 px-2 py-0.5 rounded-full">
-            ✅ تبدیل شده
-          </span>
-        </div>
-      )}
+          <div className="flex flex-col gap-4 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex min-w-0 items-center gap-4">
+              {/* <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-lg font-bold text-white shadow-sm">
+                {data?.targetFullName?.trim()?.charAt(0) || "س"}
+              </div> */}
 
-      {/* base info */}
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 my-4">
-        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors col-span-1">
-          <p className="text-xs text-gray-400 font-medium mb-1">نام</p>
-          <p className="text-sm font-medium text-gray-800">
-            {data?.targetFullName || "-"}
-          </p>
-          <p className="text-xs text-gray-500 mt-1">
-            {data?.currentSoftwareName || "-"}
-          </p>
-          <p className="text-sm font-medium text-gray-800">
-            {data?.targetCompany || "-"}
-          </p>
-        </div>
+              <div className="min-w-0">
+                <div className="mb-1 flex flex-wrap items-center gap-2">
+                  <h1 className="truncate text-xl font-bold text-slate-900 sm:text-2xl">
+                    {data?.targetFullName || "سرنخ فروش"}
+                  </h1>
 
-        <div className="flex flex-col justify-between bg-white rounded-lg border border-gray-200 p-3 transition-colors col-span-1">
-          <div className="flex gap-2">
-            <p className="text-xs text-gray-400 font-medium mb-1 w-10">تلفن</p>
-            <div className="flex flex-col">
-              <p className="text-sm font-medium text-gray-800">
-                {data?.telephoneNumber || "-"}
+                  {data?.converted ? (
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200">
+                      <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      تبدیل شده
+                    </span>
+                  ) : (
+                    ""
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-slate-500">
+                  <span>{data?.targetCompany || "سازمان ثبت نشده"}</span>
+                  {data?.emailAddress && (
+                    <span className="hidden sm:inline">•</span>
+                  )}
+                  {data?.emailAddress && (
+                    <span className="truncate">{data.emailAddress}</span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {!data?.converted && (
+              <ButtonUI
+                className="!min-h-10 !rounded-xl !bg-slate-900 !px-5 !text-white shadow-sm transition-all hover:!bg-slate-800 hover:shadow-md"
+                onClick={() => setIsShowConvertModal(true)}
+              >
+                تبدیل به فرصت فروش
+              </ButtonUI>
+            )}
+          </div>
+        </section>
+
+        {/* Conversion notice */}
+        {data?.converted && (
+          <section className="rounded-2xl border border-amber-200 bg-gradient-to-l from-amber-50 to-white p-4 shadow-sm">
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
+                ✓
+              </div>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm leading-7">
+                <span className="text-slate-600">این سرنخ در تاریخ</span>
+                <span className="rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800">
+                  {ToShamsiDate(data?.createDate)}
+                </span>
+                <span className="text-slate-600">توسط</span>
+                <span className="rounded-lg border border-slate-200 bg-white px-2.5 font-semibold text-slate-800">
+                  {data?.employee?.name || "-"}
+                </span>
+                <span className="text-slate-600">به فرصت تبدیل شد.</span>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* Summary */}
+        <section className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">
+              نام و سازمان
+            </p>
+            <p className="truncate text-sm font-bold text-slate-800">
+              {data?.targetFullName || "-"}
+            </p>
+            <p className="mt-1 truncate text-xs text-slate-500">
+              {data?.targetCompany || "سازمان ثبت نشده"}
+            </p>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">ارتباط</p>
+            <div className="space-y-1">
+              <p className="truncate text-sm font-semibold text-slate-800">
+                {data?.cellPhoneNumber ||
+                  data?.telephoneNumber ||
+                  "تلفن ثبت نشده"}
               </p>
-              <p className="text-sm text-gray-500 mt-1">
-                {data?.cellPhoneNumber || "-"}
+              <p className="truncate text-xs text-slate-500">
+                {data?.emailAddress || "ایمیل ثبت نشده"}
               </p>
             </div>
           </div>
 
-          <div className="flex gap-2">
-            <p className="text-xs text-gray-400 font-medium mb-1 w-10">ایمیل</p>
-            <p className="text-sm font-medium text-gray-800 truncate">
-              {data?.emailAddress || "-"}
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">وضعیت</p>
+            <span
+              className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${
+                data?.salesProspectsStatus?.label === "فعال"
+                  ? "bg-emerald-50 text-emerald-700"
+                  : data?.salesProspectsStatus?.label === "در انتظار"
+                    ? "bg-amber-50 text-amber-700"
+                    : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              {data?.salesProspectsStatus?.label || "-"}
+            </span>
+          </div>
+
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">رتبه سرنخ</p>
+            <p className="text-sm font-bold text-slate-800">
+              {data?.rank?.label || "-"}
             </p>
           </div>
-        </div>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors">
-          <p className="text-xs text-gray-400 font-medium mb-1">وضعیت</p>
-          <span
-            className={`inline-block px-2 py-0.5 rounded text-xs font-medium ${
-              data?.salesProspectsStatus?.label === "فعال"
-                ? "bg-green-100 text-green-700"
-                : data?.salesProspectsStatus?.label === "در انتظار"
-                  ? "bg-yellow-100 text-yellow-700"
-                  : "bg-gray-100 text-gray-600"
-            }`}
-          >
-            {data?.salesProspectsStatus?.label || "-"}
-          </span>
-        </div>
+          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+            <p className="mb-2 text-xs font-medium text-slate-400">
+              مسئول پیگیری
+            </p>
+            <p className="truncate text-sm font-bold text-slate-800">
+              {data?.employee?.name || "-"}
+            </p>
+          </div>
+        </section>
 
-        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors">
-          <p className="text-xs text-gray-400 font-medium mb-1">رتبه</p>
-          <p className="text-sm font-medium text-gray-800">
-            {data?.rank?.label || "-"}
-          </p>
-        </div>
-
-        <div className="bg-white rounded-lg border border-gray-200 p-3 transition-colors">
-          <p className="text-xs text-gray-400 font-medium mb-1">کارمند</p>
-          <p className="text-sm font-medium text-gray-800">
-            {data?.employee?.name || "-"}
-          </p>
-        </div>
-      </div>
-
-      <form
-        className="rounded-md grid grid-cols-3 gap-x-10 gap-2 p-2 justify-center"
-        onSubmit={handleSubmit(onSubmit, onerror)}
-      >
-        <EditableField
-          label="موضوع"
-          value={data?.title}
-          name="title"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
-
-        <div className="w-full flex items-center">
-          <div className="">
-            <EditableAutocomplete
-              label="نام کامل"
-              onLoadMore={loadSalesProspectGenderOptions}
-              options={prefixOptions}
-              value={data?.gender}
-              name="salesProspectPrefix"
-              control={control}
-              errors={errors}
-              disabled={data?.converted}
-            />
+        {/* Main form */}
+        <form
+          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          onSubmit={handleSubmit(onSubmit, onerror)}
+        >
+          <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4 sm:px-6">
+            <h2 className="text-base font-bold text-slate-900">اطلاعات سرنخ</h2>
+            {/* <p className="mt-1 text-xs text-slate-500">
+              برای ویرایش هر مقدار، روی فیلد مربوطه کلیک کنید.
+            </p> */}
           </div>
 
-          <div className="w-full mr-[-100px]">
+          <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
             <EditableField
-              label=""
-              value={data?.targetFullName}
-              name="targetFullName"
+              label="موضوع"
+              value={data?.title}
+              name="title"
               control={control}
               errors={errors}
               disabled={data?.converted}
             />
-          </div>
-        </div>
 
-        <EditableField
-          label="نام سازمان:"
-          value={data?.targetCompany}
-          name="targetCompany"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
-
-        <EditableField
-          label="شماره تلفن همراه:"
-          value={data?.cellPhoneNumber}
-          name="cellPhoneNumber"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
-
-        <EditableField
-          label="شماره تلفن ثابت:"
-          value={data?.telephoneNumber}
-          name="telephoneNumber"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
-
-        <EditableField
-          label="آدرس ایمیل:"
-          value={data?.emailAddress}
-          name="emailAddress"
-          control={control}
-          errors={errors}
-          type="email"
-          disabled={data?.converted}
-        />
-
-        <EditableField
-          label="آدرس:"
-          value={data?.address}
-          name="address"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-        />
-
-        <EditableAutocomplete
-          options={positionOptions!}
-          label="سمت"
-          value={data?.positionInOrganization}
-          onLoadMore={loadPositionOptions}
-          name="positionInOrganization"
-          control={control}
-          disabled={data?.converted}
-          errors={errors}
-          getDisplayValue={(val) => {
-            const option = positionOptions?.find((opt) => opt.key === val);
-            return option?.label || String(val);
-          }}
-        />
-
-        <EditableField
-          label="آدرس وبسایت:"
-          value={data?.webAddress}
-          name="webAddress"
-          control={control}
-          disabled={data?.converted}
-          errors={errors}
-        />
-
-        <EditableField
-          label="نام بازاریاب:"
-          value={data?.marketerName}
-          disabled={data?.converted}
-          name="marketerName"
-          control={control}
-          errors={errors}
-        />
-
-        <EditableField
-          label="تعداد پرسنل:"
-          value={data?.numberOfPersonnel}
-          name="numberOfPersonnel"
-          control={control}
-          errors={errors}
-          disabled={data?.converted}
-          type="number"
-        />
-
-        <EditableAutocomplete
-          label="محصول"
-          value={data?.product?.id}
-          name="productId"
-          control={control}
-          errors={errors}
-          options={productsOptions}
-          disabled={data?.converted}
-          onLoadMore={loadProductsOptions}
-          getDisplayValue={(val) => {
-            return data?.product?.name || String(val);
-          }}
-        />
-
-        <EditableAutocomplete
-          label="استان"
-          value={data?.province?.id}
-          name="province"
-          control={control}
-          disabled={data?.converted}
-          errors={errors}
-          options={provinceOptions}
-          onLoadMore={loadProvinceOptions}
-          getDisplayValue={(val) => {
-            return data?.province?.name || String(val);
-          }}
-        />
-
-        <EditableAutocomplete
-          label="شهر"
-          value={data?.city?.id}
-          name="iranCityId"
-          disabled={data?.converted}
-          control={control}
-          errors={errors}
-          options={cityOptions}
-          getDisplayValue={(val) => {
-            return data?.city?.name || String(val);
-          }}
-        />
-
-        <EditableAutocomplete
-          label="منبع"
-          value={data?.source?.key}
-          name="source"
-          control={control}
-          disabled={data?.converted}
-          errors={errors}
-          options={sourceOptions}
-          onLoadMore={loadSalesProspectSourceOptions}
-        />
-
-        <EditableAutocomplete
-          label="وضعیت سرنخ"
-          value={data?.salesProspectsStatus?.label}
-          name="salesProspectsStatus"
-          disabled={data?.converted}
-          control={control}
-          errors={errors}
-          options={statusOptions}
-          onLoadMore={loadSalesProspectStatusOptions}
-        />
-
-        <EditableAutocomplete
-          label="رتبه"
-          value={data?.rank?.label}
-          name="rank"
-          disabled={data?.converted}
-          control={control}
-          errors={errors}
-          options={rankOptions}
-          onLoadMore={loadSalesProspectRanksOptions}
-        />
-
-        <div className="w-full flex">
-          <div className="w-64 flex items-center gap-1">
-            <p className="text-gray-500 text-sm">آیا نرم‌افزار فعلی دارد؟</p>
-            <FormField
-              control={control}
-              name="hasAnySoftwareYet"
-              errors={errors}
-              renderField={(field) => (
-                <FormControlLabel
-                  control={
-                    <Checkbox
-                      {...field}
-                      checked={Boolean(field.value)}
-                      disabled={data?.converted}
-                    />
-                  }
-                  label=""
+            <div className="grid grid-cols-[auto_1fr] items-center gap-2">
+              <div className="min-w-[76px]">
+                <EditableAutocomplete
+                  label="پیشوند"
+                  onLoadMore={loadSalesProspectGenderOptions}
+                  options={prefixOptions}
+                  value={data?.gender}
+                  name="salesProspectPrefix"
+                  control={control}
+                  errors={errors}
+                  disabled={data?.converted}
                 />
-              )}
+              </div>
+              <EditableField
+                label="نام کامل"
+                value={data?.targetFullName}
+                name="targetFullName"
+                control={control}
+                errors={errors}
+                disabled={data?.converted}
+              />
+            </div>
+
+            <EditableField
+              label="نام سازمان"
+              value={data?.targetCompany}
+              name="targetCompany"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
             />
+
+            <EditableField
+              label="شماره تلفن همراه"
+              value={data?.cellPhoneNumber}
+              name="cellPhoneNumber"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
+            />
+
+            <EditableField
+              label="شماره تلفن ثابت"
+              value={data?.telephoneNumber}
+              name="telephoneNumber"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
+            />
+
+            <EditableField
+              label="آدرس ایمیل"
+              value={data?.emailAddress}
+              name="emailAddress"
+              control={control}
+              errors={errors}
+              type="email"
+              disabled={data?.converted}
+            />
+
+            <EditableField
+              label="آدرس"
+              value={data?.address}
+              name="address"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
+            />
+
+            <EditableAutocomplete
+              options={positionOptions || []}
+              label="سمت"
+              value={data?.positionInOrganization}
+              onLoadMore={loadPositionOptions}
+              name="positionInOrganization"
+              control={control}
+              disabled={data?.converted}
+              errors={errors}
+              getDisplayValue={(val) => {
+                const option = positionOptions?.find(
+                  (opt) => opt.value === val,
+                );
+                return option?.label || String(val);
+              }}
+            />
+
+            <EditableField
+              label="آدرس وب‌سایت"
+              value={data?.webAddress}
+              name="webAddress"
+              control={control}
+              disabled={data?.converted}
+              errors={errors}
+            />
+
+            <EditableField
+              label="نام بازاریاب"
+              value={data?.marketerName}
+              disabled={data?.converted}
+              name="marketerName"
+              control={control}
+              errors={errors}
+            />
+
+            <EditableField
+              label="تعداد پرسنل"
+              value={data?.numberOfPersonnel}
+              name="numberOfPersonnel"
+              control={control}
+              errors={errors}
+              disabled={data?.converted}
+              type="number"
+            />
+
+            <EditableAutocomplete
+              label="محصول"
+              value={data?.product?.id}
+              name="productId"
+              control={control}
+              errors={errors}
+              options={productsOptions}
+              disabled={data?.converted}
+              onLoadMore={loadProductsOptions}
+              getDisplayValue={(val) => data?.product?.name || String(val)}
+            />
+
+            <EditableAutocomplete
+              label="استان"
+              value={data?.province?.id}
+              name="province"
+              control={control}
+              disabled={data?.converted}
+              errors={errors}
+              options={provinceOptions}
+              onLoadMore={loadProvinceOptions}
+              getDisplayValue={(val) => data?.province?.name || String(val)}
+            />
+
+            <EditableAutocomplete
+              label="شهر"
+              value={data?.city?.id}
+              name="iranCityId"
+              disabled={data?.converted}
+              control={control}
+              errors={errors}
+              options={cityOptions}
+              getDisplayValue={(val) => data?.city?.name || String(val)}
+            />
+
+            <EditableAutocomplete
+              label="منبع"
+              value={data?.source?.key}
+              name="source"
+              control={control}
+              disabled={data?.converted}
+              errors={errors}
+              options={sourceOptions}
+              onLoadMore={loadSalesProspectSourceOptions}
+            />
+
+            <EditableAutocomplete
+              label="وضعیت سرنخ"
+              value={data?.salesProspectsStatus?.key}
+              name="salesProspectsStatus"
+              disabled={data?.converted}
+              control={control}
+              errors={errors}
+              options={statusOptions}
+              onLoadMore={loadSalesProspectStatusOptions}
+            />
+
+            <EditableAutocomplete
+              label="رتبه"
+              value={data?.rank?.key}
+              name="rank"
+              disabled={data?.converted}
+              control={control}
+              errors={errors}
+              options={rankOptions}
+              onLoadMore={loadSalesProspectRanksOptions}
+            />
+
+            <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:col-span-2 lg:col-span-3">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
+                <div className="flex items-center gap-2 lg:min-w-[250px]">
+                  <FormField
+                    control={control}
+                    name="hasAnySoftwareYet"
+                    errors={errors}
+                    renderField={(field) => (
+                      <FormControlLabel
+                        className="!m-0"
+                        control={
+                          <Checkbox
+                            {...field}
+                            checked={Boolean(field.value)}
+                            disabled={data?.converted}
+                            size="small"
+                          />
+                        }
+                        label=""
+                      />
+                    )}
+                  />
+                  <p className="text-sm font-medium text-slate-700">
+                    آیا محصول قبلی دارد؟
+                  </p>
+                </div>
+
+                {hasAnySoftware === true && (
+                  <div className="w-full lg:max-w-xl">
+                    <FormField
+                      control={control}
+                      name="currentSoftwareName"
+                      errors={errors}
+                      renderField={(field) => (
+                        <TextFieldUI
+                          {...field}
+                          fullWidth
+                          label="نام محصول قبلی"
+                        />
+                      )}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
 
-          {hasAnySoftware === true && (
-            <div className="w-full flex items-center gap-1">
-              <p className="text-gray-500 text-sm w-36">نام نرم افزار فعلی:</p>
-              <FormField
-                control={control}
-                name="currentSoftwareName"
-                errors={errors}
-                renderField={(field) => (
-                  <TextFieldUI {...field} fullWidth label="" />
-                )}
+          {!data?.converted && (
+            <div className="flex justify-end border-t border-slate-100 bg-slate-50/50 px-5 py-4 sm:px-6">
+              <SubmitButtons
+                isShowCancelBtn={false}
+                disabled={data?.converted}
               />
             </div>
           )}
+        </form>
+
+        {/* Notes & Activities */}
+        <div className="grid gap-5">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+              <h2 className="text-base font-bold text-slate-900">
+                یادداشت‌های سرنخ
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                یادداشت‌ها و توضیحات مرتبط با این سرنخ
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              <SalesProspectNotesProvider>
+                {data && (
+                  <SalesProspectNotes title="" canManage={!data.converted} />
+                )}
+              </SalesProspectNotesProvider>
+            </div>
+          </section>
+
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
+              <h2 className="text-base font-bold text-slate-900">
+                فعالیت‌های سرنخ
+              </h2>
+              <p className="mt-1 text-xs text-slate-500">
+                تاریخچه فعالیت‌ها و پیگیری‌های انجام‌شده
+              </p>
+            </div>
+            <div className="p-4 sm:p-5">
+              {data && (
+                <SalesProspectActivities
+                  data={data}
+                  canManage={!data.converted}
+                />
+              )}
+            </div>
+          </section>
         </div>
 
-        {!data?.converted && (
-          <div className="flex justify-center items-center w-full col-span-3">
-            <SubmitButtons isShowCancelBtn={false} disabled={data?.converted} />
-          </div>
-        )}
-      </form>
-
-      <div className="flex flex-col gap-10 my-10 mx-5">
-        <SalesProspectNotesProvider>
-          {data && (
-            <SalesProspectNotes
-              title="یادداشت های سرنخ"
-              canManage={!data.converted}
-            />
-          )}
-        </SalesProspectNotesProvider>
-
-        {data && (
-          <SalesProspectActivities data={data} canManage={!data.converted} />
+        {isShowConvertModal && (
+          <ConvertToOpportunityModal
+            onClose={() => setIsShowConvertModal(false)}
+            data={data}
+          />
         )}
       </div>
-
-      {isShowConvertModal && (
-        <ConvertToOpportunityModal
-          onClose={() => setIsShowConvertModal(false)}
-          data={data}
-        />
-      )}
     </div>
   );
 }
