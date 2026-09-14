@@ -3,11 +3,9 @@ import { cn } from "@/shared/lib";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 
-
-
 import { ICONS } from "@/shared/constants/icons";
 import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
-import { AddCustomerActivity } from "@/shared/modules/customerActivities/ui/components/addCustomerActivity";
+import { AddCustomerActivity } from "@/shared/modules/customers/pages/details/components/customerActivitiesCustom/ui/components/addCustomerActivity";
 
 export const CalendarActions = () => {
   const {
