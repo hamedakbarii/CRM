@@ -42,9 +42,7 @@ interface SalesOpportunityForm {
   nextStep: string;
 }
 
-// 👇 مرحله «ناموفق» - مقدار واقعی رو از بک‌اند تنظیم کن
 const LOST_STAGE_ID = 6;
-// 👇 مرحله «موفق/برنده» - برای مخفی کردن دکمه دلایل بعد از موفقیت
 const WON_STAGE_ID = 5;
 
 export default function SalesOpportunityDetails() {
@@ -269,7 +267,6 @@ export default function SalesOpportunityDetails() {
   };
 
   const handleStageChange = (stageId: number) => {
-    // 👇 اگه مرحله «ناموفق» بود، اول مودال دلایل رو باز کن
     if (stageId === LOST_STAGE_ID) {
       setPendingStageId(stageId);
       setIsShowReasonsModal(true);

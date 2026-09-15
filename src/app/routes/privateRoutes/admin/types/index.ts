@@ -91,6 +91,10 @@ enum AdminRoutes {
    * ساعت کاری
    */
   WorkingHours = "/working-hours",
+  /**
+   *
+   */
+  Inventories = "/inventories",
 }
 
 const AdminRoutesLabel = {
@@ -117,6 +121,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.ProductsAndServicesDetails]: "جزئیات محصول و خدمت",
   [AdminRoutes.ProductAndServiceCategories]: "دسته‌بندی محصول و خدمت‌",
   [AdminRoutes.WorkingHours]: "ساعت کاری",
+  [AdminRoutes.Inventories]: "موجودی کالاها",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];

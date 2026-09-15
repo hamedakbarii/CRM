@@ -607,11 +607,7 @@ export default function EditActivity() {
         </div>
 
         <div className="col-span-2">
-          <SubmitButtons
-            loading={isSubmitting}
-            submitLabel="ویرایش"
-            onCancel={closeDialog}
-          />
+          <SubmitButtons loading={isSubmitting} onCancel={closeDialog} />
         </div>
       </form>
     </DialogUI>

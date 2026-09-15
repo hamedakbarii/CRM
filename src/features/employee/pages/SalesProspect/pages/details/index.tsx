@@ -332,6 +332,7 @@ export default function SalesProspectDetails() {
 
   const { onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
+      setIsLoading(true);
       const response = await updateSalesProspect(
         id,
         {
@@ -841,6 +842,7 @@ export default function SalesProspectDetails() {
               <SubmitButtons
                 isShowCancelBtn={false}
                 disabled={data?.converted}
+                loading={isLoading}
               />
             </div>
           )}

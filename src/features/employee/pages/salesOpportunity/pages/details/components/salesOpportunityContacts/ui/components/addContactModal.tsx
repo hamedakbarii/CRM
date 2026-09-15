@@ -83,7 +83,7 @@ export const AddContactModal = ({
     async (values: IForm) => {
       const { data } = await createOpportunityContact(Number(id), {
         fullName: values.fullName,
-        position: String(values.position),
+        position: values.position,
         phone: values.phone,
         emailAddress: values.email,
       });

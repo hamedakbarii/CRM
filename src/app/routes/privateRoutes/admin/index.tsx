@@ -54,10 +54,14 @@ const ProductAndServiceCategories = lazy(
 const WorkingHours = lazy(
   () => import("@/features/admin/pages/workingHours/ui"),
 );
+const InventoriesPage = lazy(
+  () => import("@/features/admin/pages/Inventories/ui"),
+);
 
 import { AdminRoutes } from "./types";
 import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
 import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/ui/context";
+import { InventoriesProvider } from "@/features/admin/pages/Inventories/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -250,6 +254,16 @@ const adminRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <WorkingHours />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Inventories,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <InventoriesProvider>
+              <InventoriesPage />
+            </InventoriesProvider>
           </Suspense>
         ),
       },

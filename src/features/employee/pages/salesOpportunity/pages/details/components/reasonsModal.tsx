@@ -93,10 +93,8 @@ export default function ReasonsModal({
           s.title.toLowerCase().includes(q),
         );
 
-        // اگه خود گروه مچ شد، همه زیرعنوان‌هاش نمایش داده بشن
         if (groupMatches) return group;
 
-        // اگه زیرعنوان‌ها مچ شدن، فقط همون‌ها
         if (matchedSubs.length > 0) {
           return { ...group, subTitles: matchedSubs };
         }
@@ -106,7 +104,6 @@ export default function ReasonsModal({
       .filter(Boolean) as IReasonGroup[];
   }, [reasons, searchTerm]);
 
-  // 👇 وقتی جستجو فعاله، همه گروه‌های نتیجه رو باز نگه‌دار
   const isSearching = searchTerm.trim().length > 0;
 
   const handleSubmit = async () => {
@@ -117,8 +114,6 @@ export default function ReasonsModal({
 
     setIsPending(true);
     try {
-      // 👇 این سرویس رو باید در services بسازی
-      // await addOpportunityLostReasons(opportunityId, { reasonIds: selectedIds });
       toast.success("دلایل با موفقیت ثبت شد");
       onSuccess();
     } catch (err) {
@@ -184,7 +179,7 @@ export default function ReasonsModal({
           </div>
         )}
 
-        {/* Reasons list - ارتفاع ثابت */}
+        {/* Reasons list */}
         <div className="h-[55vh] min-h-[320px] max-h-[55vh] overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
           {isLoading ? (
             <div className="flex items-center justify-center h-full">
@@ -282,18 +277,18 @@ export default function ReasonsModal({
         {/* Footer */}
         <div className="flex gap-2 justify-center items-center">
           <ButtonUI
-            onClick={onClose}
-            className="bg-red-500! hover:bg-red-600!"
-            disabled={isPending}
-          >
-            لغو
-          </ButtonUI>
-          <ButtonUI
             onClick={handleSubmit}
             className="bg-slate-900! hover:bg-slate-800!"
             disabled={isPending || selectedCount === 0}
           >
             {isPending ? "در حال ثبت..." : "ثبت"}
+          </ButtonUI>
+          <ButtonUI
+            onClick={onClose}
+            className="bg-red-500! hover:bg-red-600!"
+            disabled={isPending}
+          >
+            لغو
           </ButtonUI>
         </div>
       </div>
