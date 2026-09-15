@@ -9,8 +9,16 @@ import {
 import { ICtxValue, SalesOpportunityFilter } from "./interface";
 import { getAllSalesOpportunity } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 const SalesOpportunityCtx = createContext<ICtxValue | null>(null);
+const FILTER_KEY = "opportunityFilter";
+
+const getStageByFilter = (filter: SalesOpportunityFilter): number | null => {
+  if (filter === "success") return 5;
+  if (filter === "failed") return 6;
+  return null;
+};
 
 const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
   const [pageNumber, setPageNumber] = useState<number>(1);
@@ -20,7 +28,12 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
   const [selectedSalesOpportunity, setSelectedSalesOpportunity] =
     useState<any>();
   const [opportunityFilter, setOpportunityFilter] =
-    useState<SalesOpportunityFilter>("all");
+    useState<SalesOpportunityFilter>(() => {
+      const saved = localStorageUtils.getItem(
+        FILTER_KEY,
+      ) as SalesOpportunityFilter | null;
+      return saved ?? "all";
+    });
   const currentEmployeeId = useAppSelector(
     (state) => state.user.userInfo?.employeeId,
   );
@@ -40,14 +53,17 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       try {
         const res = await getAllSalesOpportunity({
           pageNumber: values?.reset ? 1 : pageNumber,
-          pageSize: values?.reset ? 10 : pageSize,
+          pageSize: values?.reset ? 25 : pageSize,
           employeeId:
             values?.employeeId !== undefined
               ? values.employeeId
               : opportunityFilterRef.current === "mine"
                 ? currentEmployeeIdRef.current
                 : null,
-          salesOpportunityStage: values?.salesOpportunityStage ?? null,
+          salesOpportunityStage:
+            values?.salesOpportunityStage !== undefined
+              ? values.salesOpportunityStage
+              : getStageByFilter(opportunityFilterRef.current),
         });
         // console.log("--res:", res);
         setSalesOpportunityList(res);
