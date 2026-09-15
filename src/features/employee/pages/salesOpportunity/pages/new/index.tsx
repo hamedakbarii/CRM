@@ -25,7 +25,7 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import moment from "jalali-moment";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+// import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 type IForm = z.infer<typeof AddSalesOpportunitySchema>;
 
@@ -57,7 +57,7 @@ export default function NewSalesOpportunity() {
     control,
     formState: { errors },
     handleSubmit,
-    watch,
+    // watch,
   } = useForm<IForm>({
     defaultValues: {
       title: "",
@@ -209,7 +209,7 @@ export default function NewSalesOpportunity() {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
-  const salesProbability = watch("salesProbability") || 0;
+  // const salesProbability = watch("salesProbability") || 0;
 
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
@@ -243,9 +243,7 @@ export default function NewSalesOpportunity() {
           {/* بخش ۱: اطلاعات اصلی */}
           <section>
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
-              <h2 className="text-sm font-bold text-slate-800">
-                اطلاعات اصلی
-              </h2>
+              <h2 className="text-sm font-bold text-slate-800">اطلاعات اصلی</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
@@ -303,10 +301,10 @@ export default function NewSalesOpportunity() {
                 )}
               />
 
-              {/* salesProbability با نمایش نوار پیشرفت */}
-              <div className="sm:col-span-2 lg:col-span-3">
-                <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2">
-                  <FormField
+              {/* salesProbability */}
+              {/* <div className="sm:col-span-2 lg:col-span-3"> */}
+              {/* <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2"> */}
+              {/* <FormField
                     control={control}
                     name="salesProbability"
                     errors={errors}
@@ -326,10 +324,10 @@ export default function NewSalesOpportunity() {
                         }}
                       />
                     )}
-                  />
+                  /> */}
 
-                  {/* نمایش بصری احتمال */}
-                  <div className="flex flex-col justify-center rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
+              {/* slider */}
+              {/* <div className="flex flex-col justify-center rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
                     <div className="mb-2 flex items-center justify-between">
                       <span className="text-xs font-medium text-slate-500">
                         پیشرفت احتمال فروش
@@ -346,9 +344,9 @@ export default function NewSalesOpportunity() {
                         }}
                       />
                     </div>
-                  </div>
-                </div>
-              </div>
+                  </div> */}
+              {/* </div> */}
+              {/* </div> */}
             </div>
           </section>
 
@@ -432,9 +430,7 @@ export default function NewSalesOpportunity() {
           {/* بخش ۳: قدم بعدی */}
           <section className="border-t border-slate-100">
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
-              <h2 className="text-sm font-bold text-slate-800">
-                گام‌های بعدی
-              </h2>
+              <h2 className="text-sm font-bold text-slate-800">گام‌های بعدی</h2>
             </div>
 
             <div className="p-5 sm:p-6">
