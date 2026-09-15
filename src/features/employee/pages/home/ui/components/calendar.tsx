@@ -359,7 +359,7 @@ const Calendar = () => {
     <CustomerActivitiesProvider>
       <Card
         title={`فعالیت های ${userInfo?.name}`}
-        className="w-full h-full! xl:h-[630px]"
+        className="w-full h-full! xl:h-157.5"
         actions={<CalendarActions />}
       >
         {isPending ? (

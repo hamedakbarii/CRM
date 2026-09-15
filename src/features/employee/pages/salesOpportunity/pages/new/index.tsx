@@ -209,11 +209,9 @@ export default function NewSalesOpportunity() {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
-  // const salesProbability = watch("salesProbability") || 0;
-
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
-      <div className="mx-auto max-w-[1600px] space-y-5">
+      <div className="mx-auto w-[95%] space-y-5">
         {/* Header */}
         <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-slate-900 via-slate-700 to-slate-400" />

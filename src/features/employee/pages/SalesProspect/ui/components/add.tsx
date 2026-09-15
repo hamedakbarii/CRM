@@ -399,7 +399,7 @@ export default function AddSaleProspect() {
 
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
-      <div className="mx-auto max-w-[1600px] space-y-5">
+      <div className="mx-auto w-[95%] space-y-5">
         {/* Header */}
         <section className="relative overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
           <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-l from-slate-900 via-slate-700 to-slate-400" />
@@ -428,9 +428,7 @@ export default function AddSaleProspect() {
           {/* بخش ۱: اطلاعات پایه */}
           <section>
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
-              <h2 className="text-sm font-bold text-slate-800">
-                اطلاعات پایه
-              </h2>
+              <h2 className="text-sm font-bold text-slate-800">اطلاعات پایه</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">
@@ -576,6 +574,21 @@ export default function AddSaleProspect() {
                 )}
               />
 
+              {/* webAddress */}
+              <FormField
+                control={control}
+                name="webAddress"
+                errors={errors}
+                renderField={(field) => (
+                  <TextFieldUI
+                    {...field}
+                    disabled={isPending}
+                    fullWidth
+                    label="آدرس وب"
+                  />
+                )}
+              />
+
               {/* province */}
               <FormField
                 control={control}
@@ -677,21 +690,6 @@ export default function AddSaleProspect() {
                 )}
               />
 
-              {/* webAddress */}
-              <FormField
-                control={control}
-                name="webAddress"
-                errors={errors}
-                renderField={(field) => (
-                  <TextFieldUI
-                    {...field}
-                    disabled={isPending}
-                    fullWidth
-                    label="آدرس وب"
-                  />
-                )}
-              />
-
               {/* product */}
               <FormField
                 control={control}
@@ -727,8 +725,7 @@ export default function AddSaleProspect() {
                   <AutocompleteUI
                     {...field}
                     value={
-                      sourceOptions.find((x) => x.value === field.value) ??
-                      null
+                      sourceOptions.find((x) => x.value === field.value) ?? null
                     }
                     selectOption={sourceOptions}
                     label="منبع"
@@ -747,8 +744,7 @@ export default function AddSaleProspect() {
                   <AutocompleteUI
                     {...field}
                     value={
-                      statusOptions.find((x) => x.value === field.value) ??
-                      null
+                      statusOptions.find((x) => x.value === field.value) ?? null
                     }
                     selectOption={statusOptions}
                     label="وضعیت"
@@ -827,9 +823,7 @@ export default function AddSaleProspect() {
                           <Checkbox
                             {...field}
                             checked={Boolean(field.value)}
-                            onChange={(_, checked) =>
-                              field.onChange(checked)
-                            }
+                            onChange={(_, checked) => field.onChange(checked)}
                             size="small"
                           />
                         }

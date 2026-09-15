@@ -167,7 +167,7 @@ export const Table = () => {
       key: "lastUpdateActivityDate",
       dataIndex: "lastUpdateActivityDate",
       title: "تاریخ آخرین فعالیت",
-      width: 50,
+      width: 150,
       render: (v) => {
         if (!v) return "-";
 

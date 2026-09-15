@@ -5,7 +5,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 import { ICONS } from "@/shared/constants/icons";
 import { useCustomerActivitiesCtx } from "@/shared/modules/customerActivities/ui/context/hooks";
-import { AddCustomerActivity } from "@/shared/modules/customers/pages/details/components/customerActivitiesCustom/ui/components/addCustomerActivity";
+import { AddCustomerActivityForShortcut } from "@/features/employee/layout/components/shortcuts/addCustomerActivityForShortCut";
 
 export const CalendarActions = () => {
   const {
@@ -49,7 +49,7 @@ export const CalendarActions = () => {
       ))}
 
       {actions.add && (
-        <AddCustomerActivity
+        <AddCustomerActivityForShortcut
           employee={employee}
           customerId={customerId}
           type={type}
