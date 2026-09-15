@@ -5,15 +5,22 @@ import {
   toPersianDigits,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
+import { IInventoriesResponse } from "../context/interface";
 
 export default function Table() {
   const {
-    states: { pageNumber, pageSize, selectedInventory, inventoriesList },
+    states: {
+      pageNumber,
+      pageSize,
+      selectedInventory,
+      inventoriesList,
+      isLoading,
+    },
     actions: { setPageNumber, setPageSize, setSelectedInventory },
     handlers: { getInventoriesList },
   } = useInventoriesCtx();
 
-  const columns: IColumn<any["list"][number]>[] = [
+  const columns: IColumn<IInventoriesResponse["list"][number]>[] = [
     {
       key: "materialName",
       dataIndex: "materialName",
@@ -58,18 +65,21 @@ export default function Table() {
 
   useEffect(() => {
     getInventoriesList();
-  }, []);
+  }, [pageNumber, pageSize]);
 
   return (
     <div className="h-full">
       <MuiTable
+        loading={isLoading}
         columns={columns}
         data={inventoriesList?.list ?? []}
         selectedRow={selectedInventory}
         rowKey={"id"}
         onClick={setSelectedInventory}
-        pageNumber={pageNumber}
-        pageSize={pageSize}
+        pageNumber={inventoriesList?.pagination.pageNumber}
+        pageSize={inventoriesList?.pagination.pageSize}
+        totalPages={inventoriesList?.pagination.totalPages}
+        totalCount={inventoriesList?.pagination.totalCount}
         onPaginationLoad={(pn, ps) => {
           setPageNumber(pn + 1);
           setPageSize(ps);

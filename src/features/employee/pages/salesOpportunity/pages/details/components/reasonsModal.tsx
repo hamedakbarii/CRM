@@ -81,7 +81,6 @@ export default function ReasonsModal({
     return all.filter((s) => selectedIds.includes(s.id));
   }, [reasons, selectedIds]);
 
-  // 👇 فیلتر بر اساس جستجو
   const filteredReasons = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
     if (!q) return reasons;

@@ -2,18 +2,25 @@ import { ICONS } from "@/shared/constants/icons";
 import { cn } from "@/shared/lib";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { useInventoriesCtx } from "../context/hooks";
 
 export default function Actions() {
+  const {
+    states: { isLoading },
+    handlers: { getInventoriesList },
+  } = useInventoriesCtx();
+
   const actionButtons = [
-    // {
-    //   label: "افزودن",
-    //   icon: <ICONS.Add className={cn("size-5 text-green-600")} />,
-    //   onClick: () => setActions((prev) => ({ ...prev, add: true })),
-    // },
     {
       label: "بازنشانی",
-      icon: <ICONS.Refresh className={cn("size-5  text-sky-600 ")} />,
-      // onClick: () => getProductsListAsync({ reset: true }),
+      icon: (
+        <ICONS.Refresh
+          className={cn(
+            `size-5 ${isLoading ? "animate-spin" : ""} text-sky-600 `,
+          )}
+        />
+      ),
+      onClick: () => getInventoriesList(),
     },
   ];
 
@@ -22,7 +29,7 @@ export default function Actions() {
       {actionButtons.map((a) => (
         <TooltipUI key={a.label} title={a.label} placement="bottom">
           <ButtonUI
-            // onClick={a.onClick}
+            onClick={a.onClick}
             className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
           >
             {a.icon}

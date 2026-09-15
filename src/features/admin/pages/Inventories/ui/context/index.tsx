@@ -5,7 +5,7 @@ import {
   SetStateAction,
   useState,
 } from "react";
-import { Inventory } from "./interface";
+import { IInventoriesResponse, Inventory } from "./interface";
 import { getInventories } from "../../services";
 
 interface ICtxValue {
@@ -14,18 +14,15 @@ interface ICtxValue {
     pageSize: number;
     selectedInventory: Inventory | undefined;
     inventoriesList: IInventoriesResponse | undefined;
+    isLoading: boolean;
   };
   actions: {
     setPageNumber: Dispatch<SetStateAction<number>>;
     setPageSize: Dispatch<SetStateAction<number>>;
     setSelectedInventory: Dispatch<SetStateAction<Inventory | undefined>>;
+    setIsLoading: Dispatch<SetStateAction<boolean>>;
   };
   handlers: { getInventoriesList: () => void };
-}
-
-interface IInventoriesResponse {
-  list: any;
-  pagination: any;
 }
 
 const InventoriesContext = createContext<ICtxValue | null>(null);
@@ -36,16 +33,32 @@ const InventoriesProvider = ({ children }: { children: ReactNode }) => {
   const [selectedInventory, setSelectedInventory] = useState<Inventory>();
   const [inventoriesList, setInventoriesList] =
     useState<IInventoriesResponse>();
+  const [isLoading, setIsLoading] = useState<boolean>(false);
 
   const getInventoriesList = async () => {
-    const response = await getInventories();
-    setInventoriesList(response?.data);
-    return response;
+    try {
+      setIsLoading(true);
+      const response = await getInventories({
+        PageNumber: pageNumber,
+        PageSize: pageSize,
+      });
+      setInventoriesList(response?.data);
+      setIsLoading(false);
+      return response;
+    } catch (e) {
+      console.log(e);
+    }
   };
 
   const value: ICtxValue = {
-    states: { pageNumber, pageSize, selectedInventory, inventoriesList },
-    actions: { setPageNumber, setPageSize, setSelectedInventory },
+    states: {
+      pageNumber,
+      pageSize,
+      selectedInventory,
+      inventoriesList,
+      isLoading,
+    },
+    actions: { setPageNumber, setPageSize, setSelectedInventory, setIsLoading },
     handlers: { getInventoriesList },
   };
 
