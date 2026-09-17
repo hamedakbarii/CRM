@@ -56,6 +56,16 @@ export default function Actions() {
       onClick: () => getAllSalesOpportunity({}),
       disabled: isLoading,
     },
+    {
+      label: "خروجی اکسل",
+      icon: (
+        <ICONS.FileDown
+          className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
+        />
+      ),
+      // onClick: () => getAllSalesOpportunity({}),
+      disabled: isLoading,
+    },
   ];
 
   return (

@@ -138,6 +138,8 @@ import {
   Section,
   IdCardIcon,
   Flower2,
+  DollarSign,
+  FileDown,
 } from "lucide-react";
 
 export const ICONS = {
@@ -280,4 +282,6 @@ export const ICONS = {
   Section,
   IdCardIcon,
   Flower2,
+  DollarSign,
+  FileDown,
 };

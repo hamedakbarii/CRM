@@ -14,7 +14,7 @@ export default function Actions() {
   const {
     states: { isLoading },
     actions: { setActions },
-    handlers: { getSalesProspectList },
+    handlers: { getSalesProspectList, exportToExcelHandler },
   } = useSalesProspectCtx();
 
   const {
@@ -68,6 +68,16 @@ export default function Actions() {
       onClick: () => {
         setActions((prev) => ({ ...prev, sendSms: true }));
       },
+      disabled: isLoading,
+    },
+    {
+      label: "خروجی اکسل",
+      icon: (
+        <ICONS.FileDown
+          className={cn("size-5", !isLoading && "text-sky-600 ")}
+        />
+      ),
+      onClick: () => exportToExcelHandler(),
       disabled: isLoading,
     },
   ];

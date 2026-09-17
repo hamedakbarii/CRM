@@ -50,6 +50,11 @@ interface ISalesOpportunityDetails {
   closedActivities: [];
   contacts: [];
   prospectId: number;
+  reasonsOfUnsuccessfulSale: {
+    id: number;
+    title: string;
+    createDate: string;
+  }[];
 }
 
 export { ICtxValue, ISalesOpportunityDetails };

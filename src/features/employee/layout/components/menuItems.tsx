@@ -51,7 +51,7 @@ const menuItems: IBasicMenu[] = [
   {
     id: 7,
     title: EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity],
-    icon: <ICONS.Section />,
+    icon: <ICONS.DollarSign />,
     path: EmployeeRoutes.SalesOpportunity,
     show: true,
   },

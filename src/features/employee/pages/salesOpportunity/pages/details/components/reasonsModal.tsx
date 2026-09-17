@@ -26,15 +26,19 @@ interface IReasonGroup {
 interface IReasonsModalProps {
   opportunityId: number;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (selectedIds: number[]) => void;
+  data?: ISubReason[];
 }
 
 export default function ReasonsModal({
   onClose,
   onSuccess,
+  data = [],
 }: IReasonsModalProps) {
   const [reasons, setReasons] = useState<IReasonGroup[]>([]);
-  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const [selectedIds, setSelectedIds] = useState<number[]>(
+    data.map((reason) => reason.id),
+  );
   const [openGroups, setOpenGroups] = useState<number[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isPending, setIsPending] = useState(false);
@@ -44,8 +48,18 @@ export default function ReasonsModal({
     setIsLoading(true);
     try {
       const response = await ReasonOfUnsuccessfulSales();
-      setReasons(response?.data ?? []);
-      setOpenGroups([]);
+      const loadedReasons = response?.data ?? [];
+      setReasons(loadedReasons);
+      setSelectedIds(data.map((reason) => reason.id));
+      setOpenGroups(
+        loadedReasons
+          .filter((group) =>
+            group.subTitles.some((reason) =>
+              data.some((selected) => selected.id === reason.id),
+            ),
+          )
+          .map((group) => group.id),
+      );
     } catch (err) {
       console.error("ERROR_FETCHING_REASONS", err);
       toast.error("خطا در دریافت دلایل");
@@ -114,7 +128,7 @@ export default function ReasonsModal({
     setIsPending(true);
     try {
       toast.success("دلایل با موفقیت ثبت شد");
-      onSuccess();
+      onSuccess(selectedIds);
     } catch (err) {
       console.error("ERROR_ADDING_REASONS", err);
       toast.error("خطا در ثبت دلایل");
@@ -148,35 +162,6 @@ export default function ReasonsModal({
             </button>
           )}
         </div>
-
-        {/* Selected count */}
-        {selectedCount > 0 && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-slate-500">
-              انتخاب‌شده ({toPersianDigits(selectedCount)}):
-            </span>
-            {selectedTitles.slice(0, 3).map((s) => (
-              <span
-                key={s.id}
-                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
-              >
-                {s.title}
-                <button
-                  type="button"
-                  onClick={() => toggleReason(s.id)}
-                  className="text-slate-400 hover:text-red-500"
-                >
-                  ×
-                </button>
-              </span>
-            ))}
-            {selectedCount > 3 && (
-              <span className="text-xs text-slate-500">
-                + {toPersianDigits(selectedCount - 3)} مورد دیگر
-              </span>
-            )}
-          </div>
-        )}
 
         {/* Reasons list */}
         <div className="h-[55vh] min-h-[320px] max-h-[55vh] overflow-y-auto rounded-xl border border-slate-200 divide-y divide-slate-100">
@@ -272,6 +257,35 @@ export default function ReasonsModal({
             })
           )}
         </div>
+
+        {/* Selected count */}
+        {selectedCount > 0 && (
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-medium text-slate-500">
+              انتخاب‌شده ({toPersianDigits(selectedCount)}):
+            </span>
+            {selectedTitles.slice(0, 3).map((s) => (
+              <span
+                key={s.id}
+                className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-700"
+              >
+                {s.title}
+                <button
+                  type="button"
+                  onClick={() => toggleReason(s.id)}
+                  className="text-slate-400 hover:text-red-500"
+                >
+                  ×
+                </button>
+              </span>
+            ))}
+            {selectedCount > 3 && (
+              <span className="text-xs text-slate-500">
+                + {toPersianDigits(selectedCount - 3)} مورد دیگر
+              </span>
+            )}
+          </div>
+        )}
 
         {/* Footer */}
         <div className="flex gap-2 justify-center items-center">

@@ -40,6 +40,14 @@ interface SalesOpportunityForm {
   employeeId?: number;
   salesOpportunitySource: number;
   nextStep: string;
+  prospectId: number;
+  opportunityAccountName: string;
+  reasonsOfUnsuccessfulSale: any;
+  reasonOfUnsuccessfulSalesIds: number[];
+  employeeName: string;
+  converted: boolean;
+  lastUpdateActivityDate: string;
+  createDate: string;
 }
 
 const LOST_STAGE_ID = 6;
@@ -225,6 +233,14 @@ export default function SalesOpportunityDetails() {
       employeeId: undefined,
       salesOpportunitySource: 0,
       nextStep: "",
+      prospectId: undefined,
+      opportunityAccountName: "",
+      reasonsOfUnsuccessfulSale: undefined,
+      reasonOfUnsuccessfulSalesIds: [],
+      employeeName: "",
+      converted: false,
+      lastUpdateActivityDate: "",
+      createDate: "",
     },
   });
 
@@ -251,13 +267,31 @@ export default function SalesOpportunityDetails() {
       employeeId: data.employeeId ?? undefined,
       salesOpportunitySource: data.salesOpportunitySource ?? 0,
       nextStep: data.nextStep ?? "",
+      reasonOfUnsuccessfulSalesIds:
+        data.reasonsOfUnsuccessfulSale?.map((reason) => reason.id) ?? [],
     });
   }, [data, reset]);
 
-  const onSubmit = async (formData: SalesOpportunityForm) => {
+  const onSubmit = async (values: any) => {
+    if (!id) return;
+
     const path = location.pathname;
+
+    const payload = {
+      title: values?.title,
+      salesDate: values?.salesDate,
+      amount: values?.amount,
+      opportunityAccountId: values?.opportunityAccountId,
+      salesProspectId: values?.salesProspectId,
+      salesOpportunityStage: values?.salesOpportunityStage,
+      reasonOfUnsuccessfulSalesIds: values?.reasonOfUnsuccessfulSalesIds ?? [],
+      employeeId: values?.employeeId,
+      salesOpportunitySource: values?.salesOpportunitySource,
+      nextStep: values?.nextStep,
+    };
+
     try {
-      await updateSalesOpportunity(id, formData as any);
+      await updateSalesOpportunity(id, payload as any);
 
       await fetchData();
       onCloseTab(path);
@@ -279,7 +313,11 @@ export default function SalesOpportunityDetails() {
     });
   };
 
-  const handleReasonsSuccess = () => {
+  const handleReasonsSuccess = (selectedIds: number[]) => {
+    setValue("reasonOfUnsuccessfulSalesIds", selectedIds, {
+      shouldDirty: true,
+      shouldValidate: true,
+    });
     if (pendingStageId !== null) {
       setValue("salesOpportunityStage", pendingStageId, {
         shouldDirty: true,
@@ -391,14 +429,14 @@ export default function SalesOpportunityDetails() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              {/* {isLost && (
+              {isLost && (
                 <ButtonUI
                   className="!min-h-10 !rounded-xl !bg-amber-500 !px-5 !text-white shadow-sm transition-all hover:!bg-amber-600 hover:shadow-md"
                   onClick={() => setIsShowReasonsModal(true)}
                 >
                   مشاهده دلایل ناموفق
                 </ButtonUI>
-              )} */}
+              )}
 
               {data?.prospectId != null && (
                 <ButtonUI
@@ -643,12 +681,13 @@ export default function SalesOpportunityDetails() {
           </DialogUI>
         )}
 
-        {/* Reasons modal - دلایل ناموفق بودن */}
+        {/* UnsuccessfulReasons modal */}
         {isShowReasonsModal && (
           <ReasonsModal
             opportunityId={Number(id)}
             onClose={handleReasonsClose}
             onSuccess={handleReasonsSuccess}
+            data={data?.reasonsOfUnsuccessfulSale}
           />
         )}
       </div>

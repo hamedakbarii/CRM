@@ -1,6 +1,6 @@
 import { createContext, useEffect, useState } from "react";
 import { ICtxValue } from "./interface";
-import { getAllSalesProspect } from "../../services";
+import { exportToExcel, getAllSalesProspect } from "../../services";
 import {
   IGetSalesProspectList,
   IGetSalesProspectResponse,
@@ -9,6 +9,7 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { UserInfo } from "@/shared/modules/customers/pages/shared/ui/userInfo";
 import { getProductsSelectList } from "@/shared/services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import toast from "react-hot-toast";
 
 const SalesProspectCtx = createContext<ICtxValue | null>(null);
 
@@ -24,6 +25,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
   const [actions, setActions] = useState({
     sendSms: false,
   });
+  const [isExporting, setIsExporting] = useState(false);
 
   const {
     isPending: isGetSalesProspectListLoading,
@@ -68,6 +70,29 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
+  const exportToExcelHandler = async () => {
+    setIsExporting(true);
+    try {
+      const blob = await exportToExcel({
+        employeeId: onlyMyProspects ? currentEmployeeId : null,
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sales-prospects-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("ERROR_IN_EXPORT_EXCEL", error);
+      toast.error("خطا در دریافت خروجی اکسل");
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     getProductsList();
@@ -75,7 +100,8 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
 
   const addSalesProspect = async () => {};
 
-  const isLoading = isGetSalesProspectListLoading;
+  const isLoading = isGetSalesProspectListLoading || isExporting;
+
   const currentEmployeeId = useAppSelector(
     (state) => state.user.userInfo?.employeeId,
   );
@@ -115,6 +141,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     handlers: {
       getSalesProspectList: getFilteredSalesProspectList,
       addSalesProspect,
+      exportToExcelHandler,
     },
   };
 

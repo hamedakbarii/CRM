@@ -42,9 +42,13 @@ const createSalesOpportunity = async (
   }
 };
 
-const updateSalesOpportunity = async (id, config?: AxiosRequestConfig<any>) => {
+const updateSalesOpportunity = async (
+  id: string | number,
+  params: any,
+  config?: AxiosRequestConfig<any>,
+) => {
   try {
-    const res = await http.put(`V1/sales-opportunities/${id}`, config);
+    const res = await http.put(`V1/sales-opportunities/${id}`, params, config);
     toast.success(res?.data?.data);
     return res?.data;
   } catch (err) {
@@ -129,6 +133,16 @@ const ReasonOfUnsuccessfulSales = async () => {
   return res?.data;
 };
 
+const exportToExcel = async (params?: {
+  employeeId?: number | null;
+}): Promise<Blob> => {
+  const res = await http.get(`V1/sales-opportunities/export_to_excel`, {
+    params,
+    responseType: "blob",
+  });
+  return res.data;
+};
+
 export {
   getAllSalesOpportunity,
   createSalesOpportunity,
@@ -142,4 +156,5 @@ export {
   getOpportunityContacts,
   returnToProspect,
   ReasonOfUnsuccessfulSales,
+  exportToExcel,
 };

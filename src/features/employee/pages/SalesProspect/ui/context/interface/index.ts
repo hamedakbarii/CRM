@@ -39,4 +39,5 @@ interface IHandlers {
     reset?: boolean;
     employeeId?: number | null;
   }) => void;
+  exportToExcelHandler: () => void;
 }
