@@ -135,6 +135,7 @@ const ReasonOfUnsuccessfulSales = async () => {
 
 const exportToExcel = async (params?: {
   employeeId?: number | null;
+  salesOpportunityStage?: number | null;
 }): Promise<Blob> => {
   const res = await http.get(`V1/sales-opportunities/export_to_excel`, {
     params,

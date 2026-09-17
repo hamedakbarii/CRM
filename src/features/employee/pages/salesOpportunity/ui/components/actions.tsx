@@ -10,8 +10,13 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { useState } from "react";
 import { getAllSalesOpportunity } from "../../services";
+import { useSalesOpportunityCtx } from "../context/hooks";
 
 export default function Actions() {
+  const {
+    handlers: { exportToExcelHandler },
+  } = useSalesOpportunityCtx();
+
   const {
     states: { tabItems },
     handlers: { onNavigate },
@@ -63,7 +68,9 @@ export default function Actions() {
           className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
         />
       ),
-      // onClick: () => getAllSalesOpportunity({}),
+      onClick: () => {
+        exportToExcelHandler();
+      },
       disabled: isLoading,
     },
   ];

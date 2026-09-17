@@ -7,9 +7,10 @@ import {
   useState,
 } from "react";
 import { ICtxValue, SalesOpportunityFilter } from "./interface";
-import { getAllSalesOpportunity } from "../../services";
+import { exportToExcel, getAllSalesOpportunity } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
+import toast from "react-hot-toast";
 
 const SalesOpportunityCtx = createContext<ICtxValue | null>(null);
 const FILTER_KEY = "opportunityFilter";
@@ -34,6 +35,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       ) as SalesOpportunityFilter | null;
       return saved ?? "all";
     });
+
   const currentEmployeeId = useAppSelector(
     (state) => state.user.userInfo?.employeeId,
   );
@@ -65,7 +67,6 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
               ? values.salesOpportunityStage
               : getStageByFilter(opportunityFilterRef.current),
         });
-        // console.log("--res:", res);
         setSalesOpportunityList(res);
         return res;
       } catch (err) {
@@ -77,6 +78,33 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
     },
     [pageNumber, pageSize],
   );
+
+  const exportToExcelHandler = async () => {
+    setIsLoading(true);
+    try {
+      const blob = await exportToExcel({
+        employeeId:
+          opportunityFilterRef.current === "mine"
+            ? currentEmployeeIdRef.current
+            : null,
+        salesOpportunityStage: getStageByFilter(opportunityFilterRef.current),
+      });
+
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `sales-opportunities-${new Date().toISOString().slice(0, 10)}.xlsx`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error("ERROR_IN_EXPORT_EXCEL", error);
+      toast.error("خطا در دریافت خروجی اکسل");
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
     getAllSalesOpportunityAsync();
@@ -99,7 +127,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       setSelectedSalesOpportunity,
       setOpportunityFilter,
     },
-    handlers: { getAllSalesOpportunityAsync },
+    handlers: { getAllSalesOpportunityAsync, exportToExcelHandler },
   };
 
   return <SalesOpportunityCtx value={value}>{children}</SalesOpportunityCtx>;

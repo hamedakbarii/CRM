@@ -30,6 +30,8 @@ interface IHandlers {
     employeeId?: number | null;
     salesOpportunityStage?: number | null;
   }) => Promise<any>;
+
+  exportToExcelHandler: () => void;
 }
 
 interface ISalesOpportunityDetails {
