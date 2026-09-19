@@ -99,10 +99,6 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
                     />
                     <button
                       type="button"
-                      // onClick={() => {
-                      //   setSelectedNote(note);
-                      //   setActions((prev) => ({ ...prev, edit: true }));
-                      // }}
                       className="min-w-0 flex-1 overflow-hidden text-right text-slate-700"
                     >
                       <MentionContent

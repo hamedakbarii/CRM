@@ -14,10 +14,12 @@ import { FormField } from "@/shared/ui/formField";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { FilePreview } from "@/shared/ui/filePreview";
 import MentionEditor from "@/features/employee/pages/SalesProspect/pages/details/components/salesProspectNotes/ui/components/mentionEditor";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export const Actions = (data: any) => {
   const {
+    states: { replyTo },
+    actions: { setReplyTo },
     handlers: { getOpportunityNotesList },
   } = useSalesOpportunityNotesCtx();
 
@@ -45,6 +47,26 @@ export const Actions = (data: any) => {
       files: null,
     },
   });
+
+  useEffect(() => {
+    if (!replyTo) return;
+
+    const employeeId = replyTo.employeeId ?? replyTo.userId;
+    const employeeName = replyTo.employeeFullName ?? replyTo.employeeName;
+    if (employeeId && employeeName) {
+      reset({
+        employee: userInfo
+          ? {
+              label: userInfo.name ?? "کارمند",
+              value: userInfo.employeeId ?? 1,
+            }
+          : { label: "کارمند", value: 1 },
+        htmlContent: `<p><span class="mention" data-id="${employeeId}" contenteditable="false">@${employeeName}</span>&nbsp;</p>`,
+        files: null,
+      });
+    }
+    setReplyTo(null);
+  }, [replyTo, reset, setReplyTo, userInfo]);
 
   const htmlContent = watch("htmlContent");
   const files = watch("files");
