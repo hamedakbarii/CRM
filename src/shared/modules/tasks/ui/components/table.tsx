@@ -59,6 +59,13 @@ const priorityOptions = Object.entries(Priority)
     label: PriorityLabel[v as Priority],
     value: v as Priority,
   }));
+const priorityColors: Record<Priority, string> = {
+  [Priority.NoImportance]: "#9ca3af",
+  [Priority.LowImportance]: "#1E90FF",
+  [Priority.Medium]: "#eab308",
+  [Priority.Urgent]: "#f97316",
+  [Priority.VeryUrgent]: "#ef4444",
+};
 const taskTypeOptions = Object.entries(TaskTypes)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -303,6 +310,15 @@ export const Table = () => {
     getTasksList({});
   };
 
+  const hexToRgba = (hex: string, alpha: number) => {
+    const h = hex.replace("#", "");
+    const bigint = parseInt(h, 16);
+    const r = (bigint >> 16) & 255;
+    const g = (bigint >> 8) & 255;
+    const b = bigint & 255;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+
   useEffect(() => {
     if (location.pathname === AdminRoutes.Tasks)
       getTasksList({
@@ -400,7 +416,17 @@ export const Table = () => {
       ),
       width: 70,
       onSearch: handleSearch,
-      render: (v: Priority) => PriorityLabel[v],
+      render: (v: Priority) => (
+        <span
+          style={{
+            backgroundColor: hexToRgba(priorityColors[v], 0.3),
+            color: priorityColors[v],
+          }}
+          className="px-2 py-0.5 rounded-lg text-xs"
+        >
+          {PriorityLabel[v]}
+        </span>
+      ),
     },
     {
       key: "taskBoardName",
@@ -630,6 +656,17 @@ export const Table = () => {
           "-"
         ),
     },
+
+    {
+      key: "createDate",
+      dataIndex: "createDate",
+      title: "تاریخ ایجاد",
+      disabled: isLoading,
+      width: 70,
+      render: (v) => {
+        return v ? toPersianDateWithDigits(v) : "-";
+      },
+    },
     {
       key: "priority",
       dataIndex: "priority",
@@ -648,19 +685,19 @@ export const Table = () => {
           fontSize="13px !important"
         />
       ),
-      width: 70,
+      width: 100,
       onSearch: handleSearch,
-      render: (v: Priority) => PriorityLabel[v],
-    },
-    {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      disabled: isLoading,
-      width: 70,
-      render: (v) => {
-        return v ? toPersianDateWithDigits(v) : "-";
-      },
+      render: (v: Priority) => (
+        <span
+          style={{
+            backgroundColor: hexToRgba(priorityColors[v], 0.3),
+            color: priorityColors[v],
+          }}
+          className="px-2 py-0.5 rounded-lg text-xs"
+        >
+          {PriorityLabel[v]}
+        </span>
+      ),
     },
     {
       key: "taskBoardName",

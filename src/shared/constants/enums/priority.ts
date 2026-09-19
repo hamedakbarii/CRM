@@ -1,9 +1,5 @@
 enum Priority {
   /**
-   * نامشخص
-   */
-  // Unspecified,
-  /**
    * بی اهمیت
    */
   NoImportance,
@@ -26,7 +22,6 @@ enum Priority {
 }
 
 const PriorityLabel = {
-  // [Priority.Unspecified]: "نامشخص",
   [Priority.NoImportance]: "بی اهمیت",
   [Priority.LowImportance]: "پایین",
   [Priority.Medium]: "متوسط",

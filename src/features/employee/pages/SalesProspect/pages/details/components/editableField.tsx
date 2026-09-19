@@ -14,6 +14,7 @@ interface IEditableFieldProps {
   type?: string;
   placeholder?: string;
   disabled?: boolean;
+  formatDisplayValue?: (value: string | number) => string;
 }
 
 export function EditableField({
@@ -25,10 +26,18 @@ export function EditableField({
   type = "text",
   placeholder = "مقدار را وارد کنید",
   disabled = false,
+  formatDisplayValue,
 }: IEditableFieldProps) {
   const [isEditing, setIsEditing] = useState(false);
   const watchedValue = useWatch({ control, name });
   const displayValue = watchedValue !== undefined ? watchedValue : value;
+  const formattedDisplayValue =
+    displayValue !== undefined &&
+    displayValue !== null &&
+    displayValue !== "" &&
+    formatDisplayValue
+      ? formatDisplayValue(displayValue)
+      : displayValue;
 
   if (!isEditing) {
     return (
@@ -45,7 +54,7 @@ export function EditableField({
           {displayValue !== undefined &&
           displayValue !== null &&
           displayValue !== ""
-            ? toPersianDigits(displayValue)
+            ? toPersianDigits(formattedDisplayValue as string | number)
             : "-"}
         </p>
       </div>

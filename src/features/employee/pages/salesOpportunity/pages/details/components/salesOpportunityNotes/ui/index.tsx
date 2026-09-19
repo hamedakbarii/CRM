@@ -31,7 +31,10 @@ export default function SalesOpportunityNotes(data: any) {
         </div>
 
         <div className="p-2">
-          <Table data={notesList ?? []} salesOpportunityId={data?.data?.id} />
+          <Table
+            data={notesList ?? { list: [] }}
+            salesOpportunityId={data?.data?.id}
+          />
         </div>
       </div>
     </SalesOpportunityNotesProvider>

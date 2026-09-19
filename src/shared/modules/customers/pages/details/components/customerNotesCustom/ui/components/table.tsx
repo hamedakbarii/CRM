@@ -7,14 +7,11 @@ import {
 import { deleteCustomerNote } from "@/shared/modules/customerNotes/services";
 
 import toast from "@/shared/ui/toast";
-import MuiTable from "@/shared/ui/table/muiTable";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 
 import { useCustomerNotesCtx } from "../context/hooks";
 import { EditCustomerNote } from "./editCustomerNote";
 
-import { IColumn } from "@/shared/ui/table/muiTable";
-import { IGetCustomerNotesResponse } from "@/shared/modules/customerNotes/services/models/getCustomerNotes";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
@@ -24,21 +21,13 @@ import MentionContent from "@/shared/ui/mentionContent";
 export const Table = () => {
   const {
     states: {
-      isLoading,
       customerNotesList,
-      selectedCustomerNote,
       pageNumber,
       pageSize,
       actions,
       // customerNote,
     },
-    actions: {
-      setPageNumber,
-      setPageSize,
-      setSelectedCustomerNote,
-      setActions,
-      setCustomerNote,
-    },
+    actions: { setSelectedCustomerNote, setActions, setCustomerNote },
     handlers: { getCustomerNotesList, getCustomerNoteById },
   } = useCustomerNotesCtx();
 
@@ -62,144 +51,73 @@ export const Table = () => {
     getCustomerNotesList({});
   }, [pageNumber, pageSize]);
 
-  const columns: IColumn<IGetCustomerNotesResponse["list"][number]>[] = [
-    {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      width: 100,
-      render: (v, r) => (
-        <div className="flex gap-2 justify-center items-center">
-          <span>{toPersianTimes(r.creteTime)}</span>
-          <span>{ToShamsiDate(v)}</span>
-        </div>
-      ),
-    },
-    {
-      key: "content",
-      dataIndex: "content",
-      title: "متن",
-      width: 600,
-      render: (v, r) => (
-        <button
-          type="button"
-          onClick={(e) => {
-            e.preventDefault();
-            e.stopPropagation();
-
-            setSelectedCustomerNote(r);
-            setActions((prev) => ({
-              ...prev,
-              edit: true,
-            }));
-            getCustomerNoteById(r.customerNoteId);
-          }}
-          className="hover:underline cursor-pointer text-primary-dark"
-        >
-          <MentionContent
-            html={v}
-            className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-right"
-          />
-        </button>
-      ),
-    },
-    {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-      width: 150,
-    },
-    {
-      key: "updateDate",
-      dataIndex: "updateDate",
-      title: "تاریخ ویرایش",
-      width: 150,
-      render: (v, r) => (
-        <div className="flex gap-2 justify-center items-center">
-          <span>{toPersianTimes(r.updateTime)}</span>
-          <span>{v ? ToShamsiDate(v) : "-"}</span>
-        </div>
-      ),
-    },
-    {
-      key: "haveFiles",
-      dataIndex: "haveFiles",
-      title: "پیوست",
-      width: 70,
-      render: (v: boolean) => (
-        <div className="flex justify-center">
-          <BadgeUI
-            label={v ? "دارد" : "ندارد"}
-            varriant={v ? "success" : "inherit"}
-          />
-        </div>
-      ),
-    },
-    {
-      key: "customerNoteId",
-      dataIndex: "customerNoteId",
-      title: "عملیات",
-      width: 80,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          {/* <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerNote(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                getCustomerNoteById(r.customerNoteId);
-              }}
-            >
-              <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI> */}
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerNote(r);
-                handleRemove(r.id);
-              }}
-            >
-              <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
-    },
-  ];
-
   return (
     <div className="h-full">
-      <MuiTable
-        loading={isLoading}
-        rowKey={"id" as any}
-        columns={columns}
-        selectedRow={selectedCustomerNote}
-        data={customerNotesList?.list ?? []}
-        pageNumber={customerNotesList?.pagination.pageNumber}
-        totalPages={customerNotesList?.pagination.totalPages}
-        totalCount={customerNotesList?.pagination.totalCount}
-        pageSize={customerNotesList?.pagination.pageSize}
-        disableInternalScroll
-        onClick={setSelectedCustomerNote}
-        onPaginationLoad={(pn, ps) => {
-          setPageNumber(pn + 1);
-          setPageSize(ps);
-        }}
-      />
+      <div className="flex flex-col gap-3">
+        {customerNotesList?.list?.length ? (
+          customerNotesList.list.map((note) => (
+            <article
+              key={note.customerNoteId ?? note.id}
+              className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedCustomerNote(note);
+                    setActions((prev) => ({ ...prev, edit: true }));
+                    getCustomerNoteById(note.customerNoteId ?? note.id);
+                  }}
+                  className="min-w-0 flex-1 text-right text-slate-700 hover:text-primary-dark"
+                >
+                  <MentionContent
+                    html={note.content}
+                    className="block whitespace-pre-wrap break-words text-sm leading-7"
+                  />
+                </button>
+
+                <TooltipUI title="حذف">
+                  <ButtonUI
+                    loading={false}
+                    className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+
+                      setSelectedCustomerNote(note);
+                      handleRemove(note.id);
+                    }}
+                  >
+                    <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
+                  </ButtonUI>
+                </TooltipUI>
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                <span>{note.employeeFullName || "-"}</span>
+                <span>
+                  {toPersianTimes(note.creteTime)} -{" "}
+                  {ToShamsiDate(note.createdAt)}
+                </span>
+                {note.updateTime && (
+                  <span>
+                    ویرایش: {toPersianTimes(note.updateTime)} -{" "}
+                    {ToShamsiDate(note.updateTime)}
+                  </span>
+                )}
+                <BadgeUI
+                  label={note.haveFiles ? "پیوست دارد" : "بدون پیوست"}
+                  varriant={note.haveFiles ? "success" : "inherit"}
+                />
+              </div>
+            </article>
+          ))
+        ) : (
+          <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+            یادداشتی برای این مشتری ثبت نشده است.
+          </div>
+        )}
+      </div>
 
       {actions.edit && (
         <EditCustomerNote

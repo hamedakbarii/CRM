@@ -27,9 +27,9 @@ import {
   OrderTypes,
   OrderTypesLabel,
 } from "@/shared/constants/enums/orderTypes";
-import { ResetFilterButton } from "./ResetFilterButton";
-import { ButtonUI } from "@/shared/ui/buttonUI";
-import { ICONS } from "@/shared/constants/icons";
+// import { ResetFilterButton } from "./ResetFilterButton";
+// import { ButtonUI } from "@/shared/ui/buttonUI";
+// import { ICONS } from "@/shared/constants/icons";
 
 const orderByOptions = Object.entries(OrderBy)
   .filter(([, v]) => typeof v === "number")
@@ -210,7 +210,7 @@ export const Sidebar = () => {
         onChange={setTaskLabels}
         onLoadMore={loadTaskLabelOptions}
       />
-      <div className="flex">
+      {/* <div className="flex">
         <ResetFilterButton className="w-full">
           <ButtonUI
             fullWidth
@@ -220,7 +220,7 @@ export const Sidebar = () => {
             حذف فیلتر ها
           </ButtonUI>
         </ResetFilterButton>
-      </div>
+      </div> */}
     </SidebarFilter>
   );
 };

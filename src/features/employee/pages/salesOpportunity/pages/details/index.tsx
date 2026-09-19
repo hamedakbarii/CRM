@@ -550,18 +550,11 @@ export default function SalesOpportunityDetails() {
             />
 
             <EditableField
-              label="احتمال فروش"
-              value={watch("salesProbability")}
-              name="salesProbability"
-              control={control}
-              errors={errors}
-            />
-
-            <EditableField
               label="مبلغ"
-              value={toPersianDigits(
-                Number(data?.amount).toLocaleString("fa-IR"),
-              )}
+              value={data?.amount}
+              formatDisplayValue={(value) =>
+                Number(value).toLocaleString("fa-IR")
+              }
               name="amount"
               control={control}
               errors={errors}

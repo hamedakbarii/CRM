@@ -12,6 +12,7 @@ import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { getEmployeeInfo } from "../services";
+import { ICONS } from "@/shared/constants/icons";
 
 const TasksPageContent = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -65,6 +66,12 @@ const TasksPageContent = () => {
       >
         <Stack className="flex! flex-row! justify-between pl-2 items-center">
           <div className="flex gap-1 items-center">
+            <ICONS.Menu
+              className="cursor-pointer"
+              onClick={() => {
+                setIsSidebarOpen(true);
+              }}
+            />
             <Actions />
           </div>
 

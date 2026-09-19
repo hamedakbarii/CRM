@@ -5,7 +5,6 @@ import {
 } from "@/shared/lib/helper/dateTimeHelper";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useSalesProspectNotesCtx } from "../context/hooks";
 import { useParams } from "react-router-dom";
@@ -75,138 +74,81 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
     }
   };
 
-  const columns: IColumn<any["list"][number]>[] = [
-    {
-      key: "createDate",
-      dataIndex: "createDate",
-      title: "تاریخ ایجاد",
-      width: 100,
-      render: (v, r) => (
-        <div className="flex justify-center items-center gap-2">
-          <span>{toPersianTimes(r.creteTime)}</span>
-          <span>{ToShamsiDate(v)}</span>
-        </div>
-      ),
-    },
-    {
-      key: "content",
-      dataIndex: "content",
-      title: "متن",
-      width: 600,
-      render: (v, r) =>
-        canManage ? (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-
-              setSelectedNote(r);
-              setActions((prev) => ({
-                ...prev,
-                edit: true,
-              }));
-            }}
-            className="hover:underline cursor-pointer text-primary-dark"
-          >
-            <MentionContent
-              html={v}
-              className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-right"
-            />
-          </button>
-        ) : (
-          <MentionContent
-            html={v}
-            className="block max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-right"
-          />
-        ),
-    },
-
-    {
-      key: "employeeFullName",
-      dataIndex: "employeeFullName",
-      title: "نام کارمند",
-      width: 150,
-    },
-    {
-      key: "updateDate",
-      dataIndex: "updateDate",
-      title: "تاریخ ویرایش",
-      width: 150,
-      render: (v, r) => (
-        <div className="flex gap-2 justify-center items-center">
-          <span>{toPersianTimes(r.updateTime)}</span>
-          <span>{ToShamsiDate(v)}</span>
-        </div>
-      ),
-    },
-    {
-      key: "haveFiles",
-      dataIndex: "haveFiles",
-      title: "پیوست",
-      width: 70,
-      render: (v: boolean) => (
-        <div className="flex justify-center">
-          <BadgeUI
-            label={v ? "دارد" : "ندارد"}
-            varriant={v ? "success" : "inherit"}
-          />
-        </div>
-      ),
-    },
-    {
-      key: "customerNoteId",
-      dataIndex: "customerNoteId",
-      title: "عملیات",
-      width: 80,
-      render: (_, r) =>
-        canManage ? (
-          <div className="flex justify-center gap-2">
-            <TooltipUI title="حذف">
-              <ButtonUI
-                loading={false}
-                className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none"
-                onClick={(e) => {
-                  e.preventDefault();
-                  e.stopPropagation();
-
-                  setSelectedNote(r);
-                  setActions((prev) => ({
-                    ...prev,
-                    delete: true,
-                  }));
-                }}
-              >
-                <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
-              </ButtonUI>
-            </TooltipUI>
-          </div>
-        ) : null,
-    },
-  ];
-
   return (
     <div className="min-w-0">
-      <MuiTable
-        // loading={isLoading}
-        rowKey="id"
-        columns={columns}
-        selectedRow={selectedNote}
-        data={prospectNotesList ?? []}
-        boxProps={{ className: "!h-auto !min-h-0 !overflow-visible" }}
-        tableContainerProps={{
-          className: "!relative !w-full !mb-0 !overflow-visible",
-        }}
-        // pageNumber={salesProspectActivitiesList?.pagination.pageNumber}
-        // totalPages={salesProspectActivitiesList?.pagination.totalPages}
-        // totalCount={salesProspectActivitiesList?.pagination.totalCount}
-        // pageSize={salesProspectActivitiesList?.pagination.pageSize}
-        onClick={setSelectedNote}
-        // onPaginationLoad={(pn, ps) => {
-        //   setPageNumber(pn + 1);
-        //   setPageSize(ps);
-        // }}
-      />
+      <div className="flex flex-col gap-3">
+        {prospectNotesList?.length ? (
+          prospectNotesList.map((note: any) => (
+            <article
+              key={note.id}
+              className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300"
+            >
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                {canManage ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedNote(note);
+                      setActions((prev) => ({ ...prev, edit: true }));
+                    }}
+                    className="min-w-0 flex-1 text-right text-slate-700 hover:text-primary-dark"
+                  >
+                    <MentionContent
+                      html={note.content}
+                      className="block whitespace-pre-wrap break-words text-sm leading-7"
+                    />
+                  </button>
+                ) : (
+                  <MentionContent
+                    html={note.content}
+                    className="block min-w-0 flex-1 whitespace-pre-wrap break-words text-right text-sm leading-7 text-slate-700"
+                  />
+                )}
+
+                {canManage && (
+                  <TooltipUI title="حذف">
+                    <ButtonUI
+                      loading={false}
+                      className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        e.stopPropagation();
+
+                        setSelectedNote(note);
+                        setActions((prev) => ({ ...prev, delete: true }));
+                      }}
+                    >
+                      <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
+                    </ButtonUI>
+                  </TooltipUI>
+                )}
+              </div>
+
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                <span>{note.employeeFullName || "-"}</span>
+                <span>
+                  {toPersianTimes(note.creteTime)} -{" "}
+                  {ToShamsiDate(note.createDate)}
+                </span>
+                {note.updateDate && (
+                  <span>
+                    ویرایش: {toPersianTimes(note.updateTime)} -{" "}
+                    {ToShamsiDate(note.updateDate)}
+                  </span>
+                )}
+                <BadgeUI
+                  label={note.haveFiles ? "پیوست دارد" : "بدون پیوست"}
+                  varriant={note.haveFiles ? "success" : "inherit"}
+                />
+              </div>
+            </article>
+          ))
+        ) : (
+          <div className="rounded-lg border border-dashed border-slate-300 px-4 py-8 text-center text-sm text-slate-500">
+            یادداشتی برای این سرنخ ثبت نشده است.
+          </div>
+        )}
+      </div>
 
       <DialogUI
         open={actions.delete}

@@ -19,6 +19,7 @@ export const Actions = () => {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
+
   const {
     states: { isLoading },
     handlers: { getTasksList },
@@ -40,8 +41,9 @@ export const Actions = () => {
         const exist = tabItems.find((t) => t.path === path);
         if (!exist) {
           onNavigate({
-            title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-              }`,
+            title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
+              newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
+            }`,
             path,
           });
         }

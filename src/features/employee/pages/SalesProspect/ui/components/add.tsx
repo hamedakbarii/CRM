@@ -355,6 +355,31 @@ export default function AddSaleProspect() {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
+      if (!values?.title) {
+        toast.error("عنوان سرنخ فروش الزامی است.");
+        return;
+      }
+
+      if (!values?.targetFullName) {
+        toast.error("نام کامل سرنخ فروش الزامی است.");
+        return;
+      }
+
+      if (!values?.cellPhoneNumber) {
+        toast.error("شماره همراه سرنخ فروش الزامی است.");
+        return;
+      }
+
+      if (!values?.positionInOrganization) {
+        toast.error("سمت در سازمان الزامی است.");
+        return;
+      }
+
+      if (!values?.province) {
+        toast.error("استان الزامی است.");
+        return;
+      }
+
       setLoading(true);
       const { data } = await createSalesProspect(
         {
@@ -453,7 +478,7 @@ export default function AddSaleProspect() {
               />
 
               {/* gender + targetFullName */}
-              <div className="grid grid-cols-[130px_1fr] items-start gap-2 lg:col-span-2">
+              <div className="grid grid-cols-[minmax(150px,170px)_1fr] items-start gap-2 lg:col-span-2">
                 <FormField
                   control={control}
                   name="salesProspectPrefix"
@@ -531,6 +556,7 @@ export default function AddSaleProspect() {
                     disabled={isPending}
                     fullWidth
                     label="شماره همراه"
+                    required
                     inputProps={{
                       maxLength: 11,
                       pattern: "[0-9]*",
@@ -684,6 +710,7 @@ export default function AddSaleProspect() {
                     }
                     disabled={isPending}
                     fullWidth
+                    required
                     label="سمت"
                     onChange={(option) => field.onChange(option?.value)}
                   />
