@@ -417,15 +417,17 @@ export const Table = () => {
       width: 70,
       onSearch: handleSearch,
       render: (v: Priority) => (
-        <span
-          style={{
-            backgroundColor: hexToRgba(priorityColors[v], 0.3),
-            color: priorityColors[v],
-          }}
-          className="px-2 py-0.5 rounded-lg text-xs"
-        >
-          {PriorityLabel[v]}
-        </span>
+        <div className="flex justify-center items-center">
+          <div
+            style={{
+              backgroundColor: hexToRgba(priorityColors[v], 0.3),
+              color: priorityColors[v],
+            }}
+            className="rounded-lg text-xs w-16 py-0.5"
+          >
+            {PriorityLabel[v]}
+          </div>
+        </div>
       ),
     },
     {
@@ -688,15 +690,17 @@ export const Table = () => {
       width: 100,
       onSearch: handleSearch,
       render: (v: Priority) => (
-        <span
-          style={{
-            backgroundColor: hexToRgba(priorityColors[v], 0.3),
-            color: priorityColors[v],
-          }}
-          className="px-2 py-0.5 rounded-lg text-xs"
-        >
-          {PriorityLabel[v]}
-        </span>
+        <div className="flex justify-center items-center">
+          <div
+            style={{
+              backgroundColor: hexToRgba(priorityColors[v], 0.3),
+              color: priorityColors[v],
+            }}
+            className="rounded-lg text-xs w-16 py-0.5"
+          >
+            {PriorityLabel[v]}
+          </div>
+        </div>
       ),
     },
     {

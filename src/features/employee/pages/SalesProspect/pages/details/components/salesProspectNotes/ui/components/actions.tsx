@@ -13,15 +13,17 @@ import { createProspectNote } from "../../services";
 import { useParams } from "react-router-dom";
 import { FilePreview } from "@/shared/ui/filePreview";
 import MentionEditor from "./mentionEditor";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export default function Actions() {
   const {
-    actions: { setNotesVersion },
+    states: { replyTo },
+    actions: { setNotesVersion, setReplyTo },
   } = useSalesProspectNotesCtx();
 
   const { userInfo } = useAppSelector((s) => s.user);
   const [isFocused, setIsFocused] = useState(false);
+  const [shouldFocusEditor, setShouldFocusEditor] = useState(false);
 
   const params = useParams();
   const id = Number(params.salesProspectId);
@@ -47,6 +49,28 @@ export default function Actions() {
       files: null,
     },
   });
+
+  useEffect(() => {
+    if (!replyTo) return;
+
+    const employeeId = replyTo.employeeId ?? replyTo.userId;
+    const employeeName = replyTo.employeeFullName ?? replyTo.employeeName;
+    if (employeeId && employeeName) {
+      reset({
+        employee: userInfo
+          ? {
+              label: userInfo.name ?? "کارمند",
+              value: userInfo.employeeId ?? 1,
+            }
+          : { label: "کارمند", value: 1 },
+        content: `<p><span class="mention" data-id="${employeeId}" contenteditable="false">@${employeeName}</span>&nbsp;</p>`,
+        files: null,
+      });
+      setShouldFocusEditor(true);
+      window.setTimeout(() => setShouldFocusEditor(false), 0);
+    }
+    setReplyTo(null);
+  }, [replyTo, reset, setReplyTo, userInfo]);
 
   const htmlContent = watch("htmlContent");
   const files = watch("files");
@@ -134,6 +158,7 @@ export default function Actions() {
                   value={field.value}
                   onChange={field.onChange}
                   disabled={isPending}
+                  autoFocus={shouldFocusEditor}
                 />
               )}
             />

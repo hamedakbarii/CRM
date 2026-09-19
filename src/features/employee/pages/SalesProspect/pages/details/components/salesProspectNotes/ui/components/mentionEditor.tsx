@@ -11,6 +11,7 @@ interface MentionEditorProps {
   value?: string;
   onChange: (value: string) => void;
   disabled?: boolean;
+  autoFocus?: boolean;
 }
 
 const mentionPattern = /(^|\s)@([^\s@]*)$/;
@@ -28,19 +29,42 @@ export default function MentionEditor({
   value,
   onChange,
   disabled,
+  autoFocus,
 }: MentionEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<Range | null>(null);
   const requestIdRef = useRef(0);
+  const didAutoFocusRef = useRef(false);
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
   const [isListOpen, setIsListOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
-    if (value === "" && editorRef.current?.innerHTML) {
-      editorRef.current.innerHTML = "";
-    }
+    const editor = editorRef.current;
+    if (!editor) return;
+
+    const nextValue = value ?? "";
+    if (editor.innerHTML !== nextValue) editor.innerHTML = nextValue;
   }, [value]);
+
+  useEffect(() => {
+    if (!autoFocus) {
+      didAutoFocusRef.current = false;
+      return;
+    }
+
+    if (didAutoFocusRef.current || !editorRef.current) return;
+
+    const editor = editorRef.current;
+    editor.focus();
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(editor);
+    range.collapse(false);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    didAutoFocusRef.current = true;
+  }, [autoFocus]);
 
   const closeList = () => {
     setIsListOpen(false);

@@ -14,6 +14,7 @@ import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { deleteOpportunityNote } from "../../services";
 import EditNoteModal from "./editOpportunityNoteModal";
 import MentionContent from "@/shared/ui/mentionContent";
+import { NoteAttachments } from "@/shared/ui/noteAttachments";
 
 export const Table = ({
   data,
@@ -85,7 +86,7 @@ export const Table = ({
                 </TooltipUI>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
                 <span>
                   {toPersianTimes(note.creteTime)} -{" "}
@@ -102,6 +103,7 @@ export const Table = ({
                   varriant={note.haveFiles ? "success" : "inherit"}
                 />
               </div>
+              <NoteAttachments files={note.files ?? note.attachments} />
             </article>
           ))
         ) : (

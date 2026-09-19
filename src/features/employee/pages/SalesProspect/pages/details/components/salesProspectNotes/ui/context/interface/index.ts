@@ -5,6 +5,7 @@ interface ICtxValue {
     actions: { add: boolean; edit: boolean; delete: boolean };
     selectedNote: any;
     notesVersion: number;
+    replyTo: any;
   };
   actions: {
     setActions: Dispatch<
@@ -12,6 +13,7 @@ interface ICtxValue {
     >;
     setSelectedNote: any;
     setNotesVersion: Dispatch<SetStateAction<number>>;
+    setReplyTo: Dispatch<SetStateAction<any>>;
   };
   handlers: { getProspectNotesList: any };
 }

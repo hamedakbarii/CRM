@@ -17,6 +17,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import { BadgeUI } from "@/shared/ui/badgeUI";
 import MentionContent from "@/shared/ui/mentionContent";
+import { NoteAttachments } from "@/shared/ui/noteAttachments";
 
 export const Table = () => {
   const {
@@ -110,6 +111,9 @@ export const Table = () => {
                   varriant={note.haveFiles ? "success" : "inherit"}
                 />
               </div>
+              <NoteAttachments
+                files={(note as any).files ?? (note as any).attachments}
+              />
             </article>
           ))
         ) : (

@@ -17,6 +17,7 @@ const SalesProspectNotesProvider = ({
 
   const [selectedNote, setSelectedNote] = useState();
   const [notesVersion, setNotesVersion] = useState(0);
+  const [replyTo, setReplyTo] = useState<any>(null);
 
   const getProspectNotesList = useCallback(async (id: number) => {
     try {
@@ -28,8 +29,8 @@ const SalesProspectNotesProvider = ({
   }, []);
 
   const value: ICtxValue = {
-    states: { actions, selectedNote, notesVersion },
-    actions: { setActions, setSelectedNote, setNotesVersion },
+    states: { actions, selectedNote, notesVersion, replyTo },
+    actions: { setActions, setSelectedNote, setNotesVersion, setReplyTo },
     handlers: { getProspectNotesList },
   };
 

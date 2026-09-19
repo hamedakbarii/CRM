@@ -140,6 +140,7 @@ import {
   Flower2,
   DollarSign,
   FileDown,
+  Reply,
 } from "lucide-react";
 
 export const ICONS = {
@@ -284,4 +285,5 @@ export const ICONS = {
   Flower2,
   DollarSign,
   FileDown,
+  Reply,
 };

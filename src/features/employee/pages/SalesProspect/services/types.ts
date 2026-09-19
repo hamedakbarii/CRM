@@ -76,7 +76,12 @@ export interface IGetSalesProspectByIdResponse {
   };
   converted: boolean;
   gender: string;
-  positionInOrganization: number;
+  positionInOrganization:
+    | {
+        key: number;
+        label: string;
+      }
+    | number;
   createDate: string;
   opportunityId: number;
 }

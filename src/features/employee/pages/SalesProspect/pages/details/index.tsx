@@ -89,7 +89,10 @@ export default function SalesProspectDetails() {
     telephoneNumber: source?.telephoneNumber ?? "",
     emailAddress: source?.emailAddress ?? "",
     address: source?.address ?? "",
-    positionInOrganization: source?.positionInOrganization ?? undefined,
+    positionInOrganization:
+      source?.positionInOrganization?.key ??
+      source?.positionInOrganization ??
+      undefined,
     webAddress: source?.webAddress ?? "",
     marketerName: source?.marketerName ?? "",
     currentSoftwareName: source?.currentSoftwareName ?? "",
@@ -684,9 +687,15 @@ export default function SalesProspectDetails() {
               errors={errors}
               getDisplayValue={(val) => {
                 const option = positionOptions?.find(
-                  (opt) => opt.value === val,
+                  (opt) => opt.value === (val?.key ?? val),
                 );
-                return option?.label || String(val);
+                return (
+                  option?.label ||
+                  (typeof data?.positionInOrganization === "object"
+                    ? data.positionInOrganization.label
+                    : undefined) ||
+                  (typeof val === "object" ? val?.label : String(val))
+                );
               }}
             />
 
@@ -773,6 +782,7 @@ export default function SalesProspectDetails() {
               errors={errors}
               options={statusOptions}
               onLoadMore={loadSalesProspectStatusOptions}
+              getDisplayValue={() => data?.salesProspectsStatus?.label || "-"}
             />
 
             <EditableAutocomplete
@@ -784,6 +794,7 @@ export default function SalesProspectDetails() {
               errors={errors}
               options={rankOptions}
               onLoadMore={loadSalesProspectRanksOptions}
+              getDisplayValue={() => data?.rank?.label || "-"}
             />
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-1.5 sm:col-span-2 lg:col-span-3">
@@ -865,7 +876,7 @@ export default function SalesProspectDetails() {
             </div>
           </section>
 
-          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm mt-5">
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
                 فعالیت‌های سرنخ
