@@ -1,8 +1,5 @@
 import { ICONS } from "@/shared/constants/icons";
-import {
-  toPersianTimes,
-  ToShamsiDate,
-} from "@/shared/lib/helper/dateTimeHelper";
+import TimeAgo from "react-timeago";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useSalesProspectNotesCtx } from "../context/hooks";
@@ -16,6 +13,7 @@ import MentionContent from "@/shared/ui/mentionContent";
 import EditProspectNote from "./editProspectNote";
 import { NoteAttachments } from "@/shared/ui/noteAttachments";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { makeIntlFormatter } from "react-timeago/defaultFormatter";
 
 export const Table = ({ canManage }: { canManage: boolean }) => {
   const {
@@ -27,6 +25,7 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
   const [prospectNotesList, setProspectNotesList] = useState<any>();
   const [showMore, setShowMore] = useState(false);
   const { userInfo } = useAppSelector((state) => state.user);
+  const formatter = makeIntlFormatter({ locale: "fa-IR" });
 
   const INITIAL_VISIBLE_COUNT = 4;
   const hasMore = (prospectNotesList?.length ?? 0) > INITIAL_VISIBLE_COUNT;
@@ -168,17 +167,28 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
               <NoteAttachments files={note.files ?? note.attachments} />
 
               {/* Note Metadata */}
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 py-1 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
+              <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-slate-100 py-1 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
-                <span>
+                {/* <span>
                   {toPersianTimes(note.creteTime)} -{" "}
                   {ToShamsiDate(note.createDate)}
-                </span>
+                </span> */}
 
-                <span>
+                {/* <span>
                   ویرایش: {toPersianTimes(note.updateTime)} -{" "}
                   {ToShamsiDate(note.updateDate)}
-                </span>
+                </span> */}
+
+                <div className="bg-gray-200 border border-gray-300 px-2 py-0.3 rounded-sm text-xs text-gray-700">
+                  <TimeAgo
+                    date={
+                      note.updateDate && note.updateTime
+                        ? new Date(`${note.updateDate}T${note.updateTime}`)
+                        : new Date()
+                    }
+                    formatter={formatter}
+                  />
+                </div>
               </div>
             </article>
           ))

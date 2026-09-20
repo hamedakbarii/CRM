@@ -25,7 +25,7 @@ import { AddCustomerNoteSchema, MAX_CONTENT_LENGTH } from "../../schema";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import {
   // IFile,
-  ILoadMoreParams
+  ILoadMoreParams,
 } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
@@ -50,16 +50,16 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       customer:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.customerFullName,
-            value: customerNote.customerId,
-          }
+              label: selectedCustomerNote.customerFullName,
+              value: customerNote.customerId,
+            }
           : undefined,
       employee:
         customerNote && selectedCustomerNote
           ? {
-            label: selectedCustomerNote.employeeFullName,
-            value: customerNote.employeeId,
-          }
+              label: selectedCustomerNote.employeeFullName,
+              value: customerNote.employeeId,
+            }
           : undefined,
       content: customerNote?.content ?? "",
       files:
@@ -84,7 +84,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const loadCustomerOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getCustomersSelectList(
       {
@@ -92,7 +92,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -103,7 +103,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     }));
 
     setCustomOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -111,7 +111,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
   const loadEmployeeOptions = async (
     params: ILoadMoreParams,
-    signal?: AbortSignal
+    signal?: AbortSignal,
   ) => {
     const { data } = await getEmployeeSelectList(
       {
@@ -119,7 +119,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         PageNumber: params.PageNumber,
         PageSize: params.PageSize,
       },
-      { signal }
+      { signal },
     );
     if (!data) return;
 
@@ -129,7 +129,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
     }));
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions]
+      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -152,15 +152,15 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           content: values.content,
           files: values.files
             ? values.files.map((f) => ({
-              file: f.file,
-              fileExtension: f.fileExtension,
-              fileName: f.fileName
-            }))
+                file: f.file,
+                fileExtension: f.fileExtension,
+                fileName: f.fileName,
+              }))
             : undefined,
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -171,7 +171,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       getCustomerNotesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_CUSTOMER_FORM", error),
   );
 
   return (
@@ -179,7 +179,8 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       open
       title={`ویرایش یادداشت ${selectedCustomerNote?.customerFullName}`}
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
+      contentClassName="!pb-12 !pt-4 !max-h-[30vh] !overflow-auto"
+      maxWidth="md"
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -238,7 +239,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
                         if (!field.value) return;
 
                         const newFiles = [...field.value].filter(
-                          (f) => f.id !== file.id
+                          (f) => f.id !== file.id,
                         );
 
                         if (newFiles.length === 0) return field.onChange(null);
@@ -280,7 +281,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
 
                       const fileArray = field.value ? [...field.value] : [];
                       const newFile = {
-                        id: lastItem ? lastItem.id ?? 1000 + 1 : 1,
+                        id: lastItem ? (lastItem.id ?? 1000 + 1) : 1,
                         fileName: result.name,
                         file: result.base64,
                         fileExtension: `.${(

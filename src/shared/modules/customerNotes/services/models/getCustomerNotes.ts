@@ -24,6 +24,7 @@ interface IList {
   customerFullName: string;
   updateTime: string;
   creteTime: string;
+  updateDate: string;
 }
 
 export { IGetCustomerNotesParams, IGetCustomerNotesResponse };

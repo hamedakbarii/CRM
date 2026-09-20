@@ -119,7 +119,7 @@ export default function EditProspectNote() {
       open
       title="ویرایش یادداشت سرنخ"
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
+      contentClassName="!pb-12 !pt-4 !max-h-[30vh] !overflow-auto"
       maxWidth="md"
     >
       <form

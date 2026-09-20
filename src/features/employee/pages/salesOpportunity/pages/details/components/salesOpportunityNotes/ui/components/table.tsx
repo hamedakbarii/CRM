@@ -1,11 +1,5 @@
-import {
-  toPersianTimes,
-  ToShamsiDate,
-} from "@/shared/lib/helper/dateTimeHelper";
-
 import toast from "@/shared/ui/toast";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
-
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
@@ -15,6 +9,8 @@ import EditNoteModal from "./editOpportunityNoteModal";
 import MentionContent from "@/shared/ui/mentionContent";
 import { NoteAttachments } from "@/shared/ui/noteAttachments";
 import { useState } from "react";
+import TimeAgo from "react-timeago";
+import { makeIntlFormatter } from "react-timeago/defaultFormatter";
 
 export const Table = ({
   data,
@@ -38,6 +34,7 @@ export const Table = ({
   const hasMore = notes.length > INITIAL_VISIBLE_COUNT;
   const [showMore, setShowMore] = useState(false);
   const visibleNotes = showMore ? notes : notes.slice(0, INITIAL_VISIBLE_COUNT);
+  const formatter = makeIntlFormatter({ locale: "fa-IR" });
 
   const confirm = useConfirm();
 
@@ -126,20 +123,31 @@ export const Table = ({
                 </div>
               </div>
 
+              <NoteAttachments files={note.files ?? note.attachments} />
+
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
-                <span>
+                {/* <span>
                   {toPersianTimes(note.creteTime)} -{" "}
                   {ToShamsiDate(note.createDate)}
-                </span>
-                {note.updateDate && (
-                  <span>
-                    ویرایش: {toPersianTimes(note.updateTime)} -{" "}
-                    {ToShamsiDate(note.updateDate)}
-                  </span>
-                )}
+                </span> */}
+
+                {/* <span>
+                  ویرایش: {toPersianTimes(note.updateTime)} -{" "}
+                  {ToShamsiDate(note.updateDate)}
+                </span> */}
+              <div className="bg-gray-200 border border-gray-300 px-2 py-0.3 rounded-sm text-xs text-gray-700">
+                <TimeAgo
+                  date={
+                    note.updateDate && note.updateTime
+                      ? new Date(`${note.updateDate}T${note.updateTime}`)
+                      : new Date()
+                  }
+                  formatter={formatter}
+                />
               </div>
-              <NoteAttachments files={note.files ?? note.attachments} />
+              </div>
+
             </article>
           ))
         ) : (

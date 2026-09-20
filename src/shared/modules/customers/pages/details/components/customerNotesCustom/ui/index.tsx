@@ -23,7 +23,12 @@ const CustomerNotesCustom = ({
 }: CustomerNotesCustomProps) => {
   return (
     <CustomerNotesProvider customerInfo={customerInfo} employeeId={employeeId}>
-      <div className={cn("border border-gray-200 rounded-sm", className)}>
+      <div
+        className={cn(
+          "border border-gray-200 rounded-sm bg-gray-50",
+          className,
+        )}
+      >
         <div className="flex flex-col items-start gap-2">
           <h1 className="p-2">{title}</h1>
           <Actions />

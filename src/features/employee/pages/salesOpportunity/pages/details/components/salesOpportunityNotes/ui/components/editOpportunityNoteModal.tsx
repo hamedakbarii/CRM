@@ -127,7 +127,7 @@ export default function EditOpportunityNoteModal({
       open
       title="ویرایش یادداشت فرصت"
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
+      contentClassName="!pb-12 !pt-4 !max-h-[30vh] !overflow-auto"
       maxWidth="md"
     >
       <form

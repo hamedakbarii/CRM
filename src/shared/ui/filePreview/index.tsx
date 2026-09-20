@@ -11,7 +11,7 @@ interface FilePreviewProps {
     fileExtension?: string;
   };
   isServerFile: boolean;
-  onRemove: () => void;
+  onRemove?: () => void;
 }
 
 type FileType =
@@ -303,13 +303,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         </span>
       </div>
 
-      <button
-        onClick={onRemove}
-        className="p-1.5 hover:bg-red-100 rounded-full transition-colors opacity-0 group-hover:opacity-100"
-        title="حذف فایل"
-      >
-        <ICONS.Close className="size-4 text-red-500" />
-      </button>
+      {onRemove && (
+        <button
+          onClick={onRemove}
+          className="p-1.5 hover:bg-red-100 rounded-full transition-colors opacity-0 group-hover:opacity-100"
+          title="حذف فایل"
+        >
+          <ICONS.Close className="size-4 text-red-500" />
+        </button>
+      )}
 
       {showPreview && (
         <div

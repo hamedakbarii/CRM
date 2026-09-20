@@ -1,22 +1,16 @@
 import { useEffect, useState } from "react";
-
-import {
-  toPersianTimes,
-  ToShamsiDate,
-} from "@/shared/lib/helper/dateTimeHelper";
 import { deleteCustomerNote } from "@/shared/modules/customerNotes/services";
-
 import toast from "@/shared/ui/toast";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
-
 import { useCustomerNotesCtx } from "../context/hooks";
 import { EditCustomerNote } from "./editCustomerNote";
-
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
 import MentionContent from "@/shared/ui/mentionContent";
 import { NoteAttachments } from "@/shared/ui/noteAttachments";
+import TimeAgo from "react-timeago";
+import { makeIntlFormatter } from "react-timeago/defaultFormatter";
 
 export const Table = () => {
   const {
@@ -39,6 +33,7 @@ export const Table = () => {
   const visibleNotes = showMore
     ? customerNotesList?.list
     : customerNotesList?.list?.slice(0, INITIAL_VISIBLE_COUNT);
+  const formatter = makeIntlFormatter({ locale: "fa-IR" });
 
   const confirm = useConfirm();
 
@@ -72,12 +67,12 @@ export const Table = () => {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <button
                   type="button"
-                  onClick={() => {
-                    setSelectedCustomerNote(note);
-                    setActions((prev) => ({ ...prev, edit: true }));
-                    getCustomerNoteById(note.customerNoteId ?? note.id);
-                  }}
-                  className="flex gap-2 items-start min-w-0 flex-1 text-right text-slate-700 hover:text-primary-dark"
+                  // onClick={() => {
+                  //   setSelectedCustomerNote(note);
+                  //   setActions((prev) => ({ ...prev, edit: true }));
+                  //   getCustomerNoteById(note.customerNoteId ?? note.id);
+                  // }}
+                  className="flex gap-2 items-start min-w-0 flex-1 text-right text-slate-700 "
                 >
                   <ICONS.User
                     size={30}
@@ -137,16 +132,25 @@ export const Table = () => {
 
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
-                <span>
+                {/* <span>
                   {toPersianTimes(note.creteTime)} -{" "}
                   {ToShamsiDate(note.createdAt)}
                 </span>
-                {note.updateTime && (
-                  <span>
-                    ویرایش: {toPersianTimes(note.updateTime)} -{" "}
-                    {ToShamsiDate(note.updateTime)}
-                  </span>
-                )}
+                <span>
+                  ویرایش: {toPersianTimes(note.updateTime)} -{" "}
+                  {ToShamsiDate(note.updateTime)}
+                </span> */}
+
+                <div className="bg-gray-200 border border-gray-300 px-2 py-0.3 rounded-sm text-xs text-gray-700">
+                  <TimeAgo
+                    date={
+                      note.updateDate && note.updateTime
+                        ? new Date(`${note.updateDate}T${note.updateTime}`)
+                        : new Date()
+                    }
+                    formatter={formatter}
+                  />
+                </div>
               </div>
               <NoteAttachments
                 files={(note as any).files ?? (note as any).attachments}

@@ -127,7 +127,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
       open
       title={`ویرایش یادداشت مشتری`}
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4"
+      contentClassName="!pb-12 !pt-4 !max-h-[30vh] !overflow-auto"
       maxWidth="md"
     >
       <form
@@ -136,7 +136,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
         })}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        {/* attach */}
+        {/* Attachments */}
         <div className="flex items-center gap-2">
           <FormField
             control={control}
@@ -226,6 +226,7 @@ export const EditCustomerNote = ({ onClose }: EditCustomerNoteProps) => {
           />
         </div>
 
+        {/* Content */}
         <div className="!space-y-1 sm:col-span-2">
           <FormField
             control={control}

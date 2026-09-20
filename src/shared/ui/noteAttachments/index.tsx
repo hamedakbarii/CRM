@@ -1,5 +1,4 @@
-import { ICONS } from "@/shared/constants/icons";
-import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+import { FilePreview } from "@/shared/ui/filePreview";
 
 interface NoteAttachment {
   id?: number | string;
@@ -12,13 +11,6 @@ interface NoteAttachmentsProps {
   files?: NoteAttachment[] | null;
 }
 
-const getFileUrl = (file?: string | null) => {
-  if (!file) return "";
-  if (file.startsWith("data:")) return file;
-  if (file.startsWith("/")) return getImageSrc(file);
-  return `data:application/octet-stream;base64,${file}`;
-};
-
 export const NoteAttachments = ({ files }: NoteAttachmentsProps) => {
   if (!files?.length) return null;
 
@@ -28,37 +20,22 @@ export const NoteAttachments = ({ files }: NoteAttachmentsProps) => {
         {/* <ICONS.Paperclip className="size-3.5" /> */}
         <span>پیوست:</span>
       </div>
-      <div className="flex flex-col gap-2">
+      <div className="flex flex-wrap gap-2">
         {files.map((file, index) => {
-          const url = getFileUrl(file.file);
           const fileName =
             file.fileName || `پیوست ${index + 1}${file.fileExtension || ""}`;
 
-          return url ? (
-            <a
+          return (
+            <FilePreview
               key={file.id ?? `${fileName}-${index}`}
-              href={url}
-              target="_blank"
-              rel="noreferrer"
-              download={fileName}
-              className="flex min-w-0 items-center gap-2 text-xs text-slate-600 transition-colors hover:text-primary-dark"
-            >
-              <ICONS.File className="size-4 shrink-0 text-slate-400" />
-              <span className="truncate" title={fileName}>
-                {fileName}
-              </span>
-              <ICONS.Download className="size-3.5 shrink-0 text-slate-400" />
-            </a>
-          ) : (
-            <div
-              key={file.id ?? `${fileName}-${index}`}
-              className="flex min-w-0 items-center gap-2 text-xs text-slate-500"
-            >
-              <ICONS.File className="size-4 shrink-0 text-slate-400" />
-              <span className="truncate" title={fileName}>
-                {fileName}
-              </span>
-            </div>
+              file={{
+                id: typeof file.id === "number" ? file.id : index,
+                file: file.file,
+                fileName,
+                fileExtension: file.fileExtension ?? undefined,
+              }}
+              isServerFile={file.file?.startsWith("/") ?? false}
+            />
           );
         })}
       </div>
