@@ -2,22 +2,36 @@
 import { useState } from "react";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { FormField } from "@/shared/ui/formField";
-import { Control, FieldErrors, useWatch } from "react-hook-form";
+import {
+  Control,
+  FieldErrors,
+  FieldValues,
+  Path,
+  useWatch,
+} from "react-hook-form";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
-interface IEditableFieldProps {
+interface IEditableFieldProps<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+> {
   label: string;
   value: string | number | undefined;
-  name: string;
-  control: Control<any>;
-  errors: FieldErrors<any>;
+  name: K;
+  control: Control<T, any, TTransformedValues>;
+  errors: FieldErrors<T>;
   type?: string;
   placeholder?: string;
   disabled?: boolean;
   formatDisplayValue?: (value: string | number) => string;
 }
 
-export function EditableField({
+export function EditableField<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+>({
   label,
   value,
   name,
@@ -27,7 +41,7 @@ export function EditableField({
   placeholder = "مقدار را وارد کنید",
   disabled = false,
   formatDisplayValue,
-}: IEditableFieldProps) {
+}: IEditableFieldProps<T, K, TTransformedValues>) {
   const [isEditing, setIsEditing] = useState(false);
   const watchedValue = useWatch({ control, name });
   const displayValue = watchedValue !== undefined ? watchedValue : value;

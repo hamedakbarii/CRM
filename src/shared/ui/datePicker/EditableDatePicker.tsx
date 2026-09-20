@@ -1,6 +1,12 @@
 // shared/ui/editableDatePicker/index.tsx
 import { useState, useRef, useEffect } from "react";
-import { Control, Controller, FieldErrors } from "react-hook-form";
+import {
+  Control,
+  Controller,
+  FieldErrors,
+  FieldValues,
+  Path,
+} from "react-hook-form";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import {
   convertISOToDayValue,
@@ -8,17 +14,25 @@ import {
 } from "@/shared/lib/helper/dateTimeHelper";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
-interface IEditableDatePickerProps {
+interface IEditableDatePickerProps<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+> {
   label: string;
   value: string | Date | undefined;
-  name: string;
-  control: Control<any>;
-  errors: FieldErrors<any>;
+  name: K;
+  control: Control<T, any, TTransformedValues>;
+  errors: FieldErrors<T>;
   placeholder?: string;
   disabled?: boolean;
 }
 
-export function EditableDatePicker({
+export function EditableDatePicker<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+>({
   label,
   value,
   name,
@@ -26,7 +40,7 @@ export function EditableDatePicker({
   errors,
   placeholder = "انتخاب تاریخ",
   disabled = false,
-}: IEditableDatePickerProps) {
+}: IEditableDatePickerProps<T, K, TTransformedValues>) {
   const [isEditing, setIsEditing] = useState(false);
   const [selectedDate, setSelectedDate] = useState<string | undefined>(
     value ? new Date(value).toISOString() : undefined,

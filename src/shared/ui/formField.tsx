@@ -13,19 +13,27 @@ import {
   FieldValuesFromFieldErrors,
 } from "@hookform/error-message";
 
-interface IFormFieldProps<T extends FieldValues, K extends Path<T>> {
-  control: Control<any>;
+interface IFormFieldProps<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+> {
+  control: Control<T, any, TTransformedValues>;
   name: K;
   errors: FieldErrors<T>;
   renderField: (field: ControllerRenderProps<T, K>) => ReactElement;
 }
 
-export const FormField = <T extends FieldValues, K extends Path<T>>({
+export const FormField = <
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+>({
   control,
   name,
   errors,
   renderField,
-}: IFormFieldProps<T, K>) => {
+}: IFormFieldProps<T, K, TTransformedValues>) => {
   return (
     <>
       <Controller

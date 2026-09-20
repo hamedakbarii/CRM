@@ -4,17 +4,27 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { FormField } from "@/shared/ui/formField";
-import { Control, FieldErrors, useWatch } from "react-hook-form";
+import {
+  Control,
+  FieldErrors,
+  FieldValues,
+  Path,
+  useWatch,
+} from "react-hook-form";
 import { IconButton } from "@mui/material";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { ICONS } from "@/shared/constants/icons";
 
-interface IEditableAutocompleteProps {
+interface IEditableAutocompleteProps<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+> {
   label: string;
   value: any;
-  name: string;
-  control: Control<any>;
-  errors: FieldErrors<any>;
+  name: K;
+  control: Control<T, any, TTransformedValues>;
+  errors: FieldErrors<T>;
   options: IAutoCompleteUIOptions<string, number>[];
   onLoadMore?: (params: ILoadMoreParams, signal?: AbortSignal) => Promise<any>;
   getDisplayValue?: (value: any) => string;
@@ -23,7 +33,11 @@ interface IEditableAutocompleteProps {
   disabled?: boolean;
 }
 
-export function EditableAutocomplete({
+export function EditableAutocomplete<
+  T extends FieldValues,
+  K extends Path<T>,
+  TTransformedValues extends FieldValues = T,
+>({
   label,
   value,
   name,
@@ -35,7 +49,7 @@ export function EditableAutocomplete({
   placeholder = "انتخاب کنید",
   className = "",
   disabled = false,
-}: IEditableAutocompleteProps) {
+}: IEditableAutocompleteProps<T, K, TTransformedValues>) {
   const [isEditing, setIsEditing] = useState(false);
   const editContainerRef = useRef<HTMLDivElement>(null);
   const watchedValue = useWatch({ control, name });
