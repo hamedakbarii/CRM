@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   getSalesProspectById,
-  getSalesProspectPrefixSelectList,
+  getPrefixSelectList,
   getSalesProspectRanksSelectList,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
@@ -287,7 +287,7 @@ export default function SalesProspectDetails() {
     params: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
-    const { data } = await getSalesProspectPrefixSelectList(
+    const { data } = await getPrefixSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,

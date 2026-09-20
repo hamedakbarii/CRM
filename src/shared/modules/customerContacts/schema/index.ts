@@ -10,6 +10,7 @@ const AddCustomerContactSchema = z.object({
   email: z.email().optional().nullable(),
   position: z.enum(JobPosition, "نقش را انتخاب کنید"),
   isPrimaryForSoftware: z.boolean(),
+  personPrefix: z.number().optional(),
 });
 
 export { AddCustomerContactSchema };

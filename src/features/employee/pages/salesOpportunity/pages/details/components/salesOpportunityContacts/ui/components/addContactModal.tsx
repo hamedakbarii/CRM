@@ -6,7 +6,10 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { JobPosition } from "@/shared/constants/enums/jobPosition";
@@ -15,6 +18,7 @@ import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { getPositionsInOrganization } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
 
 interface AddCustomerContactProps {
   onClose: () => void;
@@ -26,6 +30,7 @@ interface IForm {
   position: string;
   phone: number;
   email: string;
+  personPrefix: number;
 }
 
 export const AddContactModal = ({
@@ -33,6 +38,9 @@ export const AddContactModal = ({
   onContactAdded,
 }: AddCustomerContactProps) => {
   const [positionOptions, setPositionOptions] = useState<any>();
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const {
     control,
@@ -71,6 +79,39 @@ export const AddContactModal = ({
     return data;
   };
 
+  const loadGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadPositionOptions();
@@ -85,7 +126,10 @@ export const AddContactModal = ({
         fullName: values.fullName,
         position: values.position,
         phone: values.phone,
-        emailAddress: values.email,
+        email: values.email,
+        personPrefix: values.personPrefix,
+        isPrimaryForSoftware: true,
+        sendMessage: true,
       });
       toast.success(data);
       void onContactAdded();
@@ -105,21 +149,45 @@ export const AddContactModal = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        {/* name */}
-        <div className="space-y-1!">
-          <FormField
-            control={control}
-            name="fullName"
-            errors={errors}
-            renderField={(field) => (
-              <TextAreaUI
-                {...field}
-                disabled={isPending}
-                label="نام"
-                required
-              />
-            )}
-          />
+        <div className="grid grid-cols-[minmax(150px,170px)_1fr] items-start gap-2 lg:col-span-2">
+          {/* prefix */}
+          <div className="space-y-1!">
+            <FormField
+              control={control}
+              name="personPrefix"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteUI
+                  {...field}
+                  selectOption={prefixOptions}
+                  value={
+                    prefixOptions.find((x) => x.value === field.value) ?? null
+                  }
+                  required
+                  label="پیشوند"
+                  onLoadMore={loadGenderOptions}
+                  onChange={(option) => field.onChange(option?.value)}
+                />
+              )}
+            />
+          </div>
+          {/* name */}
+          <div className="space-y-1! w-full">
+            <FormField
+              control={control}
+              name="fullName"
+              errors={errors}
+              renderField={(field) => (
+                <TextAreaUI
+                  {...field}
+                  fullWidth
+                  disabled={isPending}
+                  label="نام"
+                  required
+                />
+              )}
+            />
+          </div>
         </div>
 
         {/* position */}
@@ -153,6 +221,7 @@ export const AddContactModal = ({
             renderField={(field) => (
               <TextFieldUI
                 {...field}
+                required
                 disabled={isPending}
                 label="شماره همراه"
                 onChange={(v) => numberCheck(v, field.onChange)}
@@ -162,7 +231,7 @@ export const AddContactModal = ({
         </div>
 
         {/* e-mail */}
-        <div className="space-y-1!">
+        <div className="space-y-1! col-span-2">
           <FormField
             control={control}
             name="email"

@@ -11,7 +11,10 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerContactsCtx } from "../context/hooks";
@@ -21,6 +24,7 @@ import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { getPositionsInOrganization } from "@/shared/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { useEffect, useState } from "react";
+import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
 
 interface AddCustomerContactProps {
   onClose: () => void;
@@ -35,6 +39,9 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
   } = useCustomerContactsCtx();
 
   const [positionOptions, setPositionOptions] = useState<any>();
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const {
     control,
@@ -48,6 +55,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       phone: "",
       position: JobPosition.None,
       isPrimaryForSoftware: false,
+      personPrefix: undefined,
     },
     resolver: zodResolver(AddCustomerContactSchema),
   });
@@ -74,6 +82,39 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     return data;
   };
 
+  const loadGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     loadPositionOptions();
@@ -89,6 +130,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
           position: values.position,
           isPrimaryForSoftware: values?.isPrimaryForSoftware,
           sendMessage: true,
+          personPrefix: values?.personPrefix,
         },
         customerId,
         {
@@ -118,21 +160,41 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        {/* fullName */}
-        <div className="!space-y-1">
+        <div className="grid grid-cols-[minmax(150px,170px)_1fr] items-start gap-2 lg:col-span-2">
           <FormField
             control={control}
-            name="fullName"
+            name="personPrefix"
             errors={errors}
             renderField={(field) => (
-              <TextAreaUI
+              <AutocompleteUI
                 {...field}
-                disabled={isPending}
-                label="نام"
-                required
+                selectOption={prefixOptions}
+                value={
+                  prefixOptions.find((x) => x.value === field.value) ?? null
+                }
+                label="پیشوند"
+                onLoadMore={loadGenderOptions}
+                onChange={(option) => field.onChange(option?.value)}
               />
             )}
           />
+
+          {/* fullName */}
+          <div className="!space-y-1">
+            <FormField
+              control={control}
+              name="fullName"
+              errors={errors}
+              renderField={(field) => (
+                <TextAreaUI
+                  {...field}
+                  disabled={isPending}
+                  label="نام"
+                  required
+                />
+              )}
+            />
+          </div>
         </div>
 
         {/* phone */}

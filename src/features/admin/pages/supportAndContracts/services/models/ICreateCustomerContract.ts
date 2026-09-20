@@ -8,4 +8,5 @@ export interface ICreateCustomerContactBody {
   isPrimaryForSoftware: boolean;
   customerId: number;
   sendMessage: boolean;
+  personPrefix: number;
 }

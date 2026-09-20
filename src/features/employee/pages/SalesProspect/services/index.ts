@@ -84,11 +84,11 @@ const getSalesProspectRanksSelectList = async (
   return res.data;
 };
 
-const getSalesProspectPrefixSelectList = async (
+const getPrefixSelectList = async (
   params: ISelectListParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/sales-prospect/prefix", {
+  const res = await http.get<IResBase<any>>("V1/share/prefix", {
     ...config,
     params,
   });
@@ -188,7 +188,7 @@ export {
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
   getSalesProspectRanksSelectList,
-  getSalesProspectPrefixSelectList,
+  getPrefixSelectList,
   getActivityStatus,
   getActivityTypes,
   deleteSalesProps,

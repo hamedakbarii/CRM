@@ -6,7 +6,7 @@ import { AddSalesProspectSchema } from "../../schema";
 import toast from "react-hot-toast";
 import {
   createSalesProspect,
-  getSalesProspectPrefixSelectList,
+  getPrefixSelectList,
   getSalesProspectRanksSelectList,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
@@ -303,11 +303,11 @@ export default function AddSaleProspect() {
     return data;
   };
 
-  const loadSalesProspectGenderOptions = async (
+  const loadGenderOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
-    const { data } = await getSalesProspectPrefixSelectList(
+    const { data } = await getPrefixSelectList(
       {
         Q: params.searchedValue,
         PageNumber: params.PageNumber,
@@ -492,7 +492,7 @@ export default function AddSaleProspect() {
                         null
                       }
                       label="پیشوند"
-                      onLoadMore={loadSalesProspectGenderOptions}
+                      onLoadMore={loadGenderOptions}
                       onChange={(option) => field.onChange(option?.value)}
                     />
                   )}
