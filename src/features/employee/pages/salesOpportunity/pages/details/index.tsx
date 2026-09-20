@@ -616,7 +616,7 @@ export default function SalesOpportunityDetails() {
                 یادداشت‌های فرصت
               </h2>
             </div>
-            <div className="p-4 sm:p-5">
+            <div className="p-4 sm:p-5 bg-gray-50">
               {data && <SalesOpportunityNotes data={data} />}
             </div>
           </section>

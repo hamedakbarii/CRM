@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 
 import {
   toPersianTimes,
@@ -15,7 +15,6 @@ import { EditCustomerNote } from "./editCustomerNote";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
-import { BadgeUI } from "@/shared/ui/badgeUI";
 import MentionContent from "@/shared/ui/mentionContent";
 import { NoteAttachments } from "@/shared/ui/noteAttachments";
 
@@ -31,6 +30,15 @@ export const Table = () => {
     actions: { setSelectedCustomerNote, setActions, setCustomerNote },
     handlers: { getCustomerNotesList, getCustomerNoteById },
   } = useCustomerNotesCtx();
+
+  const [showMore, setShowMore] = useState(false);
+
+  const INITIAL_VISIBLE_COUNT = 4;
+  const hasMore =
+    (customerNotesList?.list?.length ?? 0) > INITIAL_VISIBLE_COUNT;
+  const visibleNotes = showMore
+    ? customerNotesList?.list
+    : customerNotesList?.list?.slice(0, INITIAL_VISIBLE_COUNT);
 
   const confirm = useConfirm();
 
@@ -55,8 +63,8 @@ export const Table = () => {
   return (
     <div className="h-full">
       <div className="flex flex-col gap-3">
-        {customerNotesList?.list?.length ? (
-          customerNotesList.list.map((note) => (
+        {visibleNotes?.length ? (
+          visibleNotes.map((note) => (
             <article
               key={note.customerNoteId ?? note.id}
               className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-slate-300"
@@ -69,14 +77,32 @@ export const Table = () => {
                     setActions((prev) => ({ ...prev, edit: true }));
                     getCustomerNoteById(note.customerNoteId ?? note.id);
                   }}
-                  className="min-w-0 flex-1 text-right text-slate-700 hover:text-primary-dark"
+                  className="flex gap-2 items-start min-w-0 flex-1 text-right text-slate-700 hover:text-primary-dark"
                 >
+                  <ICONS.User
+                    size={30}
+                    className="text-slate-500 border rounded-full"
+                  />
+
                   <MentionContent
                     html={note.content}
                     className="block whitespace-pre-wrap break-words text-sm leading-7"
                   />
                 </button>
 
+                <TooltipUI title="ویرایش">
+                  <ButtonUI
+                    loading={false}
+                    className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                    onClick={() => {
+                      setSelectedCustomerNote(note);
+                      setActions((prev) => ({ ...prev, edit: true }));
+                      getCustomerNoteById(note.customerNoteId ?? note.id);
+                    }}
+                  >
+                    <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
+                  </ButtonUI>
+                </TooltipUI>
                 <TooltipUI title="حذف">
                   <ButtonUI
                     loading={false}
@@ -92,9 +118,24 @@ export const Table = () => {
                     <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
                   </ButtonUI>
                 </TooltipUI>
+                <TooltipUI title="پاسخ">
+                  <ButtonUI
+                    loading={false}
+                    className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+
+                      setSelectedCustomerNote(note);
+                      handleRemove(note.id);
+                    }}
+                  >
+                    <ICONS.Reply className="text-sky-600 size-4 cursor-pointer" />
+                  </ButtonUI>
+                </TooltipUI>
               </div>
 
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
                 <span>
                   {toPersianTimes(note.creteTime)} -{" "}
@@ -106,10 +147,6 @@ export const Table = () => {
                     {ToShamsiDate(note.updateTime)}
                   </span>
                 )}
-                <BadgeUI
-                  label={note.haveFiles ? "پیوست دارد" : "بدون پیوست"}
-                  varriant={note.haveFiles ? "success" : "inherit"}
-                />
               </div>
               <NoteAttachments
                 files={(note as any).files ?? (note as any).attachments}
@@ -122,6 +159,15 @@ export const Table = () => {
           </div>
         )}
       </div>
+
+      {hasMore && (
+        <div
+          className="text-center text-sm text-primary-dark cursor-pointer mt-5"
+          onClick={() => setShowMore((prev) => !prev)}
+        >
+          <span>{showMore ? "نمایش کمتر" : "نمایش بیشتر.."}</span>
+        </div>
+      )}
 
       {actions.edit && (
         <EditCustomerNote

@@ -3,7 +3,6 @@ import {
   toPersianTimes,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
-import { BadgeUI } from "@/shared/ui/badgeUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useSalesProspectNotesCtx } from "../context/hooks";
@@ -16,6 +15,7 @@ import toast from "react-hot-toast";
 import MentionContent from "@/shared/ui/mentionContent";
 import EditProspectNote from "./editProspectNote";
 import { NoteAttachments } from "@/shared/ui/noteAttachments";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 export const Table = ({ canManage }: { canManage: boolean }) => {
   const {
@@ -26,6 +26,7 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
 
   const [prospectNotesList, setProspectNotesList] = useState<any>();
   const [showMore, setShowMore] = useState(false);
+  const { userInfo } = useAppSelector((state) => state.user);
 
   const INITIAL_VISIBLE_COUNT = 4;
   const hasMore = (prospectNotesList?.length ?? 0) > INITIAL_VISIBLE_COUNT;
@@ -83,108 +84,102 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
 
   return (
     <div className="min-w-0">
-      <div className="flex flex-col gap-7">
+      <div className="flex flex-col gap-4 ">
         {visibleNotes?.length ? (
           visibleNotes.map((note: any) => (
             <article
               key={note.id}
-              className="rounded-lg  bg-white px-2 shadow-sm transition-colors hover:border-slate-300"
+              className="rounded-lg  bg-white px-2 shadow-sm transition-colors hover:border-slate-300 "
             >
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-                {canManage ? (
-                  <div className="flex min-w-0 flex-1 items-start gap-2">
-                    <ICONS.User
-                      size={30}
-                      className="text-slate-500 border rounded-full"
-                    />
-                    <button
-                      type="button"
-                      className="min-w-0 flex-1 overflow-hidden text-right text-slate-700"
-                    >
-                      <MentionContent
-                        html={note.content}
-                        className="block w-full whitespace-pre-wrap break-all text-sm leading-7"
-                      />
-                    </button>
-                  </div>
-                ) : (
-                  <MentionContent
-                    html={note.content}
-                    className="block min-w-0 flex-1 whitespace-pre-wrap break-words text-right text-sm leading-7 text-slate-700"
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between pt-2">
+                <div className="flex min-w-0 flex-1 items-start gap-2">
+                  <ICONS.User
+                    size={30}
+                    className="text-slate-500 border rounded-full"
                   />
-                )}
+                  <button
+                    type="button"
+                    className="min-w-0 flex-1 overflow-hidden text-right text-slate-700"
+                  >
+                    <MentionContent
+                      html={note.content}
+                      className="block w-full whitespace-pre-wrap break-all text-sm leading-7"
+                    />
+                  </button>
+                </div>
 
                 {/* Actions */}
                 <div className="flex w-20 items-center justify-end">
+                  {canManage &&
+                    Number(note.employeeId) ===
+                      Number(userInfo?.employeeId) && (
+                      <>
+                        <TooltipUI title="ویرایش">
+                          <ButtonUI
+                            loading={false}
+                            className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+
+                              setSelectedNote(note);
+                              setActions((prev) => ({ ...prev, edit: true }));
+                            }}
+                          >
+                            <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
+                          </ButtonUI>
+                        </TooltipUI>
+
+                        <TooltipUI title="حذف">
+                          <ButtonUI
+                            loading={false}
+                            className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+
+                              setSelectedNote(note);
+                              setActions((prev) => ({ ...prev, delete: true }));
+                            }}
+                          >
+                            <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
+                          </ButtonUI>
+                        </TooltipUI>
+                      </>
+                    )}
                   {canManage && (
-                    <>
-                      <TooltipUI title="ویرایش">
-                        <ButtonUI
-                          loading={false}
-                          className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-
-                            setSelectedNote(note);
-                            setActions((prev) => ({ ...prev, edit: true }));
-                          }}
-                        >
-                          <ICONS.Edit className="text-sky-600 size-4 cursor-pointer" />
-                        </ButtonUI>
-                      </TooltipUI>
-                      <TooltipUI title="حذف">
-                        <ButtonUI
-                          loading={false}
-                          className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            e.stopPropagation();
-
-                            setSelectedNote(note);
-                            setActions((prev) => ({ ...prev, delete: true }));
-                          }}
-                        >
-                          <ICONS.Remove className="text-rose-600 size-4 cursor-pointer" />
-                        </ButtonUI>
-                      </TooltipUI>
-                    </>
+                    <TooltipUI title="پاسخ">
+                      <ButtonUI
+                        loading={false}
+                        className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setReplyTo(note);
+                        }}
+                      >
+                        <ICONS.Reply className="text-blue-600 size-4 cursor-pointer" />
+                      </ButtonUI>
+                    </TooltipUI>
                   )}
-                  <TooltipUI title="پاسخ">
-                    <ButtonUI
-                      loading={false}
-                      className="!min-w-fit !self-end !p-1 !bg-transparent !border-none !shadow-none sm:!self-start"
-                      onClick={(e) => {
-                        e.preventDefault();
-                        e.stopPropagation();
-                        setReplyTo(note);
-                      }}
-                    >
-                      <ICONS.Reply className="text-blue-600 size-4 cursor-pointer" />
-                    </ButtonUI>
-                  </TooltipUI>
                 </div>
               </div>
 
+              <NoteAttachments files={note.files ?? note.attachments} />
+
               {/* Note Metadata */}
-              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 py-1 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
                 <span>
                   {toPersianTimes(note.creteTime)} -{" "}
                   {ToShamsiDate(note.createDate)}
                 </span>
-                {note.updateDate && (
-                  <span>
-                    ویرایش: {toPersianTimes(note.updateTime)} -{" "}
-                    {ToShamsiDate(note.updateDate)}
-                  </span>
-                )}
-                <BadgeUI
-                  label={note.haveFiles ? "پیوست دارد" : "بدون پیوست"}
-                  varriant={note.haveFiles ? "success" : "inherit"}
-                />
+
+                <span>
+                  ویرایش: {toPersianTimes(note.updateTime)} -{" "}
+                  {ToShamsiDate(note.updateDate)}
+                </span>
               </div>
-              <NoteAttachments files={note.files ?? note.attachments} />
             </article>
           ))
         ) : (

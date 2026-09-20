@@ -9,7 +9,6 @@ import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { ICONS } from "@/shared/constants/icons";
-import { BadgeUI } from "@/shared/ui/badgeUI";
 import { useSalesOpportunityNotesCtx } from "../context/hooks";
 import { deleteOpportunityNote } from "../../services";
 import EditNoteModal from "./editOpportunityNoteModal";
@@ -139,10 +138,6 @@ export const Table = ({
                     {ToShamsiDate(note.updateDate)}
                   </span>
                 )}
-                <BadgeUI
-                  label={note.haveFiles ? "پیوست دارد" : "بدون پیوست"}
-                  varriant={note.haveFiles ? "success" : "inherit"}
-                />
               </div>
               <NoteAttachments files={note.files ?? note.attachments} />
             </article>

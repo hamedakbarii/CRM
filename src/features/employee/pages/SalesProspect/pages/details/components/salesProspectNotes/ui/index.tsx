@@ -13,11 +13,12 @@ export default function SalesProspectNotes({
 }: ISalesProspectNotesProps) {
   return (
     <div className={cn(" rounded-sm ")}>
-      <div className="flex flex-col items-start gap-2 pb-2">
+      <div className="flex flex-col items-start pb-2 bg-gray-50">
         <h1 className="p-3">{title}</h1>
         {canManage && <Actions />}
       </div>
-      <div className="p-2">
+
+      <div className="p-2 bg-gray-50">
         <Table canManage={canManage} />
       </div>
     </div>

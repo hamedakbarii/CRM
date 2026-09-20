@@ -26,7 +26,6 @@ export default function SalesOpportunityNotes(data: any) {
     <SalesOpportunityNotesProvider onNotesUpdated={setNotesList}>
       <div className={cn("rounded-sm")}>
         <div className="flex flex-col items-start gap-2 pb-5">
-          {/* <h1 className="p-3">یادداشت های فرصت</h1> */}
           <Actions data={data} />
         </div>
 

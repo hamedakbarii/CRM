@@ -23,10 +23,10 @@ export const NoteAttachments = ({ files }: NoteAttachmentsProps) => {
   if (!files?.length) return null;
 
   return (
-    <div className="mt-3 border-t border-slate-100 pt-3">
+    <div className="mt-3  pt-3 flex gap-2">
       <div className="mb-2 flex items-center gap-1.5 text-xs text-slate-500">
-        <ICONS.Paperclip className="size-3.5" />
-        <span>پیوست</span>
+        {/* <ICONS.Paperclip className="size-3.5" /> */}
+        <span>پیوست:</span>
       </div>
       <div className="flex flex-col gap-2">
         {files.map((file, index) => {

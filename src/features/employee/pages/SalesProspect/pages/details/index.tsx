@@ -862,12 +862,12 @@ export default function SalesProspectDetails() {
         {/* Notes & Activities */}
         <div className="grid gap-5">
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 pt-2">
               <h2 className="text-base font-bold text-slate-900">
                 یادداشت‌های سرنخ
               </h2>
             </div>
-            <div className="mt-[-10px]">
+            <div className="mt-[-16px]">
               <SalesProspectNotesProvider>
                 {data && (
                   <SalesProspectNotes title="" canManage={!data.converted} />
