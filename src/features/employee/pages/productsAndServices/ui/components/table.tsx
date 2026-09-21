@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useProductsAndServicesCtx } from "../context/hooks";
 import { useEffect, useState } from "react";

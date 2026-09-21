@@ -35,6 +35,7 @@ export default function MentionEditor({
   const rangeRef = useRef<Range | null>(null);
   const requestIdRef = useRef(0);
   const didAutoFocusRef = useRef(false);
+  const lastEmittedValueRef = useRef<string | undefined>(undefined);
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
   const [isListOpen, setIsListOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -44,6 +45,7 @@ export default function MentionEditor({
     if (!editor) return;
 
     const nextValue = value ?? "";
+    if (nextValue === lastEmittedValueRef.current) return;
     if (editor.innerHTML !== nextValue) editor.innerHTML = nextValue;
   }, [value]);
 
@@ -110,7 +112,9 @@ export default function MentionEditor({
     const editor = editorRef.current;
     if (!editor) return;
 
-    onChange(getHtmlContent(editor.innerHTML));
+    const nextValue = getHtmlContent(editor.innerHTML);
+    lastEmittedValueRef.current = nextValue;
+    onChange(nextValue);
     const query = findMention();
     if (query === null) {
       closeList();

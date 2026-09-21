@@ -29,6 +29,7 @@ import toast from "react-hot-toast";
 import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/editableAutocomplete";
 import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
+import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 
 interface SalesOpportunityForm {
   title: string;
@@ -608,8 +609,9 @@ export default function SalesOpportunityDetails() {
           </div>
         </form>
 
-        {/* Notes / Activities / Contacts */}
+        {/* Notes / Activities / Contacts / Products&Services*/}
         <div className="grid gap-5">
+          {/* Notes */}
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
@@ -621,6 +623,20 @@ export default function SalesOpportunityDetails() {
             </div>
           </section>
 
+          {/* Products and Services */}
+          <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
+              <h2 className="text-base font-bold text-slate-900">
+                محصولات و خدمات
+              </h2>
+            </div>
+
+            <div>
+              <ProductsAndServicesOpportunity />
+            </div>
+          </section>
+
+          {/* Activities */}
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">
@@ -632,6 +648,7 @@ export default function SalesOpportunityDetails() {
             </div>
           </section>
 
+          {/* Contacts */}
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
               <h2 className="text-base font-bold text-slate-900">

@@ -119,13 +119,30 @@ export default function EditProspectNote() {
       open
       title="ویرایش یادداشت سرنخ"
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4 !max-h-[30vh] !overflow-auto"
+      contentClassName="!pb-12 !pt-4 !overflow-auto"
       maxWidth="md"
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        
+
+        <div className="space-y-1! sm:col-span-2">
+          <FormField
+            control={control}
+            name="htmlContent"
+            errors={errors}
+            renderField={(field) => (
+              <EditMentionEditor
+                value={field.value}
+                onChange={field.onChange}
+                disabled={isPending || isLoading}
+              />
+            )}
+          />
+        </div>
+
         {/* attach */}
         <div className="flex items-center gap-2">
           <FormField
@@ -216,20 +233,6 @@ export default function EditProspectNote() {
           />
         </div>
 
-        <div className="space-y-1! sm:col-span-2">
-          <FormField
-            control={control}
-            name="htmlContent"
-            errors={errors}
-            renderField={(field) => (
-              <EditMentionEditor
-                value={field.value}
-                onChange={field.onChange}
-                disabled={isPending || isLoading}
-              />
-            )}
-          />
-        </div>
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending || isLoading}

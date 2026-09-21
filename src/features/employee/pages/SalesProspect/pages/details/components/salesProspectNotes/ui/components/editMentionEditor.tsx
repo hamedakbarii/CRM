@@ -32,17 +32,22 @@ export default function EditMentionEditor({
   const editorRef = useRef<HTMLDivElement>(null);
   const rangeRef = useRef<Range | null>(null);
   const requestIdRef = useRef(0);
+  const lastEmittedValueRef = useRef<string | undefined>(undefined);
   const [employees, setEmployees] = useState<EmployeeOption[]>([]);
   const [isListOpen, setIsListOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   useEffect(() => {
+    if (value === lastEmittedValueRef.current) return;
+
     if (value === "" && editorRef.current?.innerHTML) {
       editorRef.current.innerHTML = "";
     }
   }, [value]);
 
   useEffect(() => {
+    if (value === lastEmittedValueRef.current) return;
+
     if (value && editorRef.current && editorRef.current.innerHTML !== value) {
       editorRef.current.innerHTML = value;
     }
@@ -92,7 +97,9 @@ export default function EditMentionEditor({
     const editor = editorRef.current;
     if (!editor) return;
 
-    onChange(getHtmlContent(editor.innerHTML));
+    const nextValue = getHtmlContent(editor.innerHTML);
+    lastEmittedValueRef.current = nextValue;
+    onChange(nextValue);
     const query = findMention();
     if (query === null) {
       closeList();
@@ -170,7 +177,7 @@ export default function EditMentionEditor({
         role="textbox"
         aria-multiline="true"
         data-placeholder="متن یادداشت را وارد کنید..."
-        className="min-h-10 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm leading-7 outline-none focus:border-gray-500 empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]"
+        className="min-h-60 max-h-60 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm leading-7 outline-none focus:border-gray-500 empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]"
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}
