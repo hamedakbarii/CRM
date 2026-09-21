@@ -13,6 +13,7 @@ import { createProspectNote } from "../../services";
 import { useParams } from "react-router-dom";
 import { FilePreview } from "@/shared/ui/filePreview";
 import MentionEditor from "./mentionEditor";
+import { getEmployeeSelectList } from "@/shared/services";
 import { useEffect, useState } from "react";
 
 export default function Actions() {
@@ -53,9 +54,13 @@ export default function Actions() {
   useEffect(() => {
     if (!replyTo) return;
 
-    const employeeId = replyTo.employeeId ?? replyTo.userId;
+    let isMounted = true;
+    const employeeId = replyTo.employeeId ?? replyTo.employee?.employeeId;
     const employeeName = replyTo.employeeFullName ?? replyTo.employeeName;
-    if (employeeId && employeeName) {
+
+    const setReplyContent = (mentionUserId: number) => {
+      if (!isMounted || !employeeName) return;
+
       reset({
         employee: userInfo
           ? {
@@ -63,13 +68,43 @@ export default function Actions() {
               value: userInfo.employeeId ?? 1,
             }
           : { label: "کارمند", value: 1 },
-        content: `<p><span class="mention" data-id="${employeeId}" contenteditable="false">@${employeeName}</span>&nbsp;</p>`,
+        content: `<p><span class="mention" data-id="${mentionUserId}" contenteditable="false">@${employeeName}</span>&nbsp;</p>`,
         files: null,
       });
       setShouldFocusEditor(true);
       window.setTimeout(() => setShouldFocusEditor(false), 0);
-    }
-    setReplyTo(null);
+    };
+
+    const prepareReply = async () => {
+      const directUserId =
+        replyTo.userId ?? replyTo.employeeUserId ?? replyTo.employee?.userId;
+
+      if (directUserId) {
+        setReplyContent(Number(directUserId));
+        return;
+      }
+
+      if (!employeeId || !employeeName) return;
+
+      const response = await getEmployeeSelectList({
+        Q: employeeName,
+        PageNumber: 1,
+        PageSize: 20,
+      });
+      const employee = response.data?.list?.find(
+        (item) => Number(item.employeeId) === Number(employeeId),
+      );
+
+      if (employee?.userId) setReplyContent(Number(employee.userId));
+    };
+
+    void prepareReply().finally(() => {
+      if (isMounted) setReplyTo(null);
+    });
+
+    return () => {
+      isMounted = false;
+    };
   }, [replyTo, reset, setReplyTo, userInfo]);
 
   const htmlContent = watch("htmlContent");

@@ -30,6 +30,7 @@ import { EditableAutocomplete } from "../../../SalesProspect/pages/details/compo
 import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
+import { createProformaFactor } from "./components/productsAndServices/services";
 
 interface SalesOpportunityForm {
   title: string;
@@ -360,6 +361,16 @@ export default function SalesOpportunityDetails() {
     loadSourcesOptions({});
   }, []);
 
+  const currentStage = watch("salesOpportunityStage");
+  const isLost = currentStage === LOST_STAGE_ID;
+  const isWon = currentStage === WON_STAGE_ID;
+
+  const createProformaFactorHandler = async () => {
+    let payload;
+    const response = await createProformaFactor(payload);
+    console.log("--x--response", response);
+  };
+
   if (isLoading) {
     return (
       <div
@@ -375,10 +386,6 @@ export default function SalesOpportunityDetails() {
       </div>
     );
   }
-
-  const currentStage = watch("salesOpportunityStage");
-  const isLost = currentStage === LOST_STAGE_ID;
-  const isWon = currentStage === WON_STAGE_ID;
 
   return (
     <div dir="rtl" className="min-h-full p-3 sm:p-5 lg:p-6">
@@ -625,10 +632,19 @@ export default function SalesOpportunityDetails() {
 
           {/* Products and Services */}
           <section className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2">
+            <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2 flex justify-between">
               <h2 className="text-base font-bold text-slate-900">
                 محصولات و خدمات
               </h2>
+
+              <ButtonUI
+                variant="contained"
+                color="primary"
+                className="bg-sky-500!"
+                onClick={createProformaFactorHandler}
+              >
+                تبدیل به پیش فاکتور
+              </ButtonUI>
             </div>
 
             <div>

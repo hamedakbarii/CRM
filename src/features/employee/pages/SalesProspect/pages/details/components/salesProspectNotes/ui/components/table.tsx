@@ -169,15 +169,6 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
               {/* Note Metadata */}
               <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-2 border-t border-slate-100 py-1 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
-                {/* <span>
-                  {toPersianTimes(note.creteTime)} -{" "}
-                  {ToShamsiDate(note.createDate)}
-                </span> */}
-
-                {/* <span>
-                  ویرایش: {toPersianTimes(note.updateTime)} -{" "}
-                  {ToShamsiDate(note.updateDate)}
-                </span> */}
 
                 <div className="bg-gray-200 border border-gray-300 px-2 py-0.3 rounded-sm text-xs text-gray-700">
                   <TimeAgo

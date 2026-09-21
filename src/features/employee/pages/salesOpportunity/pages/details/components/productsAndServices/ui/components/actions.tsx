@@ -5,7 +5,7 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useState } from "react";
 import AddModal from "./addModal";
 
-export default function Actions() {
+export default function Actions({ onAdd }: { onAdd: (items: any[]) => void }) {
   const [actions, setActions] = useState({
     add: false,
   });
@@ -35,6 +35,7 @@ export default function Actions() {
 
       {actions.add && (
         <AddModal
+          onSubmit={onAdd}
           onClose={() => setActions((prev) => ({ ...prev, add: false }))}
         />
       )}

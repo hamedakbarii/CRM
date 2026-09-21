@@ -67,11 +67,6 @@ export const Table = () => {
               <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                 <button
                   type="button"
-                  // onClick={() => {
-                  //   setSelectedCustomerNote(note);
-                  //   setActions((prev) => ({ ...prev, edit: true }));
-                  //   getCustomerNoteById(note.customerNoteId ?? note.id);
-                  // }}
                   className="flex gap-2 items-start min-w-0 flex-1 text-right text-slate-700 "
                 >
                   <ICONS.User
@@ -130,16 +125,12 @@ export const Table = () => {
                 </TooltipUI>
               </div>
 
+              <NoteAttachments
+                files={(note as any).files ?? (note as any).attachments}
+              />
+
               <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-slate-100 pt-3 text-xs text-slate-500 opacity-50 duration-300 hover:opacity-100">
                 <span>{note.employeeFullName || "-"}</span>
-                {/* <span>
-                  {toPersianTimes(note.creteTime)} -{" "}
-                  {ToShamsiDate(note.createdAt)}
-                </span>
-                <span>
-                  ویرایش: {toPersianTimes(note.updateTime)} -{" "}
-                  {ToShamsiDate(note.updateTime)}
-                </span> */}
 
                 <div className="bg-gray-200 border border-gray-300 px-2 py-0.3 rounded-sm text-xs text-gray-700">
                   <TimeAgo
@@ -152,9 +143,6 @@ export const Table = () => {
                   />
                 </div>
               </div>
-              <NoteAttachments
-                files={(note as any).files ?? (note as any).attachments}
-              />
             </article>
           ))
         ) : (

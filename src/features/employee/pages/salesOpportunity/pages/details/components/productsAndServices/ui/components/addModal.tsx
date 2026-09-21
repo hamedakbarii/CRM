@@ -10,11 +10,19 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 
-export default function AddModal({ onClose }: { onClose: any }) {
+export default function AddModal({
+  onClose,
+  onSubmit: onAdd,
+}: {
+  onClose: () => void;
+  onSubmit: (items: any[]) => void;
+}) {
   const {
     control,
     formState: { errors },
     handleSubmit,
+    setValue,
+    watch,
   } = useForm();
 
   const [productsAndServicesOptions, setProductsAndServicesOptions] = useState<
@@ -38,8 +46,8 @@ export default function AddModal({ onClose }: { onClose: any }) {
     );
   };
 
-  const loadMaterialsOptions = async () => {
-    const response = await getMaterialsList();
+  const loadMaterialsOptions = async (categoryId: number) => {
+    const response = await getMaterialsList(categoryId);
     console.log("-materials-response", response);
 
     const materials = Array.isArray(response)
@@ -48,21 +56,52 @@ export default function AddModal({ onClose }: { onClose: any }) {
 
     setMaterialsOptions(
       materials.map((material: any) => ({
+        ...material,
         label: material.label ?? material.materialName ?? material.title,
         value: material.materialId ?? material.id,
       })),
     );
   };
 
+  const selectedCategory = watch("categories");
+
   const onSubmit = (data: any) => {
-    console.log("Form submitted with data:", data);
-    // Handle form submission logic here
+    const selectedMaterials = Array.isArray(data.materials)
+      ? data.materials
+      : data.materials
+        ? [data.materials]
+        : [];
+
+    onAdd(
+      selectedMaterials.map((material: any, index: number) => ({
+        ...material,
+        id: `${material.materialId ?? material.value ?? material.id ?? "material"}-${Date.now()}-${index}`,
+        materialName:
+          material.materialName ?? material.label ?? material.title ?? "-",
+        quantity: 1,
+        discount: 0,
+        taxEnabled: false,
+      })),
+    );
+    onClose();
   };
 
   useEffect(() => {
     loadProductsAndServicesOptions();
-    loadMaterialsOptions();
   }, []);
+
+  useEffect(() => {
+    const categoryId = selectedCategory?.value ?? selectedCategory;
+
+    if (!categoryId) {
+      setMaterialsOptions([]);
+      return;
+    }
+
+    setValue("materials", null);
+
+    loadMaterialsOptions(categoryId);
+  }, [selectedCategory]);
 
   return (
     <DialogUI
@@ -71,8 +110,11 @@ export default function AddModal({ onClose }: { onClose: any }) {
       onClose={onClose}
       maxWidth="md"
     >
-      <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-2">
-        <div>
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="grid grid-cols-3 gap-2 py-2"
+      >
+        <div className="col-span-1">
           <FormField
             control={control}
             name="categories"
@@ -88,7 +130,7 @@ export default function AddModal({ onClose }: { onClose: any }) {
           />
         </div>
 
-        <div>
+        <div className="col-span-2">
           <FormField
             control={control}
             name="materials"
@@ -104,7 +146,7 @@ export default function AddModal({ onClose }: { onClose: any }) {
           />
         </div>
 
-        <div>
+        <div className="col-span-3 flex justify-end gap-2 pt-4">
           <SubmitButtons onCancel={onClose} />
         </div>
       </form>

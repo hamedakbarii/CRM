@@ -1,13 +1,36 @@
 import http from "@/app/config/intereptor";
 
+interface IProformaFactor {
+  customerUserId: number;
+  registerDate: string;
+  description: string;
+  settlementType: number;
+  paymentMethod: number;
+  proformaFactorDetails: [
+    {
+      materialId: number;
+      serviceDetailId: number;
+      unitPrice: number;
+      count: number;
+      discount: number;
+      description: string;
+    },
+  ];
+}
+
 const getCategoriesList = async () => {
   const res = await http.get(`V1/ware_house/material_group`);
   return res?.data;
 };
 
-const getMaterialsList = async () => {
-  const res = await http.get(`V1/ware_house/materials`);
+const getMaterialsList = async (groupId: number) => {
+  const res = await http.get(`V1/ware_house/materials/${groupId}`);
   return res?.data;
 };
 
-export { getCategoriesList, getMaterialsList };
+const createProformaFactor = async (params: IProformaFactor) => {
+  const res = await http.post(`V1/factor/create_proforma_factor`, params);
+  return res?.data;
+};
+
+export { getCategoriesList, getMaterialsList, createProformaFactor };
