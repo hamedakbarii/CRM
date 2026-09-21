@@ -177,7 +177,7 @@ export default function EditMentionEditor({
         role="textbox"
         aria-multiline="true"
         data-placeholder="متن یادداشت را وارد کنید..."
-        className="min-h-60 max-h-60 w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm leading-7 outline-none focus:border-gray-500 empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]"
+        className="min-h-60 max-h-60 w-full overflow-y-scroll overflow-x-hidden rounded-md border border-gray-300 bg-white px-3 py-2 text-sm leading-7 outline-none focus:border-gray-500 empty:before:pointer-events-none empty:before:text-gray-400 empty:before:content-[attr(data-placeholder)]"
         onInput={handleInput}
         onKeyDown={handleKeyDown}
         onPaste={handlePaste}

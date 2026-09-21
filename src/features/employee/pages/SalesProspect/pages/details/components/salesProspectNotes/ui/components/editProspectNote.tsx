@@ -119,15 +119,13 @@ export default function EditProspectNote() {
       open
       title="ویرایش یادداشت سرنخ"
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4 !overflow-auto"
+      contentClassName="!pb-12 !pt-4"
       maxWidth="md"
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        
-
         <div className="space-y-1! sm:col-span-2">
           <FormField
             control={control}

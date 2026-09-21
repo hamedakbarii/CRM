@@ -127,13 +127,29 @@ export default function EditOpportunityNoteModal({
       open
       title="ویرایش یادداشت فرصت"
       onClose={handleClose}
-      contentClassName="!pb-12 !pt-4 !max-h-[30vh] !overflow-auto"
+      contentClassName="!pb-12 !pt-4"
       maxWidth="md"
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        {/* text */}
+        <div className="space-y-1! sm:col-span-2">
+          <FormField
+            control={control}
+            name="htmlContent"
+            errors={errors}
+            renderField={(field) => (
+              <EditMentionEditor
+                value={field.value}
+                onChange={field.onChange}
+                disabled={isPending || isLoading}
+              />
+            )}
+          />
+        </div>
+
         {/* attach */}
         <div className="flex items-center gap-2">
           <FormField
@@ -220,22 +236,6 @@ export default function EditOpportunityNoteModal({
                   </label>
                 </div>
               </div>
-            )}
-          />
-        </div>
-
-        {/* text */}
-        <div className="space-y-1! sm:col-span-2">
-          <FormField
-            control={control}
-            name="htmlContent"
-            errors={errors}
-            renderField={(field) => (
-              <EditMentionEditor
-                value={field.value}
-                onChange={field.onChange}
-                disabled={isPending || isLoading}
-              />
             )}
           />
         </div>
