@@ -2,6 +2,7 @@ import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { ICONS } from "@/shared/constants/icons";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { Checkbox } from "@mui/material";
+import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 const toEnglishDigits = (value: string) =>
   value
@@ -172,10 +173,17 @@ export default function Table({
   );
 
   return (
-    <div>
+    <div className="w-full">
       <MuiTable columns={columns} data={data} rowKey="id" onClick={() => {}} />
-      <div className="flex justify-start border-t border-gray-200 px-4 py-3 text-sm font-semibold">
-        <span>جمع کل: {formatAmount(grandTotal)}</span>
+
+      <div className="relative w-full flex items-center px-2 py-3">
+        <div className="text-sm font-semibold">
+          <span>جمع کل: {formatAmount(grandTotal)}</span>
+        </div>
+
+        <div className="absolute left-1/2 -translate-x-1/2">
+          <SubmitButtons isShowCancelBtn={false} />
+        </div>
       </div>
     </div>
   );

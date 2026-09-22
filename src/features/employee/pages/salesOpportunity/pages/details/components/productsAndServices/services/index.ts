@@ -6,16 +6,14 @@ interface IProformaFactor {
   description: string;
   settlementType: number;
   paymentMethod: number;
-  proformaFactorDetails: [
-    {
-      materialId: number;
-      serviceDetailId: number;
-      unitPrice: number;
-      count: number;
-      discount: number;
-      description: string;
-    },
-  ];
+  proformaInvoiceDetails: {
+    materialId: number;
+    serviceDetailId: number;
+    unitPrice: number;
+    count: number;
+    discount: number;
+    description: string;
+  }[];
 }
 
 const getCategoriesList = async () => {
@@ -29,7 +27,10 @@ const getMaterialsList = async (groupId: number) => {
 };
 
 const createProformaFactor = async (params: IProformaFactor) => {
-  const res = await http.post(`V1/factor/create_proforma_factor`, params);
+  const res = await http.post(
+    `V1/proforma_invoice/create_proforma_invoice`,
+    params,
+  );
   return res?.data;
 };
 

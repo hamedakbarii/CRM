@@ -4,11 +4,17 @@ import { useEffect, useRef, useState } from "react";
 
 export default function ProductsAndServicesOpportunity({
   onTotalChange,
+  onProductsChange,
 }: {
   onTotalChange?: (total: number) => void;
+  onProductsChange?: (products: any[]) => void;
 }) {
   const [products, setProducts] = useState<any[]>([]);
   const hasChangedRef = useRef(false);
+
+  useEffect(() => {
+    onProductsChange?.(products);
+  }, [onProductsChange, products]);
 
   useEffect(() => {
     if (!hasChangedRef.current) return;

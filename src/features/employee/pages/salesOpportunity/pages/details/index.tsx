@@ -75,9 +75,9 @@ export default function SalesOpportunityDetails() {
   >([]);
   const [isShowReturnModal, setIsShowReturnModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [products, setProducts] = useState<any[]>([]);
   const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
   const [pendingStageId, setPendingStageId] = useState<number | null>(null);
-  // const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const params = useParams();
   const id = params.id;
@@ -377,7 +377,23 @@ export default function SalesOpportunityDetails() {
   const isWon = currentStage === WON_STAGE_ID;
 
   const createProformaFactorHandler = async () => {
-    let payload;
+    const payload = {
+      customerUserId: 0,
+      registerDate: "2026-09-22T11:01:54.468Z",
+      description: "string",
+      settlementType: 0,
+      paymentMethod: 0,
+      proformaInvoiceDetails: products.map((product) => ({
+        materialId: Number(
+          product.materialId ?? product.value ?? product.id ?? 0,
+        ),
+        serviceDetailId: Number(product.serviceDetailId ?? 0),
+        unitPrice: Number(product.salePrice) || 0,
+        count: Number(product.quantity) || 0,
+        discount: Number(product.discount) || 0,
+        description: product.description ?? "string",
+      })),
+    };
     const response = await createProformaFactor(payload);
     console.log("--x--response", response);
   };
@@ -653,6 +669,7 @@ export default function SalesOpportunityDetails() {
                 color="primary"
                 className="bg-sky-500!"
                 onClick={createProformaFactorHandler}
+                disabled={products.length === 0}
               >
                 تبدیل به پیش فاکتور
               </ButtonUI>
@@ -661,6 +678,7 @@ export default function SalesOpportunityDetails() {
             <div>
               <ProductsAndServicesOpportunity
                 onTotalChange={handleProductsTotalChange}
+                onProductsChange={setProducts}
               />
             </div>
           </section>
