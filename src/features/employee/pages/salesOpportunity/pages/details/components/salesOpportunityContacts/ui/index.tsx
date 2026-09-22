@@ -27,10 +27,6 @@ export default function SalesOpportunityContacts(
     fetchData();
   }, []);
 
-  useEffect(() => {
-    console.log("--opportnityContactList:", opportnityContactList);
-  }, [opportnityContactList]);
-
   return (
     <SalesOpportunityContactsProvider>
       <div className={cn("border border-gray-200 rounded-sm")}>

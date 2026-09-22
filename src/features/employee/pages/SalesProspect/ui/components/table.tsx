@@ -74,7 +74,7 @@ export const Table = () => {
       width: 170,
       render: (v, r) => (
         <div className="flex gap-1 justify-center items-center">
-          <span>{r.gender === "آقا" ? r.gender + "ی" : r.gender}</span>
+          <span>{r.personPrefix?.label}</span>
           <PopoverCol title={v} maxLengthValue={25} />
         </div>
       ),

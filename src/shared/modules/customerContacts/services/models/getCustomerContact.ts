@@ -8,4 +8,8 @@ export interface IGetCustomerContactResponse {
   position: JobPosition;
   customerId: number;
   isPrimaryForSoftware: boolean;
+  personPrefix: {
+    label: string;
+    key: number;
+  };
 }

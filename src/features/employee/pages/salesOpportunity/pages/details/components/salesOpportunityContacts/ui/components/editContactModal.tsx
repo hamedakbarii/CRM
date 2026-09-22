@@ -1,30 +1,32 @@
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-// import { Checkbox, FormControlLabel } from "@mui/material";
-
 import { editCustomerContact } from "@/shared/modules/customerContacts/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-
 import { AddCustomerContactSchema } from "@/shared/modules/customerContacts/schema";
 import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
 import { getOpportunityContactsById } from "../../services";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useSalesOpportunityContact } from "../context/hooks";
+import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditCustomerContactProps {
   onClose: () => void;
+  onContactUpdated: () => Promise<void> | void;
 }
 
 interface IData {
@@ -36,6 +38,10 @@ interface IData {
   phone: string;
   position: number;
   sendMessage: boolean;
+  personPrefix: {
+    key: number;
+    label: string;
+  };
 }
 
 interface IPositionResponse {
@@ -55,14 +61,51 @@ type IForm = z.infer<typeof AddCustomerContactSchema>;
 
 export const EditOpportunityContactModal = ({
   onClose,
+  onContactUpdated,
 }: EditCustomerContactProps) => {
   const {
     states: { selectedContact },
   } = useSalesOpportunityContact();
 
-  const [data, setData] = useState<IData>();
+  const loadGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
 
-  const fetchData = async () => {
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
+  const [data, setData] = useState<IData>();
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const fetchData = useCallback(async () => {
     try {
       const response = await getOpportunityContactsById(selectedContact.id);
       const contact = response?.data;
@@ -89,12 +132,12 @@ export const EditOpportunityContactModal = ({
     } catch (err) {
       console.log(err);
     }
-  };
+  }, [selectedContact.id, setData]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const {
     control,
@@ -108,6 +151,7 @@ export const EditOpportunityContactModal = ({
       phone: data?.phone ?? "",
       position: data?.position ?? JobPosition.None,
       isPrimaryForSoftware: data?.isPrimaryForSoftware ?? false,
+      personPrefix: data?.personPrefix?.key,
     },
     resolver: zodResolver(AddCustomerContactSchema),
   });
@@ -121,6 +165,7 @@ export const EditOpportunityContactModal = ({
       phone: data.phone,
       position: data.position,
       isPrimaryForSoftware: data.isPrimaryForSoftware,
+      personPrefix: data?.personPrefix.key,
     });
   }, [data, reset]);
 
@@ -137,15 +182,19 @@ export const EditOpportunityContactModal = ({
         {
           id: data.id,
           fullName: values.fullName,
-          isPrimaryForSoftware: values.isPrimaryForSoftware,
+          isPrimaryForSoftware: true,
           phone: values.phone,
           position: values.position,
           email: values.email ?? undefined,
+          personPrefix: values?.personPrefix,
+          sendMessage: true,
         },
         {
           signal,
         },
       );
+
+      await onContactUpdated();
 
       return response.message ?? response.data?.[0];
     },
@@ -167,7 +216,29 @@ export const EditOpportunityContactModal = ({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1">
+        {/* prefix */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="personPrefix"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                selectOption={prefixOptions}
+                value={
+                  prefixOptions.find((x) => x.value === field.value) ?? null
+                }
+                required
+                label="پیشوند"
+                onLoadMore={loadGenderOptions}
+                onChange={(option) => field.onChange(option?.value)}
+              />
+            )}
+          />
+        </div>
+
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="fullName"
@@ -182,7 +253,7 @@ export const EditOpportunityContactModal = ({
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="phone"
@@ -198,7 +269,7 @@ export const EditOpportunityContactModal = ({
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="position"
@@ -220,7 +291,7 @@ export const EditOpportunityContactModal = ({
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="email"

@@ -43,21 +43,24 @@ export const Table = ({ data, onContactAdded }: any) => {
       width: 90,
       render: (v, r) =>
         v ? (
-          <span
-            className="text-primary-dark hover:underline"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
+          <div>
+            <span>{r.personPrefix?.label} </span>
+            <span
+              className="text-primary-dark hover:underline"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
 
-              setSelectedContact(r);
-              setActions((prev) => ({
-                ...prev,
-                edit: true,
-              }));
-            }}
-          >
-            {v}
-          </span>
+                setSelectedContact(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+              }}
+            >
+              {v}
+            </span>
+          </div>
         ) : (
           "-"
         ),
@@ -116,7 +119,7 @@ export const Table = ({ data, onContactAdded }: any) => {
           <TooltipUI title="حذف">
             <ButtonUI
               loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              className="min-w-fit! p-1! bg-transparent! border-none! shadow-none! group"
               onClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
@@ -154,6 +157,7 @@ export const Table = ({ data, onContactAdded }: any) => {
 
       {actions?.edit && (
         <EditOpportunityContactModal
+          onContactUpdated={onContactAdded}
           onClose={() => {
             setActions((prev) => ({ ...prev, edit: false }));
           }}

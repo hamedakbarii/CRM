@@ -16,6 +16,10 @@ interface IGetCustomerContactsResponse {
   position: JobPosition;
   customerId: number;
   isPrimaryForSoftware: boolean;
+  personPrefix: {
+    key: number;
+    label: string;
+  };
 }
 
 // interface IList {

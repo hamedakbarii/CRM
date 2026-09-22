@@ -543,7 +543,7 @@ export default function SalesOpportunityDetails() {
         {/* Main form */}
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+          className="rounded-2xl border border-slate-200 bg-white shadow-sm [&>*:first-child]:rounded-t-2xl [&>*:last-child]:rounded-b-2xl"
         >
           <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-2 sm:px-6">
             <h2 className="text-base font-bold text-slate-900">

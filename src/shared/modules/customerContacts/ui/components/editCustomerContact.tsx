@@ -11,7 +11,10 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerContactsCtx } from "../context/hooks";
@@ -21,6 +24,9 @@ import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
+import { useState } from "react";
+import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditCustomerContactProps {
   onClose: () => void;
@@ -39,6 +45,44 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
     states: { customerContact },
     handlers: { getCustomerContactsList },
   } = useCustomerContactsCtx();
+
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+
+  const loadGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
   const {
     control,
     formState: { errors },
@@ -100,6 +144,27 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
+        {/* prefix */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="personPrefix"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                selectOption={prefixOptions}
+                value={
+                  prefixOptions.find((x) => x.value === field.value) ?? null
+                }
+                required
+                label="پیشوند"
+                onLoadMore={loadGenderOptions}
+                onChange={(option) => field.onChange(option?.value)}
+              />
+            )}
+          />
+        </div>
         <div className="!space-y-1">
           <FormField
             control={control}

@@ -123,6 +123,12 @@ export const Table = () => {
       dataIndex: "fullName",
       title: "نام",
       width: 90,
+      render: (v, r) => (
+        <div>
+          <span>{r?.personPrefix?.label} </span>
+          <span>{v}</span>
+        </div>
+      ),
     },
     {
       key: "position",

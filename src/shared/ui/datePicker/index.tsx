@@ -57,25 +57,25 @@ export interface DateRangePickerUIProps {
 const isSameDayValue = (a: any, b: any): boolean => {
   if (a === b) return true;
   if (!a || !b) return false;
-  
+
   // برای حالت single
   if (a.year !== undefined && b.year !== undefined) {
     return a.year === b.year && a.month === b.month && a.day === b.day;
   }
-  
+
   // برای حالت range
   if (a.from !== undefined && b.from !== undefined) {
     const fromSame = isSameDayValue(a.from, b.from);
     const toSame = isSameDayValue(a.to, b.to);
     return fromSame && toSame;
   }
-  
+
   // برای حالت multiple (array)
   if (Array.isArray(a) && Array.isArray(b)) {
     if (a.length !== b.length) return false;
     return a.every((item, index) => isSameDayValue(item, b[index]));
   }
-  
+
   return false;
 };
 
@@ -113,12 +113,12 @@ export const DatePickerUI = memo(
     };
 
     const [selectedValue, setSelectedValue] = useState<PickerValue[PickerMode]>(
-      value ?? generateDefaultValue()
+      value ?? generateDefaultValue(),
     );
 
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const isMounted = useRef(false);
-    const prevValueRef = useRef(value); // ← ذخیره مقدار قبلی value
+    const prevValueRef = useRef(value);
 
     const handleToday = useCallback(() => {
       const today = utils("fa").getToday();
@@ -138,11 +138,11 @@ export const DatePickerUI = memo(
 
     const onValueChange = useEffectEvent(
       (newValue: PickerValue[PickerMode]) => {
-        // مقایسه مقدار قبلی و جدید قبل از به‌روزرسانی
+       
         if (!isSameDayValue(selectedValue, newValue)) {
           setSelectedValue(newValue);
         }
-      }
+      },
     );
 
     useEffect(() => {
@@ -156,7 +156,7 @@ export const DatePickerUI = memo(
       }
 
       timerRef.current = setTimeout(() => {
-        // مقایسه مقدار قبلی و جدید قبل از فراخوانی onChange
+
         if (onChange && !isSameDayValue(prevValueRef.current, selectedValue)) {
           onChange(selectedValue);
           prevValueRef.current = selectedValue;
@@ -171,7 +171,7 @@ export const DatePickerUI = memo(
               .from(
                 `${range.from.year}/${range.from.month}/${range.from.day}`,
                 "fa",
-                "YYYY/MM/DD"
+                "YYYY/MM/DD",
               )
               .format("YYYY-MM-DD");
 
@@ -179,7 +179,7 @@ export const DatePickerUI = memo(
               .from(
                 `${range.to.year}/${range.to.month}/${range.to.day}`,
                 "fa",
-                "YYYY/MM/DD"
+                "YYYY/MM/DD",
               )
               .format("YYYY-MM-DD");
 
@@ -195,7 +195,7 @@ export const DatePickerUI = memo(
               pathname: location.pathname,
               search: params.toString(),
             },
-            { replace: true }
+            { replace: true },
           );
         }
       }, 500);
@@ -208,7 +208,7 @@ export const DatePickerUI = memo(
     }, [selectedValue]);
 
     useEffect(() => {
-      // فقط اگر value تغییر کرده باشد و با selectedValue متفاوت باشد
+
       if (value !== undefined && !isSameDayValue(value, selectedValue)) {
         onValueChange(value);
       }
@@ -229,7 +229,7 @@ export const DatePickerUI = memo(
       <div
         className={cn(
           "relative flex flex-col h-fit",
-          fullWidth ? "w-full" : "w-full lg:w-fit"
+          fullWidth ? "w-full" : "w-full lg:w-fit",
         )}
       >
         {/* SINGLE MODE */}
@@ -237,7 +237,7 @@ export const DatePickerUI = memo(
           <DatePicker
             value={selectedValue as DayValue}
             onChange={(val) => {
-              // فقط در صورت متفاوت بودن، به‌روزرسانی کن
+
               if (!isSameDayValue(selectedValue, val)) {
                 setSelectedValue(val);
               }
@@ -256,7 +256,7 @@ export const DatePickerUI = memo(
 
               const formattedValue = date
                 ? `${toPersianDigits(date.year)}/${toPersianDigits(
-                    date.month
+                    date.month,
                   )}/${toPersianDigits(date.day)}`
                 : "";
 
@@ -291,7 +291,7 @@ export const DatePickerUI = memo(
           <DatePicker
             value={selectedValue as DayRange}
             onChange={(val) => {
-              // فقط در صورت متفاوت بودن، به‌روزرسانی کن
+  
               if (!isSameDayValue(selectedValue, val)) {
                 setSelectedValue(val);
               }
@@ -311,11 +311,11 @@ export const DatePickerUI = memo(
               const formattedValue =
                 range?.from && range?.to
                   ? `${toPersianDigits(range.from.year)}/${toPersianDigits(
-                      range.from.month
+                      range.from.month,
                     )}/${toPersianDigits(range.from.day)} - ${toPersianDigits(
-                      range.to.year
+                      range.to.year,
                     )}/${toPersianDigits(range.to.month)}/${toPersianDigits(
-                      range.to.day
+                      range.to.day,
                     )}`
                   : "";
 
@@ -350,7 +350,7 @@ export const DatePickerUI = memo(
           <DatePicker
             value={selectedValue as Day[]}
             onChange={(val) => {
-              // فقط در صورت متفاوت بودن، به‌روزرسانی کن
+
               if (!isSameDayValue(selectedValue, val)) {
                 setSelectedValue(val);
               }
@@ -378,5 +378,5 @@ export const DatePickerUI = memo(
         )}
       </div>
     );
-  }
+  },
 );

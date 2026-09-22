@@ -67,7 +67,6 @@ export function EditableDatePicker<
 
   const displayValue = getDisplayValue(selectedDate);
 
-  // شروع ویرایش
   const handleStartEdit = () => {
     if (disabled) return;
     const normalizedValue = value ? new Date(value).toISOString() : undefined;
@@ -76,11 +75,10 @@ export function EditableDatePicker<
     setIsEditing(true);
   };
 
-  // لغو ویرایش
-  const handleCancelEdit = () => {
-    setSelectedDate(initialValueRef.current);
-    setIsEditing(false);
-  };
+  // const handleCancelEdit = () => {
+  //   setSelectedDate(initialValueRef.current);
+  //   setIsEditing(false);
+  // };
 
   if (!isEditing) {
     return (
@@ -120,13 +118,10 @@ export function EditableDatePicker<
                     newValue = undefined;
                   }
 
-                  // به‌روزرسانی local state
                   setSelectedDate(newValue);
 
-                  // به‌روزرسانی فرم
                   field.onChange(newValue);
 
-                  // بستن حالت ویرایش با تاخیر
                   setTimeout(() => {
                     setIsEditing(false);
                   }, 100);
@@ -148,14 +143,13 @@ export function EditableDatePicker<
           </p>
         )}
 
-        {/* دکمه لغو */}
-        <button
+        {/* <button
           type="button"
           className="absolute left-1 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 z-10 p-1"
           onClick={handleCancelEdit}
         >
           ✕
-        </button>
+        </button> */}
       </div>
     </div>
   );

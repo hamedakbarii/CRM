@@ -11,7 +11,10 @@ import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 
 import { useCustomerContactsCtx } from "../context/hooks";
@@ -21,9 +24,19 @@ import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
+import { useState } from "react";
+import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
+import { ILoadMoreParams } from "@/shared/constants/types";
 
 interface EditCustomerContactProps {
   onClose: () => void;
+}
+
+interface IPositionResponse {
+  value?: number;
+  id?: number;
+  key?: number;
+  label?: string;
 }
 
 const jobPositionOptions = Object.entries(JobPosition)
@@ -32,6 +45,10 @@ const jobPositionOptions = Object.entries(JobPosition)
     label: JobPositionLabels[v as JobPosition],
     value: v as JobPosition,
   }));
+
+const normalizePositionLabel = (label?: string) =>
+  label?.replace(/\s*بخش\s*$/, "").trim();
+
 type IForm = z.infer<typeof AddCustomerContactSchema>;
 
 export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
@@ -39,6 +56,80 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
     states: { customerContact },
     handlers: { getCustomerContactsList },
   } = useCustomerContactsCtx();
+
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >(() =>
+    customerContact?.personPrefix
+      ? [
+          {
+            label: customerContact.personPrefix.label,
+            value: customerContact.personPrefix.key,
+          },
+        ]
+      : [],
+  );
+
+  const loadGenderOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPrefixSelectList(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPrefixOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
+
+  const position = customerContact?.position;
+  const positionResponse = position as unknown as IPositionResponse;
+  const positionValue =
+    typeof position === "number"
+      ? position
+      : (positionResponse?.key ??
+        positionResponse?.value ??
+        positionResponse?.id ??
+        jobPositionOptions.find(
+          (option) =>
+            normalizePositionLabel(option.label) ===
+            normalizePositionLabel(positionResponse?.label),
+        )?.value);
+
+  const positionOptions =
+    typeof position === "object" && positionResponse?.label && positionValue
+      ? [
+          {
+            label: positionResponse.label,
+            value: positionValue,
+          },
+          ...jobPositionOptions.filter(
+            (option) => option.value !== positionValue,
+          ),
+        ]
+      : jobPositionOptions;
+
   const {
     control,
     formState: { errors },
@@ -49,8 +140,14 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
       fullName: customerContact?.fullName ?? "",
       email: customerContact?.email ? customerContact?.email : null,
       phone: customerContact?.phone ?? "",
-      position: customerContact?.position ?? JobPosition.None,
+      position:
+        positionValue ??
+        positionResponse?.value ??
+        positionResponse?.id ??
+        positionResponse?.key ??
+        JobPosition.None,
       isPrimaryForSoftware: customerContact?.isPrimaryForSoftware ?? false,
+      personPrefix: customerContact?.personPrefix?.key,
     },
     resolver: zodResolver(AddCustomerContactSchema),
   });
@@ -72,6 +169,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           phone: values.phone,
           position: values.position,
           email: values.email ?? undefined,
+          personPrefix: values.personPrefix,
         },
         {
           signal,
@@ -100,7 +198,28 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
-        <div className="!space-y-1">
+        {/* prefix */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="personPrefix"
+            errors={errors}
+            renderField={(field) => (
+              <AutocompleteUI
+                {...field}
+                selectOption={prefixOptions}
+                value={
+                  prefixOptions.find((x) => x.value === field.value) ?? null
+                }
+                required
+                label="پیشوند"
+                onLoadMore={loadGenderOptions}
+                onChange={(option) => field.onChange(option?.value)}
+              />
+            )}
+          />
+        </div>
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="fullName"
@@ -115,7 +234,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="phone"
@@ -131,7 +250,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
             )}
           />
         </div>
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="position"
@@ -141,10 +260,9 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
                 {...field}
                 disabled={isPending}
                 label="نقش"
-                selectOption={jobPositionOptions}
+                selectOption={positionOptions}
                 value={
-                  jobPositionOptions.find((o) => o.value === field.value) ||
-                  null
+                  positionOptions.find((o) => o.value === field.value) || null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -153,7 +271,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="email"
@@ -170,7 +288,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           />
         </div>
 
-        <div className="!space-y-1">
+        <div className="space-y-1!">
           <FormField
             control={control}
             name="isPrimaryForSoftware"
