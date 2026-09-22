@@ -184,7 +184,7 @@ export default function EditOpportunityNoteModal({
                   <input
                     type="file"
                     name="file-input"
-                    id="file-input"
+                    id="edit-note-file-input"
                     className="w-[0.1px] h-[0.1px] opacity-0 overflow-hidden absolute z-[-1]"
                     onChange={async (e) => {
                       const acceptedFile = e.target.files?.[0];
@@ -230,7 +230,7 @@ export default function EditOpportunityNoteModal({
                       (isPending || isLoading) &&
                         "opacity-50 cursor-not-allowed",
                     )}
-                    htmlFor="file-input"
+                    htmlFor="edit-note-file-input"
                   >
                     <span>انتخاب فایل</span>
                   </label>

@@ -146,6 +146,7 @@ export const Table = ({ canManage }: { canManage: boolean }) => {
                         </TooltipUI>
                       </>
                     )}
+                    
                   {canManage && (
                     <TooltipUI title="پاسخ">
                       <ButtonUI
