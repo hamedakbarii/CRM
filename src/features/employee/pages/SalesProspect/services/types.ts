@@ -84,4 +84,8 @@ export interface IGetSalesProspectByIdResponse {
     | number;
   createDate: string;
   opportunityId: number;
+  personPrefix: {
+    key: number;
+    label: string;
+  };
 }

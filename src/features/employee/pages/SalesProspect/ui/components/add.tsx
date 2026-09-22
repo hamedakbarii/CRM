@@ -102,7 +102,7 @@ export default function AddSaleProspect() {
       numberOfPersonnel: undefined,
       hasAnySoftwareYet: false,
       rank: 0,
-      salesProspectPrefix: 0,
+      personPrefix: 0,
     },
     resolver: zodResolver(AddSalesProspectSchema),
   });
@@ -402,7 +402,7 @@ export default function AddSaleProspect() {
           hasAnySoftwareYet: values.hasAnySoftwareYet,
           rank: values.rank,
           iranCityId: values.iranCityId,
-          salesProspectPrefix: values.salesProspectPrefix,
+          personPrefix: values.personPrefix,
         },
         {
           signal,
@@ -481,7 +481,7 @@ export default function AddSaleProspect() {
               <div className="grid grid-cols-[minmax(150px,170px)_1fr] items-start gap-2 lg:col-span-2">
                 <FormField
                   control={control}
-                  name="salesProspectPrefix"
+                  name="personPrefix"
                   errors={errors}
                   renderField={(field) => (
                     <AutocompleteUI

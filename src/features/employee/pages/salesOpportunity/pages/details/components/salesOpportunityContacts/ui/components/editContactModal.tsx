@@ -38,6 +38,13 @@ interface IData {
   sendMessage: boolean;
 }
 
+interface IPositionResponse {
+  value?: number;
+  id?: number;
+  key?: number;
+  label?: string;
+}
+
 const jobPositionOptions = Object.entries(JobPosition)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -58,7 +65,27 @@ export const EditOpportunityContactModal = ({
   const fetchData = async () => {
     try {
       const response = await getOpportunityContactsById(selectedContact.id);
-      setData(response?.data);
+      const contact = response?.data;
+      if (!contact) return;
+
+      const position = contact.position;
+      const positionResponse = position as IPositionResponse;
+      const positionValue =
+        typeof position === "number"
+          ? position
+          : jobPositionOptions.find(
+              (option) => option.label === positionResponse.label,
+            )?.value;
+
+      setData({
+        ...contact,
+        position:
+          positionValue ??
+          positionResponse.value ??
+          positionResponse.id ??
+          positionResponse.key ??
+          JobPosition.None,
+      });
     } catch (err) {
       console.log(err);
     }

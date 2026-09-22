@@ -9,10 +9,7 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerContactsResponse } from "@/shared/modules/customerContacts/services/models/getCustomerContacts";
-import {
-  // JobPosition,
-  JobPositionLabels,
-} from "@/shared/constants/enums/jobPosition";
+
 import { ICONS } from "@/shared/constants/icons";
 import { useSalesOpportunityContact } from "../context/hooks";
 import { EditOpportunityContactModal } from "./editContactModal";
@@ -93,7 +90,7 @@ export const Table = ({ data, onContactAdded }: any) => {
       dataIndex: "position",
       title: "نقش",
       width: 70,
-      render: (v) => (v ? JobPositionLabels[v?.label] : "-"),
+      render: (v) => (v ? v?.label : "-"),
     },
     {
       key: "isPrimaryForSoftware",

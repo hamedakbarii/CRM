@@ -1,5 +1,5 @@
 // SalesOpportunityDetails.tsx
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import {
   getSalesOpportunityAccounts,
@@ -77,6 +77,7 @@ export default function SalesOpportunityDetails() {
   const [isLoading, setIsLoading] = useState(false);
   const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
   const [pendingStageId, setPendingStageId] = useState<number | null>(null);
+  // const [showDeleteModal, setShowDeleteModal] = useState(false);
 
   const params = useParams();
   const id = params.id;
@@ -245,6 +246,16 @@ export default function SalesOpportunityDetails() {
       createDate: "",
     },
   });
+
+  const handleProductsTotalChange = useCallback(
+    (total: number) => {
+      setValue("amount", total, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    },
+    [setValue],
+  );
 
   const returnToProspectHandler = async () => {
     if (!id) return;
@@ -648,7 +659,9 @@ export default function SalesOpportunityDetails() {
             </div>
 
             <div>
-              <ProductsAndServicesOpportunity />
+              <ProductsAndServicesOpportunity
+                onTotalChange={handleProductsTotalChange}
+              />
             </div>
           </section>
 

@@ -166,9 +166,17 @@ export default function Table({
     },
   ];
 
+  const grandTotal = data.reduce(
+    (sum, row) => sum + calculateTotalPrice(row),
+    0,
+  );
+
   return (
     <div>
       <MuiTable columns={columns} data={data} rowKey="id" onClick={() => {}} />
+      <div className="flex justify-start border-t border-gray-200 px-4 py-3 text-sm font-semibold">
+        <span>جمع کل: {formatAmount(grandTotal)}</span>
+      </div>
     </div>
   );
 }

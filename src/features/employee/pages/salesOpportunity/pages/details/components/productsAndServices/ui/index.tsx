@@ -1,15 +1,42 @@
 import Actions from "./components/actions";
 import Table from "./components/table";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
-export default function ProductsAndServicesOpportunity() {
+export default function ProductsAndServicesOpportunity({
+  onTotalChange,
+}: {
+  onTotalChange?: (total: number) => void;
+}) {
   const [products, setProducts] = useState<any[]>([]);
+  const hasChangedRef = useRef(false);
+
+  useEffect(() => {
+    if (!hasChangedRef.current) return;
+
+    const total = products.reduce((sum, product) => {
+      const basePrice =
+        (Number(product.salePrice) || 0) * (Number(product.quantity) || 0);
+      const afterDiscount = Math.max(
+        0,
+        basePrice - (Number(product.discount) || 0),
+      );
+      const tax = product.taxEnabled
+        ? (afterDiscount * (Number(product.valueAddedPercent) || 0)) / 100
+        : 0;
+
+      return sum + afterDiscount + tax;
+    }, 0);
+
+    onTotalChange?.(total);
+  }, [onTotalChange, products]);
 
   const addProducts = (items: any[]) => {
+    hasChangedRef.current = true;
     setProducts((current) => [...current, ...items]);
   };
 
   const updateProductQuantity = (id: string | number, quantity: number) => {
+    hasChangedRef.current = true;
     setProducts((current) =>
       current.map((product) =>
         product.id === id ? { ...product, quantity } : product,
@@ -18,6 +45,7 @@ export default function ProductsAndServicesOpportunity() {
   };
 
   const updateProductSalePrice = (id: string | number, salePrice: number) => {
+    hasChangedRef.current = true;
     setProducts((current) =>
       current.map((product) =>
         product.id === id ? { ...product, salePrice } : product,
@@ -26,6 +54,7 @@ export default function ProductsAndServicesOpportunity() {
   };
 
   const updateProductDiscount = (id: string | number, discount: number) => {
+    hasChangedRef.current = true;
     setProducts((current) =>
       current.map((product) =>
         product.id === id ? { ...product, discount } : product,
@@ -34,6 +63,7 @@ export default function ProductsAndServicesOpportunity() {
   };
 
   const updateProductTax = (id: string | number, taxEnabled: boolean) => {
+    hasChangedRef.current = true;
     setProducts((current) =>
       current.map((product) =>
         product.id === id ? { ...product, taxEnabled } : product,
@@ -42,6 +72,7 @@ export default function ProductsAndServicesOpportunity() {
   };
 
   const removeProduct = (id: string | number) => {
+    hasChangedRef.current = true;
     setProducts((current) => current.filter((product) => product.id !== id));
   };
 

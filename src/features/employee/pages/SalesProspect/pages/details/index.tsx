@@ -103,7 +103,7 @@ export default function SalesProspectDetails() {
     numberOfPersonnel: source?.numberOfPersonnel ?? undefined,
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
-    salesProspectPrefix: source?.salesProspectPrefix ?? undefined,
+    personPrefix: source?.personPrefix?.label ?? undefined,
     iranCityId: source?.city?.id ?? source?.iranCityId ?? undefined,
   });
 
@@ -358,7 +358,7 @@ export default function SalesProspectDetails() {
           rank: values.rank,
           hasAnySoftwareYet: values.hasAnySoftwareYet,
           iranCityId: values.iranCityId,
-          salesProspectPrefix: values.salesProspectPrefix,
+          personPrefix: values.personPrefix,
         },
         { signal },
       );
@@ -611,8 +611,8 @@ export default function SalesProspectDetails() {
                   label="نام کامل"
                   onLoadMore={loadSalesProspectGenderOptions}
                   options={prefixOptions}
-                  value={data?.gender}
-                  name="salesProspectPrefix"
+                  value={data?.personPrefix?.label}
+                  name="personPrefix"
                   control={control}
                   errors={errors}
                   disabled={data?.converted}

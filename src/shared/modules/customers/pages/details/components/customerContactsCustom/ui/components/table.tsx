@@ -14,10 +14,6 @@ import { EditCustomerContact } from "./editCustomerContact";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetCustomerContactsResponse } from "@/shared/modules/customerContacts/services/models/getCustomerContacts";
-import {
-  JobPosition,
-  JobPositionLabels,
-} from "@/shared/constants/enums/jobPosition";
 import { ICONS } from "@/shared/constants/icons";
 
 export const Table = () => {
@@ -128,19 +124,12 @@ export const Table = () => {
       title: "نام",
       width: 90,
     },
-    // {
-    //   key: "email",
-    //   dataIndex: "email",
-    //   title: "ایمیل",
-    //   width: 100,
-    //   render: (v: string | null) => (v ? v : "-"),
-    // },
     {
       key: "position",
       dataIndex: "position",
       title: "نقش",
       width: 70,
-      render: (v: JobPosition) => JobPositionLabels[v],
+      render: (v) => (v ? v.label : "-"),
     },
     {
       key: "isPrimaryForSoftware",
