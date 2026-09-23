@@ -10,8 +10,8 @@ import {
   getTemporaryProformaInvoice,
 } from "../../services";
 import { useParams } from "react-router-dom";
-import toast from "react-hot-toast";
 import { useCallback, useEffect, useState } from "react";
+import toast from "react-hot-toast";
 
 const toEnglishDigits = (value: string) =>
   value
@@ -23,7 +23,6 @@ const toNumericValue = (value: string) =>
 
 const formatAmount = (value: number | string | null | undefined) => {
   if (value === null || value === undefined || value === "") return "";
-
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "";
 
@@ -81,6 +80,74 @@ export default function Table({
     return afterDiscount + tax;
   };
 
+  const updateServerItem = useCallback(
+    (
+      id: string | number,
+      changes: Partial<IGetTemporaryProformaInvoice["items"][number]>,
+    ) => {
+      setDataFromServer((current) =>
+        current
+          ? {
+              ...current,
+              items: current.items.map((item) =>
+                item.id === id ? { ...item, ...changes } : item,
+              ),
+            }
+          : current,
+      );
+    },
+    [],
+  );
+
+  const handleQuantityChange = (id: string | number, quantity: number) => {
+    if (data.length > 0) {
+      onQuantityChange(id, quantity);
+      return;
+    }
+
+    updateServerItem(id, { count: quantity });
+  };
+
+  const handleSalePriceChange = (id: string | number, salePrice: number) => {
+    if (data.length > 0) {
+      onSalePriceChange(id, salePrice);
+      return;
+    }
+
+    updateServerItem(id, { amount: salePrice });
+  };
+
+  const handleDiscountChange = (id: string | number, discount: number) => {
+    if (data.length > 0) {
+      onDiscountChange(id, discount);
+      return;
+    }
+
+    updateServerItem(id, { discountPercent: discount });
+  };
+
+  const handleTaxChange = (id: string | number, taxEnabled: boolean) => {
+    if (data.length > 0) {
+      onTaxChange(id, taxEnabled);
+      return;
+    }
+
+    updateServerItem(id, { haveTax: taxEnabled });
+  };
+
+  const handleRemove = (id: string | number) => {
+    if (data.length > 0) {
+      onRemove(id);
+      return;
+    }
+
+    setDataFromServer((current) =>
+      current
+        ? { ...current, items: current.items.filter((item) => item.id !== id) }
+        : current,
+    );
+  };
+
   const columns: IColumn<any>[] = [
     {
       key: "materialName",
@@ -111,7 +178,7 @@ export default function Table({
           inputMode="numeric"
           value={toPersianDigits(value ?? 1)}
           onChange={(event) =>
-            onQuantityChange(
+            handleQuantityChange(
               row.id,
               Math.max(1, Number(toEnglishDigits(event.target.value)) || 1),
             )
@@ -131,7 +198,7 @@ export default function Table({
           inputMode="numeric"
           value={formatAmount(value)}
           onChange={(event) =>
-            onSalePriceChange(
+            handleSalePriceChange(
               row.id,
               Math.max(0, Number(toNumericValue(event.target.value)) || 0),
             )
@@ -151,7 +218,7 @@ export default function Table({
           inputMode="numeric"
           value={formatAmount(value)}
           onChange={(event) =>
-            onDiscountChange(
+            handleDiscountChange(
               row.id,
               Math.max(0, Number(toNumericValue(event.target.value)) || 0),
             )
@@ -170,7 +237,7 @@ export default function Table({
           <Checkbox
             size="small"
             checked={Boolean(row.taxEnabled)}
-            onChange={(event) => onTaxChange(row.id, event.target.checked)}
+            onChange={(event) => handleTaxChange(row.id, event.target.checked)}
           />
           {/* <span>{toPersianDigits(row.valueAddedPercent ?? 0)}٪</span> */}
         </label>
@@ -193,7 +260,7 @@ export default function Table({
           type="button"
           title="حذف"
           className="text-rose-600 hover:text-rose-800"
-          onClick={() => onRemove(row.id)}
+          onClick={() => handleRemove(row.id)}
         >
           <ICONS.Remove className="size-4" />
         </button>
@@ -216,12 +283,10 @@ export default function Table({
       const payload = {
         opportunityId: Number(opportunityId),
         items: tableData.map((row) => ({
-          stuffCategoryId: Number(
-            row.stuffCategoryId ?? row.materialGroupId ?? row.categoryId ?? 0,
-          ),
+          stuffCategoryId: row.stuffCategoryId ?? row.materialGroupId ?? 0,
           stuffCategoryName:
             row.stuffCategoryName ?? row.materialGroupName ?? "",
-          stuffId: Number(row.stuffId ?? row.materialId ?? row.id ?? 0),
+          stuffId: row.stuffId ?? row.materialId ?? 0,
           stuffName: row.stuffName ?? row.materialName ?? "",
           stuffUnitType: row.stuffUnitType ?? row.mainUnitTypeName ?? "",
           count: Number(row.quantity) || 0,
@@ -233,7 +298,8 @@ export default function Table({
       };
 
       const response = await createTemporaryProformaInvoice(payload);
-      toast.success(response?.data ?? response);
+      toast.success(response?.data);
+      console.log("resss", response);
     } catch (err) {
       console.log(err);
       throw err;

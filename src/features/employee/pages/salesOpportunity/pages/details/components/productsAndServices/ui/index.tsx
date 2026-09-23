@@ -13,7 +13,7 @@ export default function ProductsAndServicesOpportunity({
   const hasChangedRef = useRef(false);
 
   useEffect(() => {
-    onProductsChange?.(products);
+    onProductsChange?.([...products]);
   }, [onProductsChange, products]);
 
   useEffect(() => {

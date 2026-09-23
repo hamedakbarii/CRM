@@ -30,7 +30,7 @@ import { EditableAutocomplete } from "../../../SalesProspect/pages/details/compo
 import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
-import { createProformaFactor } from "./components/productsAndServices/services";
+import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
 
 interface SalesOpportunityForm {
   title: string;
@@ -78,6 +78,8 @@ export default function SalesOpportunityDetails() {
   const [products, setProducts] = useState<any[]>([]);
   const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
   const [pendingStageId, setPendingStageId] = useState<number | null>(null);
+  const [showProformaInvoiceModal, setShowProformaInvoiceModal] =
+    useState(false);
 
   const params = useParams();
   const id = params.id;
@@ -257,6 +259,10 @@ export default function SalesOpportunityDetails() {
     [setValue],
   );
 
+  const handleProductsChange = useCallback((nextProducts: any[]) => {
+    setProducts(Array.isArray(nextProducts) ? nextProducts : []);
+  }, []);
+
   const returnToProspectHandler = async () => {
     if (!id) return;
 
@@ -375,28 +381,6 @@ export default function SalesOpportunityDetails() {
   const currentStage = watch("salesOpportunityStage");
   const isLost = currentStage === LOST_STAGE_ID;
   const isWon = currentStage === WON_STAGE_ID;
-
-  const createProformaFactorHandler = async () => {
-    const payload = {
-      customerUserId: 0,
-      registerDate: "2026-09-22T11:01:54.468Z",
-      description: "string",
-      settlementType: 0,
-      paymentMethod: 0,
-      proformaInvoiceDetails: products.map((product) => ({
-        materialId: Number(
-          product.materialId ?? product.value ?? product.id ?? 0,
-        ),
-        serviceDetailId: Number(product.serviceDetailId ?? 0),
-        unitPrice: Number(product.salePrice) || 0,
-        count: Number(product.quantity) || 0,
-        discount: Number(product.discount) || 0,
-        description: product.description ?? "string",
-      })),
-    };
-    const response = await createProformaFactor(payload);
-    console.log("--x--response", response);
-  };
 
   if (isLoading) {
     return (
@@ -668,8 +652,9 @@ export default function SalesOpportunityDetails() {
                 variant="contained"
                 color="primary"
                 className="bg-sky-500!"
-                onClick={createProformaFactorHandler}
-                disabled={products.length === 0}
+                onClick={() => {
+                  setShowProformaInvoiceModal(true);
+                }}
               >
                 تبدیل به پیش فاکتور
               </ButtonUI>
@@ -678,7 +663,7 @@ export default function SalesOpportunityDetails() {
             <div>
               <ProductsAndServicesOpportunity
                 onTotalChange={handleProductsTotalChange}
-                onProductsChange={setProducts}
+                onProductsChange={handleProductsChange}
               />
             </div>
           </section>
@@ -745,6 +730,14 @@ export default function SalesOpportunityDetails() {
             onClose={handleReasonsClose}
             onSuccess={handleReasonsSuccess}
             data={data?.reasonsOfUnsuccessfulSale}
+          />
+        )}
+
+        {/* showProformaInvoiceModal*/}
+        {showProformaInvoiceModal && (
+          <ProformaInvoiceModal
+            products={products}
+            onClose={() => setShowProformaInvoiceModal(false)}
           />
         )}
       </div>

@@ -44,10 +44,20 @@ const getTemporaryProformaInvoice = async (opportunityId: number) => {
   return res?.data;
 };
 
+const updateTemporaryProformaInvoice = async (
+  tempProformaInvoiceId: number,
+) => {
+  const res = await http.put(
+    `V1/temporary_proforma_invoice/${tempProformaInvoiceId}`,
+  );
+  return res?.data;
+};
+
 export {
   getCategoriesList,
   getMaterialsList,
   createProformaFactor,
   createTemporaryProformaInvoice,
   getTemporaryProformaInvoice,
+  updateTemporaryProformaInvoice,
 };
