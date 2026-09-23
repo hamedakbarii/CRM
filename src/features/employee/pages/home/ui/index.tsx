@@ -7,6 +7,7 @@ import { NewestCustomers } from "./components/newestCustomers";
 import MyActivitiesList from "./components/myActivitiesList";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import SalesDahboard from "./components/saleDashboard/ui";
 const Calendar = lazy(() => import("./components/calendar"));
 
 const EmployeeHomePage = () => {
@@ -23,10 +24,10 @@ const EmployeeHomePage = () => {
   };
 
   return (
-    <Stack component="main" className="w-full! flex! xl:flex-row! xl:h-screen!">
-      <Stack className="w-full h-full! flex flex-col gap-2 xl:gap-0">
-        <Stack className="min-h-[250px] border border-gray-300 flex justify-center items-center">
-          Chart Section
+    <Stack component="main" className="w-full! min-h-full! flex! xl:flex-row!">
+      <Stack className="w-full! h-auto! min-h-full! flex flex-col gap-2 xl:w-[70%]! xl:gap-0">
+        <Stack className="w-full! shrink-0 border border-gray-300 flex justify-center items-center">
+          <SalesDahboard />
         </Stack>
 
         <Stack className="border border-gray-300">
@@ -47,7 +48,7 @@ const EmployeeHomePage = () => {
         </Stack>
       </Stack>
 
-      <Stack className="w-full h-full! xl:w-[45%]">
+      <Stack className="w-full h-full! shrink-0 xl:w-[30%]">
         <div className="w-full h-32 bg-white border border-gray-200 flex justify-center items-center">
           خوش آمدید
         </div>

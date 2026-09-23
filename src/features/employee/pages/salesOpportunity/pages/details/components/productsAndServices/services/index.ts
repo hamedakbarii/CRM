@@ -34,4 +34,20 @@ const createProformaFactor = async (params: IProformaFactor) => {
   return res?.data;
 };
 
-export { getCategoriesList, getMaterialsList, createProformaFactor };
+const createTemporaryProformaInvoice = async (params: any) => {
+  const res = await http.post(`V1/temporary_proforma_invoice`, params);
+  return res?.data;
+};
+
+const getTemporaryProformaInvoice = async (opportunityId: number) => {
+  const res = await http.get(`V1/temporary_proforma_invoice/${opportunityId}`);
+  return res?.data;
+};
+
+export {
+  getCategoriesList,
+  getMaterialsList,
+  createProformaFactor,
+  createTemporaryProformaInvoice,
+  getTemporaryProformaInvoice,
+};

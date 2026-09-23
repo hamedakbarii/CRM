@@ -1,8 +1,17 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { ICONS } from "@/shared/constants/icons";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { Checkbox } from "@mui/material";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { useForm } from "react-hook-form";
+import {
+  createTemporaryProformaInvoice,
+  getTemporaryProformaInvoice,
+} from "../../services";
+import { useParams } from "react-router-dom";
+import toast from "react-hot-toast";
+import { useCallback, useEffect, useState } from "react";
 
 const toEnglishDigits = (value: string) =>
   value
@@ -21,6 +30,24 @@ const formatAmount = (value: number | string | null | undefined) => {
   return toPersianDigits(amount.toLocaleString("en-US"));
 };
 
+interface IGetTemporaryProformaInvoice {
+  id: number;
+  opportunityId: number;
+  items: {
+    id: number;
+    stuffCategoryId: number;
+    stuffCategoryName: string;
+    stuffId: number;
+    stuffName: string;
+    stuffUnitType: string;
+    count: number;
+    amount: number;
+    discountPercent: number;
+    haveTax: boolean;
+    totalAmount: number;
+  }[];
+}
+
 export default function Table({
   data,
   onQuantityChange,
@@ -36,6 +63,13 @@ export default function Table({
   onTaxChange: (id: string | number, taxEnabled: boolean) => void;
   onRemove: (id: string | number) => void;
 }) {
+  const [isLoading, setIsLoading] = useState(false);
+  const [datFromServer, setDataFromServer] =
+    useState<IGetTemporaryProformaInvoice>();
+
+  const params = useParams();
+  const opportunityId = params.id;
+
   const calculateTotalPrice = (row: any) => {
     const basePrice =
       (Number(row.salePrice) || 0) * (Number(row.quantity) || 0);
@@ -167,14 +201,78 @@ export default function Table({
     },
   ];
 
-  const grandTotal = data.reduce(
+  const { handleSubmit } = useForm();
+
+  const fetchData = useCallback(async () => {
+    if (!opportunityId) return;
+    const response = await getTemporaryProformaInvoice(+opportunityId);
+    console.log("tala", response);
+    setDataFromServer(response?.data ?? response);
+  }, [opportunityId]);
+
+  const onSubmit = async () => {
+    setIsLoading(true);
+    try {
+      const payload = {
+        opportunityId: Number(opportunityId),
+        items: tableData.map((row) => ({
+          stuffCategoryId: Number(
+            row.stuffCategoryId ?? row.materialGroupId ?? row.categoryId ?? 0,
+          ),
+          stuffCategoryName:
+            row.stuffCategoryName ?? row.materialGroupName ?? "",
+          stuffId: Number(row.stuffId ?? row.materialId ?? row.id ?? 0),
+          stuffName: row.stuffName ?? row.materialName ?? "",
+          stuffUnitType: row.stuffUnitType ?? row.mainUnitTypeName ?? "",
+          count: Number(row.quantity) || 0,
+          amount: Number(row.salePrice) || 0,
+          discountPercent: Number(row.discount) || 0,
+          haveTax: Boolean(row.taxEnabled),
+          totalAmount: calculateTotalPrice(row),
+        })),
+      };
+
+      const response = await createTemporaryProformaInvoice(payload);
+      toast.success(response?.data ?? response);
+    } catch (err) {
+      console.log(err);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const serverData =
+    datFromServer?.items?.map((item) => ({
+      ...item,
+      materialName: item.stuffName,
+      materialGroupName: item.stuffCategoryName,
+      mainUnitTypeName: item.stuffUnitType,
+      quantity: item.count,
+      salePrice: item.amount,
+      discount: item.discountPercent,
+      taxEnabled: item.haveTax,
+      totalPrice: item.totalAmount,
+    })) ?? [];
+
+  const tableData = data.length > 0 ? data : serverData;
+  const grandTotal = tableData.reduce(
     (sum, row) => sum + calculateTotalPrice(row),
     0,
   );
 
+  useEffect(() => {
+    fetchData();
+  }, [fetchData]);
+
   return (
-    <div className="w-full">
-      <MuiTable columns={columns} data={data} rowKey="id" onClick={() => {}} />
+    <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
+      <MuiTable
+        columns={columns}
+        data={tableData}
+        rowKey="id"
+        onClick={() => {}}
+      />
 
       <div className="relative w-full flex items-center px-2 py-3">
         <div className="text-sm font-semibold">
@@ -182,9 +280,9 @@ export default function Table({
         </div>
 
         <div className="absolute left-1/2 -translate-x-1/2">
-          <SubmitButtons isShowCancelBtn={false} />
+          <SubmitButtons isShowCancelBtn={false} disabled={isLoading} />
         </div>
       </div>
-    </div>
+    </form>
   );
 }
