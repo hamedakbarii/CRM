@@ -100,7 +100,7 @@ export default function Table({
   );
 
   const handleQuantityChange = (id: string | number, quantity: number) => {
-    if (data.length > 0) {
+    if (data.some((item) => item.id === id)) {
       onQuantityChange(id, quantity);
       return;
     }
@@ -109,7 +109,7 @@ export default function Table({
   };
 
   const handleSalePriceChange = (id: string | number, salePrice: number) => {
-    if (data.length > 0) {
+    if (data.some((item) => item.id === id)) {
       onSalePriceChange(id, salePrice);
       return;
     }
@@ -118,7 +118,7 @@ export default function Table({
   };
 
   const handleDiscountChange = (id: string | number, discount: number) => {
-    if (data.length > 0) {
+    if (data.some((item) => item.id === id)) {
       onDiscountChange(id, discount);
       return;
     }
@@ -127,7 +127,7 @@ export default function Table({
   };
 
   const handleTaxChange = (id: string | number, taxEnabled: boolean) => {
-    if (data.length > 0) {
+    if (data.some((item) => item.id === id)) {
       onTaxChange(id, taxEnabled);
       return;
     }
@@ -136,7 +136,7 @@ export default function Table({
   };
 
   const handleRemove = (id: string | number) => {
-    if (data.length > 0) {
+    if (data.some((item) => item.id === id)) {
       onRemove(id);
       return;
     }
@@ -321,7 +321,11 @@ export default function Table({
       totalPrice: item.totalAmount,
     })) ?? [];
 
-  const tableData = data.length > 0 ? data : serverData;
+  const localItemIds = new Set(data.map((item) => item.id));
+  const tableData = [
+    ...serverData.filter((item) => !localItemIds.has(item.id)),
+    ...data,
+  ];
   const grandTotal = tableData.reduce(
     (sum, row) => sum + calculateTotalPrice(row),
     0,
@@ -342,7 +346,7 @@ export default function Table({
 
       <div className="relative w-full flex items-center px-2 py-3">
         <div className="text-sm font-semibold">
-          <span>جمع کل: {formatAmount(grandTotal)}</span>
+          <span>جمع کل: {formatAmount(grandTotal)} ریال</span>
         </div>
 
         <div className="absolute left-1/2 -translate-x-1/2">

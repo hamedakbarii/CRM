@@ -21,8 +21,10 @@ const getCategoriesList = async () => {
   return res?.data;
 };
 
-const getMaterialsList = async (groupId: number) => {
-  const res = await http.get(`V1/ware_house/materials/${groupId}`);
+const getMaterialsList = async (id?: number) => {
+  const res = await http.get(`V1/ware_house/materials`, {
+    params: id ? { id } : undefined,
+  });
   return res?.data;
 };
 
@@ -53,6 +55,16 @@ const updateTemporaryProformaInvoice = async (
   return res?.data;
 };
 
+const getPaymentMethods = async () => {
+  const res = await http.get(`V1/proforma_invoice/payment_method`);
+  return res?.data;
+};
+
+const getSettlementTypes = async () => {
+  const res = await http.get(`V1/proforma_invoice/settlement_types`);
+  return res?.data;
+};
+
 export {
   getCategoriesList,
   getMaterialsList,
@@ -60,4 +72,6 @@ export {
   createTemporaryProformaInvoice,
   getTemporaryProformaInvoice,
   updateTemporaryProformaInvoice,
+  getPaymentMethods,
+  getSettlementTypes,
 };

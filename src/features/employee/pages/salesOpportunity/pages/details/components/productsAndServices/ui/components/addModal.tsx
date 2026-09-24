@@ -46,8 +46,10 @@ export default function AddModal({
     );
   };
 
-  const loadMaterialsOptions = async (categoryId: number) => {
-    const response = await getMaterialsList(categoryId);
+  const loadMaterialsOptions = async (categoryId?: number) => {
+    const response = categoryId
+      ? await getMaterialsList(categoryId)
+      : await getMaterialsList();
     console.log("-materials-response", response);
 
     const materials = Array.isArray(response)
@@ -94,13 +96,13 @@ export default function AddModal({
     const categoryId = selectedCategory?.value ?? selectedCategory;
 
     if (!categoryId) {
-      setMaterialsOptions([]);
-      return;
+      // setMaterialsOptions([]);
+      loadMaterialsOptions();
+    } else {
+      loadMaterialsOptions(categoryId);
     }
 
     setValue("materials", null);
-
-    loadMaterialsOptions(categoryId);
   }, [selectedCategory]);
 
   return (
