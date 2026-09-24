@@ -75,9 +75,9 @@ export default function AddModal({
         : [];
 
     onAdd(
-      selectedMaterials.map((material: any, index: number) => ({
+      selectedMaterials.map((material: any) => ({
         ...material,
-        id: `${material.materialId ?? material.value ?? material.id ?? "material"}-${Date.now()}-${index}`,
+        // id: `${material.materialId ?? material.value ?? material.id}`,
         materialName:
           material.materialName ?? material.label ?? material.title ?? "-",
         quantity: 1,

@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import {
   createTemporaryProformaInvoice,
   getTemporaryProformaInvoice,
+  updateTemporaryProformaInvoice,
 } from "../../services";
 import { useParams } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
@@ -63,6 +64,9 @@ export default function Table({
   onRemove: (id: string | number) => void;
 }) {
   const [isLoading, setIsLoading] = useState(false);
+  const [tempProformaInvoiceId, setTempProformaInvoiceId] = useState<
+    number | null
+  >(null);
   const [datFromServer, setDataFromServer] =
     useState<IGetTemporaryProformaInvoice>();
 
@@ -160,6 +164,7 @@ export default function Table({
       dataIndex: "materialGroupName",
       title: "دسته بندی",
       width: 150,
+      render: (v) => (v ? v : "-"),
     },
     {
       key: "mainUnitTypeName",
@@ -273,8 +278,11 @@ export default function Table({
   const fetchData = useCallback(async () => {
     if (!opportunityId) return;
     const response = await getTemporaryProformaInvoice(+opportunityId);
-    console.log("tala", response);
-    setDataFromServer(response?.data ?? response);
+    const serverData = response?.data ?? response;
+    setDataFromServer(serverData);
+    setTempProformaInvoiceId(
+      Number(serverData?.id ?? serverData?.temporaryProformaInvoiceId) || null,
+    );
   }, [opportunityId]);
 
   const onSubmit = async () => {
@@ -283,6 +291,7 @@ export default function Table({
       const payload = {
         opportunityId: Number(opportunityId),
         items: tableData.map((row) => ({
+          id: row.id ?? 0,
           stuffCategoryId: row.stuffCategoryId ?? row.materialGroupId ?? 0,
           stuffCategoryName:
             row.stuffCategoryName ?? row.materialGroupName ?? "",
@@ -297,9 +306,26 @@ export default function Table({
         })),
       };
 
-      const response = await createTemporaryProformaInvoice(payload);
-      toast.success(response?.data);
-      console.log("resss", response);
+      let response;
+
+      if (tempProformaInvoiceId) {
+        response = await updateTemporaryProformaInvoice(
+          tempProformaInvoiceId,
+          payload,
+        );
+      } else {
+        response = await createTemporaryProformaInvoice(payload);
+        const createdId =
+          response?.data?.id ??
+          response?.id ??
+          response?.temporaryProformaInvoiceId;
+
+        if (createdId) {
+          setTempProformaInvoiceId(Number(createdId));
+        }
+      }
+
+      toast.success(response?.data ?? "ثبت شد");
     } catch (err) {
       console.log(err);
       throw err;
