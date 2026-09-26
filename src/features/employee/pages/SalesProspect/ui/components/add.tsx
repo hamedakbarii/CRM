@@ -689,9 +689,7 @@ export default function AddSaleProspect() {
           {/* بخش ۳: اطلاعات سازمانی و فروش */}
           <section className="border-t border-slate-100">
             <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-3 sm:px-6">
-              <h2 className="text-sm font-bold text-slate-800">
-                اطلاعات سازمانی و فروش
-              </h2>
+              <h2 className="text-sm font-bold text-slate-800">سایر</h2>
             </div>
 
             <div className="grid grid-cols-1 gap-x-6 gap-y-4 p-5 sm:grid-cols-2 sm:p-6 lg:grid-cols-3">

@@ -11,8 +11,6 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-
-import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { createOpportunityContact } from "../../services";
 import { useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
@@ -49,8 +47,9 @@ export const AddContactModal = ({
     reset,
   } = useForm<any>({
     defaultValues: {
+      personPrefix: 0,
       fullName: "",
-      positionInTheCenter: String(JobPosition.None),
+      position: 1,
       cellPhoneNumber: "",
       phone: "",
       emailAddress: "",

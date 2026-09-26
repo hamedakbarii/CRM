@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -14,15 +15,13 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { AddCustomerContactSchema } from "@/shared/modules/customerContacts/schema";
-import {
-  JobPosition,
-  JobPositionLabels,
-} from "@/shared/constants/enums/jobPosition";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { getOpportunityContactsById } from "../../services";
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSalesOpportunityContact } from "../context/hooks";
 import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { getPositionsInOrganization } from "@/shared/services";
 
 interface EditCustomerContactProps {
   onClose: () => void;
@@ -45,18 +44,10 @@ interface IData {
 }
 
 interface IPositionResponse {
-  value?: number;
-  id?: number;
   key?: number;
   label?: string;
 }
 
-const jobPositionOptions = Object.entries(JobPosition)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: JobPositionLabels[v as JobPosition],
-    value: v as JobPosition,
-  }));
 type IForm = z.infer<typeof AddCustomerContactSchema>;
 
 export const EditOpportunityContactModal = ({
@@ -66,6 +57,14 @@ export const EditOpportunityContactModal = ({
   const {
     states: { selectedContact },
   } = useSalesOpportunityContact();
+
+  const [positionOptions, setPositionOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [data, setData] = useState<IData>();
+  const [prefixOptions, setPrefixOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const loadGenderOptions = async (
     params: ILoadMoreParams,
@@ -100,44 +99,55 @@ export const EditOpportunityContactModal = ({
     return data;
   };
 
-  const [data, setData] = useState<IData>();
-  const [prefixOptions, setPrefixOptions] = useState<
-    IAutoCompleteUIOptions<string, number>[]
-  >([]);
+  const loadPositionOptions = async (
+    _params?: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPositionsInOrganization({ signal });
 
-  const fetchData = useCallback(async () => {
+    if (!data) return undefined;
+
+    const options = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPositionOptions(options);
+    return data;
+  };
+
+  const fetchData = async () => {
     try {
-      const response = await getOpportunityContactsById(selectedContact.id);
-      const contact = response?.data;
+      const [contactResponse, positionsResponse] = await Promise.all([
+        getOpportunityContactsById(selectedContact.id),
+        getPositionsInOrganization({}),
+      ]);
+
+      const contact = contactResponse?.data;
       if (!contact) return;
+
+      const options = (positionsResponse.data ?? []).map((d) => ({
+        label: d.label,
+        value: d.key,
+      }));
+      setPositionOptions(options);
 
       const position = contact.position;
       const positionResponse = position as IPositionResponse;
+
       const positionValue =
         typeof position === "number"
           ? position
-          : jobPositionOptions.find(
-              (option) => option.label === positionResponse.label,
-            )?.value;
+          : options.find((o) => o.value === positionResponse.key)?.value;
 
       setData({
         ...contact,
-        position:
-          positionValue ??
-          positionResponse.value ??
-          positionResponse.id ??
-          positionResponse.key ??
-          JobPosition.None,
+        position: positionValue ?? positionResponse.key ?? JobPosition.None,
       });
     } catch (err) {
       console.log(err);
     }
-  }, [selectedContact.id, setData]);
-
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    fetchData();
-  }, [fetchData]);
+  };
 
   const {
     control,
@@ -146,28 +156,15 @@ export const EditOpportunityContactModal = ({
     reset,
   } = useForm<IForm>({
     defaultValues: {
-      fullName: data?.fullName,
-      email: data?.email ? data?.email : null,
-      phone: data?.phone ?? "",
-      position: data?.position ?? JobPosition.None,
-      isPrimaryForSoftware: data?.isPrimaryForSoftware ?? false,
-      personPrefix: data?.personPrefix?.key,
+      fullName: "",
+      email: "",
+      phone: "",
+      position: undefined,
+      isPrimaryForSoftware: false,
+      personPrefix: undefined,
     },
     resolver: zodResolver(AddCustomerContactSchema),
   });
-
-  useEffect(() => {
-    if (!data) return;
-
-    reset({
-      fullName: data.fullName,
-      email: data.email || null,
-      phone: data.phone,
-      position: data.position,
-      isPrimaryForSoftware: data.isPrimaryForSoftware,
-      personPrefix: data?.personPrefix.key,
-    });
-  }, [data, reset]);
 
   const handleClose = () => {
     reset();
@@ -204,6 +201,23 @@ export const EditOpportunityContactModal = ({
     },
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error),
   );
+
+  useEffect(() => {
+    if (!data) return;
+
+    reset({
+      fullName: data.fullName,
+      email: data.email || null,
+      phone: data.phone,
+      position: data.position,
+      isPrimaryForSoftware: data.isPrimaryForSoftware,
+      personPrefix: data?.personPrefix?.key,
+    });
+  }, [data, reset]);
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   return (
     <DialogUI
@@ -253,6 +267,7 @@ export const EditOpportunityContactModal = ({
             )}
           />
         </div>
+
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -269,6 +284,8 @@ export const EditOpportunityContactModal = ({
             )}
           />
         </div>
+
+        {/* position */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -278,12 +295,12 @@ export const EditOpportunityContactModal = ({
               <AutocompleteUI
                 {...field}
                 disabled={isPending}
-                label="نقش"
-                selectOption={jobPositionOptions}
+                label="سمت"
+                selectOption={positionOptions}
                 value={
-                  jobPositionOptions.find((o) => o.value === field.value) ||
-                  null
+                  positionOptions.find((o) => o.value === field.value) ?? null
                 }
+                onLoadMore={loadPositionOptions}
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
               />
@@ -291,6 +308,7 @@ export const EditOpportunityContactModal = ({
           />
         </div>
 
+        {/* email */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -307,28 +325,6 @@ export const EditOpportunityContactModal = ({
             )}
           />
         </div>
-
-        {/* <div className="!space-y-1">
-          <FormField
-            control={control}
-            name="isPrimaryForSoftware"
-            errors={errors}
-            renderField={(field) => (
-              <FormControlLabel
-                disabled={isPending}
-                label="مسئول استفاده از نرم‌افزار"
-                control={
-                  <Checkbox
-                    {...field}
-                    size="small"
-                    checked={field.value}
-                    onChange={(_, c) => field.onChange(c)}
-                  />
-                }
-              />
-            )}
-          />
-        </div> */}
 
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons

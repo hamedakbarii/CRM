@@ -9,6 +9,7 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
+import toast from "react-hot-toast";
 
 export default function AddModal({
   onClose,
@@ -74,6 +75,11 @@ export default function AddModal({
         ? [data.materials]
         : [];
 
+    if (!data.materials) {
+      toast.error("لطفا کالا را انتخاب کنید! ");
+      return;
+    }
+
     onAdd(
       selectedMaterials.map((material: any) => ({
         ...material,
@@ -132,6 +138,7 @@ export default function AddModal({
           />
         </div>
 
+        {/* materials */}
         <div className="col-span-2">
           <FormField
             control={control}
@@ -141,7 +148,7 @@ export default function AddModal({
               <AutocompleteUI
                 {...field}
                 selectOption={materialsOptions ?? []}
-                // disabled={isLoading}
+                required
                 label="کالاها"
               />
             )}

@@ -153,7 +153,7 @@ export default function ProformaInvoiceModal({
             name="settlmentType"
             renderField={() => (
               <AutocompleteUI
-                selectOption={[]}
+                selectOption={settlementTypeOptions}
                 label={"روش تسویه"}
                 onLoadMore={loadSettlementTypeSelectList}
                 value={settlementTypeOptions.find((opt) => opt.value) || null}

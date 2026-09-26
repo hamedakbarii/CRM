@@ -166,6 +166,21 @@ export default function NewSalesOpportunity() {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
+      if (!values?.title) {
+        toast.error("عنوان سرنخ فروش الزامی است.");
+        return;
+      }
+
+      if (!values?.amount) {
+        toast.error("مبلغ سرنخ فروش الزامی است.");
+        return;
+      }
+
+      if (!values?.opportunityAccountId) {
+        toast.error("حساب سرنخ فروش الزامی است.");
+        return;
+      }
+
       setLoading(true);
 
       const salesDate = values.salesDate
@@ -298,53 +313,6 @@ export default function NewSalesOpportunity() {
                   />
                 )}
               />
-
-              {/* salesProbability */}
-              {/* <div className="sm:col-span-2 lg:col-span-3"> */}
-              {/* <div className="grid grid-cols-1 gap-x-6 gap-y-4 sm:grid-cols-2"> */}
-              {/* <FormField
-                    control={control}
-                    name="salesProbability"
-                    errors={errors}
-                    renderField={(field) => (
-                      <TextFieldUI
-                        {...field}
-                        fullWidth
-                        disabled={isPending}
-                        label="احتمال فروش"
-                        required
-                        type="number"
-                        onChange={(e) => {
-                          const value = e;
-                          field.onChange(
-                            value === "" ? undefined : Number(value),
-                          );
-                        }}
-                      />
-                    )}
-                  /> */}
-
-              {/* slider */}
-              {/* <div className="flex flex-col justify-center rounded-xl border border-slate-200 bg-slate-50/60 px-4 py-3">
-                    <div className="mb-2 flex items-center justify-between">
-                      <span className="text-xs font-medium text-slate-500">
-                        پیشرفت احتمال فروش
-                      </span>
-                      <span className="text-sm font-bold text-slate-800">
-                        {toPersianDigits(salesProbability)}٪
-                      </span>
-                    </div>
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                      <div
-                        className="h-full rounded-full bg-gradient-to-l from-emerald-500 to-emerald-400 transition-all duration-500"
-                        style={{
-                          width: `${Math.min(Math.max(salesProbability, 0), 100)}%`,
-                        }}
-                      />
-                    </div>
-                  </div> */}
-              {/* </div> */}
-              {/* </div> */}
             </div>
           </section>
 

@@ -43,23 +43,21 @@ export const Table = ({ data, onContactAdded }: any) => {
       width: 90,
       render: (v, r) =>
         v ? (
-          <div>
-            <span>{r.personPrefix?.label} </span>
-            <span
-              className="text-primary-dark hover:underline"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
+          <div
+            className="text-primary-dark hover:underline"
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
 
-                setSelectedContact(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-              }}
-            >
-              {v}
-            </span>
+              setSelectedContact(r);
+              setActions((prev) => ({
+                ...prev,
+                edit: true,
+              }));
+            }}
+          >
+            <span>{r.personPrefix?.label} </span>
+            <span className="">{v}</span>
           </div>
         ) : (
           "-"
