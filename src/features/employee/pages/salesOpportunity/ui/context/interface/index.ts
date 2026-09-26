@@ -15,6 +15,7 @@ interface IStates {
   salesOpportunityList: any;
   selectedSalesOpportunity: any;
   opportunityFilter: SalesOpportunityFilter;
+  actions: { sendSms: boolean };
 }
 interface IActions {
   setPageNumber: Dispatch<SetStateAction<number>>;
@@ -23,6 +24,7 @@ interface IActions {
   setSalesOpportunityList: Dispatch<SetStateAction<any>>;
   setSelectedSalesOpportunity: Dispatch<SetStateAction<any>>;
   setOpportunityFilter: Dispatch<SetStateAction<SalesOpportunityFilter>>;
+  setActions: Dispatch<SetStateAction<{ sendSms: boolean }>>;
 }
 interface IHandlers {
   getAllSalesOpportunityAsync: (values?: {

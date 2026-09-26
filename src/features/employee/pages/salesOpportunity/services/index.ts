@@ -1,6 +1,8 @@
 import http from "@/app/config/intereptor";
 import { AxiosRequestConfig } from "axios";
 import toast from "react-hot-toast";
+import { IResBase } from "@/app/config/intereptor/base";
+import { IOpportunitySmsCalculation, ISendSmsToOpportunityBody } from "./types";
 
 const getAllSalesOpportunity = async (
   params: any,
@@ -144,6 +146,30 @@ const exportToExcel = async (params?: {
   return res.data;
 };
 
+const sendSmsToOpportunity = async (
+  body: ISendSmsToOpportunityBody,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<null>>(
+    "V1/sms/send_to_opportunity",
+    body,
+    config,
+  );
+  return res.data;
+};
+
+const calculateForOpportunity = async (
+  body: ISendSmsToOpportunityBody,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IOpportunitySmsCalculation>>(
+    "V1/sms/calculate_for_opportunity",
+    body,
+    config,
+  );
+  return res.data;
+};
+
 export {
   getAllSalesOpportunity,
   createSalesOpportunity,
@@ -158,4 +184,6 @@ export {
   returnToProspect,
   ReasonOfUnsuccessfulSales,
   exportToExcel,
+  sendSmsToOpportunity,
+  calculateForOpportunity,
 };

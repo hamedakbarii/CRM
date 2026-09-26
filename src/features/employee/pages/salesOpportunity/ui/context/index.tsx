@@ -35,6 +35,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       ) as SalesOpportunityFilter | null;
       return saved ?? "all";
     });
+  const [actions, setActions] = useState({ sendSms: false });
 
   const currentEmployeeId = useAppSelector(
     (state) => state.user.userInfo?.employeeId,
@@ -118,6 +119,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       salesOpportunityList,
       selectedSalesOpportunity,
       opportunityFilter,
+      actions,
     },
     actions: {
       setPageNumber,
@@ -126,6 +128,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       setSalesOpportunityList,
       setSelectedSalesOpportunity,
       setOpportunityFilter,
+      setActions,
     },
     handlers: { getAllSalesOpportunityAsync, exportToExcelHandler },
   };

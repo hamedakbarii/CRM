@@ -8,21 +8,20 @@ import { cn } from "@/shared/lib";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { useState } from "react";
-import { getAllSalesOpportunity } from "../../services";
 import { useSalesOpportunityCtx } from "../context/hooks";
+import SendSmsModal from "./sendSmsModal";
 
 export default function Actions() {
   const {
-    handlers: { exportToExcelHandler },
+    states: { isLoading, actions, selectedSalesOpportunity },
+    actions: { setActions },
+    handlers: { exportToExcelHandler, getAllSalesOpportunityAsync },
   } = useSalesOpportunityCtx();
 
   const {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
-
-  const [isLoading] = useState();
 
   const actionButtons = [
     {
@@ -58,7 +57,19 @@ export default function Actions() {
           className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
         />
       ),
-      onClick: () => getAllSalesOpportunity({}),
+      onClick: () => getAllSalesOpportunityAsync({ reset: true }),
+      disabled: isLoading,
+    },
+    {
+      label: "ارسال پیامک",
+      icon: (
+        <ICONS.Consultation
+          className={cn("size-5", !isLoading && "text-sky-600 ")}
+        />
+      ),
+      onClick: () => {
+        setActions((prev) => ({ ...prev, sendSms: true }));
+      },
       disabled: isLoading,
     },
     {
@@ -88,6 +99,12 @@ export default function Actions() {
           </ButtonUI>
         </TooltipUI>
       ))}
+      {actions.sendSms && (
+        <SendSmsModal
+          selectedOpportunity={selectedSalesOpportunity}
+          onClose={() => setActions({ sendSms: false })}
+        />
+      )}
     </div>
   );
 }
