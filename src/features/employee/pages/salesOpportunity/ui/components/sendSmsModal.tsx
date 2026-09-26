@@ -9,6 +9,7 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  Skeleton,
   TextField,
 } from "@mui/material";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -200,6 +201,11 @@ export default function SendSmsModal({
               </p>
               {!isLoading && opportunities.length > 0 && (
                 <FormControlLabel
+                  sx={{
+                    "& .MuiFormControlLabel-label": {
+                      fontSize: "0.75rem",
+                    },
+                  }}
                   label="انتخاب همه"
                   control={
                     <Checkbox
@@ -217,25 +223,88 @@ export default function SendSmsModal({
             </div>
 
             <TableContainer component={Paper} sx={{ maxHeight: 302 }}>
-              <Table size="small" stickyHeader>
+              <Table
+                size="small"
+                stickyHeader
+                sx={{
+                  "& .MuiTableRow-root": {
+                    height: "28px !important",
+                  },
+                  "& .MuiTableCell-root": {
+                    padding: "0px 2px !important",
+                    height: "18px !important",
+                    lineHeight: "18px",
+                    fontSize: "11px",
+                    whiteSpace: "nowrap",
+                  },
+                  "& .MuiCheckbox-root": {
+                    padding: "0px",
+                    transform: "scale(0.7)",
+                  },
+                }}
+              >
                 <TableHead>
-                  <TableRow>
-                    <TableCell align="center">انتخاب</TableCell>
-                    <TableCell align="center">عنوان فرصت</TableCell>
-                    <TableCell align="center">تعداد مخاطب</TableCell>
+                  <TableRow sx={{ height: "32px" }}>
+                    <TableCell
+                      align="center"
+                      sx={{ padding: "0 4px", height: "24px" }}
+                    >
+                      انتخاب
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ padding: "0 4px", height: "24px" }}
+                    >
+                      عنوان فرصت
+                    </TableCell>
+                    <TableCell
+                      align="center"
+                      sx={{ padding: "0 4px", height: "24px" }}
+                    >
+                      تعداد مخاطب
+                    </TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {isLoading ? (
-                    <TableRow>
-                      <TableCell colSpan={3} align="center">
-                        در حال دریافت فرصت‌ها...
-                      </TableCell>
-                    </TableRow>
+                    Array.from({ length: 5 }).map((_, index) => (
+                      <TableRow key={index} sx={{ height: "32px" }}>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <Skeleton
+                            variant="rectangular"
+                            width={20}
+                            height={20}
+                            className="mx-auto"
+                          />
+                        </TableCell>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <Skeleton
+                            variant="text"
+                            width="80%"
+                            className="mx-auto"
+                          />
+                        </TableCell>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          <Skeleton
+                            variant="text"
+                            width="45%"
+                            className="mx-auto"
+                          />
+                        </TableCell>
+                      </TableRow>
+                    ))
                   ) : opportunities.length ? (
                     opportunities.map((opportunity) => (
-                      <TableRow key={opportunity.id}>
-                        <TableCell align="center">
+                      <TableRow
+                        key={opportunity.id}
+                        sx={{
+                          height: "32px",
+                          "&:nth-of-type(odd)": {
+                            backgroundColor: "#f5f5f5",
+                          },
+                        }}
+                      >
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
                           <Checkbox
                             size="small"
                             checked={selectedIds.includes(opportunity.id)}
@@ -253,17 +322,27 @@ export default function SendSmsModal({
                                     ),
                               )
                             }
+                            sx={{
+                              padding: 0,
+                              transform: "scale(0.8)",
+                            }}
                           />
                         </TableCell>
-                        <TableCell align="center">{opportunity.name}</TableCell>
-                        <TableCell align="center">
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
+                          {opportunity.name}
+                        </TableCell>
+                        <TableCell align="center" sx={{ padding: "2px 4px" }}>
                           {toPersianDigits(opportunity.contactCount)}
                         </TableCell>
                       </TableRow>
                     ))
                   ) : (
-                    <TableRow>
-                      <TableCell colSpan={3} align="center">
+                    <TableRow sx={{ height: "32px" }}>
+                      <TableCell
+                        colSpan={3}
+                        align="center"
+                        sx={{ padding: "2px 4px" }}
+                      >
                         فرصتی برای نمایش وجود ندارد
                       </TableCell>
                     </TableRow>
