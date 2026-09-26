@@ -2,8 +2,8 @@
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { useEffect, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useForm, useWatch } from "react-hook-form";
 import { getCategoriesList, getMaterialsList } from "../../services";
 import {
   AutocompleteUI,
@@ -23,7 +23,6 @@ export default function AddModal({
     formState: { errors },
     handleSubmit,
     setValue,
-    watch,
   } = useForm();
 
   const [productsAndServicesOptions, setProductsAndServicesOptions] = useState<
@@ -32,41 +31,92 @@ export default function AddModal({
   const [materialsOptions, setMaterialsOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [isLoadingCategories, setIsLoadingCategories] = useState(false);
+  const [isLoadingMaterials, setIsLoadingMaterials] = useState(false);
 
-  const loadProductsAndServicesOptions = async () => {
-    const response = await getCategoriesList();
-    const categories = Array.isArray(response)
-      ? response
-      : (response?.data?.list ?? response?.list ?? response?.data ?? []);
+  const materialsRequestId = useRef(0);
+  const categoriesLoadedRef = useRef(false);
 
-    setProductsAndServicesOptions(
-      categories.map((category: any) => ({
-        label: category.label ?? category.name ?? category.title,
-        value: category.value ?? category.id,
-      })),
-    );
-  };
+  const selectedCategory = useWatch({ control, name: "categories" });
 
-  const loadMaterialsOptions = async (categoryId?: number) => {
-    const response = categoryId
-      ? await getMaterialsList(categoryId)
-      : await getMaterialsList();
-    console.log("-materials-response", response);
+  const loadProductsAndServicesOptions = useCallback(async () => {
+    if (categoriesLoadedRef.current) return;
+    categoriesLoadedRef.current = true;
 
-    const materials = Array.isArray(response)
-      ? response
-      : (response?.data?.list ?? response?.list ?? response?.data ?? []);
+    setIsLoadingCategories(true);
+    try {
+      const response = await getCategoriesList();
+      const categories = Array.isArray(response)
+        ? response
+        : (response?.data?.list ?? response?.list ?? response?.data ?? []);
 
-    setMaterialsOptions(
-      materials.map((material: any) => ({
-        ...material,
-        label: material.label ?? material.materialName ?? material.title,
-        value: material.materialId ?? material.id,
-      })),
-    );
-  };
+      setProductsAndServicesOptions(
+        categories.map((category: any) => ({
+          label: category.label ?? category.name ?? category.title,
+          value: category.value ?? category.id,
+        })),
+      );
+    } catch (error) {
+      console.error("Error loading categories:", error);
+      toast.error("خطا در بارگذاری دسته‌بندی‌ها");
+      categoriesLoadedRef.current = false;
+    } finally {
+      setIsLoadingCategories(false);
+    }
+  }, []);
 
-  const selectedCategory = watch("categories");
+  const loadMaterialsOptions = useCallback(async (categoryId?: number) => {
+    const requestId = ++materialsRequestId.current;
+    setIsLoadingMaterials(true);
+
+    try {
+      const response = categoryId
+        ? await getMaterialsList(categoryId)
+        : await getMaterialsList();
+
+      if (requestId !== materialsRequestId.current) return;
+
+      const materials = Array.isArray(response)
+        ? response
+        : (response?.data?.list ?? response?.list ?? response?.data ?? []);
+
+      setMaterialsOptions(
+        materials.map((material: any) => ({
+          ...material,
+          label: material.label ?? material.materialName ?? material.title,
+          value: material.materialId ?? material.id,
+        })),
+      );
+    } catch (error) {
+      console.error("Error loading materials:", error);
+      if (requestId === materialsRequestId.current) {
+        toast.error("خطا در بارگذاری کالاها");
+        setMaterialsOptions([]);
+      }
+    } finally {
+      if (requestId === materialsRequestId.current) {
+        setIsLoadingMaterials(false);
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    loadProductsAndServicesOptions();
+  }, [loadProductsAndServicesOptions]);
+
+  useEffect(() => {
+    if (isLoadingCategories) return;
+
+    const categoryId = selectedCategory?.value ?? selectedCategory;
+
+    if (!categoryId) {
+      loadMaterialsOptions();
+    } else {
+      loadMaterialsOptions(categoryId);
+    }
+
+    setValue("materials", null);
+  }, [selectedCategory, isLoadingCategories]);
 
   const onSubmit = (data: any) => {
     const selectedMaterials = Array.isArray(data.materials)
@@ -75,7 +125,7 @@ export default function AddModal({
         ? [data.materials]
         : [];
 
-    if (!data.materials) {
+    if (!data.materials || selectedMaterials.length === 0) {
       toast.error("لطفا کالا را انتخاب کنید! ");
       return;
     }
@@ -83,7 +133,6 @@ export default function AddModal({
     onAdd(
       selectedMaterials.map((material: any) => ({
         ...material,
-        // id: `${material.materialId ?? material.value ?? material.id}`,
         materialName:
           material.materialName ?? material.label ?? material.title ?? "-",
         quantity: 1,
@@ -93,23 +142,6 @@ export default function AddModal({
     );
     onClose();
   };
-
-  useEffect(() => {
-    loadProductsAndServicesOptions();
-  }, []);
-
-  useEffect(() => {
-    const categoryId = selectedCategory?.value ?? selectedCategory;
-
-    if (!categoryId) {
-      // setMaterialsOptions([]);
-      loadMaterialsOptions();
-    } else {
-      loadMaterialsOptions(categoryId);
-    }
-
-    setValue("materials", null);
-  }, [selectedCategory]);
 
   return (
     <DialogUI
@@ -131,7 +163,7 @@ export default function AddModal({
               <AutocompleteUI
                 {...field}
                 selectOption={productsAndServicesOptions ?? []}
-                // disabled={isLoading}
+                disabled={isLoadingCategories}
                 label="دسته بندی ها"
               />
             )}
@@ -148,6 +180,7 @@ export default function AddModal({
               <AutocompleteUI
                 {...field}
                 selectOption={materialsOptions ?? []}
+                disabled={isLoadingMaterials}
                 required
                 label="کالاها"
               />
