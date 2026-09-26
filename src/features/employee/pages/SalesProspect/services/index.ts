@@ -1,7 +1,11 @@
 import { AxiosRequestConfig } from "axios";
 import http from "@/app/config/intereptor";
 import { IResBase } from "@/app/config/intereptor/base";
-import { IGetSalesProspectResponse } from "./types";
+import {
+  IGetSalesProspectResponse,
+  IProspectSmsCalculation,
+  ISendSmsToProspectBody,
+} from "./types";
 import { ISelectListParams } from "@/shared/constants/types";
 import { IGetEmployeeSelectListParams } from "@/shared/services/models/getEmployeeSelectList";
 import toast from "react-hot-toast";
@@ -179,6 +183,30 @@ const exportToExcel = async (params?: {
   return res.data;
 };
 
+const sendSmsToProspect = async (
+  body: ISendSmsToProspectBody,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<null>>(
+    "V1/sms/send_to_prospect",
+    body,
+    config,
+  );
+  return res.data;
+};
+
+const calculateForProspect = async (
+  body: ISendSmsToProspectBody,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<IProspectSmsCalculation>>(
+    "V1/sms/calculate_for_prospect",
+    body,
+    config,
+  );
+  return res.data;
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -194,4 +222,6 @@ export {
   deleteSalesProps,
   convertToOpportunity,
   exportToExcel,
+  sendSmsToProspect,
+  calculateForProspect,
 };

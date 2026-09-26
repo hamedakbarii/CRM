@@ -182,7 +182,7 @@ export default function AddModal({
                 selectOption={materialsOptions ?? []}
                 disabled={isLoadingMaterials}
                 required
-                label="کالاها"
+                label="کالاها و خدمات"
               />
             )}
           />

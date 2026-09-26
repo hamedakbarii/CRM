@@ -27,6 +27,22 @@ interface IGetSalesProspectPagination {
   pageSize: number;
 }
 
+export interface ISendSmsToProspectBody {
+  prospectIds?: number[];
+  sendAll?: boolean;
+  message: string;
+  sendContact: boolean;
+}
+
+export interface IProspectSmsCalculation {
+  totalPages: number;
+  unitPageCost: number;
+  totalCost: number;
+  validMobileNumber: number;
+  invalidMobilesNumber: number;
+  duplicateMobilesNumber: number;
+}
+
 export interface IGetSalesProspectByIdResponse {
   id: number;
   title: string;
