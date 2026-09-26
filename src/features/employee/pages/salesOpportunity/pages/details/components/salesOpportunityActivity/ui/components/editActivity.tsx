@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/preserve-manual-memoization */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { getEmployeeSelectList, getGroupSelectList } from "@/shared/services";
 import {
@@ -12,7 +14,7 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 import { utils } from "@hassanmojab/react-modern-calendar-datepicker";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useParams } from "react-router-dom";
 import { useSalesOpportunityActivitiesCtx } from "../context/hooks";
 import { useForm } from "react-hook-form";
@@ -37,6 +39,7 @@ import {
   updateOpportunityActivity,
 } from "../../services";
 
+// Helpers
 const extractTimeFromISO = (isoDate?: string) => {
   if (!isoDate) return "";
 
@@ -69,6 +72,18 @@ const convertToJalaliDate = (isoDate: string | undefined, fallback: any) => {
   };
 };
 
+const calculateReminderTime = (time: string): string => {
+  const [hours, minutes] = time.split(":").map(Number);
+  const date = new Date();
+  date.setHours(hours);
+  date.setMinutes(minutes);
+  date.setMinutes(date.getMinutes() - 15);
+  const newHours = String(date.getHours()).padStart(2, "0");
+  const newMinutes = String(date.getMinutes()).padStart(2, "0");
+  return `${newHours}:${newMinutes}`;
+};
+
+// Options
 const activityPriorityLevelOptions = Object.entries(ActivityPriorityLevel)
   .filter(([, v]) => typeof v === "number")
   .map(([, v]) => ({
@@ -91,7 +106,6 @@ export default function EditActivity({
   const {
     states: { selectedActivity },
     actions: { setActions },
-    // handlers: {  },
   } = useSalesOpportunityActivitiesCtx();
 
   const [employeeOrGroupOptions, setEmployeeOrGroupOptions] = useState<
@@ -133,6 +147,7 @@ export default function EditActivity({
     handleSubmit,
     reset,
     setValue,
+    watch,
   } = useForm<any>({
     defaultValues: {
       title: "",
@@ -150,6 +165,32 @@ export default function EditActivity({
     },
   });
 
+  const completionTime = watch("completionTime");
+  const completionHourValue = watch("completionHour");
+
+  const prevCompletionTime = useRef(completionTime);
+  const isDataLoaded = useRef(false);
+
+  // match completionTime with reminder time
+  useEffect(() => {
+    if (!isDataLoaded.current) {
+      prevCompletionTime.current = completionTime;
+      return;
+    }
+
+    if (completionTime && prevCompletionTime.current !== completionTime) {
+      prevCompletionTime.current = completionTime;
+      setValue("reminderDate", completionTime);
+    }
+  }, [completionTime, setValue]);
+
+  useEffect(() => {
+    if (!isDataLoaded.current) return;
+    if (!completionHourValue) return;
+
+    setValue("reminderHour", calculateReminderTime(completionHourValue));
+  }, [completionHourValue, setValue]);
+
   const closeDialog = () => {
     setActions((prev) => ({ ...prev, edit: false }));
     reset();
@@ -158,14 +199,12 @@ export default function EditActivity({
   const toDateString = (date: any): string | undefined => {
     if (!date) return undefined;
 
-    // اگر date از نوع string باشد (ISO یا فرمت دیگر)
     if (typeof date === "string") {
       const parsedDate = moment(date);
       if (!parsedDate.isValid()) return undefined;
       return parsedDate.format("YYYY-MM-DD");
     }
 
-    // اگر date آبجکت شمسی باشد
     if (date.year && date.month && date.day) {
       const parsedDate = moment.from(
         `${date.year}/${date.month}/${date.day}`,
@@ -226,61 +265,63 @@ export default function EditActivity({
     toast.error("لطفاً فرم را به درستی پر کنید");
   };
 
-  const fetchData = useCallback(async () => {
+  const fetchData = async () => {
     if (!salesOpportunityId || !selectedActivity?.id) return;
 
     const fallbackDate = utils("fa").getToday();
     setIsLoading(true);
+
     try {
       const response = await getOpportunityActivityById(selectedActivity.id);
-
       const activity = response?.data ?? response;
-      if (activity) {
-        reset({
-          title: activity.title || "",
-          activityType: activity.type?.key ?? ActivityType.Call,
-          priorityLevel:
-            activity.priorityLevel?.key ?? ActivityPriorityLevel.Medium,
-          completionTime: convertToJalaliDate(
-            activity.completionTime,
-            fallbackDate,
-          ),
-          completionHour:
-            normalizeTime(activity.completionHour) ||
-            extractTimeFromISO(activity.completionTime) ||
-            initialCompletionHour,
-          reminderDate: convertToJalaliDate(
-            activity.reminderDate,
-            fallbackDate,
-          ),
-          reminderHour:
-            normalizeTime(activity.reminderHour) ||
-            extractTimeFromISO(activity.reminderDate) ||
-            initialReminderHour,
-          description: activity.description || "",
-          employeeId: activity.employee?.id
-            ? {
-                label: activity.employee.name,
-                value: activity.employee.id,
-              }
-            : undefined,
-          reminderSent: activity.reminderSent ?? true,
-          done: activity.activityStatus?.key === ActivityStatus.Close,
-        });
-      }
+
+      if (!activity) return;
+
+      const initialCompletionTime = convertToJalaliDate(
+        activity.completionTime,
+        fallbackDate,
+      );
+
+      reset({
+        title: activity.title || "",
+        activityType: activity.type?.key ?? ActivityType.Call,
+        priorityLevel:
+          activity.priorityLevel?.key ?? ActivityPriorityLevel.Medium,
+        completionTime: initialCompletionTime,
+        completionHour:
+          normalizeTime(activity.completionHour) ||
+          extractTimeFromISO(activity.completionTime) ||
+          initialCompletionHour,
+        reminderDate: convertToJalaliDate(activity.reminderDate, fallbackDate),
+        reminderHour:
+          normalizeTime(activity.reminderHour) ||
+          extractTimeFromISO(activity.reminderDate) ||
+          initialReminderHour,
+        description: activity.description || "",
+        employeeId: activity.employee?.id
+          ? {
+              label: activity.employee.name,
+              value: activity.employee.id,
+            }
+          : undefined,
+        reminderSent: activity.reminderSent ?? true,
+        done: activity.activityStatus?.key === ActivityStatus.Close,
+      });
+
+      // فعال‌سازی هماهنگی بعد از لود دیتا + ست کردن مقدار مرجع
+      prevCompletionTime.current = initialCompletionTime;
+      isDataLoaded.current = true;
     } catch (error) {
       console.error("ERROR_FETCHING_ACTIVITY", error);
       toast.error("خطا در دریافت اطلاعات فعالیت");
     } finally {
       setIsLoading(false);
     }
-  }, [
-    initialCompletionHour,
-    initialReminderHour,
-    reset,
-    salesOpportunityId,
-    selectedActivity?.id,
-  ]);
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
 
   const loadEmployeeOrGroupOptions = async (
     params: ILoadMoreParams,
@@ -359,10 +400,6 @@ export default function EditActivity({
       };
     }
   };
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
 
   return (
     <DialogUI

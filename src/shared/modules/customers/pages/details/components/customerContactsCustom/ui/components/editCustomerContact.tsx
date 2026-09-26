@@ -161,7 +161,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
     async (values: IForm, { signal }) => {
       if (!customerContact) return;
 
-      const { message } = await editCustomerContact(
+      const { data } = await editCustomerContact(
         {
           id: customerContact.id,
           fullName: values.fullName,
@@ -170,16 +170,17 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           position: values.position,
           email: values.email ?? undefined,
           personPrefix: values.personPrefix,
+          sendMessage: true,
         },
         {
           signal,
         },
       );
 
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data[0]);
 
       getCustomerContactsList({});
       handleClose();
