@@ -6,8 +6,16 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { ErrorMessage } from "@hookform/error-message";
 
 import { getUserDetail } from "../services";
+import { getTeanantDetails } from "@/features/auth/services";
+import { ILoginResponse } from "@/features/auth/services/models/login";
 import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
-import { logout, setUserInfo, setUserType } from "@/app/store/user";
+import {
+  login,
+  logout,
+  setUserInfo,
+  setUserRoles,
+  setUserType,
+} from "@/app/store/user";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
@@ -26,6 +34,7 @@ import { ICONS } from "@/shared/constants/icons";
 import localStorageUtils from "../lib/utils/localStorage";
 
 interface WorkPlaceModalProps {
+  tenants?: ILoginResponse["tenants"];
   userType?: User | null;
   onAfterSubmit?: () => void;
   onClose: () => void;
@@ -38,6 +47,7 @@ const WorkPlaceSchema = z.object({
 type IForm = z.infer<typeof WorkPlaceSchema>;
 
 export const WorkPlaceModal = ({
+  tenants,
   userType,
   onAfterSubmit,
   onClose,
@@ -66,6 +76,8 @@ export const WorkPlaceModal = ({
   );
 
   const [showModal, setShowModal] = useState<boolean>(false);
+  const [selectedTenantId, setSelectedTenantId] = useState<number | null>(null);
+  const [tenantSelected, setTenantSelected] = useState(!tenants?.length);
 
   const handleClose = () => {
     if (userInfo) return onClose();
@@ -82,6 +94,11 @@ export const WorkPlaceModal = ({
     try {
       setIsLoadingUserData(true);
 
+      if (tenants?.length) {
+        setShowModal(true);
+        return;
+      }
+
       if (userInfo) return setShowModal(true);
 
       const { data } = await getUserDetail();
@@ -95,6 +112,7 @@ export const WorkPlaceModal = ({
       dispatch(setUserInfo(data));
 
       const { userRoles } = data;
+      dispatch(setUserRoles(userRoles));
       const hasMultipleRoles = userRoles.length > 1;
 
       // If only 1 role and no centers, skip modal and redirect
@@ -131,6 +149,52 @@ export const WorkPlaceModal = ({
 
   const { isPending: isLoading, onSubmit } = useAbortableCall(
     async (values: z.infer<typeof WorkPlaceSchema>) => {
+      if (tenants?.length && !tenantSelected) {
+        if (selectedTenantId === null) return;
+
+        try {
+          const tenantToken = await getTeanantDetails(selectedTenantId);
+
+          if (!tenantToken?.token) {
+            handleClose();
+            return;
+          }
+
+          dispatch(login(tenantToken));
+
+          const { data } = await getUserDetail();
+
+          if (!data) {
+            handleClose();
+            return;
+          }
+
+          dispatch(setUserInfo(data));
+          dispatch(setUserRoles(data.userRoles));
+          setTenantSelected(true);
+
+          if (data.userRoles.length === 1) {
+            dispatch(setUserType(data.userRoles[0]));
+            onAfterSubmit?.();
+            handleRedirect();
+            return;
+          }
+
+          setValue("userType", data.userRoles[0]);
+          setUserRolesOptions(
+            data.userRoles.map((role) => ({
+              label: UserLabelFa[role],
+              value: role,
+            })),
+          );
+          return;
+        } catch (error) {
+          console.error(error);
+          handleClose();
+          return;
+        }
+      }
+
       if (userType) {
         localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
       }
@@ -144,16 +208,37 @@ export const WorkPlaceModal = ({
   if (!showModal) return null;
 
   const disabled = isLoading || isLoadingUserData;
+  const isTenantSelection = Boolean(tenants?.length) && !tenantSelected;
+  const tenantOptions: IAutoCompleteUIOptions<string, number>[] =
+    tenants?.map((tenant) => ({ label: tenant.name, value: tenant.id })) ?? [];
 
   return (
-    <DialogUI open title="انتخاب محل کار" onClose={handleClose} maxWidth="xs">
+    <DialogUI
+      open
+      title={isTenantSelection ? "انتخاب مرکز" : "انتخاب محل کار"}
+      onClose={handleClose}
+      maxWidth="xs"
+    >
       {isLoadingUserData ? (
         <div className="min-h-50 flex items-center justify-center">
           <ICONS.Loader className="size-8 animate-spin" />
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
-          {userRolesOptions.length > 0 && (
+          {isTenantSelection && (
+            <AutocompleteUI
+              disabled={disabled}
+              label="مرکز"
+              selectOption={tenantOptions}
+              value={
+                tenantOptions.find(
+                  (option) => option.value === selectedTenantId,
+                ) ?? null
+              }
+              onChange={(option) => setSelectedTenantId(option?.value ?? null)}
+            />
+          )}
+          {!isTenantSelection && userRolesOptions.length > 0 && (
             <div className="space-y-1!">
               <Controller
                 control={control}
@@ -185,7 +270,9 @@ export const WorkPlaceModal = ({
           <div className="sticky bottom-0 bg-white flex items-center justify-center gap-2 py-2 mt-3">
             <SubmitButtons
               loading={disabled}
-              disabled={disabled}
+              disabled={
+                disabled || (isTenantSelection && selectedTenantId === null)
+              }
               onCancel={handleClose}
             />
           </div>

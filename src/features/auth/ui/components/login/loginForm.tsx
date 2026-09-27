@@ -3,24 +3,21 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "@/shared/ui/toast";
-
 import { Login } from "@/features/auth/services";
+import { ILoginResponse } from "@/features/auth/services/models/login";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
-import { login, setUserRoles } from "@/app/store/user";
-
+import { login } from "@/app/store/user";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { FormField } from "@/shared/ui/formField";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { Captcha } from "@/shared/ui/captcha";
-
 import { LoginSchema } from "@/features/auth/schema";
-import { getActivityByReminder } from "@/shared/services";
 
 type IForm = z.infer<ReturnType<typeof LoginSchema>>;
 interface LoginFormProps {
-  onSuccess: () => void;
+  onSuccess: (tenants: ILoginResponse["tenants"]) => void;
 }
 
 const randomNumberGenerator = () =>
@@ -71,13 +68,11 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
 
       toast.success("عملیات با موفقیت انجام شد");
 
-      const { jwtToken, roles } = data;
+      const { jwtToken, tenants } = data;
 
       dispatch(login(jwtToken));
-      dispatch(setUserRoles(roles));
-      getActivityByReminder();
       if (showCaptcha) setShowCaptcha(false);
-      onSuccess();
+      onSuccess(tenants);
     },
     () => {
       setShowCaptcha(true);

@@ -1,5 +1,3 @@
-import { User } from "@/shared/constants/enums";
-
 export interface ILoginBody {
   username: string;
   password: string;
@@ -10,5 +8,8 @@ export interface ILoginResponse {
     token: string;
     expireDate: string;
   };
-  roles: User[];
+  tenants: {
+    id: number;
+    name: string;
+  }[];
 }

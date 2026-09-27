@@ -10,4 +10,23 @@ const Login = async (body: ILoginBody, config?: AxiosRequestConfig<any>) => {
   return res.data;
 };
 
-export { Login };
+const getTeanantDetails = async (tenantId: number) => {
+  type TenantTokenResponse =
+    | ILoginResponse["jwtToken"]
+    | { jwtToken: ILoginResponse["jwtToken"] }
+    | { jwtToke: ILoginResponse["jwtToken"] };
+
+  const res = await http.get<IResBase<TenantTokenResponse>>(
+    `Account/select_tenant/${tenantId}`,
+  );
+  const tenantData = res.data.data;
+
+  if (!tenantData) return null;
+
+  if ("jwtToke" in tenantData) return tenantData.jwtToke;
+  if ("jwtToken" in tenantData) return tenantData.jwtToken;
+
+  return tenantData;
+};
+
+export { Login, getTeanantDetails };

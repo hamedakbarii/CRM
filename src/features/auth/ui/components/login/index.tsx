@@ -4,11 +4,14 @@ import { Stack } from "@mui/material";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
+import { getActivityByReminder } from "@/shared/services";
+import { ILoginResponse } from "@/features/auth/services/models/login";
 
 import { LoginForm } from "./loginForm";
 
 export const LoginSection = () => {
   const [openWorkPlace, setOpenWorkPlace] = useState(false);
+  const [tenants, setTenants] = useState<ILoginResponse["tenants"]>([]);
 
   const handleClose = () => {
     setOpenWorkPlace(false);
@@ -23,12 +26,23 @@ export const LoginSection = () => {
         height={150}
         className="object-fill mb-10"
       />
-      <LoginForm onSuccess={() => setOpenWorkPlace(true)} />
+      <LoginForm
+        onSuccess={(userTenants) => {
+          setTenants(userTenants);
+          setOpenWorkPlace(true);
+        }}
+      />
       <span className="absolute bottom-4 left-1/2 -translate-x-1/2 text-[0.9rem]">
         {`نسخه : ${toPersianDigits(import.meta.env.VITE_REACT_APP_VERSION)}`}
       </span>
 
-      {openWorkPlace && <WorkPlaceModal onClose={handleClose} />}
+      {openWorkPlace && (
+        <WorkPlaceModal
+          tenants={tenants}
+          onAfterSubmit={getActivityByReminder}
+          onClose={handleClose}
+        />
+      )}
     </Stack>
   );
 };
