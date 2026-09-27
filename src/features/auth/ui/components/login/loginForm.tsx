@@ -66,6 +66,9 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
     (data) => {
       if (!data) return;
 
+      console.log("tenants ==>", data?.tenants);
+      console.log("tenants ==>", data?.jwtToken?.token);
+
       toast.success("عملیات با موفقیت انجام شد");
 
       const { jwtToken, tenants } = data;

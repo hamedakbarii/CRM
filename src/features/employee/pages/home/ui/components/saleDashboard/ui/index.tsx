@@ -320,7 +320,7 @@ export default function SalesDashboard() {
   ];
 
   return (
-    <div dir="rtl" className="min-h-screen w-full bg-slate-50/60">
+    <div dir="rtl" className="w-full min-w-0 bg-slate-50/60">
       <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 sm:gap-5 sm:p-6">
         {/* Header */}
         <header className="flex flex-wrap items-center justify-between gap-3">

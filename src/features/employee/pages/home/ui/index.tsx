@@ -13,6 +13,7 @@ const Calendar = lazy(() => import("./components/calendar"));
 const EmployeeHomePage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
   const employee = userInfo?.employeeId;
+
   const getTodayDateString = (): string => {
     const date = new Date();
 
@@ -24,9 +25,12 @@ const EmployeeHomePage = () => {
   };
 
   return (
-    <Stack component="main" className="w-full! min-h-full! flex! xl:flex-row!">
-      <Stack className="w-full! h-auto! min-h-full! flex flex-col gap-2 xl:w-[70%]! xl:gap-0">
-        <Stack className="w-full! shrink-0 border border-gray-300 flex justify-center items-center">
+    <Stack
+      component="main"
+      className="w-full! min-h-max! min-w-0 flex! flex-col! xl:flex-row!"
+    >
+      <Stack className="w-full! min-w-0 flex flex-col gap-2 xl:w-[70%]! xl:gap-0">
+        <Stack className="w-full! min-w-0 shrink-0 border border-gray-300 flex justify-center items-center">
           <SalesDahboard />
         </Stack>
 
@@ -34,7 +38,7 @@ const EmployeeHomePage = () => {
           <Shortcuts />
         </Stack>
 
-        <Stack className="w-full! xl:h-full! grid! sm:grid-cols-2! lg:grid-cols-3! gap-2 xl:gap-0">
+        <Stack className="w-full! min-w-0 xl:h-full! grid! sm:grid-cols-2! lg:grid-cols-3! gap-2 xl:gap-0">
           <NewestTasks />
           <NewestCustomers />
           <div className="w-full xl:h-full! col-span-2 lg:col-span-1">
@@ -48,8 +52,8 @@ const EmployeeHomePage = () => {
         </Stack>
       </Stack>
 
-      <Stack className="w-full h-full! shrink-0 xl:w-[30%]">
-        <div className="w-full h-32 bg-white border border-gray-200 flex justify-center items-center">
+      <Stack className="w-full min-w-0 flex flex-col xl:h-full! xl:w-[30%]">
+        <div className="w-full h-32 shrink-0 bg-white border border-gray-200 flex justify-center items-center">
           خوش آمدید
         </div>
         <Calendar />

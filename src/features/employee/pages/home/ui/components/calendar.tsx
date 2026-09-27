@@ -343,7 +343,7 @@ const Calendar = () => {
           actions={<CalendarActions />}
         >
           {isPending ? (
-            <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
+            <div className="min-h-72 flex items-center justify-center gap-2">
               <ICONS.Loader className="size-5 animate-spin" />
               در حال دریافت اطلاعات فعالیت...
             </div>
@@ -359,11 +359,11 @@ const Calendar = () => {
     <CustomerActivitiesProvider>
       <Card
         title={`فعالیت های ${userInfo?.name}`}
-        className="w-full h-full! xl:h-157.5"
+        className="w-full min-h-112 xl:h-157.5"
         actions={<CalendarActions />}
       >
         {isPending ? (
-          <div className="size-full flex items-center justify-center h-[calc(100vh-200px)] gap-2">
+          <div className="min-h-72 flex items-center justify-center gap-2">
             <ICONS.Loader className="size-5 animate-spin" />
             در حال دریافت اطلاعات فعالیت...
           </div>
