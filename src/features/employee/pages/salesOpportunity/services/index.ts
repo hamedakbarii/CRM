@@ -170,6 +170,11 @@ const calculateForOpportunity = async (
   return res.data;
 };
 
+const getShippingTypes = async () => {
+  const res = await http.get("V1/proforma_invoice/shipping_types");
+  return res?.data;
+};
+
 export {
   getAllSalesOpportunity,
   createSalesOpportunity,
@@ -186,4 +191,5 @@ export {
   exportToExcel,
   sendSmsToOpportunity,
   calculateForOpportunity,
+  getShippingTypes,
 };

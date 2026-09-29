@@ -8,8 +8,16 @@ export interface ILoginResponse {
     token: string;
     expireDate: string;
   };
+  roles?: {
+    key: number;
+    label: string;
+  }[];
   tenants: {
     id: number;
     name: string;
+    employeeRoles?: {
+      key: number;
+      label: string;
+    }[];
   }[];
 }

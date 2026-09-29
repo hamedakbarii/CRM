@@ -14,6 +14,7 @@ import {
   AutocompleteUI,
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
+import { getShippingTypes } from "@/features/employee/pages/salesOpportunity/services";
 
 export default function ProformaInvoiceModal({
   products,
@@ -30,6 +31,9 @@ export default function ProformaInvoiceModal({
   const [settlementTypeOptions, setSettlementTypeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [shippingTypeOptions, setShippingTypeOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
 
   const {
     handleSubmit,
@@ -40,6 +44,8 @@ export default function ProformaInvoiceModal({
       description: "",
       paymentMethod: null,
       settlmentType: null,
+      shippingType: null,
+      termsAndConditions: "",
     },
   });
 
@@ -49,6 +55,8 @@ export default function ProformaInvoiceModal({
       description: values?.description ?? "",
       settlementType: 0,
       paymentMethod: 0,
+      shippingType: 0,
+      termsAndConditions: "",
       proformaInvoiceDetails: [
         {
           id: 0,
@@ -127,9 +135,44 @@ export default function ProformaInvoiceModal({
     };
   };
 
+  const loadShippingTypeSelectList = async (params?: {
+    searchedValue?: string;
+    PageNumber?: number;
+    PageSize?: number;
+  }) => {
+    const response = await getShippingTypes();
+    const data = Array.isArray(response)
+      ? response
+      : (response?.data?.list ?? response?.list ?? response?.data ?? []);
+
+    const newOptions = data.map((i: any) => ({
+      label: i.title ?? i.name ?? i.label,
+      value: i.id ?? i.value,
+    }));
+
+    setShippingTypeOptions((prev) =>
+      params?.PageNumber && params.PageNumber > 1
+        ? [...prev, ...newOptions]
+        : newOptions,
+    );
+
+    return {
+      list: newOptions,
+      pagination: response?.pagination ?? {
+        totalCount: newOptions.length,
+        totalPages: 1,
+        pageNumber: params?.PageNumber ?? 1,
+        pageSize: params?.PageSize ?? newOptions.length,
+      },
+    };
+  };
+
   return (
-    <DialogUI open title="ثبت پیش فاکتور" onClose={onClose}>
-      <form onSubmit={handleSubmit(onsubmit)} className="grid gap-3">
+    <DialogUI open title="ثبت پیش فاکتور" onClose={onClose} maxWidth="md">
+      <form
+        onSubmit={handleSubmit(onsubmit)}
+        className="grid grid-cols-2 gap-3"
+      >
         <div>
           <FormField
             control={control}
@@ -162,13 +205,40 @@ export default function ProformaInvoiceModal({
           />
         </div>
 
-        <div>
+        <div className="col-span-2">
+          <FormField
+            control={control}
+            errors={errors}
+            name="shippingType"
+            renderField={() => (
+              <AutocompleteUI
+                selectOption={shippingTypeOptions}
+                label={"روش ارسال"}
+                onLoadMore={loadShippingTypeSelectList}
+                value={shippingTypeOptions.find((opt) => opt.value) || null}
+              />
+            )}
+          />
+        </div>
+
+        <div className="col-span-2">
+          <FormField
+            control={control}
+            errors={errors}
+            name="termsAndConditions"
+            renderField={() => (
+              <TextAreaUI multiline label={"شرایط و ضوابط"} minRows={5} />
+            )}
+          />
+        </div>
+
+        <div className="col-span-2">
           <FormField
             control={control}
             errors={errors}
             name="description"
             renderField={() => (
-              <TextAreaUI multiline label={"توضیحات"} minRows={8} />
+              <TextAreaUI multiline label={"توضیحات"} minRows={6} />
             )}
           />
         </div>

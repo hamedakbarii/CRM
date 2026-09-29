@@ -10,6 +10,7 @@ export enum localStoragesName {
   availableDoctors = "availableDoctors",
   availableCenters = "availableCenters",
   userType = "userType",
+  selectedTenantId = "selectedTenantId",
   prevUserType = "prevUserType",
   userInfo = "userInfo",
   userRoles = "userRoles",

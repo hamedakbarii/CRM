@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import {
   Fragment,
   ReactNode,
@@ -34,6 +35,7 @@ export interface IAutoCompleteUIOptions<
   value: V;
   extraData?: E;
   picture?: P;
+  color?: string;
 }
 
 interface IApiResponse<TApi> {

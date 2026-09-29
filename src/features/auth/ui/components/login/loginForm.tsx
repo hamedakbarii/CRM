@@ -17,7 +17,7 @@ import { LoginSchema } from "@/features/auth/schema";
 
 type IForm = z.infer<ReturnType<typeof LoginSchema>>;
 interface LoginFormProps {
-  onSuccess: (tenants: ILoginResponse["tenants"]) => void;
+  onSuccess: (loginData: ILoginResponse) => void;
 }
 
 const randomNumberGenerator = () =>
@@ -66,16 +66,13 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
     (data) => {
       if (!data) return;
 
-      console.log("tenants ==>", data?.tenants);
-      console.log("tenants ==>", data?.jwtToken?.token);
-
       toast.success("عملیات با موفقیت انجام شد");
 
-      const { jwtToken, tenants } = data;
+      const { jwtToken } = data;
 
       dispatch(login(jwtToken));
       if (showCaptcha) setShowCaptcha(false);
-      onSuccess(tenants);
+      onSuccess(data);
     },
     () => {
       setShowCaptcha(true);

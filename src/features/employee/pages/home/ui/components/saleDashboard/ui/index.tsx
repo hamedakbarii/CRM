@@ -7,7 +7,7 @@ import {
   FileText,
   Handshake,
   MoreHorizontal,
-  Plus,
+  // Plus,
   Target,
   TrendingUp,
   Users,
@@ -472,13 +472,13 @@ export default function SalesDashboard() {
         </Panel>
 
         {/* Floating Action Button */}
-        <button
+        {/* <button
           type="button"
           className="fixed bottom-5 left-5 z-50 flex size-12 items-center justify-center rounded-full bg-emerald-600 text-white shadow-lg shadow-emerald-600/25 transition hover:bg-emerald-700 active:scale-95"
           title="افزودن فرصت فروش"
         >
           <Plus size={22} />
-        </button>
+        </button> */}
       </div>
     </div>
   );

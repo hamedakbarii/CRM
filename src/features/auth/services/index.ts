@@ -14,7 +14,13 @@ const getTeanantDetails = async (tenantId: number) => {
   type TenantTokenResponse =
     | ILoginResponse["jwtToken"]
     | { jwtToken: ILoginResponse["jwtToken"] }
-    | { jwtToke: ILoginResponse["jwtToken"] };
+    | { jwtToke: ILoginResponse["jwtToken"] }
+    | {
+        data?: {
+          jwtToke?: ILoginResponse["jwtToken"];
+          jwtToken?: ILoginResponse["jwtToken"];
+        };
+      };
 
   const res = await http.get<IResBase<TenantTokenResponse>>(
     `Account/select_tenant/${tenantId}`,
@@ -23,10 +29,17 @@ const getTeanantDetails = async (tenantId: number) => {
 
   if (!tenantData) return null;
 
-  if ("jwtToke" in tenantData) return tenantData.jwtToke;
-  if ("jwtToken" in tenantData) return tenantData.jwtToken;
+  if ("jwtToke" in tenantData && tenantData.jwtToke) return tenantData.jwtToke;
+  if ("jwtToken" in tenantData && tenantData.jwtToken)
+    return tenantData.jwtToken;
 
-  return tenantData;
+  if ("data" in tenantData && tenantData.data) {
+    const nested = tenantData.data;
+    if (nested.jwtToke) return nested.jwtToke;
+    if (nested.jwtToken) return nested.jwtToken;
+  }
+
+  return tenantData as ILoginResponse["jwtToken"] | null;
 };
 
 export { Login, getTeanantDetails };

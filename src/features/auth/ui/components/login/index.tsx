@@ -12,9 +12,11 @@ import { LoginForm } from "./loginForm";
 export const LoginSection = () => {
   const [openWorkPlace, setOpenWorkPlace] = useState(false);
   const [tenants, setTenants] = useState<ILoginResponse["tenants"]>([]);
+  const [roles, setRoles] = useState<ILoginResponse["roles"]>([]);
 
   const handleClose = () => {
     setOpenWorkPlace(false);
+    setRoles([]);
   };
 
   return (
@@ -27,8 +29,9 @@ export const LoginSection = () => {
         className="object-fill mb-10"
       />
       <LoginForm
-        onSuccess={(userTenants) => {
-          setTenants(userTenants);
+        onSuccess={(loginData) => {
+          setTenants(loginData.tenants);
+          setRoles(loginData.roles ?? []);
           setOpenWorkPlace(true);
         }}
       />
@@ -39,6 +42,7 @@ export const LoginSection = () => {
       {openWorkPlace && (
         <WorkPlaceModal
           tenants={tenants}
+          roles={roles}
           onAfterSubmit={getActivityByReminder}
           onClose={handleClose}
         />

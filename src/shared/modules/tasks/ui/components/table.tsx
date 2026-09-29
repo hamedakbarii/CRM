@@ -52,6 +52,7 @@ const taskStatusOptions = Object.entries(TaskStatus)
   .map(([, v]) => ({
     label: TaskStatusLabel[v as TaskStatus],
     value: v as TaskStatus,
+    color: TaskStatusColor[v as TaskStatus],
   }));
 const priorityOptions = Object.entries(Priority)
   .filter(([, v]) => typeof v === "number")
@@ -392,7 +393,6 @@ export const Table = () => {
         return (
           <div className="flex items-center justify-center gap-2">
             <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
-            {/* <span>{TaskStatusLabel[v]}</span> */}
           </div>
         );
       },

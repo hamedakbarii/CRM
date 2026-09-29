@@ -331,7 +331,7 @@ const Calendar = () => {
       <CustomerActivitiesProvider>
         <Card
           title="فعالیت های کارمندان"
-          className="size-full"
+          className="w-full min-h-112 xl:h-157.5"
           filter={
             <EmployeeFilter
               isLoading={pendToGetEmployees}

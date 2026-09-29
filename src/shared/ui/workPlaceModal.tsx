@@ -24,17 +24,13 @@ import { AutocompleteUI } from "./autoCompleteUI";
 import { SubmitButtons } from "./submitButtons";
 
 import { IAutoCompleteUIOptions } from "./autoCompleteUI";
-import {
-  IUserLabelFa,
-  localStoragesName,
-  User,
-  UserLabelFa,
-} from "@/shared/constants/enums";
+import { localStoragesName, User, UserLabelFa } from "@/shared/constants/enums";
 import { ICONS } from "@/shared/constants/icons";
 import localStorageUtils from "../lib/utils/localStorage";
 
 interface WorkPlaceModalProps {
   tenants?: ILoginResponse["tenants"];
+  roles?: ILoginResponse["roles"];
   userType?: User | null;
   onAfterSubmit?: () => void;
   onClose: () => void;
@@ -46,8 +42,29 @@ const WorkPlaceSchema = z.object({
 
 type IForm = z.infer<typeof WorkPlaceSchema>;
 
+const normalizeRoleOptions = (
+  roleList?: Array<User | { key: number; label: string }>,
+): IAutoCompleteUIOptions<string, User>[] => {
+  if (!roleList?.length) return [];
+
+  return roleList.map((role) => {
+    if (typeof role === "number") {
+      return {
+        label: UserLabelFa[role],
+        value: role,
+      };
+    }
+
+    return {
+      label: role.label,
+      value: Number(role.key) as User,
+    };
+  });
+};
+
 export const WorkPlaceModal = ({
   tenants,
+  roles,
   userType,
   onAfterSubmit,
   onClose,
@@ -68,11 +85,11 @@ export const WorkPlaceModal = ({
 
   const [isLoadingUserData, setIsLoadingUserData] = useState(false);
   const [userRolesOptions, setUserRolesOptions] = useState<
-    IAutoCompleteUIOptions<IUserLabelFa, User>[]
+    IAutoCompleteUIOptions<string, User>[]
   >(
-    userRoles
-      ? userRoles.map((r) => ({ label: UserLabelFa[r], value: r }))
-      : [],
+    normalizeRoleOptions(
+      roles ? roles.map((r) => ({ key: r.key, label: r.label })) : userRoles,
+    ),
   );
 
   const [showModal, setShowModal] = useState<boolean>(false);
@@ -113,6 +130,7 @@ export const WorkPlaceModal = ({
 
       const { userRoles } = data;
       dispatch(setUserRoles(userRoles));
+      const normalizedRoles = normalizeRoleOptions(userRoles);
       const hasMultipleRoles = userRoles.length > 1;
 
       // If only 1 role and no centers, skip modal and redirect
@@ -126,15 +144,8 @@ export const WorkPlaceModal = ({
       // Otherwise, show modal
       setShowModal(true);
 
-      // Populate form
-      const userRolesOptions =
-        userRoles.map((r) => ({
-          label: UserLabelFa[r],
-          value: r,
-        })) || [];
-
       if (!userType) setValue("userType", userRoles[0]);
-      setUserRolesOptions(userRolesOptions);
+      setUserRolesOptions(normalizedRoles);
     } catch (error) {
       console.error(error);
       handleClose();
@@ -181,12 +192,7 @@ export const WorkPlaceModal = ({
           }
 
           setValue("userType", data.userRoles[0]);
-          setUserRolesOptions(
-            data.userRoles.map((role) => ({
-              label: UserLabelFa[role],
-              value: role,
-            })),
-          );
+          setUserRolesOptions(normalizeRoleOptions(data.userRoles));
           return;
         } catch (error) {
           console.error(error);
@@ -215,7 +221,7 @@ export const WorkPlaceModal = ({
   return (
     <DialogUI
       open
-      title={isTenantSelection ? "انتخاب مرکز" : "انتخاب محل کار"}
+      title={"انتخاب محل کار و مرکز"}
       onClose={handleClose}
       maxWidth="xs"
     >
@@ -225,47 +231,45 @@ export const WorkPlaceModal = ({
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
-          {isTenantSelection && (
-            <AutocompleteUI
-              disabled={disabled}
-              label="مرکز"
-              selectOption={tenantOptions}
-              value={
-                tenantOptions.find(
-                  (option) => option.value === selectedTenantId,
-                ) ?? null
-              }
-              onChange={(option) => setSelectedTenantId(option?.value ?? null)}
+          <AutocompleteUI
+            disabled={disabled}
+            label="مرکز"
+            required
+            selectOption={tenantOptions}
+            value={
+              tenantOptions.find(
+                (option) => option.value === selectedTenantId,
+              ) ?? null
+            }
+            onChange={(option) => setSelectedTenantId(option?.value ?? null)}
+          />
+          <div className="space-y-1!">
+            <Controller
+              control={control}
+              name="userType"
+              render={({ field }) => (
+                <AutocompleteUI
+                  {...field}
+                  disabled={disabled}
+                  label="نقش"
+                  required
+                  selectOption={userRolesOptions}
+                  value={
+                    userRolesOptions.find((o) => o.value === field.value) ??
+                    null
+                  }
+                  onChange={(o) => field.onChange(o ? o.value : 0)}
+                />
+              )}
             />
-          )}
-          {!isTenantSelection && userRolesOptions.length > 0 && (
-            <div className="space-y-1!">
-              <Controller
-                control={control}
-                name="userType"
-                render={({ field }) => (
-                  <AutocompleteUI
-                    {...field}
-                    disabled={disabled}
-                    label="نقش"
-                    selectOption={userRolesOptions}
-                    value={
-                      userRolesOptions.find((o) => o.value === field.value) ??
-                      null
-                    }
-                    onChange={(o) => field.onChange(o ? o.value : 0)}
-                  />
-                )}
-              />
-              <ErrorMessage
-                name="userType"
-                errors={errors}
-                render={({ message }) => (
-                  <p className="text-rose-500 text-sm mr-1.5">{message}</p>
-                )}
-              />
-            </div>
-          )}
+            <ErrorMessage
+              name="userType"
+              errors={errors}
+              render={({ message }) => (
+                <p className="text-rose-500 text-sm mr-1.5">{message}</p>
+              )}
+            />
+          </div>
 
           <div className="sticky bottom-0 bg-white flex items-center justify-center gap-2 py-2 mt-3">
             <SubmitButtons

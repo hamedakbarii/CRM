@@ -336,6 +336,14 @@ const AutocompleteMultipleUI = <
                 </div>
               )}
 
+              {option.color && (
+                <span
+                  aria-hidden="true"
+                  className="ml-2 size-3.5 shrink-0 rounded-full border border-black/10"
+                  style={{ backgroundColor: option.color }}
+                />
+              )}
+
               <span>{option.label}</span>
             </li>
             {isLastOption && isFetchingMore && (
