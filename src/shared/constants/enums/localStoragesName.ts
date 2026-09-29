@@ -34,5 +34,6 @@ export enum localStoragesName {
   ticketParamsKey = "ticketParams",
   ticketFieldsKey = "ticketField",
   customerParamsKey = "customerParams",
-  searchBarTypeKey = "searchBarTypeKey"
+  searchBarTypeKey = "searchBarTypeKey",
+  workPlacePreferencesKey = "workplace_preferences",
 }

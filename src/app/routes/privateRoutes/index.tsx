@@ -9,6 +9,8 @@ import { publicRoutes } from "../publicRoutes";
 const usePrivateRoutes = () => {
   const { userType } = useAppSelector((state) => state.user);
 
+  console.log("userType", userType);
+
   switch (userType) {
     case User.Admin:
       return adminRoutes;

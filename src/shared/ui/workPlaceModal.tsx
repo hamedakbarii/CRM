@@ -42,6 +42,33 @@ const WorkPlaceSchema = z.object({
 
 type IForm = z.infer<typeof WorkPlaceSchema>;
 
+type WorkPlacePrefs = {
+  tenantId?: number;
+  userType?: User;
+};
+
+const getWorkPlacePrefs = (): WorkPlacePrefs => {
+  try {
+    const raw = localStorageUtils.getItem(
+      localStoragesName.workPlacePreferencesKey,
+    );
+    return raw ? JSON.parse(raw) : {};
+  } catch {
+    return {};
+  }
+};
+
+const saveWorkPlacePrefs = (prefs: WorkPlacePrefs) => {
+  try {
+    localStorageUtils.setItem(
+      localStoragesName.workPlacePreferencesKey,
+      JSON.stringify(prefs),
+    );
+  } catch {
+    /* ignore */
+  }
+};
+
 const normalizeRoleOptions = (
   roleList?: Array<User | { key: number; label: string }>,
 ): IAutoCompleteUIOptions<string, User>[] => {
@@ -64,7 +91,7 @@ const normalizeRoleOptions = (
 
 export const WorkPlaceModal = ({
   tenants,
-  roles,
+  // roles,
   userType,
   onAfterSubmit,
   onClose,
@@ -74,6 +101,7 @@ export const WorkPlaceModal = ({
     formState: { errors },
     setValue,
     handleSubmit,
+    watch,
   } = useForm<IForm>({
     defaultValues: {
       userType: userType ?? User.None,
@@ -81,19 +109,27 @@ export const WorkPlaceModal = ({
     resolver: zodResolver(WorkPlaceSchema),
   });
   const dispatch = useAppDispatch();
-  const { userInfo, userRoles } = useAppSelector((s) => s.user);
+  const { userInfo } = useAppSelector((s) => s.user);
 
   const [isLoadingUserData, setIsLoadingUserData] = useState(false);
   const [userRolesOptions, setUserRolesOptions] = useState<
     IAutoCompleteUIOptions<string, User>[]
-  >(
-    normalizeRoleOptions(
-      roles ? roles.map((r) => ({ key: r.key, label: r.label })) : userRoles,
-    ),
-  );
+  >([]);
 
   const [showModal, setShowModal] = useState<boolean>(false);
-  const [selectedTenantId, setSelectedTenantId] = useState<number | null>(null);
+  const [selectedTenantId, setSelectedTenantId] = useState<number | null>(
+    () => {
+      if (!tenants?.length) return null;
+
+      if (tenants.length === 1) return tenants[0].id;
+
+      const saved = getWorkPlacePrefs().tenantId;
+      const exists = tenants.some((t) => t.id === saved);
+
+      return exists ? saved! : tenants[0].id;
+    },
+  );
+  const selectedUserType = watch("userType");
   const [tenantSelected, setTenantSelected] = useState(!tenants?.length);
 
   const handleClose = () => {
@@ -113,6 +149,14 @@ export const WorkPlaceModal = ({
 
       if (tenants?.length) {
         setShowModal(true);
+
+        if (!userType && userRolesOptions.length) {
+          const saved = getWorkPlacePrefs().userType;
+          const validSaved = userRolesOptions.some((o) => o.value === saved);
+          const defaultRole = validSaved ? saved! : userRolesOptions[0].value;
+          setValue("userType", defaultRole);
+        }
+
         return;
       }
 
@@ -136,16 +180,22 @@ export const WorkPlaceModal = ({
       // If only 1 role and no centers, skip modal and redirect
       if (!hasMultipleRoles) {
         dispatch(setUserType(userRoles[0]));
-
-        // handleRedirect();
+        saveWorkPlacePrefs({ userType: userRoles[0] });
+        onAfterSubmit?.();
+        handleRedirect();
         return;
       }
 
       // Otherwise, show modal
       setShowModal(true);
-
-      if (!userType) setValue("userType", userRoles[0]);
       setUserRolesOptions(normalizedRoles);
+
+      if (!userType) {
+        const saved = getWorkPlacePrefs().userType;
+        const validSaved = normalizedRoles.some((o) => o.value === saved);
+        const defaultRole = validSaved ? saved! : normalizedRoles[0].value;
+        setValue("userType", defaultRole);
+      }
     } catch (error) {
       console.error(error);
       handleClose();
@@ -157,6 +207,27 @@ export const WorkPlaceModal = ({
   useEffect(() => {
     loadUserData();
   }, []);
+
+  useEffect(() => {
+    if (!tenants?.length || selectedTenantId === null) return;
+
+    const currentTenant = tenants.find((t) => t.id === selectedTenantId);
+    if (!currentTenant) return;
+
+    const employeeRoles = currentTenant.employeeRoles ?? [];
+    const newOptions = normalizeRoleOptions(employeeRoles);
+
+    setUserRolesOptions(newOptions);
+
+    if (newOptions.length) {
+      const saved = getWorkPlacePrefs().userType;
+      const validSaved = newOptions.some((o) => o.value === saved);
+      const defaultRole = validSaved ? saved! : newOptions[0].value;
+      setValue("userType", defaultRole);
+    } else {
+      setValue("userType", User.None);
+    }
+  }, [selectedTenantId, tenants, setValue]);
 
   const { isPending: isLoading, onSubmit } = useAbortableCall(
     async (values: z.infer<typeof WorkPlaceSchema>) => {
@@ -186,6 +257,10 @@ export const WorkPlaceModal = ({
 
           if (data.userRoles.length === 1) {
             dispatch(setUserType(data.userRoles[0]));
+            saveWorkPlacePrefs({
+              tenantId: selectedTenantId!,
+              userType: data.userRoles[0],
+            });
             onAfterSubmit?.();
             handleRedirect();
             return;
@@ -204,6 +279,11 @@ export const WorkPlaceModal = ({
       if (userType) {
         localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
       }
+      saveWorkPlacePrefs({
+        tenantId: selectedTenantId ?? undefined,
+        userType: values.userType,
+      });
+
       dispatch(setUserType(values.userType));
 
       if (onAfterSubmit) onAfterSubmit();
@@ -214,7 +294,13 @@ export const WorkPlaceModal = ({
   if (!showModal) return null;
 
   const disabled = isLoading || isLoadingUserData;
+
   const isTenantSelection = Boolean(tenants?.length) && !tenantSelected;
+  const isTenantMissing = isTenantSelection && selectedTenantId === null;
+  const isUserTypeMissing = !selectedUserType;
+
+  const submitDisabled = disabled || isTenantMissing || isUserTypeMissing;
+  // const isTenantSelection = Boolean(tenants?.length) && !tenantSelected;
   const tenantOptions: IAutoCompleteUIOptions<string, number>[] =
     tenants?.map((tenant) => ({ label: tenant.name, value: tenant.id })) ?? [];
 
@@ -274,9 +360,7 @@ export const WorkPlaceModal = ({
           <div className="sticky bottom-0 bg-white flex items-center justify-center gap-2 py-2 mt-3">
             <SubmitButtons
               loading={disabled}
-              disabled={
-                disabled || (isTenantSelection && selectedTenantId === null)
-              }
+              disabled={submitDisabled}
               onCancel={handleClose}
             />
           </div>

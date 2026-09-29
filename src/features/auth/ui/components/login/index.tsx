@@ -17,6 +17,7 @@ export const LoginSection = () => {
   const handleClose = () => {
     setOpenWorkPlace(false);
     setRoles([]);
+    setTenants([]);
   };
 
   return (
