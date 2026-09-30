@@ -1,6 +1,6 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { lazy } from "react";
 import { Stack } from "@mui/material";
-
 import { Shortcuts } from "./components/shortcuts";
 import { NewestTasks } from "./components/newestTasks";
 import { NewestCustomers } from "./components/newestCustomers";

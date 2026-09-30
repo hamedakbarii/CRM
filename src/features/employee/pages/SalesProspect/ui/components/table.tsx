@@ -56,13 +56,11 @@ export const Table = () => {
         const timePart = v.split("T")[1]?.split(".")[0]; // "08:38:27"
 
         return (
-          <div className="flex justify-center items-center gap-2">
-            <span className="text-xs text-gray-500">
+          <div className="flex justify-center items-center gap-2 text-xs">
+            <span className="text-gray-500">
               {toPersianTimes(timePart || v)}
             </span>
-            <span className="text-sm font-medium">
-              {ToShamsiDate(datePart)}
-            </span>
+            <span className="font-medium">{ToShamsiDate(datePart)}</span>
           </div>
         );
       },
