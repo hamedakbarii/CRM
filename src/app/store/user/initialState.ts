@@ -6,6 +6,9 @@ import localStorageUtils from "@/shared/lib/utils/localStorage";
 const userRoles = localStorageUtils.getItem(localStoragesName.userRoles) as
   | User[]
   | undefined;
+const tenants = localStorageUtils.getItem(localStoragesName.tenants) as
+  | ILoginResponse["tenants"]
+  | undefined;
 const userInfo = localStorageUtils.getItem(localStoragesName.userInfo);
 const token = localStorageUtils.getItem(localStoragesName.token) as
   | ILoginResponse["jwtToken"]
@@ -16,5 +19,6 @@ export const initialUserStoreState: IInitialStateStoreUser = {
   token,
   userType: userType ? Number(userType) : undefined,
   userRoles,
+  tenants,
   userInfo,
 };

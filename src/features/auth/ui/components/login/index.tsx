@@ -7,10 +7,13 @@ import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
 import { getActivityByReminder } from "@/shared/services";
 import { ILoginResponse } from "@/features/auth/services/models/login";
 import { User } from "@/shared/constants/enums";
+import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
+import { setUserTenants } from "@/app/store/user";
 
 import { LoginForm } from "./loginForm";
 
 export const LoginSection = () => {
+  const dispatch = useAppDispatch();
   const [openWorkPlace, setOpenWorkPlace] = useState(false);
   const [tenants, setTenants] = useState<ILoginResponse["tenants"]>([]);
   const [roles, setRoles] = useState<ILoginResponse["roles"]>([]);
@@ -35,8 +38,10 @@ export const LoginSection = () => {
           const isEmployee = loginData.roles?.some(
             (role) => role.key === User.Employee,
           );
+          const availableTenants = isEmployee ? loginData.tenants : [];
 
-          setTenants(isEmployee ? loginData.tenants : []);
+          setTenants(availableTenants);
+          dispatch(setUserTenants(availableTenants));
           setRoles(loginData.roles ?? []);
           setOpenWorkPlace(true);
         }}

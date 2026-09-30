@@ -7,7 +7,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
 
 import { ICONS } from "@/shared/constants/icons";
-import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
+import { RoleChangeModal } from "@/shared/ui/roleChangeModal";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
@@ -123,8 +123,7 @@ const ProfileSection = () => {
       </Menu>
 
       {openWorkPlace && (
-        <WorkPlaceModal
-          userType={userType}
+        <RoleChangeModal
           onClose={() => setOpenWorkPlace(false)}
           onAfterSubmit={() => clearTab(AdminRoutes.Home)}
         />

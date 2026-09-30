@@ -13,10 +13,6 @@ export default function ProductsAndServicesOpportunity({
   const hasChangedRef = useRef(false);
 
   useEffect(() => {
-    onProductsChange?.([...products]);
-  }, [onProductsChange, products]);
-
-  useEffect(() => {
     if (!hasChangedRef.current) return;
 
     const total = products.reduce((sum, product) => {
@@ -91,6 +87,7 @@ export default function ProductsAndServicesOpportunity({
       <Actions onAdd={addProducts} />
       <Table
         data={products}
+        onProductsChange={onProductsChange}
         onQuantityChange={updateProductQuantity}
         onSalePriceChange={updateProductSalePrice}
         onDiscountChange={updateProductDiscount}

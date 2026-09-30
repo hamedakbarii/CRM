@@ -170,7 +170,11 @@ export const WorkPlaceModal = ({
         return;
       }
 
-      if (userInfo) return setShowModal(true);
+      if (userInfo) {
+        setUserRolesOptions(normalizeRoleOptions(userInfo.userRoles));
+        setShowModal(true);
+        return;
+      }
 
       const { data } = await getUserDetail();
 

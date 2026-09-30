@@ -11,7 +11,7 @@ import {
   updateTemporaryProformaInvoice,
 } from "../../services";
 import { useParams } from "react-router-dom";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
 const toEnglishDigits = (value: string) =>
@@ -50,6 +50,7 @@ interface IGetTemporaryProformaInvoice {
 
 export default function Table({
   data,
+  onProductsChange,
   onQuantityChange,
   onSalePriceChange,
   onDiscountChange,
@@ -57,6 +58,7 @@ export default function Table({
   onRemove,
 }: {
   data: any[];
+  onProductsChange?: (products: any[]) => void;
   onQuantityChange: (id: string | number, quantity: number) => void;
   onSalePriceChange: (id: string | number, salePrice: number) => void;
   onDiscountChange: (id: string | number, discount: number) => void;
@@ -334,24 +336,30 @@ export default function Table({
     }
   };
 
-  const serverData =
-    datFromServer?.items?.map((item) => ({
-      ...item,
-      materialName: item.stuffName,
-      materialGroupName: item.stuffCategoryName,
-      mainUnitTypeName: item.stuffUnitType,
-      quantity: item.count,
-      salePrice: item.amount,
-      discount: item.discountPercent,
-      taxEnabled: item.haveTax,
-      totalPrice: item.totalAmount,
-    })) ?? [];
+  const serverData = useMemo(
+    () =>
+      datFromServer?.items?.map((item) => ({
+        ...item,
+        materialId: item.stuffId,
+        materialName: item.stuffName,
+        materialGroupName: item.stuffCategoryName,
+        mainUnitTypeName: item.stuffUnitType,
+        quantity: item.count,
+        salePrice: item.amount,
+        discount: item.discountPercent,
+        taxEnabled: item.haveTax,
+        totalPrice: item.totalAmount,
+      })) ?? [],
+    [datFromServer?.items],
+  );
 
-  const localItemIds = new Set(data.map((item) => item.id));
-  const tableData = [
-    ...serverData.filter((item) => !localItemIds.has(item.id)),
-    ...data,
-  ];
+  const tableData = useMemo(() => {
+    const localItemIds = new Set(data.map((item) => item.id));
+    return [
+      ...serverData.filter((item) => !localItemIds.has(item.id)),
+      ...data,
+    ];
+  }, [data, serverData]);
   const grandTotal = tableData.reduce(
     (sum, row) => sum + calculateTotalPrice(row),
     0,
@@ -360,6 +368,10 @@ export default function Table({
   useEffect(() => {
     fetchData();
   }, [fetchData]);
+
+  useEffect(() => {
+    onProductsChange?.(tableData);
+  }, [onProductsChange, tableData]);
 
   return (
     <form className="w-full" onSubmit={handleSubmit(onSubmit)}>

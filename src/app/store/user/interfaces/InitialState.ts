@@ -7,4 +7,5 @@ export interface IInitialStateStoreUser {
   userInfo?: IGetUserDetailResponse;
   userType?: User;
   userRoles?: User[];
+  tenants?: ILoginResponse["tenants"];
 }

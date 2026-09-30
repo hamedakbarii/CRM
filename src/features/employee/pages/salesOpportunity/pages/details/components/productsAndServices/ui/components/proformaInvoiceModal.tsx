@@ -17,6 +17,9 @@ import {
 import { getShippingTypes } from "@/features/employee/pages/salesOpportunity/services";
 import toast from "react-hot-toast";
 import { useSalesOpportunityCtx } from "@/features/employee/pages/salesOpportunity/ui/context/hooks";
+import { DatePickerUI } from "@/shared/ui/datePicker";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
+import moment from "jalali-moment";
 
 interface ISelectedProduct {
   id?: number | string;
@@ -33,6 +36,8 @@ interface ISelectedProduct {
   materialName?: string;
   stuffName?: string;
   label?: string;
+  valueAddedPercent?: number | string;
+  discountPercent?: number | string;
 }
 
 interface IProformaFormValues {
@@ -41,6 +46,7 @@ interface IProformaFormValues {
   settlementType: number | null;
   shippingType: number | null;
   termsAndConditions: string;
+  expireDate: DayValue;
 }
 
 export default function ProformaInvoiceModal({
@@ -64,6 +70,10 @@ export default function ProformaInvoiceModal({
     actions: { setProformaInvoicePreview },
   } = useSalesOpportunityCtx();
 
+  useEffect(() => {
+    console.log("products", products);
+  }, [products]);
+
   const {
     handleSubmit,
     control,
@@ -75,15 +85,15 @@ export default function ProformaInvoiceModal({
       settlementType: null,
       shippingType: null,
       termsAndConditions: "",
+      expireDate: null,
     },
   });
 
-  useEffect(() => {
-    console.log("products", products);
-  }, [products]);
-
   const onsubmit = async (values: IProformaFormValues) => {
-    // if (!products?.length) return;
+    if (!products?.length) {
+      toast.error("ابتدا حداقل یک محصول یا خدمت انتخاب کنید");
+      return;
+    }
 
     const payload: IProformaFactor = {
       customerUserId: 0,
@@ -93,24 +103,37 @@ export default function ProformaInvoiceModal({
       settlementType: values?.settlementType ?? 0,
       shippingType: values?.shippingType ?? 0,
       paymentMethod: values?.paymentMethod ?? 0,
-      expireDate: "2026-09-30T08:47:53.525Z",
-      proformaFactorDetails: [
-        {
-          id: 2,
-          unitPrice: 3000,
-          count: 0,
-          valueAddedPrecent: 0,
-          discount: 0,
-          description: "string",
-        },
-      ],
+      expireDate: values.expireDate
+        ? moment
+            .from(
+              `${values.expireDate.year}/${values.expireDate.month}/${values.expireDate.day}`,
+              "fa",
+              "YYYY/M/D",
+            )
+            .toISOString()
+        : "",
+      proformaFactorDetails: products.map((product) => ({
+        id: Number(product.id ?? 0),
+        unitPrice: Number(
+          product.salePrice ?? product.amount ?? product.unitPrice ?? 0,
+        ),
+        count: Number(product.quantity ?? product.count ?? 0),
+        valueAddedPrecent: Number(product.valueAddedPercent ?? 0),
+        discount: Number(product.discount ?? product.discountPercent ?? 0),
+        description:
+          product.description ??
+          product.materialName ??
+          product.stuffName ??
+          product.label ??
+          "",
+      })),
     };
     setIsSubmitting(true);
     try {
       const res = await createProformaFactor(payload);
       const invoicePreview = res?.data;
 
-      toast.success(res?.message ?? "پیش‌فاکتور با موفقیت ثبت شد");
+      // toast.success(res?.message);
 
       if (!invoicePreview?.data || typeof invoicePreview.data !== "string") {
         toast.error("فایل پیش‌نمایش در پاسخ سرور وجود ندارد");
@@ -261,7 +284,7 @@ export default function ProformaInvoiceModal({
           />
         </div>
 
-        <div className="col-span-2">
+        <div className="">
           <FormField
             control={control}
             errors={errors}
@@ -276,6 +299,22 @@ export default function ProformaInvoiceModal({
             )}
           />
         </div>
+
+        <FormField
+          control={control}
+          name="expireDate"
+          errors={errors}
+          renderField={(field) => (
+            <DatePickerUI
+              {...field}
+              fullWidth
+              // disabled={isPending}
+              label="تاریخ اعتبار"
+              mode="single"
+              required
+            />
+          )}
+        />
 
         <div className="col-span-2">
           <FormField
@@ -298,8 +337,8 @@ export default function ProformaInvoiceModal({
             control={control}
             errors={errors}
             name="description"
-            renderField={() => (
-              <TextAreaUI multiline label={"توضیحات"} minRows={6} />
+            renderField={(field) => (
+              <TextAreaUI {...field} multiline label={"توضیحات"} minRows={6} />
             )}
           />
         </div>

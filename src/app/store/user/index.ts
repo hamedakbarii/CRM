@@ -45,11 +45,13 @@ export const userSlice = createSlice({
       state.userInfo = undefined;
       state.userType = undefined;
       state.userRoles = undefined;
+      state.tenants = undefined;
 
       localStorageUtils.removeItem(localStoragesName.token);
       localStorageUtils.removeItem(localStoragesName.userInfo);
       localStorageUtils.removeItem(localStoragesName.userType);
       localStorageUtils.removeItem(localStoragesName.userRoles);
+      localStorageUtils.removeItem(localStoragesName.tenants);
       localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
       localStorageUtils.removeItem(localStoragesName.taskFieldsKey);
       // localStorageUtils.removeItem(localStoragesName.taskParamsKey);
@@ -60,10 +62,23 @@ export const userSlice = createSlice({
       state.userRoles = action.payload;
       localStorageUtils.setItem(localStoragesName.userRoles, action.payload);
     },
+    setUserTenants: (
+      state,
+      action: PayloadAction<ILoginResponse["tenants"]>,
+    ) => {
+      state.tenants = action.payload;
+      localStorageUtils.setItem(localStoragesName.tenants, action.payload);
+    },
   },
 });
 
-export const { login, logout, setUserInfo, setUserType, setUserRoles } =
-  userSlice.actions;
+export const {
+  login,
+  logout,
+  setUserInfo,
+  setUserType,
+  setUserRoles,
+  setUserTenants,
+} = userSlice.actions;
 
 export default userSlice.reducer;
