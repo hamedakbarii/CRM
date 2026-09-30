@@ -6,7 +6,11 @@ import {
   useRef,
   useState,
 } from "react";
-import { ICtxValue, SalesOpportunityFilter } from "./interface";
+import {
+  ICtxValue,
+  IProformaInvoicePreview,
+  SalesOpportunityFilter,
+} from "./interface";
 import { exportToExcel, getAllSalesOpportunity } from "../../services";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
@@ -28,6 +32,8 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
   const [salesOpportunityList, setSalesOpportunityList] = useState<any>(false);
   const [selectedSalesOpportunity, setSelectedSalesOpportunity] =
     useState<any>();
+  const [proformaInvoicePreview, setProformaInvoicePreview] =
+    useState<IProformaInvoicePreview | null>(null);
   const [opportunityFilter, setOpportunityFilter] =
     useState<SalesOpportunityFilter>(() => {
       const saved = localStorageUtils.getItem(
@@ -119,6 +125,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       salesOpportunityList,
       selectedSalesOpportunity,
       opportunityFilter,
+      proformaInvoicePreview,
       actions,
     },
     actions: {
@@ -128,6 +135,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       setSalesOpportunityList,
       setSelectedSalesOpportunity,
       setOpportunityFilter,
+      setProformaInvoicePreview,
       setActions,
     },
     handlers: { getAllSalesOpportunityAsync, exportToExcelHandler },

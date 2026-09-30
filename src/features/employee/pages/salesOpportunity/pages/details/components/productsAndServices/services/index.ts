@@ -1,16 +1,19 @@
 import http from "@/app/config/intereptor";
 
-interface IProformaFactor {
+export interface IProformaFactor {
   customerUserId: number;
   registerDate: string;
   description: string;
   settlementType: number;
   paymentMethod: number;
-  proformaInvoiceDetails: {
-    materialId: number;
-    serviceDetailId: number;
+  termsAndConditions: string;
+  shippingType: number;
+  expireDate: string;
+  proformaFactorDetails: {
+    id: number;
     unitPrice: number;
     count: number;
+    valueAddedPrecent: number;
     discount: number;
     description: string;
   }[];

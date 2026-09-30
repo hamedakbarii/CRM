@@ -29,6 +29,7 @@ import toast from "react-hot-toast";
 import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/editableAutocomplete";
 import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
+import { useSalesOpportunityCtx } from "../../ui/context/hooks";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
 
@@ -55,10 +56,23 @@ interface SalesOpportunityForm {
 const LOST_STAGE_ID = 6;
 const WON_STAGE_ID = 5;
 
+const createPdfUrl = (base64: string) => {
+  const normalizedBase64 = base64
+    .replace(/^data:application\/pdf;base64,/i, "")
+    .replace(/\s/g, "");
+  const binary = window.atob(normalizedBase64);
+  const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
+
+  return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+};
+
 export default function SalesOpportunityDetails() {
   const {
     handlers: { onCloseTab },
   } = useTabCtx();
+  const {
+    states: { proformaInvoicePreview },
+  } = useSalesOpportunityCtx();
 
   const [data, setData] = useState<ISalesOpportunityDetails>();
   const [employeeOptions, setEmployeeOptions] = useState<
@@ -80,6 +94,27 @@ export default function SalesOpportunityDetails() {
   const [pendingStageId, setPendingStageId] = useState<number | null>(null);
   const [showProformaInvoiceModal, setShowProformaInvoiceModal] =
     useState(false);
+  const [showProformaPreview, setShowProformaPreview] = useState(false);
+  const [proformaPreviewUrl, setProformaPreviewUrl] = useState<string | null>(
+    null,
+  );
+
+  useEffect(() => {
+    if (!proformaPreviewUrl) return;
+    return () => URL.revokeObjectURL(proformaPreviewUrl);
+  }, [proformaPreviewUrl]);
+
+  const openProformaPreview = () => {
+    if (!proformaInvoicePreview?.data) return;
+
+    try {
+      setProformaPreviewUrl(createPdfUrl(proformaInvoicePreview.data));
+      setShowProformaPreview(true);
+    } catch (error) {
+      console.error("Unable to preview proforma invoice:", error);
+      toast.error("نمایش پیش‌فاکتور با خطا مواجه شد");
+    }
+  };
 
   const params = useParams();
   const id = params.id;
@@ -648,16 +683,28 @@ export default function SalesOpportunityDetails() {
                 محصولات و خدمات
               </h2>
 
-              <ButtonUI
-                variant="contained"
-                color="primary"
-                className="bg-sky-500!"
-                onClick={() => {
-                  setShowProformaInvoiceModal(true);
-                }}
-              >
-                تبدیل به پیش فاکتور
-              </ButtonUI>
+              <div className="flex gap-2">
+                <ButtonUI
+                  variant="contained"
+                  color="primary"
+                  className="bg-primary-dark!"
+                  disabled={!proformaInvoicePreview?.data}
+                  onClick={openProformaPreview}
+                >
+                  نمایش پیش فاکتور
+                </ButtonUI>
+
+                <ButtonUI
+                  variant="contained"
+                  color="primary"
+                  className="bg-sky-500!"
+                  onClick={() => {
+                    setShowProformaInvoiceModal(true);
+                  }}
+                >
+                  تبدیل به پیش فاکتور
+                </ButtonUI>
+              </div>
             </div>
 
             <div>
@@ -739,6 +786,21 @@ export default function SalesOpportunityDetails() {
             products={products}
             onClose={() => setShowProformaInvoiceModal(false)}
           />
+        )}
+        {showProformaPreview && proformaPreviewUrl && (
+          <DialogUI
+            open
+            title="پیش‌نمایش پیش‌فاکتور"
+            onClose={() => setShowProformaPreview(false)}
+            maxWidth="lg"
+            showFullScreen
+          >
+            <iframe
+              src={proformaPreviewUrl}
+              title="پیش‌نمایش پیش‌فاکتور"
+              className="h-[75vh] w-full border-0"
+            />
+          </DialogUI>
         )}
       </div>
     </div>

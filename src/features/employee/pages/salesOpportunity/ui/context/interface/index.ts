@@ -1,6 +1,10 @@
 import { Dispatch, SetStateAction } from "react";
 
 export type SalesOpportunityFilter = "all" | "mine" | "success" | "failed";
+export interface IProformaInvoicePreview {
+  id: number;
+  data: string;
+}
 
 interface ICtxValue {
   states: IStates;
@@ -15,6 +19,7 @@ interface IStates {
   salesOpportunityList: any;
   selectedSalesOpportunity: any;
   opportunityFilter: SalesOpportunityFilter;
+  proformaInvoicePreview: IProformaInvoicePreview | null;
   actions: { sendSms: boolean };
 }
 interface IActions {
@@ -24,6 +29,9 @@ interface IActions {
   setSalesOpportunityList: Dispatch<SetStateAction<any>>;
   setSelectedSalesOpportunity: Dispatch<SetStateAction<any>>;
   setOpportunityFilter: Dispatch<SetStateAction<SalesOpportunityFilter>>;
+  setProformaInvoicePreview: Dispatch<
+    SetStateAction<IProformaInvoicePreview | null>
+  >;
   setActions: Dispatch<SetStateAction<{ sendSms: boolean }>>;
 }
 interface IHandlers {

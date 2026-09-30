@@ -1,13 +1,13 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import {
   createProformaFactor,
   getPaymentMethods,
   getSettlementTypes,
+  type IProformaFactor,
 } from "../../services";
 import { useForm } from "react-hook-form";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import {
@@ -15,16 +15,41 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { getShippingTypes } from "@/features/employee/pages/salesOpportunity/services";
+import toast from "react-hot-toast";
+import { useSalesOpportunityCtx } from "@/features/employee/pages/salesOpportunity/ui/context/hooks";
+
+interface ISelectedProduct {
+  id?: number | string;
+  materialId?: number | string;
+  serviceDetailId?: number | string;
+  stuffId?: number | string;
+  salePrice?: number | string;
+  amount?: number | string;
+  unitPrice?: number | string;
+  quantity?: number | string;
+  count?: number | string;
+  discount?: number | string;
+  description?: string;
+  materialName?: string;
+  stuffName?: string;
+  label?: string;
+}
+
+interface IProformaFormValues {
+  description: string;
+  paymentMethod: number | null;
+  settlementType: number | null;
+  shippingType: number | null;
+  termsAndConditions: string;
+}
 
 export default function ProformaInvoiceModal({
   products,
   onClose,
 }: {
-  products?: any[];
+  products?: ISelectedProduct[];
   onClose: () => void;
 }) {
-  void products;
-
   const [paymentMethodOptions, setPaymentMethodOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -34,33 +59,45 @@ export default function ProformaInvoiceModal({
   const [shippingTypeOptions, setShippingTypeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const {
+    actions: { setProformaInvoicePreview },
+  } = useSalesOpportunityCtx();
 
   const {
     handleSubmit,
     control,
     formState: { errors },
-  } = useForm({
+  } = useForm<IProformaFormValues>({
     defaultValues: {
       description: "",
       paymentMethod: null,
-      settlmentType: null,
+      settlementType: null,
       shippingType: null,
       termsAndConditions: "",
     },
   });
 
-  const onsubmit = async (values: any) => {
-    const payload: any = {
+  useEffect(() => {
+    console.log("products", products);
+  }, [products]);
+
+  const onsubmit = async (values: IProformaFormValues) => {
+    // if (!products?.length) return;
+
+    const payload: IProformaFactor = {
       customerUserId: 0,
-      description: values?.description ?? "",
-      settlementType: 0,
-      paymentMethod: 0,
-      shippingType: 0,
-      termsAndConditions: "",
-      proformaInvoiceDetails: [
+      registerDate: new Date().toISOString(),
+      description: values?.description,
+      termsAndConditions: values?.termsAndConditions,
+      settlementType: values?.settlementType ?? 0,
+      shippingType: values?.shippingType ?? 0,
+      paymentMethod: values?.paymentMethod ?? 0,
+      expireDate: "2026-09-30T08:47:53.525Z",
+      proformaFactorDetails: [
         {
-          id: 0,
-          unitPrice: 0,
+          id: 2,
+          unitPrice: 3000,
           count: 0,
           valueAddedPrecent: 0,
           discount: 0,
@@ -68,7 +105,26 @@ export default function ProformaInvoiceModal({
         },
       ],
     };
-    await createProformaFactor(payload);
+    setIsSubmitting(true);
+    try {
+      const res = await createProformaFactor(payload);
+      const invoicePreview = res?.data;
+
+      toast.success(res?.message ?? "پیش‌فاکتور با موفقیت ثبت شد");
+
+      if (!invoicePreview?.data || typeof invoicePreview.data !== "string") {
+        toast.error("فایل پیش‌نمایش در پاسخ سرور وجود ندارد");
+        return;
+      }
+
+      setProformaInvoicePreview({
+        id: Number(invoicePreview.id),
+        data: invoicePreview.data,
+      });
+      onClose();
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const loadPaymentMethodSelectList = async (params?: {
@@ -193,7 +249,7 @@ export default function ProformaInvoiceModal({
           <FormField
             control={control}
             errors={errors}
-            name="settlmentType"
+            name="settlementType"
             renderField={() => (
               <AutocompleteUI
                 selectOption={settlementTypeOptions}
@@ -226,8 +282,13 @@ export default function ProformaInvoiceModal({
             control={control}
             errors={errors}
             name="termsAndConditions"
-            renderField={() => (
-              <TextAreaUI multiline label={"شرایط و ضوابط"} minRows={5} />
+            renderField={(field) => (
+              <TextAreaUI
+                {...field}
+                multiline
+                label={"شرایط و ضوابط"}
+                minRows={5}
+              />
             )}
           />
         </div>
@@ -243,7 +304,9 @@ export default function ProformaInvoiceModal({
           />
         </div>
 
-        <SubmitButtons onCancel={onClose} />
+        <div className="col-span-2 flex justify-end gap-2 mt-4">
+          <SubmitButtons loading={isSubmitting} onCancel={onClose} />
+        </div>
       </form>
     </DialogUI>
   );

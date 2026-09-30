@@ -82,6 +82,10 @@ export default function ProductsAndServicesOpportunity({
     setProducts((current) => current.filter((product) => product.id !== id));
   };
 
+  useEffect(() => {
+    console.log("--products:", products);
+  }, [products]);
+
   return (
     <div>
       <Actions onAdd={addProducts} />

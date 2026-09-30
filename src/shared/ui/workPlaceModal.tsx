@@ -24,7 +24,12 @@ import { AutocompleteUI } from "./autoCompleteUI";
 import { SubmitButtons } from "./submitButtons";
 
 import { IAutoCompleteUIOptions } from "./autoCompleteUI";
-import { localStoragesName, User, UserLabelFa } from "@/shared/constants/enums";
+import {
+  localStoragesName,
+  User,
+  UserLabelEng,
+  UserLabelFa,
+} from "@/shared/constants/enums";
 import { ICONS } from "@/shared/constants/icons";
 import localStorageUtils from "../lib/utils/localStorage";
 
@@ -82,9 +87,14 @@ const normalizeRoleOptions = (
       };
     }
 
+    const normalizedLabel = role.label.trim().toLocaleLowerCase();
+    const isAdminRole =
+      normalizedLabel === UserLabelFa[User.Admin] ||
+      normalizedLabel === UserLabelEng[User.Admin].toLocaleLowerCase();
+
     return {
       label: role.label,
-      value: Number(role.key) as User,
+      value: isAdminRole ? User.Admin : User.Employee,
     };
   });
 };
@@ -254,6 +264,17 @@ export const WorkPlaceModal = ({
           dispatch(setUserInfo(data));
           dispatch(setUserRoles(data.userRoles));
           setTenantSelected(true);
+
+          if (values.userType === User.Admin) {
+            dispatch(setUserType(User.Admin));
+            saveWorkPlacePrefs({
+              tenantId: selectedTenantId,
+              userType: User.Admin,
+            });
+            onAfterSubmit?.();
+            handleRedirect();
+            return;
+          }
 
           if (data.userRoles.length === 1) {
             dispatch(setUserType(data.userRoles[0]));

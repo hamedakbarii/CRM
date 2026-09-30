@@ -6,6 +6,7 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { WorkPlaceModal } from "@/shared/ui/workPlaceModal";
 import { getActivityByReminder } from "@/shared/services";
 import { ILoginResponse } from "@/features/auth/services/models/login";
+import { User } from "@/shared/constants/enums";
 
 import { LoginForm } from "./loginForm";
 
@@ -31,7 +32,11 @@ export const LoginSection = () => {
       />
       <LoginForm
         onSuccess={(loginData) => {
-          setTenants(loginData.tenants);
+          const isEmployee = loginData.roles?.some(
+            (role) => role.key === User.Employee,
+          );
+
+          setTenants(isEmployee ? loginData.tenants : []);
           setRoles(loginData.roles ?? []);
           setOpenWorkPlace(true);
         }}
