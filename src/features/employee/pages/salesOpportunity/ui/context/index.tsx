@@ -1,3 +1,5 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+/* eslint-disable react-hooks/refs */
 import {
   createContext,
   ReactNode,
@@ -6,9 +8,11 @@ import {
   useRef,
   useState,
 } from "react";
+import moment from "jalali-moment";
 import {
   ICtxValue,
   IProformaInvoicePreview,
+  ISalesOpportunitySearchFilters,
   SalesOpportunityFilter,
 } from "./interface";
 import { exportToExcel, getAllSalesOpportunity } from "../../services";
@@ -23,6 +27,16 @@ const getStageByFilter = (filter: SalesOpportunityFilter): number | null => {
   if (filter === "success") return 5;
   if (filter === "failed") return 6;
   return null;
+};
+
+const emptySearchFilters: ISalesOpportunitySearchFilters = {
+  Title: "",
+  SalesDate: null,
+  Amount: "",
+  SalesOpportunityStage: null,
+  SalesOpportunitySource: null,
+  SalesProbability: "",
+  EmployeeId: null,
 };
 
 const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
@@ -41,38 +55,70 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       ) as SalesOpportunityFilter | null;
       return saved ?? "all";
     });
-  const [actions, setActions] = useState({ sendSms: false });
+  const [searchFilters, setSearchFilters] =
+    useState<ISalesOpportunitySearchFilters>(emptySearchFilters);
+  const [actions, setActions] = useState({
+    sendSms: false,
+    showSidebar: false,
+  });
 
   const currentEmployeeId = useAppSelector(
     (state) => state.user.userInfo?.employeeId,
   );
   const opportunityFilterRef = useRef(opportunityFilter);
   const currentEmployeeIdRef = useRef(currentEmployeeId);
+  const searchFiltersRef = useRef(searchFilters);
 
   opportunityFilterRef.current = opportunityFilter;
   currentEmployeeIdRef.current = currentEmployeeId;
+  searchFiltersRef.current = searchFilters;
 
   const getAllSalesOpportunityAsync = useCallback(
     async (values?: {
       reset?: boolean;
       employeeId?: number | null;
       salesOpportunityStage?: number | null;
+      clearFilters?: boolean;
     }) => {
       setIsLoading(true);
       try {
+        const filters = values?.clearFilters
+          ? emptySearchFilters
+          : searchFiltersRef.current;
+        if (values?.clearFilters) setSearchFilters(emptySearchFilters);
+
+        const salesDate = filters.SalesDate
+          ? moment
+              .from(
+                `${filters.SalesDate.year}/${filters.SalesDate.month}/${filters.SalesDate.day}`,
+                "fa",
+                "YYYY/M/D",
+              )
+              .format("YYYY-M-D")
+          : undefined;
+
         const res = await getAllSalesOpportunity({
           pageNumber: values?.reset ? 1 : pageNumber,
           pageSize: values?.reset ? 25 : pageSize,
+          title: filters.Title || undefined,
+          salesDate,
+          amount: filters.Amount ? Number(filters.Amount) : undefined,
+          salesProbability: filters.SalesProbability
+            ? Number(filters.SalesProbability)
+            : undefined,
+          salesOpportunitySource: filters.SalesOpportunitySource ?? undefined,
           employeeId:
             values?.employeeId !== undefined
               ? values.employeeId
-              : opportunityFilterRef.current === "mine"
-                ? currentEmployeeIdRef.current
-                : null,
+              : (filters.EmployeeId ??
+                (opportunityFilterRef.current === "mine"
+                  ? currentEmployeeIdRef.current
+                  : null)),
           salesOpportunityStage:
             values?.salesOpportunityStage !== undefined
               ? values.salesOpportunityStage
-              : getStageByFilter(opportunityFilterRef.current),
+              : (filters.SalesOpportunityStage ??
+                getStageByFilter(opportunityFilterRef.current)),
         });
         setSalesOpportunityList(res);
         return res;
@@ -125,6 +171,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       salesOpportunityList,
       selectedSalesOpportunity,
       opportunityFilter,
+      searchFilters,
       proformaInvoicePreview,
       actions,
     },
@@ -135,6 +182,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       setSalesOpportunityList,
       setSelectedSalesOpportunity,
       setOpportunityFilter,
+      setSearchFilters,
       setProformaInvoicePreview,
       setActions,
     },

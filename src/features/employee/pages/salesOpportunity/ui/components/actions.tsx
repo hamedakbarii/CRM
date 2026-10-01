@@ -25,6 +25,16 @@ export default function Actions() {
 
   const actionButtons = [
     {
+      label: "منو",
+      icon: (
+        <ICONS.Menu
+          className={cn("size-5", isLoading ? "animate-spin" : "text-black ")}
+        />
+      ),
+      onClick: () => setActions((prev) => ({ ...prev, showSidebar: true })),
+      disabled: isLoading,
+    },
+    {
       label: "افزودن",
       icon: (
         <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
@@ -102,7 +112,9 @@ export default function Actions() {
       {actions.sendSms && (
         <SendSmsModal
           selectedOpportunity={selectedSalesOpportunity}
-          onClose={() => setActions({ sendSms: false })}
+          onClose={() =>
+            setActions((current) => ({ ...current, sendSms: false }))
+          }
         />
       )}
     </div>

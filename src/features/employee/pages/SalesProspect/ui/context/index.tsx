@@ -1,5 +1,5 @@
 import { createContext, useEffect, useState } from "react";
-import { ICtxValue } from "./interface";
+import { ICtxValue, ISalesProspectSearchFilters } from "./interface";
 import { exportToExcel, getAllSalesProspect } from "../../services";
 import {
   IGetSalesProspectList,
@@ -13,6 +13,19 @@ import toast from "react-hot-toast";
 
 const SalesProspectCtx = createContext<ICtxValue | null>(null);
 
+const emptySearchFilters: ISalesProspectSearchFilters = {
+  Title: "",
+  TargetFullName: "",
+  ProductId: null,
+  PositionInOrganization: null,
+  CellPhoneNumber: "",
+  Source: null,
+  SalesProspectsStatus: null,
+  Rank: null,
+  EmployeeId: null,
+  IranCityId: null,
+};
+
 const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
   const [pageNumber, setPageNumber] = useState<number>(1);
   const [pageSize, setPageSize] = useState<number>(25);
@@ -22,8 +35,11 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     useState<IGetSalesProspectList | null>(null);
   const [productsList, setProductsList] = useState<any>();
   const [onlyMyProspects, setOnlyMyProspects] = useState(false);
+  const [searchFilters, setSearchFilters] =
+    useState<ISalesProspectSearchFilters>(emptySearchFilters);
   const [actions, setActions] = useState({
     sendSms: false,
+    showSidebar: false,
   });
   const [isExporting, setIsExporting] = useState(false);
 
@@ -32,20 +48,37 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
     onSubmit: getSalesProspectList,
   } = useAbortableCall(
     async (
-      values: { reset?: boolean; employeeId?: number | null },
+      values: {
+        reset?: boolean;
+        clearFilters?: boolean;
+        employeeId?: number | null;
+      },
       { signal },
     ) => {
       if (!UserInfo) return null;
 
-      const { reset } = values;
+      const activeFilters = values.clearFilters
+        ? emptySearchFilters
+        : searchFilters;
+      if (values.clearFilters) setSearchFilters(emptySearchFilters);
 
       setSalesProspectList({} as IGetSalesProspectResponse);
 
       const response = await getAllSalesProspect(
         {
-          Page: !reset ? pageNumber : 1,
-          PageSize: !reset ? pageSize : 25,
-          employeeId: values.employeeId,
+          Page: !values.reset ? pageNumber : 1,
+          PageSize: !values.reset ? pageSize : 25,
+          Title: activeFilters.Title || undefined,
+          TargetFullName: activeFilters.TargetFullName || undefined,
+          ProductId: activeFilters.ProductId ?? undefined,
+          PositionInOrganization:
+            activeFilters.PositionInOrganization ?? undefined,
+          CellPhoneNumber: activeFilters.CellPhoneNumber || undefined,
+          Source: activeFilters.Source ?? undefined,
+          SalesProspectsStatus: activeFilters.SalesProspectsStatus ?? undefined,
+          Rank: activeFilters.Rank ?? undefined,
+          EmployeeId: values.employeeId,
+          IranCityId: activeFilters.IranCityId ?? undefined,
         },
         { signal },
       );
@@ -108,14 +141,17 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
 
   const getFilteredSalesProspectList = (values: {
     reset?: boolean;
+    clearFilters?: boolean;
     employeeId?: number | null;
   }) => {
+    const activeFilters = values.clearFilters
+      ? emptySearchFilters
+      : searchFilters;
     const employeeId =
       values.employeeId !== undefined
         ? values.employeeId
-        : onlyMyProspects
-          ? currentEmployeeId
-          : null;
+        : (activeFilters.EmployeeId ??
+          (onlyMyProspects ? currentEmployeeId : null));
 
     return getSalesProspectList({ ...values, employeeId });
   };
@@ -129,6 +165,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       isLoading,
       productsList,
       onlyMyProspects,
+      searchFilters,
       actions,
     },
     actions: {
@@ -137,6 +174,7 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
       setSelectedSalesProspect,
       setActions,
       setOnlyMyProspects,
+      setSearchFilters,
     },
     handlers: {
       getSalesProspectList: getFilteredSalesProspectList,
