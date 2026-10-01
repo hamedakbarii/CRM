@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/preserve-manual-memoization */
 /* eslint-disable react-hooks/set-state-in-effect */
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { ICONS } from "@/shared/constants/icons";
@@ -48,8 +49,24 @@ interface IGetTemporaryProformaInvoice {
   }[];
 }
 
+const mapServerItem = (
+  item: IGetTemporaryProformaInvoice["items"][number],
+) => ({
+  ...item,
+  materialId: item.stuffId,
+  materialName: item.stuffName,
+  materialGroupName: item.stuffCategoryName,
+  mainUnitTypeName: item.stuffUnitType,
+  quantity: item.count,
+  salePrice: item.amount,
+  discount: item.discountPercent,
+  taxEnabled: item.haveTax,
+  totalPrice: item.totalAmount,
+});
+
 export default function Table({
   data,
+  onSaved,
   onProductsChange,
   onQuantityChange,
   onSalePriceChange,
@@ -58,6 +75,7 @@ export default function Table({
   onRemove,
 }: {
   data: any[];
+  onSaved?: (products: any[]) => void;
   onProductsChange?: (products: any[]) => void;
   onQuantityChange: (id: string | number, quantity: number) => void;
   onSalePriceChange: (id: string | number, salePrice: number) => void;
@@ -278,13 +296,14 @@ export default function Table({
   const { handleSubmit } = useForm();
 
   const fetchData = useCallback(async () => {
-    if (!opportunityId) return;
+    if (!opportunityId) return undefined;
     const response = await getTemporaryProformaInvoice(+opportunityId);
     const serverData = response?.data ?? response;
     setDataFromServer(serverData);
     setTempProformaInvoiceId(
       Number(serverData?.id ?? serverData?.temporaryProformaInvoiceId) || null,
     );
+    return serverData as IGetTemporaryProformaInvoice;
   }, [opportunityId]);
 
   const onSubmit = async () => {
@@ -297,7 +316,7 @@ export default function Table({
           stuffCategoryId: row.stuffCategoryId ?? row.materialGroupId ?? 0,
           stuffCategoryName:
             row.stuffCategoryName ?? row.materialGroupName ?? "",
-          stuffId: row.stuffId ?? row.materialId ?? 0,
+          stuffId: row.stuffId ?? row.id,
           stuffName: row.stuffName ?? row.materialName ?? "",
           stuffUnitType: row.stuffUnitType ?? row.mainUnitTypeName ?? "",
           count: Number(row.quantity) || 0,
@@ -327,6 +346,8 @@ export default function Table({
         }
       }
 
+      const savedData = await fetchData();
+      onSaved?.(savedData?.items?.map(mapServerItem) ?? []);
       toast.success(response?.data ?? "ثبت شد");
     } catch (err) {
       console.log(err);
@@ -337,19 +358,7 @@ export default function Table({
   };
 
   const serverData = useMemo(
-    () =>
-      datFromServer?.items?.map((item) => ({
-        ...item,
-        materialId: item.stuffId,
-        materialName: item.stuffName,
-        materialGroupName: item.stuffCategoryName,
-        mainUnitTypeName: item.stuffUnitType,
-        quantity: item.count,
-        salePrice: item.amount,
-        discount: item.discountPercent,
-        taxEnabled: item.haveTax,
-        totalPrice: item.totalAmount,
-      })) ?? [],
+    () => datFromServer?.items?.map(mapServerItem) ?? [],
     [datFromServer?.items],
   );
 
@@ -360,10 +369,15 @@ export default function Table({
       ...data,
     ];
   }, [data, serverData]);
+
   const grandTotal = tableData.reduce(
     (sum, row) => sum + calculateTotalPrice(row),
     0,
   );
+
+  useEffect(() => {
+    console.log("tableData", tableData);
+  }, [tableData]);
 
   useEffect(() => {
     fetchData();

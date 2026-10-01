@@ -18,7 +18,7 @@ import { getShippingTypes } from "@/features/employee/pages/salesOpportunity/ser
 import toast from "react-hot-toast";
 import { useSalesOpportunityCtx } from "@/features/employee/pages/salesOpportunity/ui/context/hooks";
 import { DatePickerUI } from "@/shared/ui/datePicker";
-import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
+import { DayValue, utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import moment from "jalali-moment";
 
 interface ISelectedProduct {
@@ -74,6 +74,8 @@ export default function ProformaInvoiceModal({
     console.log("products", products);
   }, [products]);
 
+  const today = utils("fa").getToday();
+
   const {
     handleSubmit,
     control,
@@ -85,7 +87,7 @@ export default function ProformaInvoiceModal({
       settlementType: null,
       shippingType: null,
       termsAndConditions: "",
-      expireDate: null,
+      expireDate: today,
     },
   });
 
@@ -113,7 +115,7 @@ export default function ProformaInvoiceModal({
             .toISOString()
         : "",
       proformaFactorDetails: products.map((product) => ({
-        id: Number(product.id ?? 0),
+        id: Number(product.stuffId ?? product.materialId ?? product.id ?? 0),
         unitPrice: Number(
           product.salePrice ?? product.amount ?? product.unitPrice ?? 0,
         ),
@@ -133,7 +135,7 @@ export default function ProformaInvoiceModal({
       const res = await createProformaFactor(payload);
       const invoicePreview = res?.data;
 
-      // toast.success(res?.message);
+      toast.success(res?.message);
 
       if (!invoicePreview?.data || typeof invoicePreview.data !== "string") {
         toast.error("فایل پیش‌نمایش در پاسخ سرور وجود ندارد");

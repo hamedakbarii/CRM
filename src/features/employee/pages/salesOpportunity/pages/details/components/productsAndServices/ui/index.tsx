@@ -87,6 +87,7 @@ export default function ProductsAndServicesOpportunity({
       <Actions onAdd={addProducts} />
       <Table
         data={products}
+        onSaved={setProducts}
         onProductsChange={onProductsChange}
         onQuantityChange={updateProductQuantity}
         onSalePriceChange={updateProductSalePrice}

@@ -125,6 +125,8 @@ export default function AddModal({
         ? [data.materials]
         : [];
 
+    console.log("selectedMaterials", selectedMaterials);
+
     if (!data.materials || selectedMaterials.length === 0) {
       toast.error("لطفا کالا را انتخاب کنید! ");
       return;
