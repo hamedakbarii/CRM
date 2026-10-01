@@ -1,7 +1,8 @@
 // components/filePreview.tsx
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ICONS } from "@/shared/constants/icons";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+import type JSZip from "jszip";
 
 interface FilePreviewProps {
   file: {
@@ -87,6 +88,10 @@ const getPreviewUrl = (
   if (!url) return "";
 
   if (isServerFile) {
+    if (fileType === "archive") {
+      if (url.startsWith("data:") || /^https?:\/\//i.test(url)) return url;
+      return getDataUrl(url, fileType);
+    }
     return getImageSrc(url);
   }
 
@@ -179,12 +184,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   onRemove,
 }) => {
   const [showPreview, setShowPreview] = useState(false);
+  const [archiveZip, setArchiveZip] = useState<JSZip | null>(null);
+  const [archiveError, setArchiveError] = useState("");
 
   const fileUrl = file.file || null;
   const fileType = getFileType(file.fileName, file.fileExtension);
   const canPreview = [
     "image",
     "pdf",
+    "archive",
     "word",
     "excel",
     "video",
@@ -192,13 +200,116 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     "text",
   ].includes(fileType);
   const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
-  const downloadUrl = isServerFile ? getImageSrc(fileUrl ?? "") : previewUrl;
+  const downloadUrl =
+    isServerFile && fileType !== "archive"
+      ? getImageSrc(fileUrl ?? "")
+      : previewUrl;
+
+  useEffect(() => {
+    if (!showPreview || fileType !== "archive" || !previewUrl) return;
+
+    let isCancelled = false;
+
+    const loadArchive = async () => {
+      try {
+        const response = await fetch(previewUrl);
+        if (!response.ok) throw new Error("Unable to load archive");
+
+        const { default: JSZipLibrary } = await import("jszip");
+        const zip = await JSZipLibrary.loadAsync(await response.arrayBuffer());
+        if (!isCancelled) setArchiveZip(zip);
+      } catch {
+        if (!isCancelled) setArchiveError("باز کردن فایل ZIP ناموفق بود");
+      }
+    };
+
+    void loadArchive();
+    return () => {
+      isCancelled = true;
+    };
+  }, [showPreview, fileType, previewUrl]);
+
+  const downloadArchiveEntry = async (entry: JSZip.JSZipObject) => {
+    try {
+      const blob = await entry.async("blob");
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = objectUrl;
+      link.download = entry.name.split("/").filter(Boolean).pop() || entry.name;
+      link.click();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      setArchiveError("دانلود فایل داخل آرشیو ناموفق بود");
+    }
+  };
+
+  const openPreview = () => {
+    if (fileType === "archive") {
+      setArchiveZip(null);
+      setArchiveError("");
+    }
+    setShowPreview(true);
+  };
 
   const renderPreviewContent = () => {
     if (!previewUrl) {
       return (
         <div className="flex items-center justify-center h-full text-gray-500">
           فایل یافت نشد
+        </div>
+      );
+    }
+
+    if (fileType === "archive") {
+      const entries = Object.entries(archiveZip?.files ?? {});
+
+      if (!archiveZip && !archiveError) {
+        return (
+          <div className="flex h-full items-center justify-center text-gray-500">
+            در حال باز کردن فایل ZIP...
+          </div>
+        );
+      }
+
+      if (archiveError) {
+        return (
+          <div className="flex h-full items-center justify-center text-red-600">
+            {archiveError}
+          </div>
+        );
+      }
+
+      if (entries.length === 0) {
+        return (
+          <div className="flex h-full items-center justify-center text-gray-500">
+            این آرشیو خالی است
+          </div>
+        );
+      }
+
+      return (
+        <div className="h-full overflow-auto bg-white p-3">
+          <ul className="divide-y divide-gray-200">
+            {entries.map(([name, entry]) => (
+              <li key={name} className="flex min-w-0 items-center gap-3 py-2">
+                <ICONS.File className="size-4 shrink-0 text-gray-500" />
+                <span className="min-w-0 flex-1 truncate text-sm" title={name}>
+                  {name}
+                </span>
+                {!entry.dir && (
+                  <button
+                    type="button"
+                    onClick={() => void downloadArchiveEntry(entry)}
+                    className="rounded p-1.5 text-blue-600 hover:bg-blue-50"
+                    title="دانلود فایل"
+                    aria-label={`دانلود ${name}`}
+                  >
+                    <ICONS.Download className="size-4" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
         </div>
       );
     }
@@ -256,7 +367,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     <div className="relative group flex items-center gap-2 px-2 bg-gray-50 border border-gray-200 rounded-lg hover:border-gray-300 transition-colors min-w-[200px] max-w-[250px]">
       <div
         className={`w-12 h-6 shrink-0 rounded-lg flex items-center justify-center ${getFileTypeBgColor(fileType)} ${canPreview ? "cursor-pointer hover:opacity-80" : ""}`}
-        onClick={() => canPreview && setShowPreview(true)}
+        onClick={() => canPreview && openPreview()}
       >
         {fileUrl && fileType === "image" ? (
           <img
