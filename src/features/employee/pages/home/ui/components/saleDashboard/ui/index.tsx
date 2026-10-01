@@ -450,11 +450,11 @@ export default function SalesDashboard() {
         </header>
 
         {/* KPI Cards */}
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-5">
           {kpis.map((kpi) => (
             <div
               key={kpi.label}
-              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-[0_4px_20px_rgba(22,61,89,0.05)] transition hover:shadow-[0_6px_24px_rgba(22,61,89,0.08)]"
+              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_20px_rgba(22,61,89,0.05)] transition hover:shadow-[0_6px_24px_rgba(22,61,89,0.08)]"
             >
               <div className="flex items-start justify-between">
                 <span

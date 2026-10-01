@@ -12,6 +12,7 @@ const Calendar = lazy(() => import("./components/calendar"));
 
 const EmployeeHomePage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
+  const { tenants } = useAppSelector((s) => s.user);
   const employee = userInfo?.employeeId;
 
   const getTodayDateString = (): string => {
@@ -53,8 +54,11 @@ const EmployeeHomePage = () => {
       </Stack>
 
       <Stack className="w-full min-w-0 flex flex-col xl:h-full! xl:w-[30%]">
-        <div className="w-full h-32 shrink-0 bg-white border border-gray-200 flex justify-center items-center">
+        <div className="w-full h-32 shrink-0 bg-white border border-gray-200 flex flex-col gap-2 justify-center items-center">
           خوش آمدید
+          {tenants?.[0]?.name ? (
+            <span className="text-sm text-gray-500">({tenants[0].name})</span>
+          ) : null}
         </div>
         <Calendar />
       </Stack>
