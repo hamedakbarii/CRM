@@ -220,7 +220,9 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
             )}
           />
         </div>
-        <div className="space-y-1!">
+
+        {/* name */}
+        <div className="!space-y-1">
           <FormField
             control={control}
             name="fullName"
@@ -235,6 +237,8 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* phone */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -251,6 +255,8 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
             )}
           />
         </div>
+
+        {/* position */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -272,6 +278,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           />
         </div>
 
+        {/* email */}
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -283,12 +290,12 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
                 disabled={isPending}
                 type="email"
                 label="ایمیل"
-                onChange={(v) => numberCheck(v, field.onChange)}
               />
             )}
           />
         </div>
 
+        {/*  isPrimaryForSoftware */}
         <div className="space-y-1!">
           <FormField
             control={control}
