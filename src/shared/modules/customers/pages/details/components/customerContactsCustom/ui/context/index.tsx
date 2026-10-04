@@ -23,10 +23,13 @@ const CustomerContactsProvider = ({
 }: CustomerContactsProviderProps) => {
   const [customerContactsList, setCustomerContactsList] =
     useState<IGetCustomerContactsResponse | null>(null);
+
   const [customerContact, setCustomerContact] =
     useState<IGetCustomerContactResponse | null>(null);
+
   const [selectedCustomerContact, setSelectedCustomerContact] =
     useState<IGetCustomerContactsResponse | null>(null);
+
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(25);
   const [name, setName] = useState("");

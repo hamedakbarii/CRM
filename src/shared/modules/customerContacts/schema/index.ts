@@ -1,4 +1,3 @@
-import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { z } from "zod";
 
 const AddCustomerContactSchema = z.object({
@@ -8,7 +7,10 @@ const AddCustomerContactSchema = z.object({
     .min(1, "شماره تلفن الزامیست")
     .max(11, `شماره تلفن حداکثر ${(11).toLocaleString("fa-IR")} رقمی است`),
   email: z.email().optional().nullable(),
-  position: z.enum(JobPosition, "نقش را انتخاب کنید"),
+  position: z
+    .number({ error: "نقش را انتخاب کنید" })
+    .nullable()
+    .refine((v) => v !== null, "نقش را انتخاب کنید"),
   isPrimaryForSoftware: z.boolean(),
   personPrefix: z.number().optional(),
 });

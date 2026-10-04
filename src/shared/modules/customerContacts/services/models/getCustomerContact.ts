@@ -1,11 +1,9 @@
-import { JobPosition } from "@/shared/constants/enums/jobPosition";
-
 export interface IGetCustomerContactResponse {
   id: number;
   fullName: string;
   email: string | null;
   phone: string;
-  position: JobPosition;
+  position: { key: number; label: string } | null;
   customerId: number;
   isPrimaryForSoftware: boolean;
   personPrefix: {

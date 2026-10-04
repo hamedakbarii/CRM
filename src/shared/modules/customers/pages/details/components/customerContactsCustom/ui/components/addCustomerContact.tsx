@@ -57,7 +57,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       isPrimaryForSoftware: false,
       personPrefix: undefined,
     },
-    resolver: zodResolver(AddCustomerContactSchema),
+    resolver: zodResolver(AddCustomerContactSchema) as any,
   });
 
   const handleClose = () => {
@@ -149,6 +149,10 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error),
   );
 
+  const handleFormSubmit = (values: any) => {
+    onSubmit(values);
+  };
+
   return (
     <DialogUI
       open
@@ -157,7 +161,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       contentClassName="!pb-14 !pt-4"
     >
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(handleFormSubmit)}
         className="grid grid-cols-1 sm:grid-cols-2 gap-3"
       >
         <div className="grid grid-cols-[minmax(150px,170px)_1fr] items-start gap-2 lg:col-span-2">

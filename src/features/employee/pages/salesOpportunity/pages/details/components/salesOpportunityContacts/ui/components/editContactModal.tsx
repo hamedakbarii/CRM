@@ -163,7 +163,7 @@ export const EditOpportunityContactModal = ({
       isPrimaryForSoftware: false,
       personPrefix: undefined,
     },
-    resolver: zodResolver(AddCustomerContactSchema),
+    resolver: zodResolver(AddCustomerContactSchema) as any,
   });
 
   const handleClose = () => {

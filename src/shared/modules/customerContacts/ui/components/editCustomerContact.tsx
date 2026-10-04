@@ -93,10 +93,10 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
       fullName: customerContact?.fullName ?? "",
       email: customerContact?.email ? customerContact?.email : null,
       phone: customerContact?.phone ?? "",
-      position: customerContact?.position ?? JobPosition.None,
+      position: customerContact?.position as any,
       isPrimaryForSoftware: customerContact?.isPrimaryForSoftware ?? false,
     },
-    resolver: zodResolver(AddCustomerContactSchema),
+    resolver: zodResolver(AddCustomerContactSchema) as any,
   });
 
   const handleClose = () => {

@@ -52,7 +52,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       position: JobPosition.None,
       isPrimaryForSoftware: false,
     },
-    resolver: zodResolver(AddCustomerContactSchema),
+    resolver: zodResolver(AddCustomerContactSchema) as any,
   });
 
   const handleClose = () => {

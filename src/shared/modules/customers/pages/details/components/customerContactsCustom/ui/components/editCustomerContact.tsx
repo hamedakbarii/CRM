@@ -2,11 +2,9 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Checkbox, FormControlLabel } from "@mui/material";
-
 import { editCustomerContact } from "@/shared/modules/customerContacts/services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
-
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
@@ -16,38 +14,16 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-
 import { useCustomerContactsCtx } from "../context/hooks";
-
 import { AddCustomerContactSchema } from "@/shared/modules/customerContacts/schema";
-import {
-  JobPosition,
-  JobPositionLabels,
-} from "@/shared/constants/enums/jobPosition";
 import { useState } from "react";
 import { getPrefixSelectList } from "@/features/employee/pages/SalesProspect/services";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { getPositionsInOrganization } from "@/shared/services";
 
 interface EditCustomerContactProps {
   onClose: () => void;
 }
-
-interface IPositionResponse {
-  value?: number;
-  id?: number;
-  key?: number;
-  label?: string;
-}
-
-const jobPositionOptions = Object.entries(JobPosition)
-  .filter(([, v]) => typeof v === "number")
-  .map(([, v]) => ({
-    label: JobPositionLabels[v as JobPosition],
-    value: v as JobPosition,
-  }));
-
-const normalizePositionLabel = (label?: string) =>
-  label?.replace(/\s*بخش\s*$/, "").trim();
 
 type IForm = z.infer<typeof AddCustomerContactSchema>;
 
@@ -65,6 +41,19 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           {
             label: customerContact.personPrefix.label,
             value: customerContact.personPrefix.key,
+          },
+        ]
+      : [],
+  );
+
+  const [positionOptions, setPositionOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >(() =>
+    customerContact?.position
+      ? [
+          {
+            label: customerContact.position.label,
+            value: customerContact.position.key,
           },
         ]
       : [],
@@ -103,49 +92,43 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
     return data;
   };
 
-  const position = customerContact?.position;
-  const positionResponse = position as unknown as IPositionResponse;
-  const positionValue =
-    typeof position === "number"
-      ? position
-      : (positionResponse?.key ??
-        positionResponse?.value ??
-        positionResponse?.id ??
-        jobPositionOptions.find(
-          (option) =>
-            normalizePositionLabel(option.label) ===
-            normalizePositionLabel(positionResponse?.label),
-        )?.value);
+  const loadPositionOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getPositionsInOrganization({ signal });
 
-  const positionOptions =
-    typeof position === "object" && positionResponse?.label && positionValue
-      ? [
-          {
-            label: positionResponse.label,
-            value: positionValue,
-          },
-          ...jobPositionOptions.filter(
-            (option) => option.value !== positionValue,
-          ),
-        ]
-      : jobPositionOptions;
+    if (!data) return;
+
+    const newOptions = data.map((d) => ({
+      label: d.label,
+      value: d.key,
+    }));
+
+    setPositionOptions((prev) => {
+      const merged =
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+      return merged.filter(
+        (item, index, self) =>
+          index === self.findIndex((x) => x.value === item.value),
+      );
+    });
+
+    return data;
+  };
 
   const {
     control,
     formState: { errors },
     handleSubmit,
     reset,
-  } = useForm<IForm>({
+  } = useForm<z.input<typeof AddCustomerContactSchema>, any, IForm>({
     defaultValues: {
       fullName: customerContact?.fullName ?? "",
       email: customerContact?.email ? customerContact?.email : null,
       phone: customerContact?.phone ?? "",
-      position:
-        positionValue ??
-        positionResponse?.value ??
-        positionResponse?.id ??
-        positionResponse?.key ??
-        JobPosition.None,
+      position: customerContact?.position?.key,
       isPrimaryForSoftware: customerContact?.isPrimaryForSoftware ?? false,
       personPrefix: customerContact?.personPrefix?.key,
     },
@@ -268,8 +251,9 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
                 disabled={isPending}
                 label="نقش"
                 selectOption={positionOptions}
+                onLoadMore={loadPositionOptions}
                 value={
-                  positionOptions.find((o) => o.value === field.value) || null
+                  positionOptions.find((o) => o.value === field.value) ?? null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -295,7 +279,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           />
         </div>
 
-        {/*  isPrimaryForSoftware */}
+        {/* isPrimaryForSoftware */}
         <div className="space-y-1!">
           <FormField
             control={control}
