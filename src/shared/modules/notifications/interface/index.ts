@@ -6,6 +6,7 @@ interface Notification {
   isSeen: boolean;
   customId: number;
   type: number | string;
+  userFullName: string;
 }
 
 export { Notification };

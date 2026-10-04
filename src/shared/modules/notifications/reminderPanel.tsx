@@ -249,8 +249,12 @@ export default function ReminderPanel() {
                       ${index === 0 ? "animate-fade-in" : ""}
                     `}
                 >
-                  <div className="flex flex-col items-center justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
-                    <div className="w-full flex items-center justify-between gap-1">
+                  <div className="flex flex-col items-end justify-between gap-2 cursor-pointer hover:bg-primary/20 p-2 rounded-md transition-all duration-300">
+                    <span className="text-xs text-orange-400">
+                      ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
+                    </span>
+
+                    <div className="w-full flex items-start justify-between gap-2">
                       {notif.type === 0 ? (
                         <ICONS.Admin size={17} color="blue" />
                       ) : (
@@ -262,14 +266,14 @@ export default function ReminderPanel() {
                       <span className="font-medium text-xs">{notif.title}</span>
                     </div>
 
-                    <div className="w-full flex justify-between items-center">
+                    <div className="w-full flex justify-between items-center border-b border-b-gray-300 pb-5">
                       <span className="text-xs text-gray-500">
                         ({notif.type})
                       </span>
+                    </div>
 
-                      <span className="text-xs text-gray-400">
-                        ({moment(notif.createDate).format("jYYYY/jMM/jDD")})
-                      </span>
+                    <div className="w-full flex justify-center items-center text-gray-500 text-xs">
+                      {notif?.userFullName}
                     </div>
                   </div>
                 </div>

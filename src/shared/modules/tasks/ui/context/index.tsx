@@ -63,6 +63,9 @@ const TasksProvider = ({
   const [selectedTask, setSelectedTask] = useState<
     IGetTasksResponse["list"][number] | null
   >(null);
+  const [actions, setActions] = useState({
+    showSidebar: false,
+  });
 
   const createDefaultFilters = (): IFilterState => ({
     pageNumber: 1,
@@ -485,6 +488,7 @@ const TasksProvider = ({
       taskLabels: currentFilters?.taskLabels,
       showMyTask: currentFilters?.showMyTask,
       taskFilter,
+      actions,
     },
     actions: {
       setTaskFilter,
@@ -508,6 +512,7 @@ const TasksProvider = ({
       setCustomers,
       setTaskLabels,
       setShowMyTask,
+      setActions,
     },
     handlers: {
       getTasksList,

@@ -45,6 +45,7 @@ interface IStates {
   taskLabels: IAutoCompleteUIOptions<string, number>[];
   showMyTask: boolean;
   taskFilter: TaskFilterType;
+  actions: { showSidebar: boolean };
 }
 interface IActions {
   setTaskFilter: (filter: TaskFilterType) => void;
@@ -76,6 +77,7 @@ interface IActions {
   ) => void;
   setTaskLabels: (labels: IAutoCompleteUIOptions<string, number>[]) => void;
   setShowMyTask: (show: boolean) => void;
+  setActions: Dispatch<SetStateAction<{ showSidebar: boolean }>>;
 }
 interface IHandlers {
   getTasksList: (values: {

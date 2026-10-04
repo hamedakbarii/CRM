@@ -21,11 +21,22 @@ export const Actions = () => {
   } = useTabCtx();
 
   const {
+    actions: { setActions },
     states: { isLoading },
     handlers: { getTasksList },
   } = useTasksCtx();
 
   const actionButtons = [
+    {
+      label: "منو",
+      icon: (
+        <ICONS.Menu
+          className={cn("size-5", isLoading ? "animate-spin" : "text-black ")}
+        />
+      ),
+      onClick: () => setActions((prev) => ({ ...prev, showSidebar: true })),
+      disabled: isLoading,
+    },
     {
       label: "افزودن",
       icon: (
