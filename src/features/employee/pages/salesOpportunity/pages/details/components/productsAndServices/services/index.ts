@@ -1,23 +1,5 @@
 import http from "@/app/config/intereptor";
-
-export interface IProformaFactor {
-  customerUserId: number;
-  registerDate: string;
-  description: string;
-  settlementType: number;
-  paymentMethod: number;
-  termsAndConditions: string;
-  shippingType: number;
-  expireDate: string;
-  proformaFactorDetails: {
-    id: number;
-    unitPrice: number;
-    count: number;
-    valueAddedPrecent: number;
-    discount: number;
-    description: string;
-  }[];
-}
+import { ICreateTemporaryProformaFactor } from "./types";
 
 const getCategoriesList = async () => {
   const res = await http.get(`V1/ware_house/material_group`);
@@ -31,21 +13,25 @@ const getMaterialsList = async (id?: number) => {
   return res?.data;
 };
 
-const createProformaFactor = async (params: IProformaFactor) => {
+const createProformaFactor = async (params: any, opportunityId: number) => {
   const res = await http.post(
-    `V1/proforma_invoice/create_proforma_invoice`,
+    `V1/proforma_invoice/change_to_proforma_invoice/${opportunityId}`,
     params,
   );
   return res?.data;
 };
 
-const createTemporaryProformaInvoice = async (params: any) => {
-  const res = await http.post(`V1/temporary_proforma_invoice`, params);
+const createTemporaryProformaInvoice = async (
+  params: ICreateTemporaryProformaFactor,
+) => {
+  const res = await http.post(`V1/proforma_invoice/add_to_temp`, params);
   return res?.data;
 };
 
 const getTemporaryProformaInvoice = async (opportunityId: number) => {
-  const res = await http.get(`V1/temporary_proforma_invoice/${opportunityId}`);
+  const res = await http.get(
+    `V1/proforma_invoice/get_from_temp${opportunityId}`,
+  );
   return res?.data;
 };
 
@@ -54,7 +40,7 @@ const updateTemporaryProformaInvoice = async (
   params: any,
 ) => {
   const res = await http.put(
-    `V1/temporary_proforma_invoice/${tempProformaInvoiceId}`,
+    `V1/proforma_invoice/update_temp/${tempProformaInvoiceId}`,
     params,
   );
   return res?.data;

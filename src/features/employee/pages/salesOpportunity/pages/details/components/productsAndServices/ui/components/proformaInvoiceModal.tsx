@@ -4,10 +4,9 @@ import {
   createProformaFactor,
   getPaymentMethods,
   getSettlementTypes,
-  type IProformaFactor,
 } from "../../services";
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FormField } from "@/shared/ui/formField";
 import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import {
@@ -20,6 +19,8 @@ import { useSalesOpportunityCtx } from "@/features/employee/pages/salesOpportuni
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { DayValue, utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import moment from "jalali-moment";
+import { IProformaFactor } from "../../services/types";
+import { useParams } from "react-router-dom";
 
 interface ISelectedProduct {
   id?: number | string;
@@ -70,11 +71,9 @@ export default function ProformaInvoiceModal({
     actions: { setProformaInvoicePreview },
   } = useSalesOpportunityCtx();
 
-  useEffect(() => {
-    console.log("products", products);
-  }, [products]);
-
   const today = utils("fa").getToday();
+  const params = useParams();
+  const opportunityId = Number(params?.id);
 
   const {
     handleSubmit,
@@ -99,12 +98,11 @@ export default function ProformaInvoiceModal({
 
     const payload: IProformaFactor = {
       customerUserId: 0,
-      registerDate: new Date().toISOString(),
       description: values?.description,
       termsAndConditions: values?.termsAndConditions,
       settlementType: values?.settlementType ?? 0,
-      shippingType: values?.shippingType ?? 0,
       paymentMethod: values?.paymentMethod ?? 0,
+      shippingType: values?.shippingType ?? 0,
       expireDate: values.expireDate
         ? moment
             .from(
@@ -114,25 +112,10 @@ export default function ProformaInvoiceModal({
             )
             .toISOString()
         : "",
-      proformaFactorDetails: products.map((product) => ({
-        id: Number(product.stuffId ?? product.materialId ?? product.id ?? 0),
-        unitPrice: Number(
-          product.salePrice ?? product.amount ?? product.unitPrice ?? 0,
-        ),
-        count: Number(product.quantity ?? product.count ?? 0),
-        valueAddedPrecent: Number(product.valueAddedPercent ?? 0),
-        discount: Number(product.discount ?? product.discountPercent ?? 0),
-        description:
-          product.description ??
-          product.materialName ??
-          product.stuffName ??
-          product.label ??
-          "",
-      })),
     };
     setIsSubmitting(true);
     try {
-      const res = await createProformaFactor(payload);
+      const res = await createProformaFactor(payload, opportunityId);
       const invoicePreview = res?.data;
 
       toast.success(res?.message);

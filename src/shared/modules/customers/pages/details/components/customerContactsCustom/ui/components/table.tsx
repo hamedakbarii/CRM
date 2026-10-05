@@ -59,6 +59,55 @@ export const Table = () => {
 
   const columns: IColumn<IGetCustomerContactsResponse>[] = [
     {
+      key: "phone",
+      dataIndex: "phone",
+      title: "شماره تلفن",
+      render: (v) => (
+        <TooltipUI
+          title={<div className="text-4xl font-bold tracking-wider">{v}</div>}
+          placement="top"
+        >
+          <span className="cursor-pointer hover:text-blue-600 transition-colors text-xs">
+            {v}
+          </span>
+        </TooltipUI>
+      ),
+      width: 150,
+    },
+    {
+      key: "fullName",
+      dataIndex: "fullName",
+      title: "نام",
+      width: 90,
+      render: (v, r) => (
+        <div className="text-xs">
+          <span>{r?.personPrefix?.label} </span>
+          <span>{v}</span>
+        </div>
+      ),
+    },
+    {
+      key: "position",
+      dataIndex: "position",
+      title: "نقش",
+      width: 70,
+      render: (v) => <span className="text-xs">{v ? v.label : "-"}</span>,
+    },
+    {
+      key: "isPrimaryForSoftware",
+      dataIndex: "isPrimaryForSoftware",
+      title: "راهبر سیستم",
+      width: 90,
+      render: (v: boolean) => (
+        <div className="flex justify-center text-xs">
+          <BadgeUI
+            label={v ? "بله" : "خیر"}
+            varriant={v ? "success" : "error"}
+          />
+        </div>
+      ),
+    },
+    {
       key: "id",
       dataIndex: "id",
       title: "عملیات",
@@ -99,55 +148,6 @@ export const Table = () => {
               <ICONS.Remove className="text-rose-300 group-hover:text-rose-600 size-4 cursor-pointer" />
             </ButtonUI>
           </TooltipUI>
-        </div>
-      ),
-    },
-    {
-      key: "phone",
-      dataIndex: "phone",
-      title: "شماره تلفن",
-      render: (v) => (
-        <TooltipUI
-          title={<div className="text-4xl font-bold tracking-wider">{v}</div>}
-          placement="top"
-        >
-          <span className="cursor-pointer hover:text-blue-600 transition-colors">
-            {v}
-          </span>
-        </TooltipUI>
-      ),
-      width: 150,
-    },
-    {
-      key: "fullName",
-      dataIndex: "fullName",
-      title: "نام",
-      width: 90,
-      render: (v, r) => (
-        <div>
-          <span>{r?.personPrefix?.label} </span>
-          <span>{v}</span>
-        </div>
-      ),
-    },
-    {
-      key: "position",
-      dataIndex: "position",
-      title: "نقش",
-      width: 70,
-      render: (v) => (v ? v.label : "-"),
-    },
-    {
-      key: "isPrimaryForSoftware",
-      dataIndex: "isPrimaryForSoftware",
-      title: "راهبر سیستم",
-      width: 90,
-      render: (v: boolean) => (
-        <div className="flex justify-center">
-          <BadgeUI
-            label={v ? "بله" : "خیر"}
-            varriant={v ? "success" : "error"}
-          />
         </div>
       ),
     },

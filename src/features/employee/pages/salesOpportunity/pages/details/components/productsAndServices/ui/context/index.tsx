@@ -1,8 +1,14 @@
-import { createContext, ReactNode } from "react";
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useState,
+} from "react";
 
 interface ICtxValue {
-  states: {};
-  actions: {};
+  states: { products: any };
+  actions: { setProducts: Dispatch<SetStateAction<any>> };
   handlers: {};
 }
 
@@ -13,9 +19,11 @@ const ProductsAndServicesOpportunityProvider = ({
 }: {
   children: ReactNode;
 }) => {
+  const [products, setProducts] = useState<any[]>([]);
+
   const value: ICtxValue = {
-    states: {},
-    actions: {},
+    states: { products },
+    actions: { setProducts },
     handlers: {},
   };
 

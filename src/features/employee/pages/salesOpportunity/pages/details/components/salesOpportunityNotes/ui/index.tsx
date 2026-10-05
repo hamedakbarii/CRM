@@ -20,7 +20,7 @@ export default function SalesOpportunityNotes(data: any) {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchData();
-  }, [data]);
+  }, []);
 
   return (
     <SalesOpportunityNotesProvider onNotesUpdated={setNotesList}>

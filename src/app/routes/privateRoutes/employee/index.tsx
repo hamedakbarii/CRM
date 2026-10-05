@@ -79,6 +79,7 @@ import { SalesProspectProvider } from "@/features/employee/pages/SalesProspect/u
 import ProductsAndServicesCategories from "@/features/employee/pages/SalesProspect/pages/category/ui";
 import { SalesOpportunityProvider } from "@/features/employee/pages/salesOpportunity/ui/context";
 import { AccountsProvider } from "@/features/employee/pages/accounts/ui/context";
+import { ProductsAndServicesOpportunityProvider } from "@/features/employee/pages/salesOpportunity/pages/details/components/productsAndServices/ui/context";
 
 const loadingFallback = <div>Loading...</div>;
 
@@ -285,7 +286,9 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <SalesOpportunityProvider>
-              <SalesOpportunityDetails />
+              <ProductsAndServicesOpportunityProvider>
+                <SalesOpportunityDetails />
+              </ProductsAndServicesOpportunityProvider>
             </SalesOpportunityProvider>
           </Suspense>
         ),

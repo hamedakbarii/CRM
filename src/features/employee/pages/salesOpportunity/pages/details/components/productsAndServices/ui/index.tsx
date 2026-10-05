@@ -1,6 +1,7 @@
 import Actions from "./components/actions";
 import Table from "./components/table";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
+import { useProductsAndServicesOpportunityCtx } from "./context/hooks";
 
 export default function ProductsAndServicesOpportunity({
   onTotalChange,
@@ -9,28 +10,12 @@ export default function ProductsAndServicesOpportunity({
   onTotalChange?: (total: number) => void;
   onProductsChange?: (products: any[]) => void;
 }) {
-  const [products, setProducts] = useState<any[]>([]);
+  const {
+    states: { products },
+    actions: { setProducts },
+  } = useProductsAndServicesOpportunityCtx();
+
   const hasChangedRef = useRef(false);
-
-  useEffect(() => {
-    if (!hasChangedRef.current) return;
-
-    const total = products.reduce((sum, product) => {
-      const basePrice =
-        (Number(product.salePrice) || 0) * (Number(product.quantity) || 0);
-      const afterDiscount = Math.max(
-        0,
-        basePrice - (Number(product.discount) || 0),
-      );
-      const tax = product.taxEnabled
-        ? (afterDiscount * (Number(product.valueAddedPercent) || 0)) / 100
-        : 0;
-
-      return sum + afterDiscount + tax;
-    }, 0);
-
-    onTotalChange?.(total);
-  }, [onTotalChange, products]);
 
   const addProducts = (items: any[]) => {
     hasChangedRef.current = true;
@@ -79,8 +64,24 @@ export default function ProductsAndServicesOpportunity({
   };
 
   useEffect(() => {
-    console.log("--products:", products);
-  }, [products]);
+    if (!hasChangedRef.current) return;
+
+    const total = products.reduce((sum, product) => {
+      const basePrice =
+        (Number(product.salePrice) || 0) * (Number(product.quantity) || 0);
+      const afterDiscount = Math.max(
+        0,
+        basePrice - (Number(product.discount) || 0),
+      );
+      const tax = product.taxEnabled
+        ? (afterDiscount * (Number(product.valueAddedPercent) || 0)) / 100
+        : 0;
+
+      return sum + afterDiscount + tax;
+    }, 0);
+
+    onTotalChange?.(total);
+  }, [onTotalChange, products]);
 
   return (
     <div>

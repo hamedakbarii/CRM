@@ -7,13 +7,13 @@ import { Table } from "./components/table";
 interface CustomerLicencesProps {
   className?: string;
   title: string;
-  customerId : number
+  customerId: number;
 }
 
 const CustomerLicences = ({
   className,
   title,
-  customerId
+  customerId,
 }: CustomerLicencesProps) => {
   return (
     <CustomerLicensesProvider customerId={Number(customerId)}>
@@ -22,7 +22,7 @@ const CustomerLicences = ({
           <h1 className="p-3">{title}</h1>
           <Actions />
         </div>
-        <hr className="text-gray-300" />
+        {/* <hr className="text-gray-300" /> */}
         <div className="p-2 h-5/6">
           <Table />
         </div>

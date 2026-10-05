@@ -32,6 +32,7 @@ import { cn } from "@/shared/lib";
 import { useSalesOpportunityCtx } from "../../ui/context/hooks";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
+import { useProductsAndServicesOpportunityCtx } from "./components/productsAndServices/ui/context/hooks";
 
 interface SalesOpportunityForm {
   title: string;
@@ -73,6 +74,10 @@ export default function SalesOpportunityDetails() {
   const {
     states: { proformaInvoicePreview },
   } = useSalesOpportunityCtx();
+  const {
+    states: { products },
+    actions: { setProducts },
+  } = useProductsAndServicesOpportunityCtx();
 
   const [data, setData] = useState<ISalesOpportunityDetails>();
   const [employeeOptions, setEmployeeOptions] = useState<
@@ -89,7 +94,7 @@ export default function SalesOpportunityDetails() {
   >([]);
   const [isShowReturnModal, setIsShowReturnModal] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [products, setProducts] = useState<any[]>([]);
+  // const [products, setProducts] = useState<any[]>([]);
   const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
   const [pendingStageId, setPendingStageId] = useState<number | null>(null);
   const [showProformaInvoiceModal, setShowProformaInvoiceModal] =
@@ -98,11 +103,6 @@ export default function SalesOpportunityDetails() {
   const [proformaPreviewUrl, setProformaPreviewUrl] = useState<string | null>(
     null,
   );
-
-  useEffect(() => {
-    if (!proformaPreviewUrl) return;
-    return () => URL.revokeObjectURL(proformaPreviewUrl);
-  }, [proformaPreviewUrl]);
 
   const openProformaPreview = () => {
     if (!proformaInvoicePreview?.data) return;
@@ -116,8 +116,41 @@ export default function SalesOpportunityDetails() {
     }
   };
 
+  const {
+    control,
+    formState: { errors },
+    handleSubmit,
+    setValue,
+    reset,
+    watch,
+  } = useForm<SalesOpportunityForm>({
+    defaultValues: {
+      title: "",
+      salesDate: undefined,
+      salesProbability: 0,
+      amount: undefined,
+      opportunityAccountId: undefined,
+      salesOpportunityStage: 0,
+      employeeId: undefined,
+      salesOpportunitySource: 0,
+      nextStep: "",
+      prospectId: undefined,
+      opportunityAccountName: "",
+      reasonsOfUnsuccessfulSale: undefined,
+      reasonOfUnsuccessfulSalesIds: [],
+      employeeName: "",
+      converted: false,
+      lastUpdateActivityDate: "",
+      createDate: "",
+    },
+  });
+
   const params = useParams();
   const id = params.id;
+
+  const currentStage = watch("salesOpportunityStage");
+  const isLost = currentStage === LOST_STAGE_ID;
+  const isWon = currentStage === WON_STAGE_ID;
 
   const fetchData = async () => {
     if (!id) return;
@@ -255,35 +288,6 @@ export default function SalesOpportunityDetails() {
     return data;
   };
 
-  const {
-    control,
-    formState: { errors },
-    handleSubmit,
-    setValue,
-    reset,
-    watch,
-  } = useForm<SalesOpportunityForm>({
-    defaultValues: {
-      title: "",
-      salesDate: undefined,
-      salesProbability: 0,
-      amount: undefined,
-      opportunityAccountId: undefined,
-      salesOpportunityStage: 0,
-      employeeId: undefined,
-      salesOpportunitySource: 0,
-      nextStep: "",
-      prospectId: undefined,
-      opportunityAccountName: "",
-      reasonsOfUnsuccessfulSale: undefined,
-      reasonOfUnsuccessfulSalesIds: [],
-      employeeName: "",
-      converted: false,
-      lastUpdateActivityDate: "",
-      createDate: "",
-    },
-  });
-
   const handleProductsTotalChange = useCallback(
     (total: number) => {
       setValue("amount", total, {
@@ -307,24 +311,6 @@ export default function SalesOpportunityDetails() {
     const path = `${location.pathname}${location.search}`;
     onCloseTab(path);
   };
-
-  useEffect(() => {
-    if (!data) return;
-
-    reset({
-      title: data.title ?? "",
-      salesDate: data.salesDate ?? undefined,
-      salesProbability: data.salesProbability ?? 0,
-      amount: data.amount ?? undefined,
-      opportunityAccountId: data.opportunityAccountId ?? undefined,
-      salesOpportunityStage: data.salesOpportunityStage ?? 0,
-      employeeId: data.employeeId ?? undefined,
-      salesOpportunitySource: data.salesOpportunitySource ?? 0,
-      nextStep: data.nextStep ?? "",
-      reasonOfUnsuccessfulSalesIds:
-        data.reasonsOfUnsuccessfulSale?.map((reason) => reason.id) ?? [],
-    });
-  }, [data, reset]);
 
   const onSubmit = async (values: any) => {
     if (!id) return;
@@ -388,6 +374,30 @@ export default function SalesOpportunityDetails() {
   };
 
   useEffect(() => {
+    if (!data) return;
+
+    reset({
+      title: data.title ?? "",
+      salesDate: data.salesDate ?? undefined,
+      salesProbability: data.salesProbability ?? 0,
+      amount: data.amount ?? undefined,
+      opportunityAccountId: data.opportunityAccountId ?? undefined,
+      salesOpportunityStage: data.salesOpportunityStage ?? 0,
+      employeeId: data.employeeId ?? undefined,
+      salesOpportunitySource: data.salesOpportunitySource ?? 0,
+      nextStep: data.nextStep ?? "",
+      reasonOfUnsuccessfulSalesIds:
+        data.reasonsOfUnsuccessfulSale?.map((reason) => reason.id) ?? [],
+    });
+  }, [data, reset]);
+
+  useEffect(() => {
+    fetchData();
+    loadStagesOptions({});
+    loadSourcesOptions({});
+  }, []);
+
+  useEffect(() => {
     const stage = watch("salesOpportunityStage");
 
     const probabilityMap: Record<number, number> = {
@@ -408,14 +418,9 @@ export default function SalesOpportunityDetails() {
   }, [watch("salesOpportunityStage")]);
 
   useEffect(() => {
-    fetchData();
-    loadStagesOptions({});
-    loadSourcesOptions({});
-  }, []);
-
-  const currentStage = watch("salesOpportunityStage");
-  const isLost = currentStage === LOST_STAGE_ID;
-  const isWon = currentStage === WON_STAGE_ID;
+    if (!proformaPreviewUrl) return;
+    return () => URL.revokeObjectURL(proformaPreviewUrl);
+  }, [proformaPreviewUrl]);
 
   if (isLoading) {
     return (
@@ -698,6 +703,7 @@ export default function SalesOpportunityDetails() {
                   variant="contained"
                   color="primary"
                   className="bg-sky-500!"
+                  disabled={!products?.length}
                   onClick={() => {
                     setShowProformaInvoiceModal(true);
                   }}
@@ -787,6 +793,7 @@ export default function SalesOpportunityDetails() {
             onClose={() => setShowProformaInvoiceModal(false)}
           />
         )}
+
         {showProformaPreview && proformaPreviewUrl && (
           <DialogUI
             open

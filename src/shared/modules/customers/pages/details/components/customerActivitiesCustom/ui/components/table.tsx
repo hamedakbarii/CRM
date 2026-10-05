@@ -84,7 +84,7 @@ export const Table = () => {
           }}
           className="hover:underline cursor-pointer text-primary-dark"
         >
-          <PopoverCol title={v} maxLengthValue={50} />
+          <PopoverCol title={v} maxLengthValue={50} className="text-xs" />
         </button>
       ),
     },
@@ -93,7 +93,7 @@ export const Table = () => {
       dataIndex: "employee",
       title: "نام کارمند",
       width: 250,
-      render: (v) => v?.name || "-",
+      render: (v) => <span className="text-xs">{v?.name || "-"}</span>,
     },
     {
       key: "completionTime",
@@ -101,7 +101,9 @@ export const Table = () => {
       title: "تاریخ انجام",
       width: 100,
       render: (v) => (
-        <span className="text-gray-500">{v ? ToShamsiDate(v) : "-"}</span>
+        <span className="text-gray-500 text-xs">
+          {v ? ToShamsiDate(v) : "-"}
+        </span>
       ),
     },
     {
@@ -110,7 +112,9 @@ export const Table = () => {
       title: "زمان انجام",
       width: 120,
       render: (v) => (
-        <span className="text-gray-500">{v ? toPersianTimes(v) : "-"}</span>
+        <span className="text-gray-500 text-xs">
+          {v ? toPersianTimes(v) : "-"}
+        </span>
       ),
     },
     {
@@ -119,7 +123,7 @@ export const Table = () => {
       title: "توضیحات",
       width: 120,
       render: (v) => (
-        <div className="flex justify-center">
+        <div className="flex justify-center text-xs">
           <BadgeUI
             className="p-0.5"
             label={v?.length > 0 ? "دارد" : "ندارد"}
@@ -147,7 +151,7 @@ export const Table = () => {
                 handleRemove(r.id);
               }}
             >
-              <ICONS.Remove className="size-4 cursor-pointer text-red-500" />
+              <ICONS.Remove className="size-4 cursor-pointer text-red-300 hover:text-red-500" />
             </ButtonUI>
           </TooltipUI>
         </div>

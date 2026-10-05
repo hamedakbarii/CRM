@@ -15,22 +15,6 @@ import { useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
 
-const toEnglishDigits = (value: string) =>
-  value
-    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
-
-const toNumericValue = (value: string) =>
-  toEnglishDigits(value).replace(/[٬,\s]/g, "");
-
-const formatAmount = (value: number | string | null | undefined) => {
-  if (value === null || value === undefined || value === "") return "";
-  const amount = Number(value);
-  if (!Number.isFinite(amount)) return "";
-
-  return toPersianDigits(amount.toLocaleString("en-US"));
-};
-
 interface IGetTemporaryProformaInvoice {
   id: number;
   opportunityId: number;
@@ -48,6 +32,22 @@ interface IGetTemporaryProformaInvoice {
     totalAmount: number;
   }[];
 }
+
+const toEnglishDigits = (value: string) =>
+  value
+    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
+    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+
+const toNumericValue = (value: string) =>
+  toEnglishDigits(value).replace(/[٬,\s]/g, "");
+
+const formatAmount = (value: number | string | null | undefined) => {
+  if (value === null || value === undefined || value === "") return "";
+  const amount = Number(value);
+  if (!Number.isFinite(amount)) return "";
+
+  return toPersianDigits(amount.toLocaleString("en-US"));
+};
 
 const mapServerItem = (
   item: IGetTemporaryProformaInvoice["items"][number],
@@ -92,6 +92,8 @@ export default function Table({
 
   const params = useParams();
   const opportunityId = params.id;
+
+  const { handleSubmit } = useForm();
 
   const calculateTotalPrice = (row: any) => {
     const basePrice =
@@ -171,6 +173,98 @@ export default function Table({
         : current,
     );
   };
+
+  const serverData = useMemo(
+    () => datFromServer?.items?.map(mapServerItem) ?? [],
+    [datFromServer?.items],
+  );
+
+  const tableData = useMemo(() => {
+    const localItemIds = new Set(data.map((item) => item.id));
+    return [
+      ...serverData.filter((item) => !localItemIds.has(item.id)),
+      ...data,
+    ];
+  }, [data, serverData]);
+
+  const grandTotal = tableData.reduce(
+    (sum, row) => sum + calculateTotalPrice(row),
+    0,
+  );
+
+  const fetchData = useCallback(async () => {
+    if (!opportunityId) return undefined;
+
+    const response = await getTemporaryProformaInvoice(+opportunityId);
+    const serverData = response?.data ?? response;
+    setDataFromServer(serverData);
+    setTempProformaInvoiceId(
+      Number(serverData?.id ?? serverData?.temporaryProformaInvoiceId) || null,
+    );
+    return serverData as IGetTemporaryProformaInvoice;
+  }, [opportunityId]);
+
+  const onSubmit = async () => {
+    setIsLoading(true);
+    try {
+      const payload: any = {
+        opportunityId: Number(opportunityId),
+        items: tableData.map((row) => ({
+          id: row.id ?? 0,
+          stuffCategoryId: row.stuffCategoryId ?? row.materialGroupId ?? 0,
+          stuffCategoryName:
+            row.stuffCategoryName ?? row.materialGroupName ?? "",
+          stuffId: row.stuffId ?? row.id,
+          stuffName: row.stuffName ?? row.materialName ?? "",
+          stuffUnitType: row.stuffUnitType ?? row.mainUnitTypeName ?? "",
+          count: Number(row.quantity) || 0,
+          amount: Number(row.salePrice) || 0,
+          discountPercent: Number(row.discount) || 0,
+          discount: Number(row.discount) || 0,
+          valueAddedPercent: Number(row.valueAddedPercent) || 0,
+          haveTax: Boolean(row.taxEnabled),
+          totalAmount: calculateTotalPrice(row),
+          description: "",
+        })),
+      };
+
+      let response;
+
+      if (tempProformaInvoiceId) {
+        response = await updateTemporaryProformaInvoice(
+          tempProformaInvoiceId,
+          payload,
+        );
+      } else {
+        response = await createTemporaryProformaInvoice(payload);
+        const createdId =
+          response?.data?.id ??
+          response?.id ??
+          response?.temporaryProformaInvoiceId;
+
+        if (createdId) {
+          setTempProformaInvoiceId(Number(createdId));
+        }
+      }
+
+      const savedData = await fetchData();
+      onSaved?.(savedData?.items?.map(mapServerItem) ?? []);
+      toast.success(response?.data ?? "ثبت شد");
+    } catch (err) {
+      console.log(err);
+      throw err;
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    onProductsChange?.(tableData);
+  }, [onProductsChange, tableData]);
 
   const columns: IColumn<any>[] = [
     {
@@ -292,100 +386,6 @@ export default function Table({
       ),
     },
   ];
-
-  const { handleSubmit } = useForm();
-
-  const fetchData = useCallback(async () => {
-    if (!opportunityId) return undefined;
-    const response = await getTemporaryProformaInvoice(+opportunityId);
-    const serverData = response?.data ?? response;
-    setDataFromServer(serverData);
-    setTempProformaInvoiceId(
-      Number(serverData?.id ?? serverData?.temporaryProformaInvoiceId) || null,
-    );
-    return serverData as IGetTemporaryProformaInvoice;
-  }, [opportunityId]);
-
-  const onSubmit = async () => {
-    setIsLoading(true);
-    try {
-      const payload = {
-        opportunityId: Number(opportunityId),
-        items: tableData.map((row) => ({
-          id: row.id ?? 0,
-          stuffCategoryId: row.stuffCategoryId ?? row.materialGroupId ?? 0,
-          stuffCategoryName:
-            row.stuffCategoryName ?? row.materialGroupName ?? "",
-          stuffId: row.stuffId ?? row.id,
-          stuffName: row.stuffName ?? row.materialName ?? "",
-          stuffUnitType: row.stuffUnitType ?? row.mainUnitTypeName ?? "",
-          count: Number(row.quantity) || 0,
-          amount: Number(row.salePrice) || 0,
-          discountPercent: Number(row.discount) || 0,
-          haveTax: Boolean(row.taxEnabled),
-          totalAmount: calculateTotalPrice(row),
-        })),
-      };
-
-      let response;
-
-      if (tempProformaInvoiceId) {
-        response = await updateTemporaryProformaInvoice(
-          tempProformaInvoiceId,
-          payload,
-        );
-      } else {
-        response = await createTemporaryProformaInvoice(payload);
-        const createdId =
-          response?.data?.id ??
-          response?.id ??
-          response?.temporaryProformaInvoiceId;
-
-        if (createdId) {
-          setTempProformaInvoiceId(Number(createdId));
-        }
-      }
-
-      const savedData = await fetchData();
-      onSaved?.(savedData?.items?.map(mapServerItem) ?? []);
-      toast.success(response?.data ?? "ثبت شد");
-    } catch (err) {
-      console.log(err);
-      throw err;
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  const serverData = useMemo(
-    () => datFromServer?.items?.map(mapServerItem) ?? [],
-    [datFromServer?.items],
-  );
-
-  const tableData = useMemo(() => {
-    const localItemIds = new Set(data.map((item) => item.id));
-    return [
-      ...serverData.filter((item) => !localItemIds.has(item.id)),
-      ...data,
-    ];
-  }, [data, serverData]);
-
-  const grandTotal = tableData.reduce(
-    (sum, row) => sum + calculateTotalPrice(row),
-    0,
-  );
-
-  useEffect(() => {
-    console.log("tableData", tableData);
-  }, [tableData]);
-
-  useEffect(() => {
-    fetchData();
-  }, [fetchData]);
-
-  useEffect(() => {
-    onProductsChange?.(tableData);
-  }, [onProductsChange, tableData]);
 
   return (
     <form className="w-full" onSubmit={handleSubmit(onSubmit)}>

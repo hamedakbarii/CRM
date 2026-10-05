@@ -22,7 +22,7 @@ const SupportContractsCustom = ({
           <h1 className="p-3">{title}</h1>
           <Actions />
         </div>
-        <hr className="text-gray-300" />
+        {/* <hr className="text-gray-300" /> */}
         <div className="p-2 h-5/6">
           <Table />
         </div>
