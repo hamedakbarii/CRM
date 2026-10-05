@@ -34,7 +34,7 @@ export default function SalesProspectActivities({
       // eslint-disable-next-line react-hooks/set-state-in-effect
       fetchData();
     }
-  }, [data]);
+  }, []);
 
   useEffect(() => {
     const getStatusKey = (activity: any) =>
@@ -62,7 +62,7 @@ export default function SalesProspectActivities({
             {canManage && <Actions />}
           </div>
 
-          <hr className="text-gray-300" />
+          {/* <hr className="text-gray-300" /> */}
 
           <div className="p-2 h-5/6">
             <Table data={openedActivities} canManage={canManage} />
@@ -74,7 +74,7 @@ export default function SalesProspectActivities({
             <h1 className="p-3">انجام شده</h1>
           </div>
 
-          <hr className="text-gray-300" />
+          {/* <hr className="text-gray-300" /> */}
 
           <div className="p-2 h-5/6">
             <Table data={closedActivities} canManage={canManage} />

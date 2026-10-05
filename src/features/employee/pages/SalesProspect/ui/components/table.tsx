@@ -115,7 +115,11 @@ export const Table = () => {
       width: 70,
       render: (v) =>
         v && typeof v === "object" && "label" in v ? (
-          <span className="text-xs">{v.label}</span>
+          <span
+            className={`text-xs px-2 rounded-lg ${v.key === 0 ? "bg-blue-200 text-blue-500" : v.key === 1 ? "bg-orange-200 text-orange-500" : "bg-red-200 bg-red-500"}`}
+          >
+            {v.label}
+          </span>
         ) : (
           <span className="text-xs">{v || "-"}</span>
         ),

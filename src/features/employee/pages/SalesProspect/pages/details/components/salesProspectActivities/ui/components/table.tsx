@@ -45,10 +45,10 @@ export const Table = ({
             }}
             className="hover:underline cursor-pointer text-primary-dark"
           >
-            <PopoverCol title={v} maxLengthValue={50} />
+            <PopoverCol title={v} maxLengthValue={50} className="text-xs" />
           </button>
         ) : (
-          <PopoverCol title={v} maxLengthValue={50} />
+          <PopoverCol title={v} maxLengthValue={50} className="text-xs" />
         ),
     },
     {
@@ -56,7 +56,9 @@ export const Table = ({
       dataIndex: "employee",
       title: "نام کارمند",
       width: 250,
-      render: (_, r) => <span>{r?.employee?.name || "-"}</span>,
+      render: (_, r) => (
+        <span className="text-xs">{r?.employee?.name || "-"}</span>
+      ),
     },
     {
       key: "completionTime",
@@ -64,7 +66,9 @@ export const Table = ({
       title: "تاریخ انجام",
       width: 100,
       render: (v) => (
-        <span className="text-gray-500">{v ? ToShamsiDate(v) : "-"}</span>
+        <span className="text-gray-500 text-xs">
+          {v ? ToShamsiDate(v) : "-"}
+        </span>
       ),
     },
     {
@@ -73,7 +77,9 @@ export const Table = ({
       title: "زمان انجام",
       width: 120,
       render: (v) => (
-        <span className="text-gray-500">{v ? toPersianTimes(v) : "-"}</span>
+        <span className="text-gray-500 text-xs">
+          {v ? toPersianTimes(v) : "-"}
+        </span>
       ),
     },
     {
@@ -84,7 +90,7 @@ export const Table = ({
       render: (v) => (
         <div className="flex justify-center">
           <BadgeUI
-            className="p-0.5"
+            className="p-0.5 text-xs"
             label={v?.length > 0 ? "دارد" : "ندارد"}
             varriant={v?.length > 0 ? "success" : "error"}
           />
@@ -100,25 +106,6 @@ export const Table = ({
       render: (_, r) =>
         canManage ? (
           <div className="flex justify-center items-center">
-            {/* <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedActivity(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-              }}
-            >
-              <ICONS.Edit className="text-sky-200 size-4 cursor-pointer group-hover:text-sky-600" />
-            </ButtonUI>
-          </TooltipUI> */}
-
             <TooltipUI title="حذف">
               <ButtonUI
                 disabled={false}
@@ -134,7 +121,7 @@ export const Table = ({
                   }));
                 }}
               >
-                <ICONS.Remove className="size-4 cursor-pointer text-red-500 hover:opacity-70" />
+                <ICONS.Remove className="size-4 cursor-pointer text-red-300 hover:text-red-500" />
               </ButtonUI>
             </TooltipUI>
           </div>
