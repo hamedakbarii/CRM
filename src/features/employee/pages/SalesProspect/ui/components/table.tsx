@@ -73,7 +73,7 @@ export const Table = () => {
       render: (v, r) => (
         <div className="flex gap-1 justify-center items-center">
           <span>{r.personPrefix?.label}</span>
-          <PopoverCol title={v} maxLengthValue={25} />
+          <PopoverCol title={v} maxLengthValue={25} className="text-xs" />
         </div>
       ),
     },
@@ -92,7 +92,7 @@ export const Table = () => {
             });
           }}
         >
-          <PopoverCol title={v} maxLengthValue={45} />
+          <PopoverCol title={v} maxLengthValue={45} className="text-xs" />
         </button>
       ),
     },
@@ -101,7 +101,12 @@ export const Table = () => {
       dataIndex: "cellPhoneNumber",
       title: "تلفن همراه",
       width: 120,
-      render: (v) => (v ? v : "-"),
+      render: (v) =>
+        v ? (
+          <span className="text-xs">{v}</span>
+        ) : (
+          <span className="text-xs">-</span>
+        ),
     },
     {
       key: "rank",
@@ -109,7 +114,11 @@ export const Table = () => {
       title: "رتبه",
       width: 70,
       render: (v) =>
-        v && typeof v === "object" && "label" in v ? v.label : v || "-",
+        v && typeof v === "object" && "label" in v ? (
+          <span className="text-xs">{v.label}</span>
+        ) : (
+          <span className="text-xs">{v || "-"}</span>
+        ),
     },
     {
       key: "source",
@@ -117,7 +126,11 @@ export const Table = () => {
       title: "منبع",
       width: 100,
       render: (v) =>
-        v && typeof v === "object" && "label" in v ? v.label : v || "-",
+        v && typeof v === "object" && "label" in v ? (
+          <span className="text-xs">{v.label}</span>
+        ) : (
+          <span className="text-xs">{v || "-"}</span>
+        ),
     },
     {
       key: "employee",
@@ -125,14 +138,23 @@ export const Table = () => {
       title: "کارمند",
       width: 150,
       render: (v) =>
-        v && typeof v === "object" && "name" in v ? v.name : v || "-",
+        v && typeof v === "object" && "name" in v ? (
+          <span className="text-xs">{v.name}</span>
+        ) : (
+          <span className="text-xs">{v || "-"}</span>
+        ),
     },
     {
       key: "city",
       dataIndex: "city",
       title: "شهر",
       width: 100,
-      render: (v) => (v ? v : "-"),
+      render: (v) =>
+        v ? (
+          <span className="text-xs">{v}</span>
+        ) : (
+          <span className="text-xs">-</span>
+        ),
     },
     {
       key: "converted",
@@ -151,7 +173,11 @@ export const Table = () => {
                 });
               }}
             >
-              <PopoverCol title={r.title} maxLengthValue={40} />
+              <PopoverCol
+                title={r.title}
+                maxLengthValue={40}
+                className="text-xs"
+              />
             </div>
           ) : (
             "-"
@@ -167,7 +193,7 @@ export const Table = () => {
       render: (_, record) => (
         <TooltipUI placement="top" title="حذف">
           <div
-            className="flex justify-center text-red-500 cursor-pointer"
+            className="flex justify-center text-red-300 hover:text-red-500 cursor-pointer"
             onClick={() => {
               setSelectedSalesProspect(record);
               setIsShowDeleteModal(true);

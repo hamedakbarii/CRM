@@ -341,7 +341,7 @@ export const Table = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0r"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0r text-xs!"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -372,7 +372,11 @@ export const Table = () => {
           <TooltipUI title={TaskTypesLabel[r.type]}>
             <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
           </TooltipUI>
-          <PopoverCol title={v} maxLengthValue={70} className="w-full" />
+          <PopoverCol
+            title={v}
+            maxLengthValue={70}
+            className="w-full text-xs"
+          />
         </button>
       ),
     },
@@ -452,7 +456,7 @@ export const Table = () => {
           onLoadMore={loadTaskBoardOptions}
         />
       ),
-      render: (v) => v,
+      render: (v) => <span className="text-xs">{v}</span>,
     },
     {
       key: "creatorName",
@@ -474,7 +478,9 @@ export const Table = () => {
         />
       ),
       onSearch: handleSearch,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v) => (
+        <PopoverCol title={v ?? "-"} maxLengthValue={25} className="text-xs" />
+      ),
     },
     {
       key: "doneDate",
@@ -482,7 +488,11 @@ export const Table = () => {
       title: "تاریخ انجام",
       width: 120,
       render: (v) => {
-        return v ? toPersianDateWithDigits(v) : "-";
+        return v ? (
+          <span className="text-xs">{toPersianDateWithDigits(v)}</span>
+        ) : (
+          <span className="text-xs">-</span>
+        );
       },
     },
     {
@@ -507,7 +517,9 @@ export const Table = () => {
           />
         ) : null,
       onSearch: handleSearch,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v) => (
+        <PopoverCol title={v ?? "-"} maxLengthValue={25} className="text-xs" />
+      ),
     },
     {
       key: "customerName",
@@ -533,6 +545,7 @@ export const Table = () => {
         <PopoverCol
           title={v?.length > 0 ? v.join("، ") : "-"}
           maxLengthValue={25}
+          className="text-xs"
         />
       ),
     },
@@ -547,7 +560,7 @@ export const Table = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0 text-xs!"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -589,7 +602,7 @@ export const Table = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-dark"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-dark text-xs"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -603,9 +616,6 @@ export const Table = () => {
             }
           }}
         >
-          {/* <TooltipUI title={TaskTypesLabel[r.type]}>
-            <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
-          </TooltipUI> */}
           <PopoverCol title={v} maxLengthValue={70} className="w-full" />
         </button>
       ),
@@ -666,7 +676,11 @@ export const Table = () => {
       disabled: isLoading,
       width: 70,
       render: (v) => {
-        return v ? toPersianDateWithDigits(v) : "-";
+        return v ? (
+          <span className="text-xs">{toPersianDateWithDigits(v)}</span>
+        ) : (
+          "-"
+        );
       },
     },
     {
@@ -726,7 +740,7 @@ export const Table = () => {
           fontSize="13px !important"
         />
       ),
-      render: (v) => v,
+      render: (v) => (v ? <span className="text-xs">{v}</span> : "-"),
     },
     {
       key: "creatorName",
@@ -749,7 +763,9 @@ export const Table = () => {
         />
       ),
       onSearch: handleSearch,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v) => (
+        <PopoverCol title={v ?? "-"} maxLengthValue={25} className="text-xs" />
+      ),
     },
     {
       key: "employeeName",
@@ -773,7 +789,9 @@ export const Table = () => {
           />
         ) : null,
       onSearch: handleSearch,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={30} />,
+      render: (v) => (
+        <PopoverCol title={v ?? "-"} maxLengthValue={30} className="text-xs" />
+      ),
     },
     {
       key: "customerName",
@@ -800,6 +818,7 @@ export const Table = () => {
         <PopoverCol
           title={v?.length > 0 ? v.join("، ") : "-"}
           maxLengthValue={25}
+          className="text-xs"
         />
       ),
     },
@@ -828,6 +847,7 @@ export const Table = () => {
         <PopoverCol
           title={v ? v.map((v) => v.name).join(", ") : "-"}
           maxLengthValue={25}
+          className="text-xs"
         />
       ),
     },

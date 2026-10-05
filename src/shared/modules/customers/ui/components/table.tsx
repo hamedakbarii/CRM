@@ -197,7 +197,7 @@ export const Table = () => {
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
       width: 100,
-      render: (v) => ToShamsiDate(v),
+      render: (v) => <span className="text-xs">{ToShamsiDate(v)}</span>,
     },
     {
       key: "picture",
@@ -232,7 +232,7 @@ export const Table = () => {
       width: 300,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-sm text-primary-dark"
+          className="hover:underline cursor-pointer text-sm text-primary-dark text-xs"
           onClick={() => {
             onNavigate({
               title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${r.centerName}`,
@@ -244,17 +244,18 @@ export const Table = () => {
         </button>
       ),
     },
-
-    // 3. شهر
     {
       key: "iranCityName",
       dataIndex: "iranCityName",
       title: "شهر",
       width: 80,
-      render: (v) => (v ? v : "-"),
+      render: (v) =>
+        v ? (
+          <span className="text-xs">{v}</span>
+        ) : (
+          <span className="text-xs">-</span>
+        ),
     },
-
-    // 4. پارسیزطب
     {
       key: "parsiztab",
       dataIndex: "contracts",
@@ -273,8 +274,6 @@ export const Table = () => {
         );
       },
     },
-
-    // 5. دکترمیت
     {
       key: "doctormit",
       dataIndex: "contracts",
@@ -293,8 +292,6 @@ export const Table = () => {
         );
       },
     },
-
-    // 6. اتوماسیون
     {
       key: "automation",
       dataIndex: "contracts",
@@ -315,8 +312,6 @@ export const Table = () => {
         );
       },
     },
-
-    // 7. حسابداری
     {
       key: "accounting",
       dataIndex: "contracts",
@@ -335,8 +330,6 @@ export const Table = () => {
         );
       },
     },
-
-    // 8. نیاز به پیگیری مدیریت
     {
       key: "managementFollowUp",
       dataIndex: "managementFollowUp",
@@ -352,8 +345,6 @@ export const Table = () => {
         </div>
       ),
     },
-
-    // 9. وضعیت
     {
       key: "status",
       dataIndex: "status",

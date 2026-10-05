@@ -93,7 +93,7 @@ export const Table = () => {
             <span className="text-xs text-gray-500">
               {toPersianTimes(timePart || v)}
             </span>
-            <span className="text-sm font-medium">
+            <span className="text-xs font-medium">
               {ToShamsiDate(datePart)}
             </span>
           </div>
@@ -107,9 +107,9 @@ export const Table = () => {
       width: 220,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-sm text-primary-dark"
+          className="hover:underline cursor-pointer text-xs text-primary-dark"
           onClick={() => {
-            console.log(r);
+            // console.log(r);
 
             onNavigate({
               title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity]} ${r.title}`,
@@ -130,7 +130,7 @@ export const Table = () => {
         if (!v) return "-";
 
         const stage = stages?.find((item) => item.key === v);
-        return stage?.label || `مرحله ${v}`;
+        return <span className="text-xs">{stage?.label || `مرحله ${v}`}</span>;
       },
     },
     {
@@ -149,7 +149,7 @@ export const Table = () => {
             <span className="text-xs text-gray-500">
               {toPersianTimes(timePart || v)}
             </span>
-            <span className="text-sm font-medium">
+            <span className="text-xs font-medium">
               {ToShamsiDate(datePart)}
             </span>
           </div>
@@ -161,7 +161,7 @@ export const Table = () => {
       dataIndex: "salesProbability",
       title: "احتمال فروش",
       width: 80,
-      render: (v) => (v ? `${toPersianDigits(v)}%` : "-"),
+      render: (v) => <span className="text-xs">{v ? `${toPersianDigits(v)}%` : "-"}</span>,
     },
 
     {
@@ -180,7 +180,7 @@ export const Table = () => {
             <span className="text-xs text-gray-500">
               {toPersianTimes(timePart || v)}
             </span>
-            <span className="text-sm font-medium">
+            <span className="text-xs font-medium">
               {ToShamsiDate(datePart)}
             </span>
           </div>
@@ -194,7 +194,7 @@ export const Table = () => {
       width: 100,
       render: (v) => {
         if (!v && v !== 0) return "-";
-        return toPersianDigits(Number(v).toLocaleString("fa-IR"));
+        return <span className="text-xs">{ toPersianDigits(Number(v).toLocaleString("fa-IR")) }</span>;
       },
     },
     {
@@ -202,13 +202,14 @@ export const Table = () => {
       dataIndex: "opportunityAccountName",
       title: "حساب",
       width: 180,
-      render: (v) => (v ? v : "-"),
+      render: (v) => (v ? <span className="text-xs">{v}</span> : <span className="text-xs">-</span>),
     },
     {
       key: "employeeName",
       dataIndex: "employeeName",
       title: "کارمند",
       width: 120,
+      render: (v) => (v ? <span className="text-xs">{v}</span> : <span className="text-xs">-</span>),
     },
     {
       key: "",
@@ -220,7 +221,7 @@ export const Table = () => {
           <TooltipUI title="حذف" placement="top">
             <ICONS.Remove
               size={15}
-              className="text-red-500"
+              className="text-red-300 hover:text-red-500 cursor-pointer"
               onClick={() => {
                 setSelectedOpportunityForDelete(r);
                 setIsShowDeleteModal(true);
