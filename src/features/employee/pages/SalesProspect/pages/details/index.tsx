@@ -118,6 +118,8 @@ export default function SalesProspectDetails() {
     resolver: zodResolver(AddSalesProspectSchema),
   });
 
+  const hasAnySoftware = watch("hasAnySoftwareYet");
+
   const loadProductsOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -370,13 +372,9 @@ export default function SalesProspectDetails() {
     },
   );
 
-  const onerror = (formErrors: unknown) => {
-    console.error("SALES_PROSPECT_FORM_VALIDATION_ERROR", formErrors);
-    const firstError = Object.values(formErrors as Record<string, any>)[0];
-    toast.error(firstError?.message || "اطلاعات فرم معتبر نیست");
+  const onerror = (err: any) => {
+    console.log("err", err);
   };
-
-  const hasAnySoftware = watch("hasAnySoftwareYet");
 
   useEffect(() => {
     if (data) {

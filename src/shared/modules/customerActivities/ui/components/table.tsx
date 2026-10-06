@@ -44,7 +44,7 @@ export const Table = () => {
       dataIndex: "createDate",
       title: "تاریخ ایجاد",
       width: 120,
-      render: (v) => ToShamsiDate(v),
+      render: (v) => <span className="text-xs">{ToShamsiDate(v)}</span>,
     },
     {
       key: "recordType",
@@ -52,7 +52,11 @@ export const Table = () => {
       title: "نوع فعالیت",
       width: 120,
       render: (v) =>
-        v && typeof v === "object" && "label" in v ? v.label : v || "-",
+        v && typeof v === "object" && "label" in v ? (
+          <span className="text-xs">{v.label}</span>
+        ) : (
+          v || "-"
+        ),
     },
     {
       key: "title",
@@ -75,7 +79,7 @@ export const Table = () => {
           }}
           className="hover:underline cursor-pointer text-primary-dark"
         >
-          <PopoverCol title={v} maxLengthValue={50} />
+          <PopoverCol title={v} maxLengthValue={50} className="text-xs" />
         </button>
       ),
     },
@@ -84,28 +88,30 @@ export const Table = () => {
       dataIndex: "recordTypeName",
       title: "نام هدف",
       width: 180,
-      render: (v) => (v ? v : "-"),
+      render: (v) => (v ? <span className="text-xs">{v}</span> : "-"),
     },
     {
       key: "completionTime",
       dataIndex: "completionTime",
       title: "تاریخ انجام",
       width: 200,
-      render: (v) => (v ? ToShamsiDate(v) : "-"),
+      render: (v) =>
+        v ? <span className="text-xs">{ToShamsiDate(v)}</span> : "-",
     },
     {
       key: "employee",
       dataIndex: "employee",
       title: "کارمند",
       width: 200,
-      render: (v) => v?.name,
+      render: (v) => <span className="text-xs">{v?.name}</span>,
     },
     {
       key: "completionHour",
       dataIndex: "completionHour",
       title: "زمان انجام",
       width: 80,
-      render: (v) => (v ? toPersianTimes(v) : "-"),
+      render: (v) =>
+        v ? <span className="text-xs">{toPersianTimes(v)}</span> : "-",
     },
     {
       key: "activityStatus",
@@ -116,7 +122,7 @@ export const Table = () => {
         <BadgeUI
           label={v.label}
           varriant={v.label === "انجام شده" ? "success" : "error"}
-          className="mx-auto"
+          className="mx-auto text-xs"
         />
       ),
     },
@@ -126,7 +132,7 @@ export const Table = () => {
       title: "توضیحات",
       width: 120,
       render: (v) => (
-        <div className="flex justify-center">{v?.length ? v : "-"}</div>
+        <div className="flex justify-center text-xs">{v?.length ? v : "-"}</div>
       ),
     },
   ];
