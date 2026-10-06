@@ -17,7 +17,7 @@ export const StatusHelper = () => {
       {taskStatusHelperList.map((s) => (
         <div key={s.color} className="flex flex-row items-center gap-1.5">
           <span
-            className="inline-block size-3 rounded-full"
+            className="inline-block size-2 rounded-full"
             style={{
               backgroundColor: s.color,
             }}
