@@ -17,6 +17,7 @@ import {
 } from "../service";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import toast from "@/shared/ui/toast";
+
 export default function Table() {
   const {
     states: {
@@ -55,6 +56,7 @@ export default function Table() {
   };
 
   const confirm = useConfirm();
+
   const handleRemove = async (id: number | undefined) => {
     await confirm({
       description: "آیا از حذف این دسترسی سیستم مشتری مطمئنید؟",
@@ -67,6 +69,16 @@ export default function Table() {
       getCustomerSystemAccess({});
       setSelectedCustomerSystemAcess(null);
     });
+  };
+
+  const handleCopy = async (text: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      // toast.success(`${label} با موفقیت کپی شد`);
+    } catch (err) {
+      console.error(err);
+      // toast.error("کپی انجام نشد");
+    }
   };
 
   const columns: IColumn<IGetCustomerSystemAccessResponse["list"][number]>[] = [
@@ -126,6 +138,21 @@ export default function Table() {
       dataIndex: "username",
       title: "نام کاربری",
       width: 100,
+      render: (text: string) => (
+        <div className="flex items-center justify-center gap-1.5 group">
+          <span>{text}</span>
+          <TooltipUI title="کپی">
+            <ICONS.Copy
+              className="size-3.5 cursor-pointer text-gray-400 hover:text-sky-600 transition-colors"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                handleCopy(text);
+              }}
+            />
+          </TooltipUI>
+        </div>
+      ),
     },
     {
       key: "ipAddress",
@@ -137,28 +164,36 @@ export default function Table() {
       key: "password",
       dataIndex: "password",
       title: "رمز عبور",
-      width: 90,
-      render: (text) => (
-        <>
+      width: 130,
+      render: (text: string) => (
+        <div className="flex items-center justify-center gap-1.5">
           {isShowPassWord ? (
-            <span
-              onClick={() => {
-                setIsShowPassword(false);
-              }}
-            >
-              {text}
-            </span>
+            <>
+              <span>{text}</span>
+              <TooltipUI title="کپی">
+                <ICONS.Copy
+                  className="size-3.5 cursor-pointer text-gray-400 hover:text-sky-600 transition-colors"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    handleCopy(text);
+                  }}
+                />
+              </TooltipUI>
+            </>
           ) : (
-            <ICONS.Eye
-              className="justify-self-center cursor-pointer"
-              onClick={() => {
-                // navigator.clipboard.writeText(text);
-                // toast.success("رمز عبور با موفقیت کپی شد");
-                setIsShowPassword(true);
-              }}
-            />
+            <TooltipUI title="نمایش">
+              <ICONS.Eye
+                className="size-4 cursor-pointer text-gray-400 hover:text-sky-600"
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setIsShowPassword(true);
+                }}
+              />
+            </TooltipUI>
           )}
-        </>
+        </div>
       ),
     },
     {
