@@ -18,6 +18,8 @@ const usePrivateRoutes = () => {
       return employeeRoutes;
     case User.Customer:
       return customerRoutes;
+    case User.SuperAdmin:
+      return adminRoutes;
     default:
       return publicRoutes;
   }

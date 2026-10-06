@@ -42,4 +42,14 @@ const getTeanantDetails = async (tenantId: number) => {
   return tenantData as ILoginResponse["jwtToken"] | null;
 };
 
-export { Login, getTeanantDetails };
+const getAllTenants = async () => {
+  const res = await http.get(`V1/tenant`);
+  return res?.data;
+};
+
+const superAdminLogin = async (tenantId: number) => {
+  const res = await http.get(`Account/super_admin_login/${tenantId}`);
+  return res?.data;
+};
+
+export { Login, getTeanantDetails, getAllTenants, superAdminLogin };

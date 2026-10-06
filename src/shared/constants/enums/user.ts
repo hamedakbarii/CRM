@@ -27,6 +27,10 @@ enum User {
    * کارمند
    */
   Employee,
+  /**
+   * سوپر ادمین
+   */
+  SuperAdmin,
 }
 
 const UserLabelFa = {
@@ -37,6 +41,7 @@ const UserLabelFa = {
   [User.Suport]: "پشتیبانی",
   [User.Customer]: "مشتری",
   [User.Employee]: "کارمند",
+  [User.SuperAdmin]: "سوپر ادمین",
 } as const;
 
 const UserLabelEng = {
@@ -47,6 +52,7 @@ const UserLabelEng = {
   [User.Suport]: "Suport",
   [User.Customer]: "Customer",
   [User.Employee]: "Employee",
+  [User.SuperAdmin]: "SuperAdmin",
 } as const;
 
 type IUserLabelFa = (typeof UserLabelFa)[User];
