@@ -104,4 +104,8 @@ export interface IGetSalesProspectByIdResponse {
     key: number;
     label: string;
   };
+  salesProspectCreateReason: {
+    key: number;
+    label: string;
+  };
 }

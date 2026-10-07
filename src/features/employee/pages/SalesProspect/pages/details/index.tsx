@@ -7,6 +7,7 @@ import {
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
   updateSalesProspect,
+  getCreateProspectReason,
 } from "../../services";
 import SalesProspectActivities from "./components/salesProspectActivities/ui";
 import SalesProspectNotes from "./components/salesProspectNotes/ui";
@@ -74,6 +75,9 @@ export default function SalesProspectDetails() {
   const [prefixOptions, setPrefixOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [createReasonOptions, setCreateReasonOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
   const [positionOptions, setPositionOptions] = useState<any[]>();
 
   const [isShowConvertModal, setIsShowConvertModal] = useState<boolean>(false);
@@ -103,8 +107,9 @@ export default function SalesProspectDetails() {
     numberOfPersonnel: source?.numberOfPersonnel ?? undefined,
     rank: source?.rank?.key ?? undefined,
     hasAnySoftwareYet: source?.hasAnySoftwareYet ?? false,
-    personPrefix: source?.personPrefix?.label ?? undefined,
+    personPrefix: source?.personPrefix?.key ?? undefined,
     iranCityId: source?.city?.id ?? source?.iranCityId ?? undefined,
+    salesProspectCreateReason: source?.salesProspectCreateReason?.key,
   });
 
   const {
@@ -335,6 +340,20 @@ export default function SalesProspectDetails() {
     return data;
   };
 
+  const loadCreateProspectReason = async (
+    _params?: ILoadMoreParams,
+    _signal?: AbortSignal,
+  ) => {
+    const { data } = await getCreateProspectReason({ _signal });
+
+    const options = data.map((d) => ({
+      value: d.key,
+      label: d.label,
+    }));
+
+    setCreateReasonOptions(options);
+  };
+
   const { onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
       setIsLoading(true);
@@ -361,6 +380,7 @@ export default function SalesProspectDetails() {
           hasAnySoftwareYet: values.hasAnySoftwareYet,
           iranCityId: values.iranCityId,
           personPrefix: values.personPrefix,
+          salesProspectCreateReason: values?.salesProspectCreateReason,
         },
         { signal },
       );
@@ -614,6 +634,9 @@ export default function SalesProspectDetails() {
                   control={control}
                   errors={errors}
                   disabled={data?.converted}
+                  getDisplayValue={(val) =>
+                    data?.personPrefix?.label || String(val)
+                  }
                 />
               </div>
               <div className="mr-[-100px]">
@@ -793,6 +816,20 @@ export default function SalesProspectDetails() {
               options={rankOptions}
               onLoadMore={loadSalesProspectRanksOptions}
               getDisplayValue={() => data?.rank?.label || "-"}
+            />
+
+            <EditableAutocomplete
+              label="علت ایجاد سرنخ"
+              value={data?.salesProspectCreateReason?.key}
+              name="salesProspectCreateReason"
+              disabled={data?.converted}
+              control={control}
+              errors={errors}
+              options={createReasonOptions}
+              onLoadMore={loadCreateProspectReason}
+              getDisplayValue={() =>
+                data?.salesProspectCreateReason?.label || "-"
+              }
             />
 
             <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-1.5 sm:col-span-2 lg:col-span-3">

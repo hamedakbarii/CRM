@@ -207,6 +207,17 @@ const calculateForProspect = async (
   return res.data;
 };
 
+const getCreateProspectReason = async ({
+  _signal,
+}: {
+  _signal?: AbortSignal;
+}) => {
+  const res = await http.get(`V1/sales-prospect/create-reason`, {
+    signal: _signal,
+  });
+  return res?.data;
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -224,4 +235,5 @@ export {
   exportToExcel,
   sendSmsToProspect,
   calculateForProspect,
+  getCreateProspectReason,
 };

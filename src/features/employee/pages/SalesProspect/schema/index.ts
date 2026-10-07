@@ -34,6 +34,7 @@ const AddSalesProspectSchema = z.object({
   currentSoftwareName: z.string("نام نرم‌افزار جاری را وارد کنید").optional(),
   marketerName: z.string("نام بازاریاب را وارد کنید").optional(),
   personPrefix: numberField,
+  salesProspectCreateReason: numberField,
 });
 
 const AddSalesProspectNoteSchema = z.object({

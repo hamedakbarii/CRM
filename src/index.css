@@ -72,6 +72,11 @@ body {
   height: 100% !important;
 }
 
+.fc .fc-button {
+  /* font-weight: normal !important; */
+  font-size: 12px;
+}
+
 .fc-toolbar-title {
   font-size: 1.1rem !important;
   font-weight: 600;

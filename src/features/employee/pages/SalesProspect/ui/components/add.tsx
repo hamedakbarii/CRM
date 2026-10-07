@@ -6,6 +6,7 @@ import { AddSalesProspectSchema } from "../../schema";
 import toast from "react-hot-toast";
 import {
   createSalesProspect,
+  getCreateProspectReason,
   getPrefixSelectList,
   getSalesProspectRanksSelectList,
   getSalesProspectSourceSelectList,
@@ -71,6 +72,9 @@ export default function AddSaleProspect() {
   const [positionOptions, setPositionOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [createReasonOptions, setCreateReasonOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
   const [loading, setLoading] = useState(false);
 
   const {
@@ -103,6 +107,7 @@ export default function AddSaleProspect() {
       hasAnySoftwareYet: false,
       rank: 0,
       personPrefix: 0,
+      salesProspectCreateReason: 1,
     },
     resolver: zodResolver(AddSalesProspectSchema),
   });
@@ -353,6 +358,22 @@ export default function AddSaleProspect() {
     return data;
   };
 
+  const loadCreateProspectReason = async (
+    _params?: ILoadMoreParams,
+    _signal?: AbortSignal,
+  ) => {
+    const response = await getCreateProspectReason({ _signal });
+    const { data } = response;
+
+    const options = data.map((d) => ({
+      value: d.key,
+      label: d.label,
+    }));
+
+    setCreateReasonOptions(options);
+    return response;
+  };
+
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
       if (!values?.title) {
@@ -403,11 +424,16 @@ export default function AddSaleProspect() {
           rank: values.rank,
           iranCityId: values.iranCityId,
           personPrefix: values.personPrefix,
+          salesProspectCreateReason: values?.salesProspectCreateReason,
         },
         {
           signal,
         },
       );
+
+      setTimeout(() => {
+        setLoading(false);
+      }, 3000);
 
       return data;
     },
@@ -825,6 +851,27 @@ export default function AddSaleProspect() {
                     disabled={isPending}
                     fullWidth
                     label="نام بازاریاب"
+                  />
+                )}
+              />
+
+              {/* salesProspectCreateReason */}
+              <FormField
+                control={control}
+                name="salesProspectCreateReason"
+                errors={errors}
+                renderField={(field) => (
+                  <AutocompleteUI
+                    {...field}
+                    selectOption={createReasonOptions}
+                    value={
+                      createReasonOptions.find(
+                        (x) => x.value === field.value,
+                      ) ?? null
+                    }
+                    label="علت ایجاد سرنخ"
+                    onLoadMore={loadCreateProspectReason}
+                    onChange={(option) => field.onChange(option?.value)}
                   />
                 )}
               />

@@ -358,6 +358,7 @@ const Calendar = () => {
   return (
     <CustomerActivitiesProvider>
       <Card
+        ishaveborders={false}
         title={`فعالیت های ${userInfo?.name}`}
         className="w-full min-h-112 xl:h-157.5"
         actions={<CalendarActions />}

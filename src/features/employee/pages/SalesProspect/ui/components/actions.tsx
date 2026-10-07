@@ -25,11 +25,7 @@ export default function Actions() {
   const actionButtons = [
     {
       label: "منو",
-      icon: (
-        <ICONS.Menu
-          className={cn("size-5", isLoading ? "animate-spin" : "text-black ")}
-        />
-      ),
+      icon: <ICONS.Menu className={cn("size-5 text-black ")} />,
       onClick: () => setActions((prev) => ({ ...prev, showSidebar: true })),
       disabled: isLoading,
     },
