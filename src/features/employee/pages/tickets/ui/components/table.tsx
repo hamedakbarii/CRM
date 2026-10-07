@@ -56,7 +56,7 @@ export const Table = () => {
       title: "",
       width: 50,
       render: (v) => (
-        <div className="flex justify-center">
+        <div className="flex justify-center text-xs">
           {v === false && (
             <span
               className="w-3 h-3 rounded-full bg-blue-500 animate-pulse"
@@ -117,6 +117,7 @@ export const Table = () => {
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
+          className="text-xs"
         />
       ),
     },
@@ -127,7 +128,7 @@ export const Table = () => {
       width: 400,
       render: (v, r) => (
         <div
-          className="transition-all duration-300 hover:underline"
+          className="transition-all duration-300 hover:underline text-xs"
           onClick={() => {
             const path = `${EmployeeRoutes.Tickets}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -150,7 +151,9 @@ export const Table = () => {
       dataIndex: "customerName",
       title: "نام مشتری",
       width: 200,
-      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
+      render: (v) => (
+        <PopoverCol title={v} maxLengthValue={50} className="text-xs" />
+      ),
     },
     {
       key: "ticketStatus",
@@ -158,7 +161,7 @@ export const Table = () => {
       title: "وضعیت",
       width: 250,
       render: (v) => (
-        <div className="flex justify-center items-center">
+        <div className="flex justify-center items-center text-xs">
           {/* <PopoverCol title={''} maxLengthValue={50} />, */}
           <BadgeUI
             label={
@@ -192,7 +195,9 @@ export const Table = () => {
       dataIndex: "description",
       title: "توضیحات",
       width: 250,
-      render: (v) => <PopoverCol title={v} maxLengthValue={50} />,
+      render: (v) => (
+        <PopoverCol title={v} maxLengthValue={50} className="text-xs" />
+      ),
     },
     {
       key: "lastResponseDate",
@@ -203,6 +208,7 @@ export const Table = () => {
         <PopoverCol
           title={v ? moment(v).format("jYYYY/jMM/jDD") : "-"}
           maxLengthValue={50}
+          className="text-xs"
         />
       ),
     },

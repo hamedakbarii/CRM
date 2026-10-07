@@ -13,28 +13,20 @@ import { ResetFilterButton } from "./components/ResetFilterButton";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { getEmployeeInfo } from "../services";
 import { useTasksCtx } from "./context/hooks";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
+import { localStoragesName } from "@/shared/constants/enums";
+import { ITaskParams, TaskFilterType } from "./context/interface";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const TasksPageContent = () => {
   const {
-    states: { actions },
+    states: { actions, taskFilter },
     actions: { setActions },
+    handlers: { getTasksList },
   } = useTasksCtx();
 
-  // const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-  // const [isMobile, setIsMobile] = useState(false);
+  const { userInfo } = useAppSelector((s) => s.user);
   const [employeeInfo, setEmployeeInfo] = useState<any>();
-
-  // useEffect(() => {
-  //   const checkScreenSize = () => {
-  //     const mobileView = window.innerWidth < 768;
-  //     setIsMobile(mobileView);
-  //     if (!mobileView) setIsSidebarOpen(false);
-  //   };
-
-  //   checkScreenSize();
-  //   window.addEventListener("resize", checkScreenSize);
-  //   return () => window.removeEventListener("resize", checkScreenSize);
-  // }, []);
 
   const fetchEmployeeInfo = async () => {
     try {
@@ -72,7 +64,21 @@ const TasksPageContent = () => {
 
           <div className="flex items-center gap-2">
             {employeeInfo && (
-              <div className="flex items-center justify-center gap-1 text-gray-500 text-sm ml-6">
+              <div
+                className="flex items-center justify-center gap-1 text-gray-500 text-sm ml-6 duration-300 cursor-pointer hover:opacity-70"
+                onClick={() => {
+                  const staleParams = localStorageUtils.getItem(
+                    localStoragesName.taskParamsKey,
+                  ) as ITaskParams | undefined;
+                  localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+                    ...staleParams,
+                    employeeIdFilter: userInfo?.employeeId,
+                    taskStatusFilter: undefined,
+                    taskFilter,
+                  });
+                  getTasksList({ FilterStatus: TaskFilterType.Mine });
+                }}
+              >
                 <p>تعداد تسک های من:</p>
                 <span>{toPersianDigits(employeeInfo?.totalCount)}</span>
               </div>

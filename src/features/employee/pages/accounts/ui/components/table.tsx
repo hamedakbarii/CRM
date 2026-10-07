@@ -9,6 +9,7 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import DeleteModal from "./deleteModal";
 import EditModal from "./editModal";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 export default function Table() {
   const {
@@ -37,7 +38,7 @@ export default function Table() {
             <span className="text-xs text-gray-500">
               {toPersianTimes(timePart || v)}
             </span>
-            <span className="text-sm font-medium">
+            <span className="text-xs font-medium">
               {ToShamsiDate(datePart)}
             </span>
           </div>
@@ -51,7 +52,7 @@ export default function Table() {
       width: 90,
       render: (v, record) => (
         <p
-          className="text-primary-dark hover:underline"
+          className="text-primary-dark hover:underline text-xs"
           onClick={(e) => {
             e.stopPropagation();
             setSelectedAccount(record);
@@ -67,21 +68,24 @@ export default function Table() {
       dataIndex: "phoneNumber",
       title: "تلفن",
       width: 90,
-      render: (v) => (v ? toPersianDigits(v) : "-"),
+      render: (v) =>
+        v ? <span className="text-xs">{toPersianDigits(v)}</span> : "-",
     },
     {
       key: "cellPhoneNumber",
       dataIndex: "cellPhoneNumber",
       title: "تلفن همراه",
       width: 90,
-      render: (v) => (v ? toPersianDigits(v) : "-"),
+      render: (v) =>
+        v ? <span className="text-xs">{toPersianDigits(v)}</span> : "-",
     },
     {
       key: "economicCode",
       dataIndex: "economicCode",
       title: "کد اقتصادی",
       width: 90,
-      render: (v) => (v ? toPersianDigits(v) : "-"),
+      render: (v) =>
+        v ? <span className="text-xs">{toPersianDigits(v)}</span> : "-",
     },
 
     {
@@ -89,7 +93,7 @@ export default function Table() {
       dataIndex: "description",
       title: "توضیحات",
       width: 90,
-      render: (v) => (v ? v : "-"),
+      render: (v) => (v ? <span className="text-xs">{v}</span> : "-"),
     },
     {
       key: "actions",
@@ -97,7 +101,7 @@ export default function Table() {
       title: "عملیات",
       width: 90,
       render: (_, record) => (
-        <div className="flex justify-center items-center gap-2">
+        <div className="flex justify-center items-center gap-2 text-xs">
           <span
             onClick={(e) => {
               e.stopPropagation();
@@ -106,10 +110,12 @@ export default function Table() {
             }}
             className="cursor-pointer"
           >
-            <ICONS.Remove
-              size={15}
-              className="text-red-500 transition-all duration-300"
-            />
+            <TooltipUI title="حذف">
+              <ICONS.Remove
+                size={15}
+                className="text-red-300 hover:text-red-500 transition-all duration-300"
+              />
+            </TooltipUI>
           </span>
         </div>
       ),

@@ -1,46 +1,16 @@
 import { cn } from "@/shared/lib";
-import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useTasksCtx } from "../context/hooks";
 import { ICONS } from "@/shared/constants/icons";
 
-
 export const Actions = () => {
-  const {
-    states: { },
-    handlers: { },
-  } = useTabCtx();
   const {
     states: { isLoading },
     handlers: { getTasksList },
   } = useTasksCtx();
 
   const actionButtons = [
-    // {
-    //   label: "افزودن",
-    //   icon: (
-    //     <ICONS.Add className={cn("size-5", !isLoading && "text-green-600")} />
-    //   ),
-    //   onClick: () => {
-    //     // TODO: Write more advanced algorithm
-    //     const newTabsLength =
-    //       tabItems.filter((t) => t.path.startsWith(`${AdminRoutes.NewTask}?n=`))
-    //         .length + 1;
-
-    //     const path = `${AdminRoutes.NewTask}?n=${newTabsLength}`;
-    //     const exist = tabItems.find((t) => t.path === path);
-    //     if (!exist) {
-    //       onNavigate({
-    //         title: `${AdminRoutesLabel[AdminRoutes.NewTask]} ${
-    //           newTabsLength ? `(${toPersianDigits(newTabsLength)})` : ""
-    //         }`,
-    //         path,
-    //       });
-    //     }
-    //   },
-    //   disabled: isLoading,
-    // },
     {
       label: "بازنشانی",
       icon: (

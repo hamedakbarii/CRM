@@ -1,26 +1,20 @@
+/* eslint-disable react-hooks/immutability */
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
-import {
-  useLocation,
-  // , useNavigate
-} from "react-router-dom";
+import { useLocation } from "react-router-dom";
 
 import {
   toPersianDigits,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
-import {
-  // getCustomersSelectList,
-  // getEmployeeSelectList,
-  getUsersSelectList,
-} from "@/shared/services";
+import { getUsersSelectList } from "@/shared/services";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 import toast from "@/shared/ui/toast";
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-// import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 
@@ -34,10 +28,7 @@ import {
   TaskStatusColor,
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
-// import {
-//   AdminRoutes,
-//   AdminRoutesLabel,
-// } from "@/app/routes/privateRoutes/admin/types";
+
 import {
   TaskTypesIcons,
   TaskTypesLabel,
@@ -69,7 +60,6 @@ export const Table = () => {
     const cid = userInfo?.customerId ?? null;
     setCustomerId(cid);
     if (cid) {
-      // eslint-disable-next-line react-hooks/immutability
       setCustomers([{ label: "", value: cid }]);
     }
   }, [userInfo]);
@@ -77,12 +67,9 @@ export const Table = () => {
   const storedParams = localStorageUtils.getItem(
     localStoragesName.taskParamsKey,
   ) as ITaskParams | undefined;
-  // const {
-  //   states: { tabItems },
-  //   handlers: { onNavigate },
-  // } = useTabCtx();
+
   const location = useLocation();
-  // const navigate = useNavigate();
+
   const {
     states: {
       isLoading,
@@ -93,7 +80,6 @@ export const Table = () => {
       taskStatus,
       priorities,
       users,
-      // customers,
     },
     actions: {
       setPageNumber,
@@ -110,9 +96,6 @@ export const Table = () => {
   const [userOptions, setUserOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  // const [customerOptions, setCustomerOptions] = useState<
-  //   IAutoCompleteUIOptions<string, number, never, string | null>[]
-  // >([]);
 
   const loadUserOptions = async (
     params: ILoadMoreParams,
@@ -139,33 +122,6 @@ export const Table = () => {
 
     return data;
   };
-
-  // const loadCustomerOptions = async (
-  //   params: ILoadMoreParams,
-  //   signal?: AbortSignal,
-  // ) => {
-  //   const { data } = await getCustomersSelectList(
-  //     {
-  //       Q: params.searchedValue,
-  //       PageNumber: params.PageNumber,
-  //       PageSize: params.PageSize,
-  //     },
-  //     { signal },
-  //   );
-  //   if (!data) return;
-
-  //   const newOptions = data.list.map((c) => ({
-  //     label: c.name,
-  //     value: c.id,
-  //     picture: c.picture?.startsWith("/") ? c.picture : null,
-  //   }));
-
-  //   setCustomerOptions((prev) =>
-  //     params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-  //   );
-
-  //   return data;
-  // };
 
   const handleCopy = async (
     e: React.MouseEvent<HTMLButtonElement, MouseEvent>,

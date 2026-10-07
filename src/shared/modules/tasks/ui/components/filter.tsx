@@ -166,7 +166,7 @@ export const Filter = () => {
             .filter((o) => !(isAdmin && o.value === TaskFilterType.Mine))
             .map((o) => (
               <MenuItem key={o.label} value={o.value}>
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 text-xs">
                   <p>{o.label}</p>
                 </div>
               </MenuItem>
