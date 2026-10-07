@@ -36,8 +36,10 @@ export const Table = () => {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
+
   const location = useLocation();
   const navigate = useNavigate();
+
   const {
     states: { isLoading, tasksList, pageNumber, pageSize },
     actions: { setPageNumber, setPageSize },
@@ -78,7 +80,7 @@ export const Table = () => {
       render: (v, r) => (
         <ButtonUI
           onClick={(e) => handleCopy(e, r)}
-          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0"
+          className="!shadow-none !bg-transparent !min-w-fit !text-slate-700 !rounded-full !p-1 !m-0 text-xs!"
         >
           {toPersianDigits(v)}
         </ButtonUI>
@@ -92,7 +94,7 @@ export const Table = () => {
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5"
+          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-xs text-primary-dark hover:underline"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -142,7 +144,9 @@ export const Table = () => {
       key: "priority",
       dataIndex: "priority",
       title: "اولویت",
-      render: (v: Priority) => PriorityLabel[v],
+      render: (v: Priority) => (
+        <span className="text-xs">{PriorityLabel[v]}</span>
+      ),
       width: 120,
     },
     {
@@ -150,14 +154,18 @@ export const Table = () => {
       dataIndex: "creatorName",
       title: "ایجاد کننده",
       width: 120,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v) => (
+        <PopoverCol title={v ?? "-"} maxLengthValue={25} className="text-xs" />
+      ),
     },
     {
       key: "employeeName",
       dataIndex: "employeeName",
       title: "انجام دهنده",
       width: 170,
-      render: (v) => <PopoverCol title={v ?? "-"} maxLengthValue={25} />,
+      render: (v) => (
+        <PopoverCol title={v ?? "-"} maxLengthValue={25} className="text-xs" />
+      ),
     },
     {
       key: "customerName",
@@ -168,6 +176,7 @@ export const Table = () => {
         <PopoverCol
           title={v && v.length > 0 ? v.join("، ") : "-"}
           maxLengthValue={25}
+          className="text-xs"
         />
       ),
     },
@@ -180,6 +189,7 @@ export const Table = () => {
         <PopoverCol
           title={v ? v.map((v) => v.name).join(", ") : "-"}
           maxLengthValue={25}
+          className="text-xs"
         />
       ),
     },

@@ -11,8 +11,6 @@ interface InfoProps {
 }
 
 export const Info = ({ customer }: InfoProps) => {
-  // console.log("--customer:", customer);
-
   const getImageSrc = (src: string) => {
     if (!src) return "";
     if (src.startsWith("data:image")) return src;
@@ -38,7 +36,7 @@ export const Info = ({ customer }: InfoProps) => {
         )}
       </div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full md:w-5/6">
+      <div className="grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 w-full md:w-5/6 text-xs">
         <div className="flex items-center gap-x-1.5">
           <p className="text-gray-500">نام خلاصه مرکز:</p>
           <p>{customer.displayName ?? "ثبت نشده"}</p>

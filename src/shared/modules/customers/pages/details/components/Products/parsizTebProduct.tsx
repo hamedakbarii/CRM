@@ -57,7 +57,7 @@ export default function ParsizTebProduct({ customer }: productItemProps) {
         </ButtonUI>
       </TooltipUI>
 
-      <div className="w-full flex flex-col gap-2">
+      <div className="w-full flex flex-col gap-2 text-xs">
         {/* Info */}
         <div className="w-full grid grid-cols-4 gap-2 my-5">
           <div className="flex items-center justify-center gap-x-1.5">

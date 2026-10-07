@@ -104,14 +104,7 @@ export default function Products({
           />
         )}
 
-        {selectedTab === 2 && (
-          <ProductItem
-            title="Automation"
-            customer={customer}
-            refreshKey={refreshKey}
-            onActivityChange={onActivityChange}
-          />
-        )} */}
+         */}
       </div>
     </Box>
   );

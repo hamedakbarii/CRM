@@ -38,17 +38,48 @@ export const Table = () => {
     },
     handlers: { getSupportContractsList, getSupportContractById },
   } = useSupportContractsCtx();
-  // const confirm = useConfirm();
-
-  // useEffect(() => {
-  //   console.log('--supportContractsList:', supportContractsList);
-  // }, [supportContractsList])
 
   useEffect(() => {
     getSupportContractsList({});
   }, [pageNumber, pageSize]);
 
   const columns: IColumn<IGetSupportContractsResponse["list"][number]>[] = [
+    {
+      key: "productName",
+      dataIndex: "productName",
+      title: "محصول",
+      width: 125,
+      render: (v) => (
+        <PopoverCol title={v} maxLengthValue={40} className="text-xs" />
+      ),
+    },
+    {
+      key: "startDate",
+      dataIndex: "startDate",
+      title: "بازه قرارداد",
+      // render: (v, r) => `${ToShamsiDate(v)} - ${ToShamsiDate(r.endDate)}`,
+      render: (v, r) => (
+        <div className="text-xs">
+          {ToShamsiDate(v)} - {ToShamsiDate(r.endDate)}
+        </div>
+      ),
+      width: 175,
+    },
+    {
+      key: "isActive",
+      dataIndex: "isActive",
+      title: "وضعیت",
+      width: 120,
+      render: (v: boolean) => (
+        <div className="flex justify-center">
+          <BadgeUI
+            className="p-0.5 text-xs"
+            label={v ? "فعال" : "غیرفعال"}
+            varriant={v ? "success" : "error"}
+          />
+        </div>
+      ),
+    },
     {
       key: "id",
       dataIndex: "id",
@@ -75,35 +106,6 @@ export const Table = () => {
               <ICONS.Edit className="text-sky-300 size-4 cursor-pointer group-hover:text-sky-600" />
             </ButtonUI>
           </TooltipUI>
-        </div>
-      ),
-    },
-    {
-      key: "productName",
-      dataIndex: "productName",
-      title: "محصول",
-      width: 125,
-      render: (v) => <PopoverCol title={v} maxLengthValue={40} />,
-    },
-    {
-      key: "startDate",
-      dataIndex: "startDate",
-      title: "بازه قرارداد",
-      render: (v, r) => ` ${ToShamsiDate(v)} - ${ToShamsiDate(r.endDate)}`,
-      width: 175,
-    },
-    {
-      key: "isActive",
-      dataIndex: "isActive",
-      title: "وضعیت",
-      width: 120,
-      render: (v: boolean) => (
-        <div className="flex justify-center">
-          <BadgeUI
-            className="p-0.5 text-xs"
-            label={v ? "فعال" : "غیرفعال"}
-            varriant={v ? "success" : "error"}
-          />
         </div>
       ),
     },
