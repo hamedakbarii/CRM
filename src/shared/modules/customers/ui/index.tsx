@@ -47,7 +47,6 @@ const CustomersPage = () => {
       });
     });
 
-    // console.log("Has active filters:", hasFilters);
     setHasActiveFilters(hasFilters);
   };
 

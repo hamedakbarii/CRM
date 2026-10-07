@@ -61,7 +61,7 @@ export default function Filter() {
           {customerFilterOptions.map((o) => (
             <MenuItem key={o.label} value={o.value}>
               <div className="flex items-center gap-2">
-                <p>{o.label}</p>
+                <p className="text-sm">{o.label}</p>
               </div>
             </MenuItem>
           ))}
@@ -80,13 +80,13 @@ export default function Filter() {
           }}
           displayEmpty
           renderValue={(value) => {
-            if (!value) return <em>انتخاب محصول</em>;
+            if (!value) return <em className="text-sm">انتخاب محصول</em>;
             const product = productsList?.list?.find((p) => p.id === value);
             return product?.name || "";
           }}
         >
           <MenuItem value="" disabled>
-            <em>انتخاب محصول</em>
+            <em className="text-sm">انتخاب محصول</em>
           </MenuItem>
           {productsList?.list?.map((o) => (
             <MenuItem key={o.id} value={o.id}>

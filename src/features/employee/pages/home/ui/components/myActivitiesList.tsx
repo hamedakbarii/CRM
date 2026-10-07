@@ -110,6 +110,7 @@ export default function MyActivitiesList() {
 
   return (
     <Card
+      ishaveborders={false}
       title="لیست فعالیت های امروز من"
       className="w-full! h-full! rounded-none"
       actions={

@@ -32,10 +32,12 @@ import {
 
 export const NewestTasks = () => {
   const navigate = useNavigate();
+
   const {
     states: { tabItems },
     handlers: { onNavigate },
   } = useTabCtx();
+
   const [tasksList, setTasksList] = useState<IGetTasksResponse | null>(null);
 
   const { isPending: isLoading, onSubmit: getTasksList } =
@@ -155,8 +157,8 @@ export const NewestTasks = () => {
 
   return (
     <TasksProvider>
-      {" "}
       <Card
+        ishaveborders={false}
         title="آخرین تسک‌ها"
         className="w-full rounded-none"
         actions={<NewestTasksActions />}

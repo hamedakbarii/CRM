@@ -76,9 +76,18 @@ body {
   font-size: 1.1rem !important;
   font-weight: 600;
 }
+
 .fc-event {
   background-color: transparent !important;
   border: 0 !important;
+}
+
+.fc .fc-toolbar-title {
+  font-weight: normal !important;
+}
+
+.fc .fc-col-header-cell-cushion {
+  font-weight: normal !important;
 }
 
 @media (max-width: 768px) {

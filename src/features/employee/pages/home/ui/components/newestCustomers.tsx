@@ -127,6 +127,7 @@ export const NewestCustomers = () => {
   return (
     <CustomersProvider>
       <Card
+        ishaveborders={false}
         title="جدیدترین مشتری‌ها"
         className="w-full rounded-none"
         actions={<NewestCustomersActions />}
