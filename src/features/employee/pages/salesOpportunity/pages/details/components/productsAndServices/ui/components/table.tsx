@@ -14,6 +14,7 @@ import {
 import { useParams } from "react-router-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import toast from "react-hot-toast";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 interface IGetTemporaryProformaInvoice {
   id: number;
@@ -67,7 +68,7 @@ const mapServerItem = (
 export default function Table({
   data,
   onSaved,
-  onProductsChange,
+  // onProductsChange,
   onQuantityChange,
   onSalePriceChange,
   onDiscountChange,
@@ -262,9 +263,9 @@ export default function Table({
     fetchData();
   }, []);
 
-  useEffect(() => {
-    onProductsChange?.(tableData);
-  }, [onProductsChange, tableData]);
+  // useEffect(() => {
+  //   onProductsChange?.(tableData);
+  // }, [onProductsChange, tableData]);
 
   const columns: IColumn<any>[] = [
     {
@@ -375,14 +376,16 @@ export default function Table({
       title: "عملیات",
       width: 80,
       render: (_, row) => (
-        <button
-          type="button"
-          title="حذف"
-          className="text-rose-600 hover:text-rose-800"
-          onClick={() => handleRemove(row.id)}
-        >
-          <ICONS.Remove className="size-4" />
-        </button>
+        <TooltipUI title="حذف">
+          <button
+            type="button"
+            title="حذف"
+            className="text-rose-600 hover:text-rose-800"
+            onClick={() => handleRemove(row.id)}
+          >
+            <ICONS.Remove className="size-4" />
+          </button>
+        </TooltipUI>
       ),
     },
   ];
