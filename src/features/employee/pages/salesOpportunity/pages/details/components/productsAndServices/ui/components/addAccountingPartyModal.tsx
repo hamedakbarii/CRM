@@ -16,6 +16,7 @@ import { useState } from "react";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
+import { Switch } from "@mui/material";
 
 export default function AddAccountingPartyModal({
   onClose,
@@ -351,7 +352,7 @@ export default function AddAccountingPartyModal({
             control={control}
             errors={errors}
             name="addressPostalCode"
-            renderField={(field) => <TextFieldUI label="کد پستی" {...field} />}
+            renderField={(field) => <TextFieldUI label="کدپستی" {...field} />}
           />
         </div>
 
@@ -361,6 +362,44 @@ export default function AddAccountingPartyModal({
             errors={errors}
             name="addressBranchCode"
             renderField={(field) => <TextFieldUI label="کد شعبه" {...field} />}
+          />
+        </div>
+
+        <div>
+          <FormField
+            control={control}
+            errors={errors}
+            name="isActive"
+            renderField={(field) => (
+              <div className="flex items-center gap-2">
+                <span className="text-sm">فعال</span>
+                <Switch
+                  checked={!!field.value}
+                  onChange={(e) => field.onChange(e.target.checked)}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                />
+              </div>
+            )}
+          />
+        </div>
+
+        <div>
+          <FormField
+            control={control}
+            errors={errors}
+            name="isBlackList"
+            renderField={(field) => (
+              <div className="flex items-center gap-2">
+                <span className="text-sm">لیست سیاه</span>
+                <Switch
+                  checked={!!field.value}
+                  onChange={(e) => field.onChange(e.target.checked)}
+                  onBlur={field.onBlur}
+                  name={field.name}
+                />
+              </div>
+            )}
           />
         </div>
 
