@@ -435,12 +435,12 @@ export default function SalesDashboard() {
   ];
 
   return (
-    <div dir="rtl" className="w-full min-w-0 bg-slate-50/60">
-      <div className="mx-auto flex max-w-[1600px] flex-col gap-4 p-4 sm:gap-5 sm:p-6">
+    <div dir="rtl" className="w-full min-w-0">
+      <div className="mx-auto flex max-w-400 flex-col gap-4 ">
         {/* Header */}
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
-            <h1 className="text-lg font-black tracking-tight text-slate-800 sm:text-xl">
+            <h1 className="text-lg font-black tracking-tight text-slate-800">
               داشبورد فروش
             </h1>
             <p className="mt-0.5 text-[11px] text-slate-400">

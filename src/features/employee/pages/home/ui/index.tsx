@@ -28,10 +28,10 @@ const EmployeeHomePage = () => {
   return (
     <Stack
       component="main"
-      className="w-full! min-h-max! min-w-0 flex! flex-col! xl:flex-row! bg-gray-50!"
+      className="w-full! min-h-max! min-w-0 flex! flex-col! xl:flex-row! bg-white! gap-2"
     >
       <Stack className="w-full! min-w-0 flex flex-col gap-2 xl:w-[70%]! xl:gap-0">
-        <Stack className="w-full! min-w-0 shrink-0  flex justify-center items-center">
+        <Stack className="w-full! min-w-0 shrink-0  flex justify-center items-center pr-3">
           <SalesDahboard />
         </Stack>
 
@@ -42,6 +42,7 @@ const EmployeeHomePage = () => {
         <Stack className="w-full! min-w-0 xl:h-full! grid! sm:grid-cols-2! lg:grid-cols-3! gap-2 xl:gap-0">
           <NewestTasks />
           <NewestCustomers />
+
           <div className="w-full xl:h-full! col-span-2 lg:col-span-1">
             <CustomerActivitiesProvider
               employee={employee as any}
@@ -54,12 +55,13 @@ const EmployeeHomePage = () => {
       </Stack>
 
       <Stack className="w-full min-w-0 flex flex-col xl:h-full! xl:w-[30%]">
-        <div className="w-full h-32 shrink-0  flex flex-col gap-2 justify-center items-center">
+        <div className="w-full h-24 shrink-0 flex flex-col gap-2 justify-center items-center">
           خوش آمدید
           {tenants?.[0]?.name ? (
             <span className="text-sm text-gray-500">({tenants[0].name})</span>
           ) : null}
         </div>
+
         <Calendar />
       </Stack>
     </Stack>

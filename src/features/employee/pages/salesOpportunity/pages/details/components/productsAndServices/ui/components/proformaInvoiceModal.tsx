@@ -52,7 +52,7 @@ interface IProformaFormValues {
   shippingType: number | null;
   termsAndConditions: string;
   expireDate: DayValue;
-  accountingPersonId: number | null;
+  accountingPersonId: { value: number; label: string };
 }
 
 export default function ProformaInvoiceModal({
@@ -99,7 +99,7 @@ export default function ProformaInvoiceModal({
       shippingType: null,
       termsAndConditions: "",
       expireDate: today,
-      accountingPersonId: null,
+      accountingPersonId: undefined,
     },
   });
 
@@ -110,7 +110,7 @@ export default function ProformaInvoiceModal({
     }
 
     const payload: IProformaFactor = {
-      accountingPersonId: values.accountingPersonId,
+      accountingPersonId: values.accountingPersonId?.value,
       description: values?.description,
       termsAndConditions: values?.termsAndConditions,
       settlementType: values?.settlementType ?? 0,
@@ -131,12 +131,14 @@ export default function ProformaInvoiceModal({
       const res = await createProformaFactor(payload, opportunityId);
       const invoicePreview = res?.data;
 
-      toast.success(res?.message);
+      console.log("--res", res);
 
-      if (!invoicePreview?.data || typeof invoicePreview.data !== "string") {
-        toast.error("فایل پیش‌نمایش در پاسخ سرور وجود ندارد");
-        return;
-      }
+      // if (!invoicePreview?.data || typeof invoicePreview.data !== "string") {
+      //   toast.error("فایل پیش‌نمایش در پاسخ سرور وجود ندارد");
+      //   return;
+      // }
+
+      toast.success(res?.message);
 
       setProformaInvoicePreview({
         id: Number(invoicePreview.id),
@@ -256,7 +258,7 @@ export default function ProformaInvoiceModal({
 
     const newOptions = data.map((i: any) => ({
       label: i.displayName,
-      value: i.id ?? i.value,
+      value: i.id,
     }));
 
     setAccountingPartyOptions((prev) =>
@@ -287,13 +289,14 @@ export default function ProformaInvoiceModal({
             control={control}
             errors={errors}
             name="accountingPersonId"
-            renderField={() => (
+            renderField={(field) => (
               <AutocompleteUI
+                {...field}
                 fullWidth
+                required
                 selectOption={accountingPartyOptions}
                 label={"طرف حساب"}
                 onLoadMore={loadAccountingPartySelectList}
-                value={accountingPartyOptions.find((opt) => opt.value) || null}
               />
             )}
           />
@@ -354,21 +357,23 @@ export default function ProformaInvoiceModal({
           />
         </div>
 
-        <FormField
-          control={control}
-          name="expireDate"
-          errors={errors}
-          renderField={(field) => (
-            <DatePickerUI
-              {...field}
-              fullWidth
-              // disabled={isPending}
-              label="تاریخ اعتبار"
-              mode="single"
-              required
-            />
-          )}
-        />
+        <div>
+          <FormField
+            control={control}
+            name="expireDate"
+            errors={errors}
+            renderField={(field) => (
+              <DatePickerUI
+                {...field}
+                fullWidth
+                // disabled={isPending}
+                label="تاریخ اعتبار"
+                mode="single"
+                required
+              />
+            )}
+          />
+        </div>
 
         <div className="col-span-2">
           <FormField

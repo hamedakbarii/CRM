@@ -16,7 +16,6 @@ import { useState } from "react";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { Switch } from "@mui/material";
 
 export default function AddAccountingPartyModal({
   onClose,
@@ -81,7 +80,7 @@ export default function AddAccountingPartyModal({
   });
 
   const loadBaseTypeSelectList = async (
-    params?: ILoadMoreParams,
+    _params?: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
     const res = await getBaseTypesSelectList({ signal });
@@ -92,7 +91,7 @@ export default function AddAccountingPartyModal({
   };
 
   const loadSubTypeSelectList = async (
-    params?: ILoadMoreParams,
+    _params?: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
     const res = await getSubTypesSelectList({ signal });
@@ -103,7 +102,7 @@ export default function AddAccountingPartyModal({
   };
 
   const loadCitiesSelectList = async (
-    params?: ILoadMoreParams,
+    _params?: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
     const res = await getCitiesSelectList({ signal });
@@ -166,7 +165,7 @@ export default function AddAccountingPartyModal({
         onSubmit={handleSubmit(onSubmit)}
         className="grid grid-cols-3 gap-3 overflow-y-auto pt-2"
       >
-        {/* ================= نوع ================= */}
+        {/* baseType */}
         <div>
           <FormField
             control={control}
@@ -184,6 +183,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* subType */}
         <div>
           <FormField
             control={control}
@@ -201,8 +201,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
-        {/* ================= اطلاعات هویتی ================= */}
-
+        {/* firstName */}
         <div>
           <FormField
             control={control}
@@ -214,6 +213,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* lastName */}
         <div>
           <FormField
             control={control}
@@ -225,6 +225,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* accountingObjectName */}
         <div>
           <FormField
             control={control}
@@ -236,6 +237,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* nationalCode */}
         <div>
           <FormField
             control={control}
@@ -247,6 +249,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* passportNumber */}
         <div>
           <FormField
             control={control}
@@ -258,6 +261,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* economicCode */}
         <div>
           <FormField
             control={control}
@@ -269,6 +273,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* registrationNumber */}
         <div>
           <FormField
             control={control}
@@ -280,6 +285,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* website */}
         <div className="col-span-3">
           <FormField
             control={control}
@@ -293,6 +299,7 @@ export default function AddAccountingPartyModal({
           <h3 className="mb-2 text-sm text-gray-500">آدرس و تلفن</h3>
         </div>
 
+        {/* address */}
         <div className="col-span-3 flex gap-2">
           <FormField
             control={control}
@@ -310,6 +317,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* phoneTitle */}
         <div className="col-span-3 flex gap-2">
           <FormField
             control={control}
@@ -329,6 +337,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* City */}
         <div>
           <FormField
             control={control}
@@ -347,6 +356,7 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* PostalCode */}
         <div>
           <FormField
             control={control}
@@ -356,50 +366,13 @@ export default function AddAccountingPartyModal({
           />
         </div>
 
+        {/* addressBranchCode */}
         <div>
           <FormField
             control={control}
             errors={errors}
             name="addressBranchCode"
             renderField={(field) => <TextFieldUI label="کد شعبه" {...field} />}
-          />
-        </div>
-
-        <div>
-          <FormField
-            control={control}
-            errors={errors}
-            name="isActive"
-            renderField={(field) => (
-              <div className="flex items-center gap-2">
-                <span className="text-sm">فعال</span>
-                <Switch
-                  checked={!!field.value}
-                  onChange={(e) => field.onChange(e.target.checked)}
-                  onBlur={field.onBlur}
-                  name={field.name}
-                />
-              </div>
-            )}
-          />
-        </div>
-
-        <div>
-          <FormField
-            control={control}
-            errors={errors}
-            name="isBlackList"
-            renderField={(field) => (
-              <div className="flex items-center gap-2">
-                <span className="text-sm">لیست سیاه</span>
-                <Switch
-                  checked={!!field.value}
-                  onChange={(e) => field.onChange(e.target.checked)}
-                  onBlur={field.onBlur}
-                  name={field.name}
-                />
-              </div>
-            )}
           />
         </div>
 
