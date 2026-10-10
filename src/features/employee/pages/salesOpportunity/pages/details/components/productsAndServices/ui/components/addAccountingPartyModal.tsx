@@ -38,6 +38,7 @@ export default function AddAccountingPartyModal({
     handleSubmit,
     control,
     formState: { errors },
+    // reset,
   } = useForm({
     defaultValues: {
       baseType: 0,
@@ -64,7 +65,6 @@ export default function AddAccountingPartyModal({
       accountingObjectName: "",
       creatorId: "",
 
-      // --- آدرس ---
       addressTitle: "",
       addressCityId: 0,
       address: "",
@@ -72,7 +72,6 @@ export default function AddAccountingPartyModal({
       addressBranchCode: "",
       addressIsMain: true,
 
-      // --- تلفن ---
       phoneTitle: "",
       phoneNumber: "",
       phoneIsMain: true,
@@ -178,6 +177,7 @@ export default function AddAccountingPartyModal({
                 onLoadMore={loadBaseTypeSelectList}
                 label="نوع"
                 required
+                value={baseTypeOptions.find((opt) => opt.value) || null}
               />
             )}
           />
@@ -196,6 +196,7 @@ export default function AddAccountingPartyModal({
                 onLoadMore={loadSubTypeSelectList}
                 label="نوع فرعی"
                 required
+                value={subTypeOptions.find((opt) => opt.value) || null}
               />
             )}
           />
@@ -351,6 +352,7 @@ export default function AddAccountingPartyModal({
                 onLoadMore={loadCitiesSelectList}
                 required
                 {...field}
+                value={citiesOptions.find((opt) => opt.value) || null}
               />
             )}
           />

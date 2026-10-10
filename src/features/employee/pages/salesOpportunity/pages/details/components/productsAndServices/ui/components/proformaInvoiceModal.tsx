@@ -297,6 +297,7 @@ export default function ProformaInvoiceModal({
                 selectOption={accountingPartyOptions}
                 label={"طرف حساب"}
                 onLoadMore={loadAccountingPartySelectList}
+                value={accountingPartyOptions.find((opt) => opt.value) || null}
               />
             )}
           />
