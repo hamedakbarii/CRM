@@ -2,6 +2,7 @@ import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import {
   createProformaFactor,
+  getAccountingParty,
   getPaymentMethods,
   getSettlementTypes,
 } from "../../services";
@@ -21,6 +22,9 @@ import { DayValue, utils } from "@hassanmojab/react-modern-calendar-datepicker";
 import moment from "jalali-moment";
 import { IProformaFactor } from "../../services/types";
 import { useParams } from "react-router-dom";
+import { ICONS } from "@/shared/constants/icons";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import AddAccountingPartyModal from "./addAccountingPartyModal";
 
 interface ISelectedProduct {
   id?: number | string;
@@ -48,6 +52,7 @@ interface IProformaFormValues {
   shippingType: number | null;
   termsAndConditions: string;
   expireDate: DayValue;
+  accountingPersonId: number | null;
 }
 
 export default function ProformaInvoiceModal({
@@ -66,7 +71,14 @@ export default function ProformaInvoiceModal({
   const [shippingTypeOptions, setShippingTypeOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
+  const [accountingPartyOptions, setAccountingPartyOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [isShowAddAccountingPartyModal, setIsShowAddAccountingPartyModal] =
+    useState(false);
+
   const {
     actions: { setProformaInvoicePreview },
   } = useSalesOpportunityCtx();
@@ -87,6 +99,7 @@ export default function ProformaInvoiceModal({
       shippingType: null,
       termsAndConditions: "",
       expireDate: today,
+      accountingPersonId: null,
     },
   });
 
@@ -97,13 +110,13 @@ export default function ProformaInvoiceModal({
     }
 
     const payload: IProformaFactor = {
-      customerUserId: 0,
+      accountingPersonId: values.accountingPersonId,
       description: values?.description,
       termsAndConditions: values?.termsAndConditions,
       settlementType: values?.settlementType ?? 0,
       paymentMethod: values?.paymentMethod ?? 0,
       shippingType: values?.shippingType ?? 0,
-      expireDate: values.expireDate
+      expireDate: values?.expireDate
         ? moment
             .from(
               `${values.expireDate.year}/${values.expireDate.month}/${values.expireDate.day}`,
@@ -231,12 +244,68 @@ export default function ProformaInvoiceModal({
     };
   };
 
+  const loadAccountingPartySelectList = async (params?: {
+    searchedValue?: string;
+    PageNumber?: number;
+    PageSize?: number;
+  }) => {
+    const response = await getAccountingParty();
+    const data = Array.isArray(response)
+      ? response
+      : (response?.data?.list ?? response?.list ?? response?.data ?? []);
+
+    const newOptions = data.map((i: any) => ({
+      label: i.displayName,
+      value: i.id ?? i.value,
+    }));
+
+    setAccountingPartyOptions((prev) =>
+      params?.PageNumber && params.PageNumber > 1
+        ? [...prev, ...newOptions]
+        : newOptions,
+    );
+
+    return {
+      list: newOptions,
+      pagination: response?.pagination ?? {
+        totalCount: newOptions.length,
+        totalPages: 1,
+        pageNumber: params?.PageNumber ?? 1,
+        pageSize: params?.PageSize ?? newOptions.length,
+      },
+    };
+  };
+
   return (
     <DialogUI open title="ثبت پیش فاکتور" onClose={onClose} maxWidth="md">
       <form
         onSubmit={handleSubmit(onsubmit)}
         className="grid grid-cols-2 gap-3"
       >
+        <div className="w-full col-span-2 flex justify-center items-center gap-2">
+          <FormField
+            control={control}
+            errors={errors}
+            name="accountingPersonId"
+            renderField={() => (
+              <AutocompleteUI
+                fullWidth
+                selectOption={accountingPartyOptions}
+                label={"طرف حساب"}
+                onLoadMore={loadAccountingPartySelectList}
+                value={accountingPartyOptions.find((opt) => opt.value) || null}
+              />
+            )}
+          />
+
+          <ButtonUI
+            className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+            onClick={() => setIsShowAddAccountingPartyModal(true)}
+          >
+            <ICONS.Add className="text-primary-dark" />
+          </ButtonUI>
+        </div>
+
         <div>
           <FormField
             control={control}
@@ -269,7 +338,7 @@ export default function ProformaInvoiceModal({
           />
         </div>
 
-        <div className="">
+        <div>
           <FormField
             control={control}
             errors={errors}
@@ -332,6 +401,12 @@ export default function ProformaInvoiceModal({
           <SubmitButtons loading={isSubmitting} onCancel={onClose} />
         </div>
       </form>
+
+      {isShowAddAccountingPartyModal && (
+        <AddAccountingPartyModal
+          onClose={() => setIsShowAddAccountingPartyModal(false)}
+        />
+      )}
     </DialogUI>
   );
 }

@@ -1,6 +1,6 @@
 import Actions from "./components/actions";
 import Table from "./components/table";
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useProductsAndServicesOpportunityCtx } from "./context/hooks";
 
 export default function ProductsAndServicesOpportunity({
@@ -15,57 +15,56 @@ export default function ProductsAndServicesOpportunity({
     actions: { setProducts },
   } = useProductsAndServicesOpportunityCtx();
 
-  const hasChangedRef = useRef(false);
-
   const addProducts = (items: any[]) => {
-    hasChangedRef.current = true;
     setProducts((current) => [...current, ...items]);
   };
 
   const updateProductQuantity = (id: string | number, quantity: number) => {
-    hasChangedRef.current = true;
     setProducts((current) =>
-      current.map((product) =>
-        product.id === id ? { ...product, quantity } : product,
-      ),
+      current.map((p) => (p.id === id ? { ...p, quantity } : p)),
     );
   };
 
   const updateProductSalePrice = (id: string | number, salePrice: number) => {
-    hasChangedRef.current = true;
     setProducts((current) =>
-      current.map((product) =>
-        product.id === id ? { ...product, salePrice } : product,
-      ),
+      current.map((p) => (p.id === id ? { ...p, salePrice } : p)),
     );
   };
 
   const updateProductDiscount = (id: string | number, discount: number) => {
-    hasChangedRef.current = true;
     setProducts((current) =>
-      current.map((product) =>
-        product.id === id ? { ...product, discount } : product,
-      ),
+      current.map((p) => (p.id === id ? { ...p, discount } : p)),
     );
   };
 
   const updateProductTax = (id: string | number, taxEnabled: boolean) => {
-    hasChangedRef.current = true;
     setProducts((current) =>
-      current.map((product) =>
-        product.id === id ? { ...product, taxEnabled } : product,
-      ),
+      current.map((p) => (p.id === id ? { ...p, taxEnabled } : p)),
     );
   };
 
   const removeProduct = (id: string | number) => {
-    hasChangedRef.current = true;
-    setProducts((current) => current.filter((product) => product.id !== id));
+    setProducts((current) => current.filter((p) => p.id !== id));
+  };
+
+  // وقتی آیتم‌های سرور لود شدن، به products اضافه کن (فقط اونایی که تکراری نیستن)
+  const handleServerItemsLoaded = (serverItems: any[]) => {
+    setProducts((current) => {
+      const currentIds = new Set(current.map((p) => String(p.id)));
+      const newOnes = serverItems.filter(
+        (item) => !currentIds.has(String(item.id)),
+      );
+      if (newOnes.length === 0) return current;
+      return [...newOnes, ...current];
+    });
+  };
+
+  const handleSaved = (savedItems: any[]) => {
+    // سرور منبع حقیقت نهایی — لیست رو کامل جایگزین کن
+    setProducts(savedItems);
   };
 
   useEffect(() => {
-    if (!hasChangedRef.current) return;
-
     const total = products.reduce((sum, product) => {
       const basePrice =
         (Number(product.salePrice) || 0) * (Number(product.quantity) || 0);
@@ -76,20 +75,20 @@ export default function ProductsAndServicesOpportunity({
       const tax = product.taxEnabled
         ? (afterDiscount * (Number(product.valueAddedPercent) || 0)) / 100
         : 0;
-
       return sum + afterDiscount + tax;
     }, 0);
 
     onTotalChange?.(total);
-  }, [onTotalChange, products]);
+    onProductsChange?.(products);
+  }, [products, onTotalChange, onProductsChange]);
 
   return (
     <div>
       <Actions onAdd={addProducts} />
       <Table
         data={products}
-        onSaved={setProducts}
-        onProductsChange={onProductsChange}
+        onSaved={handleSaved}
+        onServerItemsLoaded={handleServerItemsLoaded}
         onQuantityChange={updateProductQuantity}
         onSalePriceChange={updateProductSalePrice}
         onDiscountChange={updateProductDiscount}

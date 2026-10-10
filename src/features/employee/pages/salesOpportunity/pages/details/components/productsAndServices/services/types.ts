@@ -1,5 +1,5 @@
 export interface IProformaFactor {
-  customerUserId: number;
+  accountingPersonId: number | null;
   description: string;
   termsAndConditions: string;
   settlementType: number;

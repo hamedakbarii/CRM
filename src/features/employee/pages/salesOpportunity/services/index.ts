@@ -171,7 +171,7 @@ const calculateForOpportunity = async (
 };
 
 const getShippingTypes = async () => {
-  const res = await http.get("V1/proforma_invoice/shipping_types");
+  const res = await http.get("V1/accounting_invoice/shipping_types");
   return res?.data;
 };
 

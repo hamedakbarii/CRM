@@ -12,84 +12,48 @@ import {
   updateTemporaryProformaInvoice,
 } from "../../services";
 import { useParams } from "react-router-dom";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 
-interface IGetTemporaryProformaInvoice {
-  id: number;
-  opportunityId: number;
-  items: {
-    id: number;
-    stuffCategoryId: number;
-    stuffCategoryName: string;
-    stuffId: number;
-    stuffName: string;
-    stuffUnitType: string;
-    count: number;
-    amount: number;
-    discountPercent: number;
-    haveTax: boolean;
-    totalAmount: number;
-  }[];
-}
-
 const toEnglishDigits = (value: string) =>
   value
-    .replace(/[۰-۹]/g, (digit) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(digit)))
-    .replace(/[٠-٩]/g, (digit) => String("٠١٢٣٤٥٦٧٨٩".indexOf(digit)));
+    .replace(/[۰-۹]/g, (d) => String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)))
+    .replace(/[٠-٩]/g, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
 
 const toNumericValue = (value: string) =>
-  toEnglishDigits(value).replace(/[٬,\s]/g, "");
+  toEnglishDigits(value).replace(/[^\d]/g, "");
 
 const formatAmount = (value: number | string | null | undefined) => {
   if (value === null || value === undefined || value === "") return "";
   const amount = Number(value);
   if (!Number.isFinite(amount)) return "";
-
   return toPersianDigits(amount.toLocaleString("en-US"));
 };
-
-const mapServerItem = (
-  item: IGetTemporaryProformaInvoice["items"][number],
-) => ({
-  ...item,
-  materialId: item.stuffId,
-  materialName: item.stuffName,
-  materialGroupName: item.stuffCategoryName,
-  mainUnitTypeName: item.stuffUnitType,
-  quantity: item.count,
-  salePrice: item.amount,
-  discount: item.discountPercent,
-  taxEnabled: item.haveTax,
-  totalPrice: item.totalAmount,
-});
 
 export default function Table({
   data,
   onSaved,
-  // onProductsChange,
   onQuantityChange,
   onSalePriceChange,
   onDiscountChange,
   onTaxChange,
   onRemove,
+  onServerItemsLoaded,
 }: {
   data: any[];
   onSaved?: (products: any[]) => void;
-  onProductsChange?: (products: any[]) => void;
   onQuantityChange: (id: string | number, quantity: number) => void;
   onSalePriceChange: (id: string | number, salePrice: number) => void;
   onDiscountChange: (id: string | number, discount: number) => void;
   onTaxChange: (id: string | number, taxEnabled: boolean) => void;
   onRemove: (id: string | number) => void;
+  onServerItemsLoaded?: (items: any[]) => void;
 }) {
   const [isLoading, setIsLoading] = useState(false);
   const [tempProformaInvoiceId, setTempProformaInvoiceId] = useState<
     number | null
   >(null);
-  const [datFromServer, setDataFromServer] =
-    useState<IGetTemporaryProformaInvoice>();
 
   const params = useParams();
   const opportunityId = params.id;
@@ -103,106 +67,48 @@ export default function Table({
     const tax = row.taxEnabled
       ? (afterDiscount * (Number(row.valueAddedPercent) || 0)) / 100
       : 0;
-
     return afterDiscount + tax;
   };
 
-  const updateServerItem = useCallback(
-    (
-      id: string | number,
-      changes: Partial<IGetTemporaryProformaInvoice["items"][number]>,
-    ) => {
-      setDataFromServer((current) =>
-        current
-          ? {
-              ...current,
-              items: current.items.map((item) =>
-                item.id === id ? { ...item, ...changes } : item,
-              ),
-            }
-          : current,
-      );
-    },
-    [],
-  );
-
-  const handleQuantityChange = (id: string | number, quantity: number) => {
-    if (data.some((item) => item.id === id)) {
-      onQuantityChange(id, quantity);
-      return;
-    }
-
-    updateServerItem(id, { count: quantity });
-  };
-
-  const handleSalePriceChange = (id: string | number, salePrice: number) => {
-    if (data.some((item) => item.id === id)) {
-      onSalePriceChange(id, salePrice);
-      return;
-    }
-
-    updateServerItem(id, { amount: salePrice });
-  };
-
-  const handleDiscountChange = (id: string | number, discount: number) => {
-    if (data.some((item) => item.id === id)) {
-      onDiscountChange(id, discount);
-      return;
-    }
-
-    updateServerItem(id, { discountPercent: discount });
-  };
-
-  const handleTaxChange = (id: string | number, taxEnabled: boolean) => {
-    if (data.some((item) => item.id === id)) {
-      onTaxChange(id, taxEnabled);
-      return;
-    }
-
-    updateServerItem(id, { haveTax: taxEnabled });
-  };
-
-  const handleRemove = (id: string | number) => {
-    if (data.some((item) => item.id === id)) {
-      onRemove(id);
-      return;
-    }
-
-    setDataFromServer((current) =>
-      current
-        ? { ...current, items: current.items.filter((item) => item.id !== id) }
-        : current,
-    );
-  };
-
-  const serverData = useMemo(
-    () => datFromServer?.items?.map(mapServerItem) ?? [],
-    [datFromServer?.items],
-  );
-
-  const tableData = useMemo(() => {
-    const localItemIds = new Set(data.map((item) => item.id));
-    return [
-      ...serverData.filter((item) => !localItemIds.has(item.id)),
-      ...data,
-    ];
-  }, [data, serverData]);
-
-  const grandTotal = tableData.reduce(
+  const grandTotal = data.reduce(
     (sum, row) => sum + calculateTotalPrice(row),
     0,
   );
 
-  const fetchData = useCallback(async () => {
-    if (!opportunityId) return undefined;
+  // fetch فقط یکبار در mount — نتیجه رو به parent می‌دیم
+  useEffect(() => {
+    if (!opportunityId) return;
 
-    const response = await getTemporaryProformaInvoice(+opportunityId);
-    const serverData = response?.data ?? response;
-    setDataFromServer(serverData);
-    setTempProformaInvoiceId(
-      Number(serverData?.id ?? serverData?.temporaryProformaInvoiceId) || null,
-    );
-    return serverData as IGetTemporaryProformaInvoice;
+    (async () => {
+      try {
+        const response = await getTemporaryProformaInvoice(+opportunityId);
+        const serverData = response?.data ?? response;
+
+        setTempProformaInvoiceId(
+          Number(serverData?.id ?? serverData?.temporaryProformaInvoiceId) ||
+            null,
+        );
+
+        const mappedItems =
+          serverData?.items?.map((item: any) => ({
+            ...item,
+            materialId: item.stuffId,
+            materialName: item.stuffName,
+            materialGroupName: item.stuffCategoryName,
+            mainUnitTypeName: item.stuffUnitType,
+            quantity: item.count,
+            salePrice: item.amount,
+            discount: item.discountPercent,
+            taxEnabled: item.haveTax,
+            totalPrice: item.totalAmount,
+          })) ?? [];
+
+        onServerItemsLoaded?.(mappedItems);
+      } catch (err) {
+        console.log(err);
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [opportunityId]);
 
   const onSubmit = async () => {
@@ -210,12 +116,12 @@ export default function Table({
     try {
       const payload: any = {
         opportunityId: Number(opportunityId),
-        items: tableData.map((row) => ({
+        items: data.map((row) => ({
           id: row.id ?? 0,
           stuffCategoryId: row.stuffCategoryId ?? row.materialGroupId ?? 0,
           stuffCategoryName:
             row.stuffCategoryName ?? row.materialGroupName ?? "",
-          stuffId: row.stuffId ?? row.id,
+          stuffId: row.stuffId ?? row.materialId ?? row.id,
           stuffName: row.stuffName ?? row.materialName ?? "",
           stuffUnitType: row.stuffUnitType ?? row.mainUnitTypeName ?? "",
           count: Number(row.quantity) || 0,
@@ -242,14 +148,27 @@ export default function Table({
           response?.data?.id ??
           response?.id ??
           response?.temporaryProformaInvoiceId;
-
-        if (createdId) {
-          setTempProformaInvoiceId(Number(createdId));
-        }
+        if (createdId) setTempProformaInvoiceId(Number(createdId));
       }
 
-      const savedData = await fetchData();
-      onSaved?.(savedData?.items?.map(mapServerItem) ?? []);
+      // re-fetch و ارسال نتیجه به parent
+      const refreshed = await getTemporaryProformaInvoice(+opportunityId!);
+      const serverData = refreshed?.data ?? refreshed;
+      const mappedItems =
+        serverData?.items?.map((item: any) => ({
+          ...item,
+          materialId: item.stuffId,
+          materialName: item.stuffName,
+          materialGroupName: item.stuffCategoryName,
+          mainUnitTypeName: item.stuffUnitType,
+          quantity: item.count,
+          salePrice: item.amount,
+          discount: item.discountPercent,
+          taxEnabled: item.haveTax,
+          totalPrice: item.totalAmount,
+        })) ?? [];
+
+      onSaved?.(mappedItems);
       toast.success(response?.data ?? "ثبت شد");
     } catch (err) {
       console.log(err);
@@ -259,14 +178,6 @@ export default function Table({
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
-
-  // useEffect(() => {
-  //   onProductsChange?.(tableData);
-  // }, [onProductsChange, tableData]);
-
   const columns: IColumn<any>[] = [
     {
       key: "materialName",
@@ -275,8 +186,8 @@ export default function Table({
       width: 150,
     },
     {
-      key: "materialGroupName",
-      dataIndex: "materialGroupName",
+      key: "groupName",
+      dataIndex: "groupName",
       title: "دسته بندی",
       width: 150,
       render: (v) => (v ? v : "-"),
@@ -297,10 +208,10 @@ export default function Table({
           type="text"
           inputMode="numeric"
           value={toPersianDigits(value ?? 1)}
-          onChange={(event) =>
-            handleQuantityChange(
+          onChange={(e) =>
+            onQuantityChange(
               row.id,
-              Math.max(1, Number(toEnglishDigits(event.target.value)) || 1),
+              Math.max(1, Number(toEnglishDigits(e.target.value)) || 1),
             )
           }
           className="w-20 rounded border border-gray-300 px-2 py-1 text-center"
@@ -317,10 +228,10 @@ export default function Table({
           type="text"
           inputMode="numeric"
           value={formatAmount(value)}
-          onChange={(event) =>
-            handleSalePriceChange(
+          onChange={(e) =>
+            onSalePriceChange(
               row.id,
-              Math.max(0, Number(toNumericValue(event.target.value)) || 0),
+              Math.max(0, Number(toNumericValue(e.target.value)) || 0),
             )
           }
           className="w-32 rounded border border-gray-300 px-2 py-1 text-center"
@@ -337,10 +248,10 @@ export default function Table({
           type="text"
           inputMode="numeric"
           value={formatAmount(value)}
-          onChange={(event) =>
-            handleDiscountChange(
+          onChange={(e) =>
+            onDiscountChange(
               row.id,
-              Math.max(0, Number(toNumericValue(event.target.value)) || 0),
+              Math.max(0, Number(toNumericValue(e.target.value)) || 0),
             )
           }
           className="w-28 rounded border border-gray-300 px-2 py-1 text-center"
@@ -357,9 +268,8 @@ export default function Table({
           <Checkbox
             size="small"
             checked={Boolean(row.taxEnabled)}
-            onChange={(event) => handleTaxChange(row.id, event.target.checked)}
+            onChange={(e) => onTaxChange(row.id, e.target.checked)}
           />
-          {/* <span>{toPersianDigits(row.valueAddedPercent ?? 0)}٪</span> */}
         </label>
       ),
     },
@@ -379,9 +289,8 @@ export default function Table({
         <TooltipUI title="حذف">
           <button
             type="button"
-            title="حذف"
             className="text-rose-600 hover:text-rose-800"
-            onClick={() => handleRemove(row.id)}
+            onClick={() => onRemove(row.id)}
           >
             <ICONS.Remove className="size-4" />
           </button>
@@ -392,18 +301,11 @@ export default function Table({
 
   return (
     <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
-      <MuiTable
-        columns={columns}
-        data={tableData}
-        rowKey="id"
-        onClick={() => {}}
-      />
-
+      <MuiTable columns={columns} data={data} rowKey="id" onClick={() => {}} />
       <div className="relative w-full flex items-center px-2 py-3">
         <div className="text-sm font-semibold">
           <span>جمع کل: {formatAmount(grandTotal)} ریال</span>
         </div>
-
         <div className="absolute left-1/2 -translate-x-1/2">
           <SubmitButtons isShowCancelBtn={false} disabled={isLoading} />
         </div>

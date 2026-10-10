@@ -102,7 +102,7 @@ export default function AddModal({
 
   useEffect(() => {
     loadProductsAndServicesOptions();
-  }, [loadProductsAndServicesOptions]);
+  }, []);
 
   useEffect(() => {
     if (isLoadingCategories) return;
