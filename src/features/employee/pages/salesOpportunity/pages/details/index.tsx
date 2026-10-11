@@ -32,7 +32,6 @@ import { cn } from "@/shared/lib";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
 import { useProductsAndServicesOpportunityCtx } from "./components/productsAndServices/ui/context/hooks";
-// import { getTemporaryProformaInvoice } from "./components/productsAndServices/services";
 
 interface SalesOpportunityForm {
   title: string;
@@ -73,7 +72,7 @@ export default function SalesOpportunityDetails() {
   } = useTabCtx();
 
   const {
-    states: { products, proformaInvoiceFile },
+    states: { products, proformaInvoiceFile, isDirty },
     actions: { setProducts },
     handlers: { getTemporaryProformaInvoiceData },
   } = useProductsAndServicesOpportunityCtx();
@@ -705,7 +704,7 @@ export default function SalesOpportunityDetails() {
                   variant="contained"
                   color="primary"
                   className="bg-sky-500!"
-                  disabled={!products?.length}
+                  disabled={!products?.length || isDirty}
                   onClick={() => {
                     setShowProformaInvoiceModal(true);
                   }}

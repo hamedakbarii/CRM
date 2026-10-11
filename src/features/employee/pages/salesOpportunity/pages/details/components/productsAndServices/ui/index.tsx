@@ -12,39 +12,45 @@ export default function ProductsAndServicesOpportunity({
 }) {
   const {
     states: { products },
-    actions: { setProducts },
+    actions: { setProducts, setIsDirty },
   } = useProductsAndServicesOpportunityCtx();
 
   const addProducts = (items: any[]) => {
     setProducts((current) => [...current, ...items]);
+    setIsDirty(true);
   };
 
   const updateProductQuantity = (id: string | number, quantity: number) => {
     setProducts((current) =>
       current.map((p) => (p.id === id ? { ...p, quantity } : p)),
     );
+    setIsDirty(true);
   };
 
   const updateProductSalePrice = (id: string | number, salePrice: number) => {
     setProducts((current) =>
       current.map((p) => (p.id === id ? { ...p, salePrice } : p)),
     );
+    setIsDirty(true);
   };
 
   const updateProductDiscount = (id: string | number, discount: number) => {
     setProducts((current) =>
       current.map((p) => (p.id === id ? { ...p, discount } : p)),
     );
+    setIsDirty(true);
   };
 
   const updateProductTax = (id: string | number, taxEnabled: boolean) => {
     setProducts((current) =>
       current.map((p) => (p.id === id ? { ...p, taxEnabled } : p)),
     );
+    setIsDirty(true);
   };
 
   const removeProduct = (id: string | number) => {
     setProducts((current) => current.filter((p) => p.id !== id));
+    setIsDirty(true);
   };
 
   const handleServerItemsLoaded = (serverItems: any[]) => {
@@ -59,8 +65,8 @@ export default function ProductsAndServicesOpportunity({
   };
 
   const handleSaved = (savedItems: any[]) => {
-    // سرور منبع حقیقت نهایی — لیست رو کامل جایگزین کن
     setProducts(savedItems);
+    setIsDirty(false);
   };
 
   useEffect(() => {
