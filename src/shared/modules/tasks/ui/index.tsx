@@ -21,7 +21,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 const TasksPageContent = () => {
   const {
     states: { actions, taskFilter },
-    actions: { setActions },
+    actions: { setActions, setTaskFilter },
     handlers: { getTasksList },
   } = useTasksCtx();
 
@@ -77,6 +77,7 @@ const TasksPageContent = () => {
                     taskFilter,
                   });
                   getTasksList({ FilterStatus: TaskFilterType.Mine });
+                  setTaskFilter(TaskFilterType.Mine);
                 }}
               >
                 <p>تعداد تسک های من:</p>
