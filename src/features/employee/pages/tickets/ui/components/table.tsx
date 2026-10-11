@@ -83,12 +83,12 @@ export const Table = () => {
             <img
               src={getImageSrc(v)}
               alt="تصویر مشتری"
-              className="w-10 h-10 rounded-full object-cover border border-gray-300"
+              className="size-6 rounded-full object-cover border border-gray-300"
             />
           </div>
         ) : (
           <div className="flex justify-center items-center">
-            <div className="w-10 h-10 rounded-full bg-gray-200 flex items-center justify-center text-gray-400">
+            <div className="size-6 rounded-full bg-gray-200 flex items-center justify-center text-gray-400">
               <svg
                 xmlns="http://www.w3.org/2000/svg"
                 className="h-5 w-5"
