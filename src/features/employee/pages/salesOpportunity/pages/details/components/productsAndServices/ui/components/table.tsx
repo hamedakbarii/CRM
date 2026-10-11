@@ -75,7 +75,6 @@ export default function Table({
     0,
   );
 
-  // fetch فقط یکبار در mount — نتیجه رو به parent می‌دیم
   useEffect(() => {
     if (!opportunityId) return;
 
@@ -302,10 +301,12 @@ export default function Table({
   return (
     <form className="w-full" onSubmit={handleSubmit(onSubmit)}>
       <MuiTable columns={columns} data={data} rowKey="id" onClick={() => {}} />
+
       <div className="relative w-full flex items-center px-2 py-3">
         <div className="text-sm font-semibold">
           <span>جمع کل: {formatAmount(grandTotal)} ریال</span>
         </div>
+
         <div className="absolute left-1/2 -translate-x-1/2">
           <SubmitButtons isShowCancelBtn={false} disabled={isLoading} />
         </div>

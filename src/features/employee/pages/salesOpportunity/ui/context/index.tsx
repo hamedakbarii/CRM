@@ -65,6 +65,7 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
   const currentEmployeeId = useAppSelector(
     (state) => state.user.userInfo?.employeeId,
   );
+
   const opportunityFilterRef = useRef(opportunityFilter);
   const currentEmployeeIdRef = useRef(currentEmployeeId);
   const searchFiltersRef = useRef(searchFilters);
@@ -186,7 +187,10 @@ const SalesOpportunityProvider = ({ children }: { children: ReactNode }) => {
       setProformaInvoicePreview,
       setActions,
     },
-    handlers: { getAllSalesOpportunityAsync, exportToExcelHandler },
+    handlers: {
+      getAllSalesOpportunityAsync,
+      exportToExcelHandler,
+    },
   };
 
   return <SalesOpportunityCtx value={value}>{children}</SalesOpportunityCtx>;

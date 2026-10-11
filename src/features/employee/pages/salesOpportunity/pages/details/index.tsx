@@ -29,10 +29,10 @@ import toast from "react-hot-toast";
 import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/editableAutocomplete";
 import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
-import { useSalesOpportunityCtx } from "../../ui/context/hooks";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
 import { useProductsAndServicesOpportunityCtx } from "./components/productsAndServices/ui/context/hooks";
+// import { getTemporaryProformaInvoice } from "./components/productsAndServices/services";
 
 interface SalesOpportunityForm {
   title: string;
@@ -71,12 +71,11 @@ export default function SalesOpportunityDetails() {
   const {
     handlers: { onCloseTab },
   } = useTabCtx();
+
   const {
-    states: { proformaInvoicePreview },
-  } = useSalesOpportunityCtx();
-  const {
-    states: { products },
+    states: { products, proformaInvoiceFile },
     actions: { setProducts },
+    handlers: { getTemporaryProformaInvoiceData },
   } = useProductsAndServicesOpportunityCtx();
 
   const [data, setData] = useState<ISalesOpportunityDetails>();
@@ -92,29 +91,9 @@ export default function SalesOpportunityDetails() {
   const [sourcesOptions, setSourcesOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
-  const [isShowReturnModal, setIsShowReturnModal] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  // const [products, setProducts] = useState<any[]>([]);
-  const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
-  const [pendingStageId, setPendingStageId] = useState<number | null>(null);
-  const [showProformaInvoiceModal, setShowProformaInvoiceModal] =
-    useState(false);
-  const [showProformaPreview, setShowProformaPreview] = useState(false);
-  const [proformaPreviewUrl, setProformaPreviewUrl] = useState<string | null>(
-    null,
-  );
 
-  const openProformaPreview = () => {
-    if (!proformaInvoicePreview?.data) return;
-
-    try {
-      setProformaPreviewUrl(createPdfUrl(proformaInvoicePreview.data));
-      setShowProformaPreview(true);
-    } catch (error) {
-      console.error("Unable to preview proforma invoice:", error);
-      toast.error("نمایش پیش‌فاکتور با خطا مواجه شد");
-    }
-  };
+  const params = useParams();
+  const id = params.id;
 
   const {
     control,
@@ -145,12 +124,34 @@ export default function SalesOpportunityDetails() {
     },
   });
 
-  const params = useParams();
-  const id = params.id;
-
   const currentStage = watch("salesOpportunityStage");
   const isLost = currentStage === LOST_STAGE_ID;
   const isWon = currentStage === WON_STAGE_ID;
+
+  const [isShowReturnModal, setIsShowReturnModal] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isShowReasonsModal, setIsShowReasonsModal] = useState(false);
+  const [pendingStageId, setPendingStageId] = useState<number | null>(null);
+  const [showProformaInvoiceModal, setShowProformaInvoiceModal] =
+    useState(false);
+  const [showProformaPreview, setShowProformaPreview] = useState(false);
+  const [proformaPreviewUrl, setProformaPreviewUrl] = useState<string | null>(
+    null,
+  );
+
+  const openProformaPreview = () => {
+    // if (!proformaInvoicePreview?.data || !proformaInvoiceFile) return;
+    if (!proformaInvoiceFile) return;
+
+    try {
+      // setProformaPreviewUrl(createPdfUrl(proformaInvoicePreview.data));
+      setProformaPreviewUrl(createPdfUrl(proformaInvoiceFile));
+      setShowProformaPreview(true);
+    } catch (error) {
+      console.error("Unable to preview proforma invoice:", error);
+      toast.error("نمایش پیش‌فاکتور با خطا مواجه شد");
+    }
+  };
 
   const fetchData = async () => {
     if (!id) return;
@@ -395,6 +396,7 @@ export default function SalesOpportunityDetails() {
     fetchData();
     loadStagesOptions({});
     loadSourcesOptions({});
+    getTemporaryProformaInvoiceData();
   }, []);
 
   useEffect(() => {
@@ -693,7 +695,7 @@ export default function SalesOpportunityDetails() {
                   variant="contained"
                   color="primary"
                   className="bg-primary-dark!"
-                  disabled={!proformaInvoicePreview?.data}
+                  disabled={!proformaInvoiceFile}
                   onClick={openProformaPreview}
                 >
                   نمایش پیش فاکتور
@@ -789,6 +791,7 @@ export default function SalesOpportunityDetails() {
         {/* showProformaInvoiceModal*/}
         {showProformaInvoiceModal && (
           <ProformaInvoiceModal
+            fetchData={fetchData}
             products={products}
             onClose={() => setShowProformaInvoiceModal(false)}
           />

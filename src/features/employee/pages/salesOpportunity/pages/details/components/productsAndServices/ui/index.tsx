@@ -47,7 +47,6 @@ export default function ProductsAndServicesOpportunity({
     setProducts((current) => current.filter((p) => p.id !== id));
   };
 
-  // وقتی آیتم‌های سرور لود شدن، به products اضافه کن (فقط اونایی که تکراری نیستن)
   const handleServerItemsLoaded = (serverItems: any[]) => {
     setProducts((current) => {
       const currentIds = new Set(current.map((p) => String(p.id)));

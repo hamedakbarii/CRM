@@ -25,6 +25,7 @@ import { useParams } from "react-router-dom";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import AddAccountingPartyModal from "./addAccountingPartyModal";
+import { useProductsAndServicesOpportunityCtx } from "../context/hooks";
 
 interface ISelectedProduct {
   id?: number | string;
@@ -58,10 +59,16 @@ interface IProformaFormValues {
 export default function ProformaInvoiceModal({
   products,
   onClose,
+  fetchData,
 }: {
   products?: ISelectedProduct[];
   onClose: () => void;
+  fetchData: () => void;
 }) {
+  const {
+    actions: { setProformaInvoiceFile },
+  } = useProductsAndServicesOpportunityCtx();
+
   const [paymentMethodOptions, setPaymentMethodOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
   >([]);
@@ -131,19 +138,15 @@ export default function ProformaInvoiceModal({
       const res = await createProformaFactor(payload, opportunityId);
       const invoicePreview = res?.data;
 
-      console.log("--res", res);
-
-      // if (!invoicePreview?.data || typeof invoicePreview.data !== "string") {
-      //   toast.error("فایل پیش‌نمایش در پاسخ سرور وجود ندارد");
-      //   return;
-      // }
-
       toast.success(res?.message);
 
       setProformaInvoicePreview({
         id: Number(invoicePreview.id),
         data: invoicePreview.data,
       });
+
+      setProformaInvoiceFile(invoicePreview.data);
+      fetchData();
       onClose();
     } finally {
       setIsSubmitting(false);

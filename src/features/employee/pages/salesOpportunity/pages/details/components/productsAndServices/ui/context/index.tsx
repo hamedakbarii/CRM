@@ -5,11 +5,16 @@ import {
   SetStateAction,
   useState,
 } from "react";
+import { getTemporaryProformaInvoice } from "../../services";
+import { useParams } from "react-router-dom";
 
 interface ICtxValue {
-  states: { products: any };
-  actions: { setProducts: Dispatch<SetStateAction<any>> };
-  handlers: {};
+  states: { products: any; proformaInvoiceFile: string };
+  actions: {
+    setProducts: Dispatch<SetStateAction<any>>;
+    setProformaInvoiceFile: Dispatch<SetStateAction<string>>;
+  };
+  handlers: { getTemporaryProformaInvoiceData };
 }
 
 const ProductsAndServicesOpportunityCtx = createContext<ICtxValue | null>(null);
@@ -20,11 +25,26 @@ const ProductsAndServicesOpportunityProvider = ({
   children: ReactNode;
 }) => {
   const [products, setProducts] = useState<any[]>([]);
+  const [proformaInvoiceFile, setProformaInvoiceFile] = useState<string>("");
+
+  const params = useParams();
+  const opportunityId = params.id;
+
+  const getTemporaryProformaInvoiceData = async () => {
+    if (!opportunityId) {
+      return;
+    }
+
+    const res = await getTemporaryProformaInvoice(+opportunityId);
+    setProformaInvoiceFile(res?.data?.proformaInvoiceFile);
+  };
 
   const value: ICtxValue = {
-    states: { products },
-    actions: { setProducts },
-    handlers: {},
+    states: { products, proformaInvoiceFile },
+    actions: { setProducts, setProformaInvoiceFile },
+    handlers: {
+      getTemporaryProformaInvoiceData,
+    },
   };
 
   return (
