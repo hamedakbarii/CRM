@@ -822,7 +822,6 @@ export const Table = () => {
         />
       ),
     },
-
     {
       key: "lables",
       dataIndex: "lables",

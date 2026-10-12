@@ -71,6 +71,7 @@ export interface IAutoCompleteMultipleProps<TApi, TOption>
   ) => Promise<IApiResponse<TApi> | undefined>;
   onTextFieldKeyDown?: React.KeyboardEventHandler<HTMLDivElement> | undefined;
   maxTagsToShow?: number;
+  maxTagLength?: number;
 }
 
 const AutocompleteMultipleUI = <
@@ -111,6 +112,7 @@ const AutocompleteMultipleUI = <
     onLoadMore,
     maxTagsToShow = 2,
     fontSize = "16px",
+    maxTagLength = 25,
   } = props;
 
   const [inputValue, setInputValue] = useState("");
@@ -257,6 +259,13 @@ const AutocompleteMultipleUI = <
         const visibleTags = tagValue.slice(0, maxTagsToShow);
         const remainingCount = tagValue.length - maxTagsToShow;
 
+        const truncateText = (text: string, maxLength: number) => {
+          if (!text) return "";
+          return text.length > maxLength
+            ? `${text.substring(0, maxLength)}...`
+            : text;
+        };
+
         return (
           <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
             {visibleTags.map((option, index) => {
@@ -264,7 +273,7 @@ const AutocompleteMultipleUI = <
               return (
                 <Chip
                   key={key}
-                  label={option.label}
+                  label={truncateText(option.label, maxTagLength)}
                   size="small"
                   // onDelete={() => handleDeleteTag(option)}
                   {...tagProps}
