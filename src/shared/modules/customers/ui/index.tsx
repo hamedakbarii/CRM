@@ -102,7 +102,7 @@ const CustomersPage = () => {
           >
             <Sidebar />
           </SidebarFilterContainer>
-          
+
           <Grid
             size={12}
             className={cn(

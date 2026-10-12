@@ -34,12 +34,12 @@ import { SalesProspectNotesProvider } from "./components/salesProspectNotes/ui/c
 import { IGetProvinceSelectListResponse } from "@/shared/services/models/getProvinceSelectList";
 import toast from "react-hot-toast";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
-import { EditableAutocomplete } from "./components/editableAutocomplete";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import {
   EmployeeRoutes,
   EmployeeRoutesLabel,
 } from "@/app/routes/privateRoutes/employee/types";
+import { EditableAutocomplete } from "./components/EditableAutocomplete";
 
 type IFormValues = z.input<typeof AddSalesProspectSchema>;
 type IFormOutput = z.infer<typeof AddSalesProspectSchema>;
@@ -340,19 +340,38 @@ export default function SalesProspectDetails() {
     return data;
   };
 
-  const loadCreateProspectReason = async (
-    _params?: ILoadMoreParams,
-    _signal?: AbortSignal,
-  ) => {
-    const { data } = await getCreateProspectReason({ _signal });
+  const loadCreateProspectReason = useCallback(
+    async (params: ILoadMoreParams, signal?: AbortSignal) => {
+      const { data } = await getCreateProspectReason(
+        {
+          Q: params.searchedValue,
+          PageNumber: params.PageNumber,
+          PageSize: params.PageSize,
+        },
+        { signal },
+      );
 
-    const options = data.map((d) => ({
-      value: d.key,
-      label: d.label,
-    }));
+      if (!data) return;
 
-    setCreateReasonOptions(options);
-  };
+      const newOptions = data.map((d) => ({
+        value: d.key,
+        label: d.label,
+      }));
+
+      setCreateReasonOptions((prev) => {
+        const merged =
+          params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+        return merged.filter(
+          (item, index, self) =>
+            index === self.findIndex((x) => x.value === item.value),
+        );
+      });
+
+      return data;
+    },
+    [],
+  );
 
   const { onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {

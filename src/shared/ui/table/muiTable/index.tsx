@@ -233,6 +233,7 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
                   padding: "0px 8px !important",
                   lineHeight: 1.2,
                   height: "30px !important",
+                  fontSize: "12px",
                 },
               }}
             >

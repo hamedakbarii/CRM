@@ -358,22 +358,38 @@ export default function AddSaleProspect() {
     return data;
   };
 
-  const loadCreateProspectReason = async (
-    _params?: ILoadMoreParams,
-    _signal?: AbortSignal,
-  ) => {
-    const response = await getCreateProspectReason({ _signal });
-    const { data } = response;
+  const loadCreateProspectReason = useCallback(
+    async (params: ILoadMoreParams, signal?: AbortSignal) => {
+      const { data } = await getCreateProspectReason(
+        {
+          Q: params.searchedValue,
+          PageNumber: params.PageNumber,
+          PageSize: params.PageSize,
+        },
+        { signal },
+      );
 
-    const options = data.map((d) => ({
-      value: d.key,
-      label: d.label,
-    }));
+      if (!data) return;
 
-    setCreateReasonOptions(options);
-    return response;
-  };
+      const newOptions = data.map((d) => ({
+        value: d.key,
+        label: d.label,
+      }));
 
+      setCreateReasonOptions((prev) => {
+        const merged =
+          params.PageNumber === 1 ? newOptions : [...prev, ...newOptions];
+
+        return merged.filter(
+          (item, index, self) =>
+            index === self.findIndex((x) => x.value === item.value),
+        );
+      });
+
+      return data;
+    },
+    [],
+  );
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IFormOutput, { signal }) => {
       if (!values?.title) {

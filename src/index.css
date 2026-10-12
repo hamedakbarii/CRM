@@ -66,6 +66,10 @@ body {
   max-height: 44px !important;
 }
 
+.MuiTablePagination-selectLabel {
+  font-size: 12px !important;
+}
+
 /* calendar.css */
 .fc {
   direction: rtl;

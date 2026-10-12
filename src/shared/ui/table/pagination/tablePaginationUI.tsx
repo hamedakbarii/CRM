@@ -10,11 +10,10 @@ import { TablePaginationActionsProps } from "@mui/material/TablePaginationAction
 
 import { FC } from "react";
 
-interface IProps
-  extends Omit<
-    TablePaginationProps,
-    "rowsPerPageOptions" | "count" | "page" | "rowsPerPage" | "onPageChange"
-  > {
+interface IProps extends Omit<
+  TablePaginationProps,
+  "rowsPerPageOptions" | "count" | "page" | "rowsPerPage" | "onPageChange"
+> {
   totalCount: number;
   page: number;
   rowsPerPage: number;
@@ -26,25 +25,25 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
   const { count, page, rowsPerPage, onPageChange } = props;
 
   const handleFirstPageButtonClick = (
-    event: React.MouseEvent<HTMLButtonElement>
+    event: React.MouseEvent<HTMLButtonElement>,
   ) => {
     onPageChange(event, 0);
   };
 
   const handleBackButtonClick = (
-    event: React.MouseEvent<HTMLButtonElement>
+    event: React.MouseEvent<HTMLButtonElement>,
   ) => {
     onPageChange(event, page - 1);
   };
 
   const handleNextButtonClick = (
-    event: React.MouseEvent<HTMLButtonElement>
+    event: React.MouseEvent<HTMLButtonElement>,
   ) => {
     onPageChange(event, page + 1);
   };
 
   const handleLastPageButtonClick = (
-    event: React.MouseEvent<HTMLButtonElement>
+    event: React.MouseEvent<HTMLButtonElement>,
   ) => {
     onPageChange(event, Math.max(0, Math.ceil(count / rowsPerPage) - 1));
   };
@@ -57,9 +56,9 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         aria-label="first page"
       >
         {theme.direction === "rtl" ? (
-          <ICONS.ChevronFirst />
+          <ICONS.ChevronFirst size={20} />
         ) : (
-          <ICONS.ChevronLast />
+          <ICONS.ChevronLast size={20} />
         )}
       </IconButton>
       <IconButton
@@ -67,14 +66,22 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         onClick={handleNextButtonClick}
         aria-label="previous page"
       >
-        {theme.direction == "rtl" ? <ICONS.ArrowLeft /> : <ICONS.ArrowRight />}
+        {theme.direction == "rtl" ? (
+          <ICONS.ArrowLeft size={20} />
+        ) : (
+          <ICONS.ArrowRight size={20} />
+        )}
       </IconButton>
       <IconButton
         onClick={handleBackButtonClick}
         disabled={page === 0}
         aria-label="next page"
       >
-        {theme.direction === "rtl" ? <ICONS.ArrowRight /> : <ICONS.ArrowLeft />}
+        {theme.direction === "rtl" ? (
+          <ICONS.ArrowRight size={20} />
+        ) : (
+          <ICONS.ArrowLeft size={20} />
+        )}
       </IconButton>
       <IconButton
         onClick={handleFirstPageButtonClick}
@@ -82,9 +89,9 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         aria-label="last page"
       >
         {theme.direction === "rtl" ? (
-          <ICONS.ChevronLast />
+          <ICONS.ChevronLast size={20} />
         ) : (
-          <ICONS.ChevronFirst />
+          <ICONS.ChevronFirst size={20} />
         )}
       </IconButton>
     </Box>
@@ -118,7 +125,11 @@ const TablePaginationUI: FC<IProps> = ({
     // return `نمایش ${start.toLocaleString("fa-IR")}-${end.toLocaleString(
     //   "fa-IR"
     // )} از ${total.toLocaleString("fa-IR")} نتیجه`;
-    return `نمایش ${start.toLocaleString("fa-IR")} از ${total.toLocaleString("fa-IR")} نتیجه`;
+    return (
+      <div className="text-xs">
+        {`نمایش ${start.toLocaleString("fa-IR")} از ${total.toLocaleString("fa-IR")} نتیجه`}
+      </div>
+    );
   };
 
   return (

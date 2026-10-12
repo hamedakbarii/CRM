@@ -13,7 +13,6 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Skeleton,
 } from "@mui/material";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
@@ -25,16 +24,8 @@ import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { SendSmsSchema } from "@/shared/modules/customers/schema";
 import { useSalesProspectCtx } from "../context/hooks";
-import {
-  calculateForProspect,
-  getAllSalesProspect,
-  sendSmsToProspect,
-} from "../../services";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-import {
-  IGetSalesProspectList,
-  IGetSalesProspectResponse,
-} from "../../services/types";
+import { calculateForProspect, sendSmsToProspect } from "../../services";
+import { IGetSalesProspectList } from "../../services/types";
 import SmsCoastModal from "./smsCoastModal";
 
 interface SendSmsProps {
@@ -52,18 +43,14 @@ interface IProspectTableItem {
 
 export const SendSms = ({ onClose }: SendSmsProps) => {
   const {
-    states: { selectedSalesProspect, pageSize, onlyMyProspects },
+    states: { selectedSalesProspect, salesProspectList },
   } = useSalesProspectCtx();
-  const currentEmployeeId = useAppSelector(
-    (state) => state.user.userInfo?.employeeId,
-  );
 
   const [customersData, setCustomersData] = useState<IProspectTableItem[]>([]);
   const [selectedRows, setSelectedRows] = useState<number[]>([]);
   const [sendContact, setSendContact] = useState<boolean>(false);
   const [isShowSmsCoastModal, setIsShowSmsCoastModal] =
     useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -88,89 +75,47 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
   const formValues = watch();
 
   useEffect(() => {
-    const controller = new AbortController();
+    const prospects: IGetSalesProspectList[] =
+      salesProspectList?.data?.list ?? [];
 
-    const loadProspects = async () => {
-      setIsLoading(true);
-      try {
-        const prospects: IGetSalesProspectList[] = [];
-        let page = 1;
-        let totalPages = 1;
+    const selectedId = selectedSalesProspect?.id;
 
-        do {
-          const response = await getAllSalesProspect(
-            {
-              Page: page,
-              PageSize: pageSize,
-              employeeId: onlyMyProspects ? currentEmployeeId : undefined,
-            },
-            { signal: controller.signal },
-          );
-          const pageData = (response as unknown as IGetSalesProspectResponse)
-            ?.data;
-          if (!pageData) break;
-
-          prospects.push(...(pageData.list ?? []));
-          totalPages = pageData.pagination?.totalPages ?? 1;
-          page += 1;
-        } while (page <= totalPages && !controller.signal.aborted);
-
-        if (controller.signal.aborted) return;
-
-        const selectedId = selectedSalesProspect?.id;
-        const selectedProspect = selectedSalesProspect
-          ? {
-              id: selectedSalesProspect.id,
-              name: selectedSalesProspect.targetFullName,
-              contactCount: Number(selectedSalesProspect.contactCount ?? 0),
-              isSelected: true,
-            }
-          : null;
-
-        const formattedData: IProspectTableItem[] = prospects
-          .filter((prospect) => prospect.id !== selectedId)
-          .map((prospect) => ({
-            id: prospect.id,
-            name: prospect.targetFullName,
-            contactCount: Number(prospect.contactCount ?? 0),
-            isSelected: false,
-          }));
-
-        if (selectedProspect) formattedData.unshift(selectedProspect);
-
-        const newSelectedRows = selectedId
-          ? [selectedId]
-          : formattedData.map((prospect) => prospect.id);
-        setCustomersData(formattedData);
-        setSelectedRows(newSelectedRows);
-        setValue(
-          "customers",
-          formattedData
-            .filter((prospect) => newSelectedRows.includes(prospect.id))
-            .map((prospect) => ({
-              label: prospect.name,
-              value: prospect.id,
-            })),
-        );
-      } catch (error) {
-        if (!controller.signal.aborted) {
-          console.error("ERROR_IN_GETTING_PROSPECTS_FOR_SMS", error);
-          toast.error("خطا در دریافت فهرست سرنخ‌ها");
+    const selectedProspect = selectedSalesProspect
+      ? {
+          id: selectedSalesProspect.id,
+          name: selectedSalesProspect.targetFullName,
+          contactCount: Number(selectedSalesProspect.contactCount ?? 0),
+          isSelected: true,
         }
-      } finally {
-        if (!controller.signal.aborted) setIsLoading(false);
-      }
-    };
+      : null;
 
-    loadProspects();
-    return () => controller.abort();
-  }, [
-    currentEmployeeId,
-    onlyMyProspects,
-    pageSize,
-    selectedSalesProspect,
-    setValue,
-  ]);
+    const formattedData: IProspectTableItem[] = prospects
+      .filter((prospect: IGetSalesProspectList) => prospect.id !== selectedId)
+      .map((prospect: IGetSalesProspectList) => ({
+        id: prospect.id,
+        name: prospect.targetFullName,
+        contactCount: Number(prospect.contactCount ?? 0),
+        isSelected: false,
+      }));
+
+    if (selectedProspect) formattedData.unshift(selectedProspect);
+
+    const newSelectedRows = selectedId
+      ? [selectedId]
+      : formattedData.map((prospect) => prospect.id);
+
+    setCustomersData(formattedData);
+    setSelectedRows(newSelectedRows);
+    setValue(
+      "customers",
+      formattedData
+        .filter((prospect) => newSelectedRows.includes(prospect.id))
+        .map((prospect) => ({
+          label: prospect.name,
+          value: prospect.id,
+        })),
+    );
+  }, [salesProspectList, selectedSalesProspect, setValue]);
 
   const handleSelectAll = (checked: boolean) => {
     if (checked) {
@@ -388,27 +333,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                   </TableHead>
 
                   <TableBody>
-                    {isLoading ? (
-                      Array.from({ length: 5 }).map((_, index) => (
-                        <TableRow key={index} sx={{ height: "32px" }}>
-                          <TableCell align="center" sx={{ padding: "2px 4px" }}>
-                            <Skeleton
-                              variant="rectangular"
-                              width={20}
-                              height={20}
-                              className="mx-auto"
-                            />
-                          </TableCell>
-                          <TableCell align="center" sx={{ padding: "2px 4px" }}>
-                            <Skeleton
-                              variant="text"
-                              width="80%"
-                              className="mx-auto"
-                            />
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    ) : customersData.length > 0 ? (
+                    {customersData.length > 0 ? (
                       customersData.map((row) => (
                         <TableRow
                           key={row.id}
@@ -451,7 +376,7 @@ export const SendSms = ({ onClose }: SendSmsProps) => {
                     ) : (
                       <TableRow sx={{ height: "32px" }}>
                         <TableCell
-                          colSpan={2}
+                          colSpan={3}
                           align="center"
                           sx={{ padding: "2px 4px" }}
                         >

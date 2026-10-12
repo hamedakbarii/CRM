@@ -26,7 +26,7 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import toast from "react-hot-toast";
-import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/editableAutocomplete";
+import { EditableAutocomplete } from "../../../SalesProspect/pages/details/components/EditableAutocomplete";
 import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";

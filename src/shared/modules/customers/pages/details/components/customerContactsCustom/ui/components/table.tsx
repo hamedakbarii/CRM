@@ -108,6 +108,20 @@ export const Table = () => {
       ),
     },
     {
+      key: "sendMessage",
+      dataIndex: "sendMessage",
+      title: "ارسال پیام",
+      width: 90,
+      render: (v: boolean) => (
+        <div className="flex justify-center text-xs">
+          <BadgeUI
+            label={v === true ? "بله" : "خیر"}
+            varriant={v ? "success" : "error"}
+          />
+        </div>
+      ),
+    },
+    {
       key: "id",
       dataIndex: "id",
       title: "عملیات",

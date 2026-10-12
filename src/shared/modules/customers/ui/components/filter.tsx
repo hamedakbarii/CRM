@@ -2,7 +2,6 @@
 import { MenuItem, Select } from "@mui/material";
 import { useCustomersCtx } from "../context/hooks";
 import { CustomerFilterTypeEnum } from "../context/interface";
-import { useState } from "react";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 
@@ -22,24 +21,50 @@ const customerFilterOptions = Object.entries(CustomerFilterTypeEnum)
 
 export default function Filter() {
   const {
-    states: { isLoading, productsList },
-    actions: { setProductId },
+    states: {
+      isLoading,
+      productsList,
+      customerFilter,   // 👈 فیلتر فعلی از Context
+      productId,        // 👈 محصول فعلی از Context
+    },
+    actions: {
+      setCustomerFilter, // 👈
+      setProductId,      // 👈
+      setPageNumber,     // 👈 برای ریست به صفحه اول
+    },
     handlers: { getCustomersList },
   } = useCustomersCtx();
 
-  const [localFilter, setLocalFilter] = useState<CustomerFilterTypeEnum>(
-    CustomerFilterTypeEnum.All,
-  );
-  const [localProduct, setLocalProduct] = useState<number | null>(null);
+  const isAllCustomers = customerFilter === CustomerFilterTypeEnum.All;
 
   const handleSearch = () => {
+    // ریست به صفحه اول
+    setPageNumber(1);
+
+    // صدا زدن با پارامترهای فعلی
     getCustomersList({
-      filterStatus: localFilter,
-      productId: localProduct,
+      filterStatus: customerFilter,
+      productId: productId,
     });
   };
 
-  const isAllCustomers = localFilter === CustomerFilterTypeEnum.All;
+  const handleFilterChange = (newFilter: CustomerFilterTypeEnum) => {
+    setCustomerFilter(newFilter);
+
+    // ریست محصول وقتی All انتخاب میشه
+    if (newFilter === CustomerFilterTypeEnum.All) {
+      setProductId(null);
+    }
+
+    // ⚠️ مهم: getCustomersList رو صدا نزن اینجا چون setCustomerFilter هنوز commit نشده
+    // به جاش بعد از setCustomerFilter، خود Context یه useEffect داره که
+    // با تغییر customerFilter، دوباره fetch می‌کنه (useEffect موجود در Context)
+  };
+
+  const handleProductChange = (value: number) => {
+    setProductId(value);
+    setPageNumber(1); // ریست به صفحه اول
+  };
 
   return (
     <div className="w-full max-w-lg flex items-center justify-end scale-75 sm:scale-100 -translate-x-4 sm:translate-x-0">
@@ -49,14 +74,10 @@ export default function Filter() {
           fullWidth
           size="small"
           required
-          value={localFilter}
-          onChange={(e) => {
-            const newFilter = e.target.value as CustomerFilterTypeEnum;
-            setLocalFilter(newFilter);
-            if (newFilter === CustomerFilterTypeEnum.All) {
-              setLocalProduct(null);
-            }
-          }}
+          value={customerFilter}
+          onChange={(e) =>
+            handleFilterChange(e.target.value as CustomerFilterTypeEnum)
+          }
         >
           {customerFilterOptions.map((o) => (
             <MenuItem key={o.label} value={o.value}>
@@ -72,12 +93,8 @@ export default function Filter() {
           fullWidth
           size="small"
           required={!isAllCustomers}
-          value={localProduct || ""}
-          onChange={(e) => {
-            const value = Number(e.target.value);
-            setLocalProduct(value);
-            setProductId(value);
-          }}
+          value={productId || ""}
+          onChange={(e) => handleProductChange(Number(e.target.value))}
           displayEmpty
           renderValue={(value) => {
             if (!value) return <em className="text-sm">انتخاب محصول</em>;
@@ -102,7 +119,7 @@ export default function Filter() {
           variant="contained"
           color="secondary"
           onClick={handleSearch}
-          disabled={isLoading || (!isAllCustomers && !localProduct)}
+          disabled={isLoading || (!isAllCustomers && !productId)}
         >
           <ICONS.Search />
         </ButtonUI>
