@@ -312,7 +312,7 @@ export const Table = () => {
   };
 
   const hexToRgba = (hex: string, alpha: number) => {
-    const h = hex.replace("#", "");
+    const h = hex?.replace("#", "");
     const bigint = parseInt(h, 16);
     const r = (bigint >> 16) & 255;
     const g = (bigint >> 8) & 255;
