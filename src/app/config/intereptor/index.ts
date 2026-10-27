@@ -12,7 +12,7 @@ http.interceptors.response.use(
   },
   (error) => {
     try {
-      const { status, data, request, statusText } = error.response || {};
+      const { status, data, request } = error.response || {};
 
       const err = (data?.errors ?? ([] as string[])).join(",");
       const warnings = (data?.warnings ?? ([] as string[])).join(",");
@@ -44,21 +44,19 @@ http.interceptors.response.use(
         // toast.warning(
         //   `403 : دسترسی به " ${urls[index + 1]?.split("?")} " محدود شده است`
         // );
-        toast.warning('متاسفانه دسترسی شما به این بخش محدود شده است')
+        toast.warning("متاسفانه دسترسی شما به این بخش محدود شده است");
 
         return Promise.reject(error);
       }
 
       if (error.code !== "ERR_CANCELED")
-        return toast.error(
-          `${status}-${statusText} : خطا در ارسال درخواست به سرور , ${request?.responseURL}`
-        );
+        return toast.error(`خطای برقراری ارتباط با سرور`);
     } catch (er) {
       console.log("Axios Error :", er);
     }
 
     return Promise.reject(error);
-  }
+  },
 );
 
 http.interceptors.request.use(
@@ -71,7 +69,7 @@ http.interceptors.request.use(
 
     return config;
   },
-  (error) => Promise.reject(error)
+  (error) => Promise.reject(error),
 );
 
 export default http;
