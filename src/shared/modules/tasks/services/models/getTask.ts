@@ -6,6 +6,7 @@ import { IChecklistItem } from "./checkList";
 
 interface IGetTaskResponse {
   id: number;
+  code: number;
   title: string;
   description: string;
   priority: Priority;

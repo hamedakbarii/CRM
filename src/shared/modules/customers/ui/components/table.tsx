@@ -146,7 +146,7 @@ export const Table = () => {
       render: (v: boolean) => (
         <div className="flex justify-center">
           <BadgeUI
-            varriant={v ? "error" : "success"}
+            varriant={v ? "success" : "error"}
             label={v ? "دارد" : "ندارد"}
             className="px-1 py-1 text-xs"
           />
@@ -338,7 +338,7 @@ export const Table = () => {
       render: (v: boolean) => (
         <div className="flex justify-center">
           <BadgeUI
-            varriant={v ? "error" : "success"}
+            varriant={v ? "success" : "error"}
             label={v ? "دارد" : "ندارد"}
             className="px-1 py-1 text-xs"
           />

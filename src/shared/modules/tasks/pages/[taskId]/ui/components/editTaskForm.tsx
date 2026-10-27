@@ -556,7 +556,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         title="کپی اطلاعات تسک"
       >
         <p className="text-sm">
-          تسک شماره : {toPersianDigit(String(task?.id))}
+          تسک شماره : {toPersianDigit(String(task?.code))}
         </p>
         {copied ? (
           <ICONS.Check className=" text-green-400" />
