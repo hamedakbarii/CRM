@@ -14,7 +14,6 @@ import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { useUsersCtx } from "../context/hooks";
 import { AddUserSchema } from "../../schema";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
 import { useState, useEffect } from "react";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
@@ -48,7 +47,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
       password: "",
       phoneNumber: null,
       file: null,
-      roles: [], // مقداردهی اولیه نقش‌ها
+      roles: [],
     },
     resolver: zodResolver(AddUserSchema),
   });
@@ -78,17 +77,31 @@ export const AddUser = ({ onClose }: AddUserProps) => {
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
-      let picture: string | undefined;
-      let pictureExtension: string | undefined;
-      const file = values.file;
+      let picturePayload:
+        | {
+            id: number;
+            file: string;
+            fileName: string;
+            fileExtension: string;
+          }
+        | undefined;
+
+      const rawFile = values.file;
+      const file = Array.isArray(rawFile)
+        ? rawFile[rawFile.length - 1]
+        : rawFile;
+
       if (file && typeof file !== "string") {
-        picture = file.base64;
-        pictureExtension = `.${(
-          file.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
+        const ext = file.path.split(".").pop()?.toLowerCase() || "png";
+
+        picturePayload = {
+          id: 0,
+          file: file.base64,
+          fileName: file.name,
+          fileExtension: ext,
+        };
       }
 
-      // تبدیل Enum به عدد برای ارسال به سرور
       const rolesToSend = values.roles
         ? values.roles.map((r) => Number(r))
         : undefined;
@@ -101,18 +114,11 @@ export const AddUser = ({ onClose }: AddUserProps) => {
           password: values.password,
           phoneNumber: values.phoneNumber ?? undefined,
           roles: rolesToSend,
-          picture:
-            picture && pictureExtension
-              ? {
-                picture,
-                pictureExtension,
-                type: FolderFileTypes.User,
-              }
-              : undefined,
+          picture: picturePayload,
         },
         {
           signal,
-        }
+        },
       );
       return message;
     },
@@ -121,7 +127,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
       getUsersList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_USER_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_USER_FORM", error),
   );
 
   return (
@@ -146,7 +152,6 @@ export const AddUser = ({ onClose }: AddUserProps) => {
                 disabled={isPending}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
-                // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
             )}
@@ -198,14 +203,12 @@ export const AddUser = ({ onClose }: AddUserProps) => {
                 disabled={isPending}
                 label="نقش‌ها"
                 selectOption={rolesOptions}
-                // تبدیل آرایه Enum به آرایه آبجکت‌ها برای نمایش
                 value={(field.value ?? [])
                   .map((val) => rolesOptions.find((opt) => opt.value === val))
                   .filter(
                     (item): item is IAutoCompleteUIOptions<string, User> =>
-                      item !== undefined
+                      item !== undefined,
                   )}
-                // دریافت آرایه آبجکت‌ها و تبدیل به آرایه Enum
                 onChange={(newValue) => {
                   const values = newValue.map((item) => item.value);
                   field.onChange(values);
@@ -256,7 +259,7 @@ export const AddUser = ({ onClose }: AddUserProps) => {
             )}
           />
         </div>
-       
+
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
             loading={isPending}

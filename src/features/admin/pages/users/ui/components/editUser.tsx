@@ -14,9 +14,8 @@ import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 import { useUsersCtx } from "../context/hooks";
 import { AddUserSchema } from "../../schema";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { User, UserLabelFa } from "@/shared/constants/enums/user";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
@@ -24,20 +23,30 @@ import {
   Permission,
   PermissionLabelFa,
 } from "@/shared/constants/enums/permission";
+import { pictureToFile } from "@/shared/lib/helper/pictureHelper";
 
 interface EditUserProps {
   onClose: () => void;
 }
+
+const FileSchema = z.object({
+  name: z.string(),
+  type: z.string(),
+  base64: z.string(),
+  path: z.string(),
+});
 
 const EditUserSchema = AddUserSchema.omit({
   password: true,
   email: true,
   roles: true,
 }).extend({
-  email: z.email("ایمیل نامعتبر است").min(1, "ایمیل الزامیست"),
+  email: z.string().email("ایمیل نامعتبر است").min(1, "ایمیل الزامیست"),
   password: z.string().nullable().optional(),
   roles: z.array(z.nativeEnum(User)).nullable().optional(),
   permissions: z.array(z.number()).nullable().optional(),
+  // اجازه دادن به آرایه فایل‌ها که از FileUploadUI می‌آید
+  file: FileSchema.or(z.string()).or(z.array(FileSchema)).nullable().optional(),
 });
 
 type IForm = z.infer<typeof EditUserSchema>;
@@ -55,6 +64,11 @@ export const EditUser = ({ onClose }: EditUserProps) => {
     IAutoCompleteUIOptions<string, Permission>[]
   >([]);
 
+  const initialPicture = useMemo(
+    () => (user?.picture ? pictureToFile(user.picture) : null),
+    [user?.picture],
+  );
+
   const {
     control,
     formState: { errors },
@@ -67,7 +81,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
       userName: user?.userName ?? "",
       phoneNumber: user?.phoneNumber ?? "",
       password: null,
-      file: user?.picture ? user.picture : null,
+      file: initialPicture,
       roles: user?.roles ? (user.roles as User[]) : [],
       permissions: user?.permissions,
     },
@@ -112,17 +126,40 @@ export const EditUser = ({ onClose }: EditUserProps) => {
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (!user) return null;
-      let picture: string | undefined;
-      let pictureExtension: string | undefined;
-      const file = values.file;
-      if (file && typeof file !== "string") {
-        picture = file.base64;
-        pictureExtension = `.${(
-          file.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
-      }
 
-      // const rolesToSend = values.roles ? values.roles.map(r => Number(r)) : undefined;
+      let picturePayload:
+        | {
+            id: number;
+            file: string;
+            fileName: string;
+            fileExtension: string;
+          }
+        | undefined;
+
+      // هندل کردن آرایه بودن فایل (چون FileUploadUI آرایه برمی‌گرداند)
+      const rawFile = values.file;
+      const file = Array.isArray(rawFile)
+        ? rawFile[rawFile.length - 1]
+        : rawFile;
+
+      // بررسی تغییر نکردن عکس
+      const isSameAsInitial =
+        !!initialPicture &&
+        !!file &&
+        typeof file !== "string" &&
+        file.base64 === initialPicture.base64;
+
+      if (file && typeof file !== "string" && !isSameAsInitial) {
+        const ext = file.path.split(".").pop()?.toLowerCase() || "png";
+
+        // ساخت Payload دقیقاً مطابق ساختار درخواستی سرور
+        picturePayload = {
+          id: 0, // اگر نیاز به شناسه عکس قبلی است، از user.pictureId استفاده کنید
+          file: file.base64, // اگر سرور با data-url کار می‌کند، `data:${file.type};base64,${file.base64}` را بگذارید
+          fileName: file.name,
+          fileExtension: ext,
+        };
+      }
 
       const rolesToSend = values.roles
         ? values.roles.map((r) => Number(r))
@@ -138,14 +175,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
           phoneNumber: values.phoneNumber ?? undefined,
           roles: rolesToSend,
           permissions: values.permissions,
-          picture:
-            picture && pictureExtension
-              ? {
-                  picture,
-                  pictureExtension,
-                  type: FolderFileTypes.User,
-                }
-              : undefined,
+          picture: picturePayload,
         },
         {
           signal,
@@ -183,12 +213,12 @@ export const EditUser = ({ onClose }: EditUserProps) => {
                 disabled={isPending}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
-                // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
             )}
           />
         </div>
+
         <div className="space-y-1!">
           <FormField
             control={control}
@@ -204,6 +234,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -225,6 +256,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1 ">
           <FormField
             control={control}
@@ -307,6 +339,7 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             )}
           />
         </div>
+
         <div className="!space-y-1">
           <FormField
             control={control}
@@ -322,8 +355,6 @@ export const EditUser = ({ onClose }: EditUserProps) => {
             )}
           />
         </div>
-
-        {/* فیلد نقش‌ها با تایپ Enum */}
 
         <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2 sm:col-span-2">
           <SubmitButtons
