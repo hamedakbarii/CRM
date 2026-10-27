@@ -334,8 +334,8 @@ export const Table = () => {
 
   const completedTasksColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
-      key: "id",
-      dataIndex: "id",
+      key: "code",
+      dataIndex: "code",
       title: "کد",
       width: 80,
       render: (v, r) => (
@@ -553,8 +553,8 @@ export const Table = () => {
 
   const defaultColumns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
-      key: "id",
-      dataIndex: "id",
+      key: "code",
+      dataIndex: "code",
       title: "کد",
       width: 60,
       render: (v, r) => (
