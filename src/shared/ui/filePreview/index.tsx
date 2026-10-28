@@ -1,4 +1,3 @@
-// components/filePreview.tsx
 import { useEffect, useState } from "react";
 import { ICONS } from "@/shared/constants/icons";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
@@ -87,10 +86,20 @@ const getPreviewUrl = (
 ): string => {
   if (!url) return "";
 
+  // تشخیص اینکه آیا رشته ورودی یک URL است یا یک Base64 خام
+  // اگر با http شروع شود یا با / شروع شود، احتمالاً URL است
+  const isUrl =
+    url.startsWith("http") || url.startsWith("/") || url.startsWith("blob:");
+
   if (isServerFile) {
-    if (fileType === "archive") {
-      if (url.startsWith("data:") || /^https?:\/\//i.test(url)) return url;
+    // اگر فایل از سرور می‌آید ولی Base64 خام است (مثل خروجی JSON شما)
+    if (!isUrl) {
       return getDataUrl(url, fileType);
+    }
+
+    // اگر URL واقعی است
+    if (fileType === "archive") {
+      return url;
     }
     return getImageSrc(url);
   }
@@ -98,10 +107,10 @@ const getPreviewUrl = (
   return getDataUrl(url, fileType);
 };
 
-const getGoogleViewerUrl = (url: string): string => {
-  const encodedUrl = encodeURIComponent(url);
-  return `https://docs.google.com/viewer?url=${encodedUrl}&embedded=true`;
-};
+// const getGoogleViewerUrl = (url: string): string => {
+//   const encodedUrl = encodeURIComponent(url);
+//   return `https://docs.google.com/viewer?url=${encodedUrl}&embedded=true`;
+// };
 
 const FileTypeIcon = ({ type }: { type: FileType }) => {
   const iconClass = "size-8 w-3 h-3";
@@ -126,7 +135,7 @@ const FileTypeIcon = ({ type }: { type: FileType }) => {
         <ICONS.FileArchiveIcon className={`${iconClass} text-yellow-600`} />
       );
     case "text":
-      return <ICONS.Test className={`${iconClass} text-indigo-500`} />; // یا ICONS.File
+      return <ICONS.Test className={`${iconClass} text-indigo-500`} />;
     default:
       return <ICONS.File className={`${iconClass} text-gray-500`} />;
   }
@@ -200,10 +209,9 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
     "text",
   ].includes(fileType);
   const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
-  const downloadUrl =
-    isServerFile && fileType !== "archive"
-      ? getImageSrc(fileUrl ?? "")
-      : previewUrl;
+
+  // برای دانلود هم همان previewUrl را استفاده می‌کنیم تا مطمئن باشیم Base64 درست است
+  const downloadUrl = previewUrl;
 
   useEffect(() => {
     if (!showPreview || fileType !== "archive" || !previewUrl) return;
@@ -336,24 +344,15 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
         <div className="flex flex-col h-full p-6 bg-white items-center justify-center">
           <pre className="font-mono text-sm overflow-auto whitespace-pre-wrap max-h-full text-gray-800">
             {previewUrl.startsWith("data:")
-              ? "چیزی برای پیش نمایش وجود ندارد برای مشاهده دانلود کنید "
+              ? "پیش‌نمایش برای این فایل در دسترس نیست. لطفاً دانلود کنید."
               : "بارگیری..."}
           </pre>
         </div>
       );
     }
 
-    if ((fileType === "word" || fileType === "excel") && isServerFile) {
-      return (
-        <iframe
-          src={getGoogleViewerUrl(previewUrl)}
-          title={file.fileName}
-          className="w-full h-full border-0"
-          sandbox="allow-scripts allow-same-origin"
-        />
-      );
-    }
-
+    // برای فایل‌های PDF، Word و Excel از iframe استفاده می‌کنیم
+    // چون در کد اصلاح شده، previewUrl برای Base64 به درستی به data:application/... تبدیل می‌شود
     return (
       <iframe
         src={previewUrl}
@@ -393,9 +392,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
       <div className="flex flex-row gap-3 min-w-0 flex-1">
         {fileUrl ? (
           <span
-            // target="_blank"
             rel="noopener noreferrer"
-            // href={downloadUrl}
             className="text-xs text-blue-600 hover:text-blue-800 truncate block"
             title={file.fileName}
           >

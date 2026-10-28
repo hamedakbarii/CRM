@@ -99,7 +99,7 @@ export default function ProductsAndServicesOpportunity({
         onDiscountChange={updateProductDiscount}
         onTaxChange={updateProductTax}
         onRemove={removeProduct}
-      />
+      />  
     </div>
   );
 }
