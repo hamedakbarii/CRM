@@ -32,6 +32,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import CustomerSystemAccess from "./components/customerSystemAccess";
 import SupportContractsCustom from "./components/supportContractsCustom/ui";
 import CustomerContactsCustom from "./components/customerContactsCustom/ui";
+import SmsLog from "./components/smsLog/ui";
 
 const CustomerDetailsPage = () => {
   const { customerId } = useParams<{ customerId: string }>();
@@ -218,6 +219,14 @@ const CustomerDetails = ({
 
       <TasksCustom
         title="تسک‌ها"
+        customer={{
+          id: customer.customerId,
+          name: customer.centerName,
+        }}
+      />
+
+      <SmsLog
+        title="تاریخچه پیامک"
         customer={{
           id: customer.customerId,
           name: customer.centerName,
