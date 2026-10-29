@@ -45,6 +45,7 @@ interface IGetTasksResponse {
 }
 
 interface IList {
+  code: any;
   id: number;
   title: string;
   priority: Priority;

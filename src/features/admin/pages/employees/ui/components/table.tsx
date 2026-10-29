@@ -9,12 +9,10 @@ import { useEmployeesCtx } from "../context/hooks";
 
 import { IGetEmployeesResponse } from "../../services/models/employees";
 import { IColumn } from "@/shared/ui/table/muiTable";
-import {
-  JobPosition,
-  JobPositionLabels,
-} from "@/shared/constants/enums/jobPosition";
+import { JobPositionLabels } from "@/shared/constants/enums/jobPosition";
 import { cn } from "@/shared/lib";
 import { toggleEmployeeStatus } from "../../services";
+
 export const Table = () => {
   const {
     states: {
@@ -45,12 +43,18 @@ export const Table = () => {
       title: "نام",
     },
     {
-      key: "position",
-      dataIndex: "position",
+      key: "positions",
+      dataIndex: "positions",
       title: "نقش",
-      render: (v: JobPosition[]) => (
+      render: (v?: { key: number; label: string }[]) => (
         <PopoverCol
-          title={v.map((p) => JobPositionLabels[p]).join(", ") || "-"}
+          title={
+            v?.length
+              ? v
+                  .map((p) => JobPositionLabels[p.key] ?? p.label ?? "-")
+                  .join(", ")
+              : "-"
+          }
           maxLengthValue={25}
         />
       ),
@@ -66,7 +70,7 @@ export const Table = () => {
           maxLengthValue={25}
           className={cn(
             "text-white text-xs px-2 py-1 rounded-full",
-            value ? "bg-green-500" : "bg-red-500"
+            value ? "bg-green-500" : "bg-red-500",
           )}
           onClick={async () => {
             try {
@@ -75,7 +79,6 @@ export const Table = () => {
               await getEmployeesList({});
             } catch (error) {
               console.error("خطا در تغییر وضعیت:", error);
-
             }
           }}
         />

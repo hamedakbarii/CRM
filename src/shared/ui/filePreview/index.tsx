@@ -210,7 +210,6 @@ export const FilePreview: React.FC<FilePreviewProps> = ({
   ].includes(fileType);
   const previewUrl = getPreviewUrl(fileUrl, fileType, isServerFile);
 
-  // برای دانلود هم همان previewUrl را استفاده می‌کنیم تا مطمئن باشیم Base64 درست است
   const downloadUrl = previewUrl;
 
   useEffect(() => {
