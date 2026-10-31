@@ -89,7 +89,7 @@ const normalizeRoleOptions = (
 
     const normalizedLabel = role.label.trim().toLocaleLowerCase();
     const isAdminRole =
-      normalizedLabel === UserLabelFa[User.Admin] ||
+      normalizedLabel === UserLabelFa[User.Admin].toLocaleLowerCase() ||
       normalizedLabel === UserLabelEng[User.Admin].toLocaleLowerCase();
 
     return {
@@ -99,9 +99,16 @@ const normalizeRoleOptions = (
   });
 };
 
+const getSingleRoleValue = (
+  roleList?: Array<User | { key: number; label: string }>,
+): User | null => {
+  if (!roleList?.length || roleList.length !== 1) return null;
+  const options = normalizeRoleOptions(roleList);
+  return options.length === 1 ? options[0].value : null;
+};
+
 export const WorkPlaceModal = ({
   tenants,
-  // roles,
   userType,
   onAfterSubmit,
   onClose,
@@ -118,6 +125,7 @@ export const WorkPlaceModal = ({
     },
     resolver: zodResolver(WorkPlaceSchema),
   });
+
   const dispatch = useAppDispatch();
   const { userInfo } = useAppSelector((s) => s.user);
 
@@ -139,18 +147,24 @@ export const WorkPlaceModal = ({
       return exists ? saved! : tenants[0].id;
     },
   );
+
   const selectedUserType = watch("userType");
-  const [tenantSelected, setTenantSelected] = useState(!tenants?.length);
 
   const handleClose = () => {
     if (userInfo) return onClose();
-
     dispatch(logout());
     onClose();
   };
 
   const handleRedirect = () => {
     return onClose();
+  };
+
+  const applySingleRoleAndRedirect = (roleValue: User) => {
+    dispatch(setUserType(roleValue));
+    saveWorkPlacePrefs({ userType: roleValue });
+    onAfterSubmit?.();
+    handleRedirect();
   };
 
   const loadUserData = async () => {
@@ -171,8 +185,23 @@ export const WorkPlaceModal = ({
       }
 
       if (userInfo) {
-        setUserRolesOptions(normalizeRoleOptions(userInfo.userRoles));
+        const normalizedRoles = normalizeRoleOptions(userInfo.userRoles);
+        const singleRole = getSingleRoleValue(userInfo.userRoles);
+
+        if (singleRole !== null) {
+          applySingleRoleAndRedirect(singleRole);
+          return;
+        }
+
+        setUserRolesOptions(normalizedRoles);
         setShowModal(true);
+
+        if (!userType) {
+          const saved = getWorkPlacePrefs().userType;
+          const validSaved = normalizedRoles.some((o) => o.value === saved);
+          const defaultRole = validSaved ? saved! : normalizedRoles[0].value;
+          setValue("userType", defaultRole);
+        }
         return;
       }
 
@@ -180,7 +209,6 @@ export const WorkPlaceModal = ({
 
       if (!data) {
         handleClose();
-
         return null;
       }
 
@@ -191,16 +219,12 @@ export const WorkPlaceModal = ({
       const normalizedRoles = normalizeRoleOptions(userRoles);
       const hasMultipleRoles = userRoles.length > 1;
 
-      // If only 1 role and no centers, skip modal and redirect
       if (!hasMultipleRoles) {
-        dispatch(setUserType(userRoles[0]));
-        saveWorkPlacePrefs({ userType: userRoles[0] });
-        onAfterSubmit?.();
-        handleRedirect();
+        const singleRole = normalizedRoles[0].value;
+        applySingleRoleAndRedirect(singleRole);
         return;
       }
 
-      // Otherwise, show modal
       setShowModal(true);
       setUserRolesOptions(normalizedRoles);
 
@@ -245,7 +269,8 @@ export const WorkPlaceModal = ({
 
   const { isPending: isLoading, onSubmit } = useAbortableCall(
     async (values: z.infer<typeof WorkPlaceSchema>) => {
-      if (tenants?.length && !tenantSelected) {
+      // اگر کاربر در حال انتخاب مرکز است (تنانت‌ها وجود دارند)
+      if (tenants?.length) {
         if (selectedTenantId === null) return;
 
         try {
@@ -267,7 +292,9 @@ export const WorkPlaceModal = ({
 
           dispatch(setUserInfo(data));
           dispatch(setUserRoles(data.userRoles));
-          setTenantSelected(true);
+
+          // 🟢 اصلاح اصلی: نرمال‌سازی نقش‌ها برای تبدیل آبجکت به Enum
+          const normalizedRoles = normalizeRoleOptions(data.userRoles);
 
           if (values.userType === User.Admin) {
             dispatch(setUserType(User.Admin));
@@ -280,19 +307,23 @@ export const WorkPlaceModal = ({
             return;
           }
 
-          if (data.userRoles.length === 1) {
-            dispatch(setUserType(data.userRoles[0]));
+          // اگر فقط یک نقش داشت (مثل برنامه‌نویس/کارمند)
+          if (normalizedRoles.length === 1) {
+            const singleRoleValue = normalizedRoles[0].value;
+
+            dispatch(setUserType(singleRoleValue));
             saveWorkPlacePrefs({
-              tenantId: selectedTenantId!,
-              userType: data.userRoles[0],
+              tenantId: selectedTenantId,
+              userType: singleRoleValue,
             });
             onAfterSubmit?.();
             handleRedirect();
             return;
           }
 
-          setValue("userType", data.userRoles[0]);
-          setUserRolesOptions(normalizeRoleOptions(data.userRoles));
+          // اگر چند نقش داشت
+          setValue("userType", normalizedRoles[0].value);
+          setUserRolesOptions(normalizedRoles);
           return;
         } catch (error) {
           console.error(error);
@@ -301,6 +332,7 @@ export const WorkPlaceModal = ({
         }
       }
 
+      // اگر کاربر فقط نقش خود را انتخاب می‌کند (بدون انتخاب مرکز)
       if (userType) {
         localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
       }
@@ -319,13 +351,10 @@ export const WorkPlaceModal = ({
   if (!showModal) return null;
 
   const disabled = isLoading || isLoadingUserData;
-
-  const isTenantSelection = Boolean(tenants?.length) && !tenantSelected;
-  const isTenantMissing = isTenantSelection && selectedTenantId === null;
+  const isTenantMissing = Boolean(tenants?.length) && selectedTenantId === null;
   const isUserTypeMissing = !selectedUserType;
 
   const submitDisabled = disabled || isTenantMissing || isUserTypeMissing;
-  // const isTenantSelection = Boolean(tenants?.length) && !tenantSelected;
   const tenantOptions: IAutoCompleteUIOptions<string, number>[] =
     tenants?.map((tenant) => ({ label: tenant.name, value: tenant.id })) ?? [];
 
@@ -342,18 +371,21 @@ export const WorkPlaceModal = ({
         </div>
       ) : (
         <form onSubmit={handleSubmit(onSubmit)} className="space-y-2">
-          <AutocompleteUI
-            disabled={disabled}
-            label="مرکز"
-            required
-            selectOption={tenantOptions}
-            value={
-              tenantOptions.find(
-                (option) => option.value === selectedTenantId,
-              ) ?? null
-            }
-            onChange={(option) => setSelectedTenantId(option?.value ?? null)}
-          />
+          {Boolean(tenants?.length) && (
+            <AutocompleteUI
+              disabled={disabled}
+              label="مرکز"
+              required
+              selectOption={tenantOptions}
+              value={
+                tenantOptions.find(
+                  (option) => option.value === selectedTenantId,
+                ) ?? null
+              }
+              onChange={(option) => setSelectedTenantId(option?.value ?? null)}
+            />
+          )}
+
           <div className="space-y-1!">
             <Controller
               control={control}

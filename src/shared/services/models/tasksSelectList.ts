@@ -6,6 +6,7 @@ interface IGetTasksSelectListResponse {
 }
 
 interface TaskListItem {
+  code: any;
   id: number;
   title: string;
   taskStatus: number;

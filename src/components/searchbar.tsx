@@ -104,7 +104,7 @@ export const Searchbar = () => {
   const handleNavigateToTask = (task: TaskListType) => {
     onNavigate({
       title: `${EmployeeRoutesLabel[EmployeeRoutes.EditTask]} ${task.title}`,
-      path: `${EmployeeRoutes.Tasks}/${task.id}`,
+      path: `${EmployeeRoutes.Tasks}/${task.code}`,
     });
     setShowList(false);
   };
