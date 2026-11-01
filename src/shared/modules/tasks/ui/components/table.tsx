@@ -288,10 +288,10 @@ export const Table = () => {
     e.stopPropagation();
 
     const baseUrl = window.location.origin;
-    const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.id}`;
+    const taskLink = `${baseUrl}${AdminRoutes.Tasks}/${task.code}`;
     const taskTypeLabel = TaskTypesLabel[task.type] ?? "-";
 
-    let text = `${taskTypeLabel} ${toPersianDigits(task.id)} : ${task.title}`;
+    let text = `${taskTypeLabel} ${toPersianDigits(task.code)} : ${task.title}`;
     if (task.customerName?.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
