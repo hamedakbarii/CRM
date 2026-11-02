@@ -52,14 +52,14 @@ export const Table = () => {
   ) => {
     e.stopPropagation();
 
-    let text = `تسک ${toPersianDigits(task.id)} : ${task.title}`;
+    let text = `تسک ${toPersianDigits(task.code)} : ${task.title}`;
     if (Array.isArray(task.customerName) && task.customerName.length > 0) {
       text += `\n مشتری: ${task.customerName.join("، ")}`;
     }
     text += `\n اولویت تسک : ${PriorityLabel[task.priority]}`;
     text += `\n نام محصول: ${task.taskBoardName}`;
     text += `\n انجام دهنده: مهندس ${task.employeeName}`;
-    text += `\nلینک تسک: ${BASE_URL}tasks/${task.id}`;
+    text += `\nلینک تسک: ${BASE_URL}tasks/${task.code}`;
 
     const { isSuccess } = await copyToClipboard(text);
     if (isSuccess) toast.success("اطلاعات تسک کپی شد");
@@ -73,8 +73,8 @@ export const Table = () => {
 
   const columns: IColumn<IGetTasksResponse["list"][number]>[] = [
     {
-      key: "id",
-      dataIndex: "id",
+      key: "code",
+      dataIndex: "code",
       title: "کد",
       width: 60,
       render: (v, r) => (
@@ -96,7 +96,7 @@ export const Table = () => {
           type="button"
           className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-xs text-primary-dark hover:underline"
           onClick={() => {
-            const path = `${AdminRoutes.Tasks}/${r.id}`;
+            const path = `${AdminRoutes.Tasks}/${r.code}`;
             const exist = tabItems.find((t) => t.path === path);
             if (!exist) {
               onNavigate({
