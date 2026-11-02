@@ -123,14 +123,14 @@ export const Filter = () => {
         break;
       }
       case TaskFilterType.Registered: {
-        const staleParams = localStorageUtils.getItem(
-          localStoragesName.taskParamsKey,
-        ) as ITaskParams | undefined;
-        localStorageUtils.setItem(localStoragesName.taskParamsKey, {
-          ...staleParams,
-          employeeIdFilter: undefined,
-          taskFilter,
-        });
+        // const staleParams = localStorageUtils.getItem(
+        //   localStoragesName.taskParamsKey,
+        // ) as ITaskParams | undefined;
+        // localStorageUtils.setItem(localStoragesName.taskParamsKey, {
+        //   ...staleParams,
+        //   employeeIdFilter: undefined,
+        //   taskFilter,
+        // });
 
         getTasksList({ FilterStatus: TaskFilterType.Registered });
         break;

@@ -74,8 +74,10 @@ const saveWorkPlacePrefs = (prefs: WorkPlacePrefs) => {
   }
 };
 
+type RoleEntry = User | { key: number; label: string };
+
 const normalizeRoleOptions = (
-  roleList?: Array<User | { key: number; label: string }>,
+  roleList?: RoleEntry[],
 ): IAutoCompleteUIOptions<string, User>[] => {
   if (!roleList?.length) return [];
 
@@ -88,19 +90,23 @@ const normalizeRoleOptions = (
     }
 
     const normalizedLabel = role.label.trim().toLocaleLowerCase();
-    const isAdminRole =
-      normalizedLabel === UserLabelFa[User.Admin].toLocaleLowerCase() ||
-      normalizedLabel === UserLabelEng[User.Admin].toLocaleLowerCase();
+    const matchedRole = Object.entries(UserLabelFa).find(([value, label]) => {
+      const userRole = Number(value) as User;
+      return (
+        normalizedLabel === label.toLocaleLowerCase() ||
+        normalizedLabel === UserLabelEng[userRole].toLocaleLowerCase()
+      );
+    });
 
     return {
       label: role.label,
-      value: isAdminRole ? User.Admin : User.Employee,
+      value: matchedRole ? (Number(matchedRole[0]) as User) : User.Employee,
     };
   });
 };
 
 const getSingleRoleValue = (
-  roleList?: Array<User | { key: number; label: string }>,
+  roleList?: RoleEntry[],
 ): User | null => {
   if (!roleList?.length || roleList.length !== 1) return null;
   const options = normalizeRoleOptions(roleList);
@@ -109,6 +115,7 @@ const getSingleRoleValue = (
 
 export const WorkPlaceModal = ({
   tenants,
+  roles,
   userType,
   onAfterSubmit,
   onClose,
@@ -117,6 +124,7 @@ export const WorkPlaceModal = ({
     control,
     formState: { errors },
     setValue,
+    getValues,
     handleSubmit,
     watch,
   } = useForm<IForm>({
@@ -185,8 +193,9 @@ export const WorkPlaceModal = ({
       }
 
       if (userInfo) {
-        const normalizedRoles = normalizeRoleOptions(userInfo.userRoles);
-        const singleRole = getSingleRoleValue(userInfo.userRoles);
+        const availableRoles = roles?.length ? roles : userInfo.userRoles;
+        const normalizedRoles = normalizeRoleOptions(availableRoles);
+        const singleRole = getSingleRoleValue(availableRoles);
 
         if (singleRole !== null) {
           applySingleRoleAndRedirect(singleRole);
@@ -216,8 +225,9 @@ export const WorkPlaceModal = ({
 
       const { userRoles } = data;
       dispatch(setUserRoles(userRoles));
-      const normalizedRoles = normalizeRoleOptions(userRoles);
-      const hasMultipleRoles = userRoles.length > 1;
+      const availableRoles = roles?.length ? roles : userRoles;
+      const normalizedRoles = normalizeRoleOptions(availableRoles);
+      const hasMultipleRoles = normalizedRoles.length > 1;
 
       if (!hasMultipleRoles) {
         const singleRole = normalizedRoles[0].value;
@@ -253,19 +263,26 @@ export const WorkPlaceModal = ({
     if (!currentTenant) return;
 
     const employeeRoles = currentTenant.employeeRoles ?? [];
-    const newOptions = normalizeRoleOptions(employeeRoles);
+    const availableRoles = employeeRoles.length ? employeeRoles : roles;
+    const newOptions = normalizeRoleOptions(availableRoles);
 
     setUserRolesOptions(newOptions);
 
     if (newOptions.length) {
       const saved = getWorkPlacePrefs().userType;
       const validSaved = newOptions.some((o) => o.value === saved);
-      const defaultRole = validSaved ? saved! : newOptions[0].value;
+      const currentRole = getValues("userType");
+      const validCurrent = newOptions.some((o) => o.value === currentRole);
+      const defaultRole = validCurrent
+        ? currentRole
+        : validSaved
+          ? saved!
+          : newOptions[0].value;
       setValue("userType", defaultRole);
     } else {
       setValue("userType", User.None);
     }
-  }, [selectedTenantId, tenants, setValue]);
+  }, [selectedTenantId, tenants, roles, getValues, setValue]);
 
   const { isPending: isLoading, onSubmit } = useAbortableCall(
     async (values: z.infer<typeof WorkPlaceSchema>) => {
@@ -294,36 +311,35 @@ export const WorkPlaceModal = ({
           dispatch(setUserRoles(data.userRoles));
 
           // 🟢 اصلاح اصلی: نرمال‌سازی نقش‌ها برای تبدیل آبجکت به Enum
-          const normalizedRoles = normalizeRoleOptions(data.userRoles);
+          const currentTenant = tenants.find(
+            (tenant) => tenant.id === selectedTenantId,
+          );
+          const tenantRoles = currentTenant?.employeeRoles;
+          const availableRoles = tenantRoles?.length
+            ? tenantRoles
+            : roles?.length
+              ? roles
+              : data.userRoles;
+          const normalizedRoles = normalizeRoleOptions(availableRoles);
 
-          if (values.userType === User.Admin) {
-            dispatch(setUserType(User.Admin));
+          const selectedRoleIsAvailable = normalizedRoles.some(
+            (option) => option.value === values.userType,
+          );
+          if (selectedRoleIsAvailable) {
+            dispatch(setUserType(values.userType));
             saveWorkPlacePrefs({
               tenantId: selectedTenantId,
-              userType: User.Admin,
+              userType: values.userType,
             });
             onAfterSubmit?.();
             handleRedirect();
             return;
           }
 
-          // اگر فقط یک نقش داشت (مثل برنامه‌نویس/کارمند)
-          if (normalizedRoles.length === 1) {
-            const singleRoleValue = normalizedRoles[0].value;
-
-            dispatch(setUserType(singleRoleValue));
-            saveWorkPlacePrefs({
-              tenantId: selectedTenantId,
-              userType: singleRoleValue,
-            });
-            onAfterSubmit?.();
-            handleRedirect();
-            return;
-          }
-
-          // اگر چند نقش داشت
-          setValue("userType", normalizedRoles[0].value);
           setUserRolesOptions(normalizedRoles);
+          if (normalizedRoles.length) {
+            setValue("userType", normalizedRoles[0].value);
+          }
           return;
         } catch (error) {
           console.error(error);
@@ -401,7 +417,7 @@ export const WorkPlaceModal = ({
                     userRolesOptions.find((o) => o.value === field.value) ??
                     null
                   }
-                  onChange={(o) => field.onChange(o ? o.value : 0)}
+                  onChange={(o) => field.onChange(o?.value ?? User.None)}
                 />
               )}
             />

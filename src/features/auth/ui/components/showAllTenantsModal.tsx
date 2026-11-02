@@ -87,11 +87,7 @@ export default function ShowAllTenantsModal({
       dispatch(setUserInfo(data));
       dispatch(setUserRoles(data.userRoles));
 
-      const userType = data.userRoles.includes(User.Admin)
-        ? User.Admin
-        : (data.userRoles[0] ?? User.None);
-
-      dispatch(setUserType(userType));
+      dispatch(setUserType(User.Admin));
 
       onAfterSubmit?.();
       onClose();

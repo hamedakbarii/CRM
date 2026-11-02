@@ -357,7 +357,7 @@ export const Table = () => {
           type="button"
           className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative pr-5 text-primary-dark"
           onClick={() => {
-            const path = `${AdminRoutes.Tasks}/${r.id}`;
+            const path = `${AdminRoutes.Tasks}/${r.code}`;
             const exist = tabItems.find((t) => t.path === path);
             if (!exist) {
               onNavigate({
