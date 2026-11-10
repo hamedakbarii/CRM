@@ -390,10 +390,15 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
   useEffect(() => {
     if (!task) return;
+
     const path = `${AdminRoutes.Tasks}/${task.id}`;
     const exist = Boolean(tabItems.find((t) => t.path === path));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (!exist) resetForm();
+
+    if (!exist) {
+      reset();
+      clearErrors();
+      setNewFiles([]);
+    }
   }, [location.pathname, task, tabItems]);
 
   useEffect(() => {
