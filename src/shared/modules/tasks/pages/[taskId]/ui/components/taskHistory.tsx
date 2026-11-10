@@ -45,10 +45,14 @@ const TaskHistory = ({ histories, task }: TaskHistoryProps) => {
         </p>
       </div>
 
-       <div className="flex gap-2 text-sm my-1">
-                    <p>ایجادکننده:</p>
-                    {task?.creatorName}
-                  </div>
+      <div className="flex gap-2 text-sm my-1">
+        <p>ایجادکننده:</p>
+        {task?.creatorName}
+
+        <span className="text-gray-400">
+          ({ToShamsiDate(task?.createDate ?? "")})
+        </span>
+      </div>
 
       <Stack className="space-y-2 h-11/12 overflow-y-auto text-[10px]!">
         {normalizedHistory.length > 0 ? (

@@ -10,7 +10,7 @@ import { ITicketMessage } from "./models/getTicketMessage";
 
 const getTickets = async (
   params: IGetTicketsParams,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<IGetTicketsResponse>>("V1/Ticket", {
     ...config,
@@ -23,7 +23,7 @@ const getTickets = async (
 const getTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
   const res = await http.get<IResBase<IGetTicketResponse>>(
     `V1/Ticket/${id}`,
-    config
+    config,
   );
 
   return res.data;
@@ -31,7 +31,7 @@ const getTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
 
 const createTicket = async (
   body: ICreateTicketBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>("V1/Ticket", body, config);
   return res.data;
@@ -39,12 +39,12 @@ const createTicket = async (
 
 const editTicket = async (
   body: IEditTicketBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.put<IResBase<null>>(
     `V1/Ticket/${body.id}`,
     body,
-    config
+    config,
   );
   return res.data;
 };
@@ -56,24 +56,32 @@ const deleteTicket = async (id: number, config?: AxiosRequestConfig<any>) => {
 
 const sendTicketMessage = async (
   body: ISendTicketMessageBody,
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<null>>(
     "/V1/TicketMessage",
     body,
-    config
+    config,
   );
   return res.data;
 };
 
 const getTicketMessage = async (
   params: { ticketId: number },
-  config?: AxiosRequestConfig<any>
+  config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.get<IResBase<ITicketMessage[]>>("/V1/TicketMessage", {
     ...config,
     params,
   });
+  return res.data;
+};
+
+const convertTicketToTask = async (params: any) => {
+  const res = await http.post<IResBase<null>>(
+    "V1/Ticket/convert_to_task",
+    params,
+  );
   return res.data;
 };
 
@@ -85,4 +93,5 @@ export {
   deleteTicket,
   getTicketMessage,
   sendTicketMessage,
+  convertTicketToTask,
 };

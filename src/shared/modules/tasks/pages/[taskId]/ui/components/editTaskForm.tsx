@@ -410,7 +410,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     } else {
       setIsShowArchivedCommentModal(false);
       setValue("isArchivedReason", "");
-      // setArchivedReason("");
     }
   }, [watchIsArchived, setValue, getValues]);
 
@@ -939,8 +938,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                         size="small"
                         onChange={(_, c) => {
                           field.onChange(c);
-                          // اگر تیک خورده بود، مدال باز می‌شه
-                          // اگر تیک برداشته شد، علت پاک می‌شه
                         }}
                       />
                     }

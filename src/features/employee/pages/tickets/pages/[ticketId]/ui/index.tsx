@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/immutability */
 import { useEffect, useState } from "react";
 import { TicketsProvider } from "../../../ui/context";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
@@ -9,6 +10,7 @@ import { WriteTaskCommentSchema } from "@/shared/modules/tasks/pages/shared/sche
 import { useParams } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import {
+  convertTicketToTask,
   getTicket,
   getTicketMessage,
   sendTicketMessage,
@@ -19,16 +21,20 @@ import { z } from "zod";
 import { AnswerTicketSchema } from "../../../schema";
 import { ITicketMessage } from "../../../services/models/getTicketMessage";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 type AnswerTicketFormData = z.infer<typeof AnswerTicketSchema>;
 
 export default function AnswerTicketPage() {
   const { ticketId } = useParams<{ ticketId: string }>();
   const [ticket, setTicket] = useState<IGetTicketResponse | null | undefined>(
-    undefined
+    undefined,
   );
   const [isShowEditor, setIsShowEditor] = useState<boolean>(false);
   const [messages, setMessages] = useState<ITicketMessage[]>([]);
+
+  const { userInfo } = useAppSelector((s) => s.user);
 
   // getTicket
   const { onSubmit: getTicketById } = useAbortableCall(
@@ -40,7 +46,7 @@ export default function AnswerTicketPage() {
     (data) => {
       setTicket(data);
     },
-    (error) => console.log("ERROR_IN_GETTING_TICKET", error)
+    (error) => console.log("ERROR_IN_GETTING_TICKET", error),
   );
 
   // getMessages
@@ -54,7 +60,7 @@ export default function AnswerTicketPage() {
         setMessages(data.list.reverse());
       }
     },
-    (error) => console.log("ERROR_IN_GETTING_MESSAGES", error)
+    (error) => console.log("ERROR_IN_GETTING_MESSAGES", error),
   );
 
   // sendMessage
@@ -71,7 +77,7 @@ export default function AnswerTicketPage() {
         setIsShowEditor(false);
         reset();
       },
-      (error) => console.log("ERROR_IN_SENDING_MESSAGE", error)
+      (error) => console.log("ERROR_IN_SENDING_MESSAGE", error),
     );
 
   const {
@@ -93,7 +99,6 @@ export default function AnswerTicketPage() {
     });
   };
 
-
   useEffect(() => {
     if (ticketId) {
       getTicketById(Number(ticketId));
@@ -101,17 +106,19 @@ export default function AnswerTicketPage() {
     }
   }, [ticketId]);
 
-  useEffect(() => {
-    console.log("--ticket:", ticket);
-  }, [ticket]);
-  useEffect(() => {
-    console.log("--messages:", messages);
-  }, [messages]);
-
   const getImageSrc = (src: string) => {
     if (!src) return "";
     if (src.startsWith("data:image")) return src;
     return `data:image/jpeg;base64,${src}`;
+  };
+
+  const convertToTaskHandler = async () => {
+    if (!ticketId) return;
+    await convertTicketToTask({
+      ticketId: Number(ticketId),
+      taskboardId: 0,
+      employeeId: userInfo?.employeeId,
+    });
   };
 
   return (
@@ -119,6 +126,15 @@ export default function AnswerTicketPage() {
       <div className="w-full h-screen flex flex-col p-4 overflow-auto">
         <div className="w-full flex justify-between items-start">
           <span>محتوای تیکت</span>
+
+          {ticket?.isConvertedToTask ? "" : ""}
+          <ButtonUI
+            variant="contained"
+            className="bg-gray-700!"
+            onClick={convertToTaskHandler}
+          >
+            تبدیل به تسک
+          </ButtonUI>
         </div>
 
         {/* Ticket Content */}

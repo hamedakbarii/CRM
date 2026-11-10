@@ -8,4 +8,5 @@ export interface IGetTicketResponse {
   createdAt: string;
   lastResponseDate: string;
   customerName: string;
+  isConvertedToTask: boolean;
 }
