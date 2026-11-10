@@ -27,8 +27,8 @@ import { IAutoCompleteUIOptions } from "./autoCompleteUI";
 import {
   localStoragesName,
   User,
-  UserLabelEng,
   UserLabelFa,
+  getUserTypeFromRoleLabel,
 } from "@/shared/constants/enums";
 import { ICONS } from "@/shared/constants/icons";
 import localStorageUtils from "../lib/utils/localStorage";
@@ -89,25 +89,14 @@ const normalizeRoleOptions = (
       };
     }
 
-    const normalizedLabel = role.label.trim().toLocaleLowerCase();
-    const matchedRole = Object.entries(UserLabelFa).find(([value, label]) => {
-      const userRole = Number(value) as User;
-      return (
-        normalizedLabel === label.toLocaleLowerCase() ||
-        normalizedLabel === UserLabelEng[userRole].toLocaleLowerCase()
-      );
-    });
-
     return {
       label: role.label,
-      value: matchedRole ? (Number(matchedRole[0]) as User) : User.Employee,
+      value: getUserTypeFromRoleLabel(role.label) ?? User.Employee,
     };
   });
 };
 
-const getSingleRoleValue = (
-  roleList?: RoleEntry[],
-): User | null => {
+const getSingleRoleValue = (roleList?: RoleEntry[]): User | null => {
   if (!roleList?.length || roleList.length !== 1) return null;
   const options = normalizeRoleOptions(roleList);
   return options.length === 1 ? options[0].value : null;

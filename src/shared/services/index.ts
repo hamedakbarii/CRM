@@ -2,7 +2,11 @@ import http from "@/app/config/intereptor";
 
 import { IResBase } from "@/app/config/intereptor/base";
 import { AxiosRequestConfig } from "axios";
-import { IGetUserDetailResponse } from "./models/accountServices";
+import {
+  IGetUserDetailApiResponse,
+  IGetUserDetailResponse,
+  normalizeUserRoles,
+} from "./models/accountServices";
 import { IGetCustomersSelectListResponse } from "./models/customersSelectList";
 import { IGetUsersSelectListResponse } from "./models/usersSelectList";
 import { ISelectListParams, ISelectListResponse } from "../constants/types";
@@ -34,11 +38,21 @@ import {
 } from "./models/userNotification";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
-  const res = await http.get<IResBase<IGetUserDetailResponse>>(
+  const res = await http.get<IResBase<IGetUserDetailApiResponse>>(
     "Account/GetDetails",
     config,
   );
-  return res.data;
+  const response = res.data;
+
+  return {
+    ...response,
+    data: response.data
+      ? {
+          ...response.data,
+          userRoles: normalizeUserRoles(response.data.userRoles),
+        }
+      : null,
+  } satisfies IResBase<IGetUserDetailResponse>;
 };
 
 const getCustomersSelectList = async (

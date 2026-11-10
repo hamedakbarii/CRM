@@ -12,4 +12,19 @@ interface IGetUserDetailResponse {
   userRoles: User[];
 }
 
-export { IGetUserDetailResponse };
+type IGetUserDetailRole = User | { key: number; label: string };
+
+interface IGetUserDetailApiResponse
+  extends Omit<IGetUserDetailResponse, "userRoles"> {
+  userRoles: IGetUserDetailRole[];
+}
+
+const normalizeUserRoles = (roles: IGetUserDetailRole[]): User[] =>
+  roles.map((role) => (typeof role === "number" ? role : (role.key as User)));
+
+export {
+  IGetUserDetailResponse,
+  IGetUserDetailApiResponse,
+  IGetUserDetailRole,
+  normalizeUserRoles,
+};

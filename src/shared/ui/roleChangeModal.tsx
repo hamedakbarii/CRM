@@ -5,8 +5,8 @@ import { setUserType } from "@/app/store/user";
 import {
   localStoragesName,
   User,
-  UserLabelEng,
   UserLabelFa,
+  getUserTypeFromRoleLabel,
 } from "@/shared/constants/enums";
 import {
   IAutoCompleteUIOptions,
@@ -49,17 +49,10 @@ export const RoleChangeModal = ({
 
   const roleOptions: IRoleOption[] = activeTenant?.employeeRoles?.length
     ? activeTenant.employeeRoles.map((role) => {
-        const label = role.label.trim().toLocaleLowerCase();
-        const roleType =
-          label === UserLabelFa[User.Admin] ||
-          label === UserLabelEng[User.Admin].toLocaleLowerCase()
-            ? User.Admin
-            : User.Employee;
-
         return {
           label: role.label,
           value: `tenant-role-${role.key}`,
-          userType: roleType,
+          userType: getUserTypeFromRoleLabel(role.label) ?? User.Employee,
         };
       })
     : fallbackRoles

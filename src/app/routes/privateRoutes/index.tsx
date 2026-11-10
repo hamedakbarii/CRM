@@ -15,6 +15,7 @@ const usePrivateRoutes = () => {
     case User.Admin:
       return adminRoutes;
     case User.Employee:
+    case User.Suport:
       return employeeRoutes;
     case User.Customer:
       return customerRoutes;

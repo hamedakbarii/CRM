@@ -55,6 +55,19 @@ const UserLabelEng = {
   [User.SuperAdmin]: "SuperAdmin",
 } as const;
 
+const getUserTypeFromRoleLabel = (label: string): User | undefined => {
+  const normalizedLabel = label.trim().toLocaleLowerCase();
+  const matchedRole = Object.entries(UserLabelFa).find(([value, faLabel]) => {
+    const userRole = Number(value) as User;
+    return (
+      normalizedLabel === faLabel.toLocaleLowerCase() ||
+      normalizedLabel === UserLabelEng[userRole].toLocaleLowerCase()
+    );
+  });
+
+  return matchedRole ? (Number(matchedRole[0]) as User) : undefined;
+};
+
 type IUserLabelFa = (typeof UserLabelFa)[User];
 type IUserLabelEng = (typeof UserLabelEng)[User];
 
@@ -62,6 +75,7 @@ export {
   User,
   UserLabelFa,
   UserLabelEng,
+  getUserTypeFromRoleLabel,
   type IUserLabelFa,
   type IUserLabelEng,
 };
