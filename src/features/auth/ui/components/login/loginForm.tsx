@@ -3,11 +3,12 @@ import { z } from "zod";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import toast from "@/shared/ui/toast";
-import { Login } from "@/features/auth/services";
+import { customerLogin, Login } from "@/features/auth/services";
 import { ILoginResponse } from "@/features/auth/services/models/login";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
 import { login } from "@/app/store/user";
+import { User } from "@/shared/constants/enums";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { FormField } from "@/shared/ui/formField";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
@@ -16,6 +17,12 @@ import { Captcha } from "@/shared/ui/captcha";
 import { LoginSchema } from "@/features/auth/schema";
 
 type IForm = z.infer<ReturnType<typeof LoginSchema>>;
+
+interface LoginResult {
+  data: ILoginResponse;
+  token: ILoginResponse["jwtToken"];
+}
+
 interface LoginFormProps {
   onSuccess: (loginData: ILoginResponse) => void;
 }
@@ -61,16 +68,27 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
         { signal },
       );
 
-      return data;
-    },
-    (data) => {
       if (!data) return;
 
+      const isCustomerLogin = data.roles?.some(
+        (role) => role.key === User.Customer,
+      );
+      if (!isCustomerLogin) {
+        return { data, token: data.jwtToken } satisfies LoginResult;
+      }
+
+      const customerResponse = await customerLogin(data.jwtToken, { signal });
+      const customerToken = customerResponse.data?.jwtToke;
+      if (!customerToken?.token) {
+        throw new Error("Customer login did not return a valid token");
+      }
+
+      return { data, token: customerToken } satisfies LoginResult;
+    },
+    ({ data, token }) => {
       toast.success("عملیات با موفقیت انجام شد");
 
-      const { jwtToken } = data;
-
-      dispatch(login(jwtToken));
+      dispatch(login(token));
       if (showCaptcha) setShowCaptcha(false);
       onSuccess(data);
     },

@@ -21,3 +21,7 @@ export interface ILoginResponse {
     }[];
   }[];
 }
+
+export interface ICustomerLoginResponse {
+  jwtToke: ILoginResponse["jwtToken"];
+}

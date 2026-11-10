@@ -63,7 +63,7 @@ http.interceptors.request.use(
   (config) => {
     const authHeader = defaultHeaders();
 
-    if (authHeader) {
+    if (authHeader && !config.headers.has("Authorization")) {
       config.headers.set("Authorization", authHeader.Authorization);
     }
 

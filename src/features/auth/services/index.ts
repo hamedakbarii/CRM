@@ -1,5 +1,9 @@
 import { AxiosRequestConfig } from "axios";
-import { ILoginBody, ILoginResponse } from "./models/login";
+import {
+  ICustomerLoginResponse,
+  ILoginBody,
+  ILoginResponse,
+} from "./models/login";
 import { IResBase } from "@/app/config/intereptor/base";
 import http from "@/app/config/intereptor";
 
@@ -7,6 +11,23 @@ const Login = async (body: ILoginBody, config?: AxiosRequestConfig<any>) => {
   const res = await http.post<IResBase<ILoginResponse>>("Account/Login", body, {
     ...config,
   });
+  return res.data;
+};
+
+const customerLogin = async (
+  token: ILoginResponse["jwtToken"],
+  config?: AxiosRequestConfig,
+) => {
+  const res = await http.get<IResBase<ICustomerLoginResponse>>(
+    "Account/customer_login",
+    {
+      ...config,
+      headers: {
+        ...config?.headers,
+        Authorization: `Bearer ${token.token}`,
+      },
+    },
+  );
   return res.data;
 };
 
@@ -52,4 +73,10 @@ const superAdminLogin = async (tenantId: number) => {
   return res?.data;
 };
 
-export { Login, getTeanantDetails, getAllTenants, superAdminLogin };
+export {
+  Login,
+  customerLogin,
+  getTeanantDetails,
+  getAllTenants,
+  superAdminLogin,
+};
