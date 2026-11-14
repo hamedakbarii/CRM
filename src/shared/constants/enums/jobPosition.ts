@@ -51,7 +51,7 @@ const JobPositionLabels = {
   [JobPosition.Developer]: "برنامه‌نویس",
   [JobPosition.Manager]: "مدیر",
   [JobPosition.Accountant]: "حسابدار",
-  [JobPosition.Nurse]: "پرستار",
+  [JobPosition.Nurse]: "ادمین",
   [JobPosition.Secretary]: "منشی",
   [JobPosition.SystemGuide]: "راهبر سیستم",
   [JobPosition.Others]: "سایر",
