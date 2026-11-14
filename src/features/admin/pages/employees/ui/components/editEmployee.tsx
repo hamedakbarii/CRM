@@ -186,7 +186,7 @@ export const EditEmployee = ({ onClose }: { onClose: () => void }) => {
     async (values: IForm, { signal }) => {
       if (!employee) return null;
 
-      const { message } = await editEmployee(
+      const { data } = await editEmployee(
         {
           id: employee.employeeId,
           position: values.jobPosition.map((o) => o.value),
@@ -201,10 +201,10 @@ export const EditEmployee = ({ onClose }: { onClose: () => void }) => {
         },
       );
 
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
 
       getEmployeesList({});
       handleClose();

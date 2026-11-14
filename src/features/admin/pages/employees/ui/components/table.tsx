@@ -10,8 +10,9 @@ import { useEmployeesCtx } from "../context/hooks";
 import { IGetEmployeesResponse } from "../../services/models/employees";
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { JobPositionLabels } from "@/shared/constants/enums/jobPosition";
-import { cn } from "@/shared/lib";
+// import { cn } from "@/shared/lib";
 import { toggleEmployeeStatus } from "../../services";
+import { ToggleButton } from "@/shared/ui/toggleButton";
 
 export const Table = () => {
   const {
@@ -65,23 +66,38 @@ export const Table = () => {
       title: "وضعیت",
       width: 120,
       render: (value, row) => (
-        <PopoverCol
-          title={value ? "فعال" : "غیرفعال"}
-          maxLengthValue={25}
-          className={cn(
-            "text-white text-xs px-2 py-1 rounded-full",
-            value ? "bg-green-500" : "bg-red-500",
-          )}
-          onClick={async () => {
-            try {
-              await toggleEmployeeStatus(row.employeeId);
+        <div>
+          {/* <PopoverCol
+            title={value ? "فعال" : "غیرفعال"}
+            maxLengthValue={25}
+            className={cn(
+              "text-white text-xs px-2 py-1 rounded-full",
+              value ? "bg-green-500" : "bg-red-500",
+            )}
+            onClick={async () => {
+              try {
+                await toggleEmployeeStatus(row.employeeId);
 
-              await getEmployeesList({});
-            } catch (error) {
-              console.error("خطا در تغییر وضعیت:", error);
-            }
-          }}
-        />
+                await getEmployeesList({});
+              } catch (error) {
+                console.error("خطا در تغییر وضعیت:", error);
+              }
+            }}
+          /> */}
+
+          <ToggleButton
+            currentStatus={value}
+            onToggle={async () => {
+              try {
+                await toggleEmployeeStatus(row.employeeId);
+
+                await getEmployeesList({});
+              } catch (error) {
+                console.error("خطا در تغییر وضعیت:", error);
+              }
+            }}
+          />
+        </div>
       ),
     },
   ];
