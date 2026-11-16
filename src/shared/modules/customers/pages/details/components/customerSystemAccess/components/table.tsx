@@ -83,50 +83,6 @@ export default function Table() {
 
   const columns: IColumn<IGetCustomerSystemAccessResponse["list"][number]>[] = [
     {
-      key: "id",
-      dataIndex: "id",
-      title: "عملیات",
-      width: 90,
-      render: (_, r) => (
-        <div className="flex justify-center gap-2">
-          <TooltipUI title="ویرایش">
-            <ButtonUI
-              disabled={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerSystemAcess(r);
-                setActions((prev) => ({
-                  ...prev,
-                  edit: true,
-                }));
-                getCustomerSystemAccessById(r.id);
-              }}
-            >
-              <ICONS.Edit className="text-sky-300 size-4 cursor-pointer group-hover:text-sky-600" />
-            </ButtonUI>
-          </TooltipUI>
-          <TooltipUI title="حذف">
-            <ButtonUI
-              loading={false}
-              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-
-                setSelectedCustomerSystemAcess(r);
-                handleRemove(r.id);
-              }}
-            >
-              <ICONS.Remove className="text-rose-300 size-4 cursor-pointer group-hover:text-rose-600" />
-            </ButtonUI>
-          </TooltipUI>
-        </div>
-      ),
-    },
-    {
       key: "type",
       dataIndex: "type",
       title: "نوع",
@@ -203,6 +159,50 @@ export default function Table() {
       width: 90,
       render: (value: number) =>
         getPriorityLabel(value as SystemAccessPriority),
+    },
+    {
+      key: "id",
+      dataIndex: "id",
+      title: "عملیات",
+      width: 90,
+      render: (_, r) => (
+        <div className="flex justify-center gap-2">
+          <TooltipUI title="ویرایش">
+            <ButtonUI
+              disabled={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerSystemAcess(r);
+                setActions((prev) => ({
+                  ...prev,
+                  edit: true,
+                }));
+                getCustomerSystemAccessById(r.id);
+              }}
+            >
+              <ICONS.Edit className="text-sky-300 size-4 cursor-pointer group-hover:text-sky-600" />
+            </ButtonUI>
+          </TooltipUI>
+          <TooltipUI title="حذف">
+            <ButtonUI
+              loading={false}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none group"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedCustomerSystemAcess(r);
+                handleRemove(r.id);
+              }}
+            >
+              <ICONS.Remove className="text-rose-300 size-4 cursor-pointer group-hover:text-rose-600" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
     },
   ];
 
