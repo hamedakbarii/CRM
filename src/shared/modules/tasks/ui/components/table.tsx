@@ -3,6 +3,10 @@ import { useLocation, useNavigate } from "react-router-dom";
 
 import { copyToClipboard } from "@/shared/lib/helper/copyToClipboard";
 import {
+  applyUsageOrder,
+  registerOptionUsage,
+} from "@/shared/lib/helper/selectOptionsUsage";
+import {
   toPersianDateWithDigits,
   toPersianDigits,
 } from "@/shared/lib/helper/dateTimeHelper";
@@ -195,11 +199,34 @@ export const Table = () => {
       value: u.employeeId,
     }));
 
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...newOptions] : [...prev, ...newOptions],
-    );
+    setEmployeeOptions((prev) => {
+      if (params.PageNumber === 1) {
+        return applyUsageOrder(
+          localStoragesName.employeeSelectUsageKey,
+          newOptions,
+        );
+      }
+
+      const existingValues = new Set(prev.map((o) => String(o.value)));
+
+      return [
+        ...prev,
+        ...newOptions.filter((o) => !existingValues.has(String(o.value))),
+      ];
+    });
 
     return data;
+  };
+
+  const handleEmployeesChange = (
+    newValue: IAutoCompleteUIOptions<string, number>[],
+  ) => {
+    registerOptionUsage(
+      localStoragesName.employeeSelectUsageKey,
+      newValue,
+      employees,
+    );
+    setEmployees(newValue);
   };
 
   const loadCustomerOptions = async (
@@ -510,7 +537,7 @@ export const Table = () => {
             label="کارمند"
             selectOption={employeeOptions}
             value={employees}
-            onChange={setEmployees}
+            onChange={handleEmployeesChange}
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
             fontSize="13px !important"
@@ -782,7 +809,7 @@ export const Table = () => {
             label="کارمند"
             selectOption={employeeOptions}
             value={employees}
-            onChange={setEmployees}
+            onChange={handleEmployeesChange}
             onLoadMore={loadEmployeeOptions}
             maxTagsToShow={1}
             fontSize="13px !important"

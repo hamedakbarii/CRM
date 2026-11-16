@@ -32,6 +32,7 @@ export enum localStoragesName {
   navigationTabsKey = "navigationTabs",
   taskParamsKey = "taskParams",
   taskFieldsKey = "taskFields",
+  employeeSelectUsageKey = "employeeSelectUsage",
   ticketParamsKey = "ticketParams",
   ticketFieldsKey = "ticketField",
   customerParamsKey = "customerParams",
