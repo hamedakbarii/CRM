@@ -102,8 +102,8 @@ const menuItems: IBasicMenu[] = [
       },
       {
         id: 3,
-        subTitle: AdminRoutesLabel[AdminRoutes.WorkingHours],
-        path: AdminRoutes.WorkingHours,
+        subTitle: AdminRoutesLabel[AdminRoutes.OtherSettings],
+        path: AdminRoutes.OtherSettings,
         show: true,
       },
     ],

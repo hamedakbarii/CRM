@@ -46,8 +46,8 @@ export const Table = () => {
       const res = await deleteCustomerContact(id);
       if (!res) return;
 
-      const { message } = res;
-      toast.success(message);
+      const { data } = res;
+      toast.success(data);
       getCustomerContactsList({});
       setSelectedCustomerContact(null);
     });
@@ -167,9 +167,9 @@ export const Table = () => {
     },
   ];
 
-  useEffect(() => {
-    console.log("customerContactsList", customerContactsList);
-  }, [customerContactsList]);
+  // useEffect(() => {
+  //   console.log("customerContactsList", customerContactsList);
+  // }, [customerContactsList]);
 
   return (
     <div className="h-full">

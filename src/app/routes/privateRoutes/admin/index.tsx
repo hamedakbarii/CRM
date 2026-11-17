@@ -250,7 +250,7 @@ const adminRoutes: RouteObject[] = [
         ),
       },
       {
-        path: AdminRoutes.WorkingHours,
+        path: AdminRoutes.OtherSettings,
         element: (
           <Suspense fallback={loadingFallback}>
             <WorkingHours />

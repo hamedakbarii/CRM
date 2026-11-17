@@ -88,9 +88,9 @@ enum AdminRoutes {
    */
   ProductAndServiceCategories = "/product-and-service-categories",
   /**
-   * ساعت کاری
+   * سایر تنظیمات
    */
-  WorkingHours = "/working-hours",
+  OtherSettings = "/otherSettings",
   /**
    *
    */
@@ -120,7 +120,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.ProductsAndServices]: "محصول و خدمت",
   [AdminRoutes.ProductsAndServicesDetails]: "جزئیات محصول و خدمت",
   [AdminRoutes.ProductAndServiceCategories]: "دسته‌بندی محصول و خدمت‌",
-  [AdminRoutes.WorkingHours]: "ساعت کاری",
+  [AdminRoutes.OtherSettings]: "سایر تنظیمات",
   [AdminRoutes.Inventories]: "موجودی کالاها",
 } as const;
 

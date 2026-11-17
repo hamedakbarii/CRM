@@ -8,12 +8,21 @@ import { AddCustomerContact } from "./addCustomerContact";
 
 import { ICONS } from "@/shared/constants/icons";
 
+const MAX_CUSTOMER_CONTACTS = 3;
+
 export const Actions = () => {
   const {
-    states: { isLoading, actions },
+    states: { isLoading, actions, customerContactsList },
     actions: { setActions },
     handlers: { getCustomerContactsList },
   } = useCustomerContactsCtx();
+
+  const contactsCount = Array.isArray(customerContactsList)
+    ? customerContactsList.length
+    : customerContactsList
+      ? 1
+      : 0;
+  const hasReachedContactsLimit = contactsCount >= MAX_CUSTOMER_CONTACTS;
 
   const actionButtons = [
     {
@@ -23,6 +32,7 @@ export const Actions = () => {
       ),
       onClick: () => setActions((prev) => ({ ...prev, add: true })),
       disabled: isLoading,
+      hidden: hasReachedContactsLimit,
     },
     {
       label: "بازنشانی",
@@ -33,8 +43,9 @@ export const Actions = () => {
       ),
       onClick: () => getCustomerContactsList({ reset: true }),
       disabled: isLoading,
+      hidden: false,
     },
-  ];
+  ].filter((action) => !action.hidden);
   return (
     <div className="flex items-center gap-2">
       {actionButtons.map((a) => (
