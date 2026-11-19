@@ -57,6 +57,7 @@ const WorkingHours = lazy(
 const InventoriesPage = lazy(
   () => import("@/features/admin/pages/Inventories/ui"),
 );
+const VoipPage = lazy(() => import("@/features/admin/pages/voip/ui"));
 
 import { AdminRoutes } from "./types";
 import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
@@ -263,6 +264,16 @@ const adminRoutes: RouteObject[] = [
           <Suspense fallback={loadingFallback}>
             <InventoriesProvider>
               <InventoriesPage />
+            </InventoriesProvider>
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.Voip,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <InventoriesProvider>
+              <VoipPage />
             </InventoriesProvider>
           </Suspense>
         ),

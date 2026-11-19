@@ -95,6 +95,11 @@ enum AdminRoutes {
    *
    */
   Inventories = "/inventories",
+  /**
+   *
+   * تنظیمات تلفن سنترال
+   */
+  Voip = "/voip",
 }
 
 const AdminRoutesLabel = {
@@ -122,6 +127,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.ProductAndServiceCategories]: "دسته‌بندی محصول و خدمت‌",
   [AdminRoutes.OtherSettings]: "سایر تنظیمات",
   [AdminRoutes.Inventories]: "موجودی کالاها",
+  [AdminRoutes.Voip]: "تلفن سنترال",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];
