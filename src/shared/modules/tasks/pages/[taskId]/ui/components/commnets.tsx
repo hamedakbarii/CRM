@@ -1,21 +1,12 @@
 import { z } from "zod";
 import { useEffect, useState } from "react";
-
 import { useInView } from "@/shared/hooks/useInView";
 import { createTaskComment, getTaskComments } from "../../../../services";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-// import { cn } from "@/shared/lib";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
-
 import toast from "@/shared/ui/toast";
-// import { ButtonUI } from "@/shared/ui/buttonUI";
-// import { PaginationUI } from "@/shared/ui/paginationUI";
-// import { TextFieldUI } from "@/shared/ui/textFieldUI";
-
-// import { WriteTaskComment } from "./writeTaskComment";
 import CommentItem from "./commentItem";
 import { WriteTaskCommentSchema } from "../../../shared/schema";
-
 import { IGetTaskCommentsResponse } from "../../../../services/models/getTaskComments";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
@@ -29,11 +20,7 @@ interface CommnetsProps {
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
 
-const TaskCommnets = ({
-  taskId,
-  headerTitle,
-  // headerSubtitle,
-}: CommnetsProps) => {
+const TaskCommnets = ({ taskId, headerTitle }: CommnetsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
 
   const [comments, setComments] = useState<IGetTaskCommentsResponse | null>(
@@ -130,6 +117,7 @@ const TaskCommnets = ({
           در حال دریافت لیست نظرات...
         </div>
       )}
+
       {comments && !isPending && (
         <div className="relative pb-20 overflow-y-auto flex flex-col gap-3">
           {comments.list?.length > 0 ? (
@@ -147,6 +135,7 @@ const TaskCommnets = ({
           )}
         </div>
       )}
+
       {isError && (
         <div className="flex items-center justify-center min-h-75 gap-2 border border-gray-300 rounded-sm">
           <ICONS.ServerCrash className="size-5 text-rose-600" />

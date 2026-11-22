@@ -8,13 +8,14 @@ import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
-// import { PopoverCol } from "@/shared/ui/popoverCol";
 import { WriteTaskComment } from "./writeTaskComment";
 import { WriteTaskCommentSchema } from "../../../shared/schema";
 import { IGetTaskCommentsResponse } from "../../../../services/models/getTaskComments";
 import { ICONS } from "@/shared/constants/icons";
-import { User } from "@/shared/constants/enums";
 import { getImageSrc } from "@/shared/lib/helper/getImageSrc";
+// import { PopoverCol } from "@/shared/ui/popoverCol";
+// import { User } from "@/shared/constants/enums";
+
 interface CommentItemProps {
   item: IGetTaskCommentsResponse["list"][number];
   revalidateFn: () => void;
@@ -118,7 +119,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                   </TooltipUI>
                 )}
                 {userInfo &&
-                  userInfo.userRoles.includes(User.Admin) &&
+                  // userInfo.userRoles.includes(User.Admin) &&
                   userInfo.employeeId === item.employee.id && (
                     <TooltipUI title="حذف">
                       <ButtonUI

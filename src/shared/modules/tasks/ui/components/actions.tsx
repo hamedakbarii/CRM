@@ -30,9 +30,7 @@ export const Actions = () => {
     {
       label: "منو",
       icon: (
-        <ICONS.Menu
-          className={cn("size-5", isLoading ? "animate-spin" : "text-black ")}
-        />
+        <ICONS.Menu className={cn("size-5", isLoading ? "" : "text-black ")} />
       ),
       onClick: () => setActions((prev) => ({ ...prev, showSidebar: true })),
       disabled: isLoading,
