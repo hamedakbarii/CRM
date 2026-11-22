@@ -17,6 +17,7 @@ const AddCustomerContactSchema = z.object({
     .nullable()
     .refine((v) => v !== null, "نقش را انتخاب کنید"),
   isPrimaryForSoftware: z.boolean(),
+  sendMessage: z.boolean().optional(),
   personPrefix: z.number().optional(),
 });
 

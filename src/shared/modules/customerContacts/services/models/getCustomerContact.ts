@@ -6,6 +6,7 @@ export interface IGetCustomerContactResponse {
   position: { key: number; label: string } | null;
   customerId: number;
   isPrimaryForSoftware: boolean;
+  sendMessage: boolean;
   personPrefix: {
     label: string;
     key: number;

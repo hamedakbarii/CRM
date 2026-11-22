@@ -16,6 +16,7 @@ interface IGetCustomerContactsResponse {
   position: JobPosition;
   customerId: number;
   isPrimaryForSoftware: boolean;
+  sendMessage: boolean;
   personPrefix: {
     key: number;
     label: string;

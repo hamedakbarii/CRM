@@ -130,6 +130,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
       phone: customerContact?.phone ?? "",
       position: customerContact?.position?.key,
       isPrimaryForSoftware: customerContact?.isPrimaryForSoftware ?? false,
+      sendMessage: customerContact?.sendMessage ?? true,
       personPrefix: customerContact?.personPrefix?.key,
     },
     resolver: zodResolver(AddCustomerContactSchema),
@@ -153,7 +154,7 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
           position: values.position,
           email: values.email ?? undefined,
           personPrefix: values.personPrefix,
-          sendMessage: true,
+          sendMessage: values.sendMessage ?? true,
         },
         {
           signal,
@@ -294,6 +295,28 @@ export const EditCustomerContact = ({ onClose }: EditCustomerContactProps) => {
                     {...field}
                     size="small"
                     checked={field.value}
+                    onChange={(_, c) => field.onChange(c)}
+                  />
+                }
+              />
+            )}
+          />
+        </div>
+
+        {/* sendMessage */}
+        <div className="space-y-1!">
+          <FormField
+            control={control}
+            name="sendMessage"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                label="ارسال پیام"
+                control={
+                  <Checkbox
+                    size="small"
+                    checked={field.value ?? true}
                     onChange={(_, c) => field.onChange(c)}
                   />
                 }

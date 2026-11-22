@@ -55,6 +55,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       phone: "",
       position: JobPosition.None,
       isPrimaryForSoftware: false,
+      sendMessage: true,
       personPrefix: undefined,
     },
     resolver: zodResolver(AddCustomerContactSchema) as any,
@@ -129,7 +130,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
           phone: values.phone,
           position: values.position,
           isPrimaryForSoftware: values.isPrimaryForSoftware,
-          sendMessage: true,
+          sendMessage: values.sendMessage ?? true,
           personPrefix: values.personPrefix,
         },
         customerId,
@@ -275,6 +276,28 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
                     {...field}
                     size="small"
                     checked={field.value}
+                    onChange={(_, checked) => field.onChange(checked)}
+                  />
+                }
+              />
+            )}
+          />
+        </div>
+
+        {/* sendMessage */}
+        <div className="!space-y-1">
+          <FormField
+            control={control}
+            name="sendMessage"
+            errors={errors}
+            renderField={(field) => (
+              <FormControlLabel
+                disabled={isPending}
+                label="ارسال پیام"
+                control={
+                  <Checkbox
+                    size="small"
+                    checked={field.value ?? true}
                     onChange={(_, checked) => field.onChange(checked)}
                   />
                 }
