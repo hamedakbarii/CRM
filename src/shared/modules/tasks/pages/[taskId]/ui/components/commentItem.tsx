@@ -100,10 +100,12 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
                   </div>
                   <p>{item.employee.fullname}</p>
                 </div>
+
                 <p className="text-gray-600">
                   {ToShamsiDate(item.createDate, "date-time")}
                 </p>
               </div>
+
               <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-300 ease-in-out !space-x-1">
                 {userInfo?.employeeId === item.employee.id && (
                   <TooltipUI title="ویرایش">

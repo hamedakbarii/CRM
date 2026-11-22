@@ -6,7 +6,12 @@ const AddCustomerContactSchema = z.object({
     .string("شماره تلفن الزامیست")
     .min(1, "شماره تلفن الزامیست")
     .max(11, `شماره تلفن حداکثر ${(11).toLocaleString("fa-IR")} رقمی است`),
-  email: z.email().optional().nullable(),
+  email: z
+    .string()
+    .email("فرمت ایمیل معتبر نیست")
+    .or(z.literal(""))
+    .nullable()
+    .optional(),
   position: z
     .number({ error: "نقش را انتخاب کنید" })
     .nullable()

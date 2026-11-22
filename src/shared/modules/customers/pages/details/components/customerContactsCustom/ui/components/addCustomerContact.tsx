@@ -51,7 +51,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
   } = useForm<IForm>({
     defaultValues: {
       fullName: "",
-      email: null,
+      email: "",
       phone: "",
       position: JobPosition.None,
       isPrimaryForSoftware: false,
@@ -125,12 +125,12 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
       const { data } = await createCustomerContact(
         {
           fullName: values.fullName,
-          email: values.email ?? undefined,
+          email: values.email || undefined,
           phone: values.phone,
           position: values.position,
-          isPrimaryForSoftware: values?.isPrimaryForSoftware,
+          isPrimaryForSoftware: values.isPrimaryForSoftware,
           sendMessage: true,
-          personPrefix: values?.personPrefix,
+          personPrefix: values.personPrefix,
         },
         customerId,
         {
@@ -149,7 +149,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
     (error) => console.error("ERROR_IN_ADDING_CUSTOMER_CONTACT_FORM", error),
   );
 
-  const handleFormSubmit = (values: any) => {
+  const handleFormSubmit = (values: IForm) => {
     onSubmit(values);
   };
 
@@ -230,9 +230,10 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
                 {...field}
                 disabled={isPending}
                 label="سمت"
-                selectOption={positionOptions!}
+                selectOption={positionOptions ?? []}
                 value={
-                  positionOptions?.find((o) => o.key === field.value) || null
+                  positionOptions?.find((o: any) => o.value === field.value) ??
+                  null
                 }
                 onChange={(o) => field.onChange(o ? o.value : null)}
                 required
@@ -253,7 +254,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
                 disabled={isPending}
                 type="email"
                 label="ایمیل"
-                onChange={(v) => numberCheck(v, field.onChange)}
+                onChange={field.onChange}
               />
             )}
           />
@@ -274,7 +275,7 @@ export const AddCustomerContact = ({ onClose }: AddCustomerContactProps) => {
                     {...field}
                     size="small"
                     checked={field.value}
-                    onChange={(_, c) => field.onChange(c)}
+                    onChange={(_, checked) => field.onChange(checked)}
                   />
                 }
               />
