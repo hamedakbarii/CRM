@@ -92,7 +92,7 @@ export default function ReminderPanel() {
       try {
         const response = await getUserNotifications(userId!, page, pageSize);
 
-        console.log("response", response);
+        // console.log("response", response);
 
         setNotifications(response.data.list || []);
         setCurrentPage(response.data.pagination.pageNumber);
