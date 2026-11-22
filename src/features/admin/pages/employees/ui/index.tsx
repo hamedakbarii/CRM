@@ -8,60 +8,40 @@ import { Actions } from "./components/actions";
 import { Table } from "./components/table";
 import { Sidebar } from "./components/sidebar";
 
-// import {
-//   AdminRoutes,
-//   AdminRoutesLabel,
-// } from "@/app/routes/privateRoutes/admin/types";
 import { cn } from "@/shared/lib";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { useEffect, useState } from "react";
 
-// interface EmployeesPageProps {
-//   isModal?: boolean;
-// }
-
 const EmployeesPage = () => {
-   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-    const [isMobile, setIsMobile] = useState(false);
-  
-    useEffect(() => {
-      const checkScreenSize = () => {
-        const mobileView = window.innerWidth < 768;
-        setIsMobile(mobileView);
-        if (!mobileView) {
-          setIsSidebarOpen(false);
-        }
-      };
-  
-      checkScreenSize();
-      window.addEventListener("resize", checkScreenSize);
-      return () => window.removeEventListener("resize", checkScreenSize);
-    }, []);
-  
-    const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
-    const closeSidebar = () => setIsSidebarOpen(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const mobileView = window.innerWidth < 768;
+      setIsMobile(mobileView);
+      if (!mobileView) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
+
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const closeSidebar = () => setIsSidebarOpen(false);
+
   return (
     <Container className="h-screen overflow-auto">
-      {/* {!isModal && (
-        <Breadcrumb
-          prevRoutes={[
-            {
-              title: AdminRoutesLabel[AdminRoutes.Home],
-              path: AdminRoutes.Home,
-            },
-          ]}
-          currentRoute={AdminRoutesLabel[AdminRoutes.Employees]}
-        />
-      )} */}
-
       <EmployeesProvider>
-         <Grid
+        <Grid
           container
           spacing={2}
           className="min-h-[calc(100vh-180px)] relative"
         >
-         
           <SidebarFilterContainer
             isOpen={isSidebarOpen}
             isMobile={isMobile}
@@ -73,7 +53,7 @@ const EmployeesPage = () => {
             size={12}
             className={cn(
               "flex flex-col !space-y-1 transition-all duration-300",
-              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : ""
+              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : "",
             )}
           >
             <Stack className="!flex !flex-row justify-between pl-2">
@@ -81,12 +61,11 @@ const EmployeesPage = () => {
                 <SidebarToggleButton onClick={toggleSidebar} />
                 <Actions />
               </div>
-             
             </Stack>
             <Stack className="flex-1 !space-y-2 min-h-0">
               <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
                 <Table />
-              </div>       
+              </div>
             </Stack>
           </Grid>
         </Grid>

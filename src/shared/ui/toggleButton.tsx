@@ -12,7 +12,7 @@ export const ToggleButton = ({
   onToggle,
 }: ToggleButtonProps) => {
   const { isPending, onSubmit: handleToggle } = useAbortableCall<void>(
-    async ({ signal }) => await onToggle(!currentStatus, signal)
+    async ({ signal }) => await onToggle(!currentStatus, signal),
   );
 
   return (
@@ -23,7 +23,7 @@ export const ToggleButton = ({
         e.stopPropagation();
         handleToggle();
       }}
-      className="!text-xs !py-0.5 !min-w-fit"
+      className="!text-xs !py-0.5 !min-w-fit w-16"
     >
       {currentStatus ? "فعال" : "غیرفعال"}
     </ButtonUI>
