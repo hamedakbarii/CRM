@@ -45,12 +45,14 @@ const extractTenantSecretKey = (response: any): string | null => {
 
 const VoipContext = createContext<VoipContextType | undefined>(undefined);
 
+// ۲. ساخت Provider
 function VoipProvider({ children }: { children: React.ReactNode }) {
   const [incomingCall, setIncomingCall] = useState<IncomingCall | null>(null);
   const [isConnected, setIsConnected] = useState(false);
   const connectionRef = useRef<HubConnection | null>(null);
   const tenantSecretKeyRef = useRef<string>("");
 
+  // دریافت اطلاعات کاربر از استور
   const { userInfo } = useAppSelector((s) => s.user);
   const employeeId = userInfo?.employeeId;
 
