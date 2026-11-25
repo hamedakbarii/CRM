@@ -53,7 +53,7 @@ interface IProformaFormValues {
   shippingType: number | null;
   termsAndConditions: string;
   expireDate: DayValue;
-  accountingPersonId: { value: number; label: string };
+  accountingPersonId?: { value: number; label: string };
 }
 
 export default function ProformaInvoiceModal({
@@ -97,6 +97,8 @@ export default function ProformaInvoiceModal({
   const {
     handleSubmit,
     control,
+    setValue,
+    getValues,
     formState: { errors },
   } = useForm<IProformaFormValues>({
     defaultValues: {
@@ -264,11 +266,24 @@ export default function ProformaInvoiceModal({
       value: i.id,
     }));
 
-    setAccountingPartyOptions((prev) =>
+    const mergedOptions =
       params?.PageNumber && params.PageNumber > 1
-        ? [...prev, ...newOptions]
-        : newOptions,
-    );
+        ? [...accountingPartyOptions, ...newOptions]
+        : newOptions;
+
+    setAccountingPartyOptions(mergedOptions);
+
+    // انتخاب پیش‌فرض اولین طرف حساب در بارگذاری اولیه، اگر کاربر هنوز انتخابی نکرده باشد
+    if (!params?.PageNumber || params.PageNumber === 1) {
+      const currentValue = getValues("accountingPersonId");
+      if (!currentValue?.value && mergedOptions.length > 0) {
+        setValue("accountingPersonId", mergedOptions[0], {
+          shouldDirty: false,
+          shouldTouch: false,
+          shouldValidate: true,
+        });
+      }
+    }
 
     return {
       list: newOptions,
@@ -300,7 +315,14 @@ export default function ProformaInvoiceModal({
                 selectOption={accountingPartyOptions}
                 label={"طرف حساب"}
                 onLoadMore={loadAccountingPartySelectList}
-                value={accountingPartyOptions.find((opt) => opt.value) || null}
+                value={
+                  accountingPartyOptions.find(
+                    (opt) => opt.value === field.value?.value,
+                  ) ||
+                  field.value ||
+                  null
+                }
+                onChange={(o) => field.onChange(o ?? undefined)}
               />
             )}
           />
@@ -318,11 +340,16 @@ export default function ProformaInvoiceModal({
             control={control}
             errors={errors}
             name="paymentMethod"
-            renderField={() => (
+            renderField={(field) => (
               <AutocompleteUI
+                {...field}
                 selectOption={paymentMethodOptions}
                 label={"روش پرداخت"}
-                value={paymentMethodOptions.find((opt) => opt.value) || null}
+                value={
+                  paymentMethodOptions.find((opt) => opt.value === field.value) ??
+                  null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
                 onLoadMore={loadPaymentMethodSelectList}
               />
             )}
@@ -334,12 +361,17 @@ export default function ProformaInvoiceModal({
             control={control}
             errors={errors}
             name="settlementType"
-            renderField={() => (
+            renderField={(field) => (
               <AutocompleteUI
+                {...field}
                 selectOption={settlementTypeOptions}
                 label={"روش تسویه"}
                 onLoadMore={loadSettlementTypeSelectList}
-                value={settlementTypeOptions.find((opt) => opt.value) || null}
+                value={
+                  settlementTypeOptions.find((opt) => opt.value === field.value) ??
+                  null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
               />
             )}
           />
@@ -350,12 +382,17 @@ export default function ProformaInvoiceModal({
             control={control}
             errors={errors}
             name="shippingType"
-            renderField={() => (
+            renderField={(field) => (
               <AutocompleteUI
+                {...field}
                 selectOption={shippingTypeOptions}
                 label={"روش ارسال"}
                 onLoadMore={loadShippingTypeSelectList}
-                value={shippingTypeOptions.find((opt) => opt.value) || null}
+                value={
+                  shippingTypeOptions.find((opt) => opt.value === field.value) ??
+                  null
+                }
+                onChange={(o) => field.onChange(o ? o.value : null)}
               />
             )}
           />
@@ -413,7 +450,10 @@ export default function ProformaInvoiceModal({
 
       {isShowAddAccountingPartyModal && (
         <AddAccountingPartyModal
-          onClose={() => setIsShowAddAccountingPartyModal(false)}
+          onClose={() => {
+            setIsShowAddAccountingPartyModal(false);
+            void loadAccountingPartySelectList({ PageNumber: 1, PageSize: 10 });
+          }}
         />
       )}
     </DialogUI>
