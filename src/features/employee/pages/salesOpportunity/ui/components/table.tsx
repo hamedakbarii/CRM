@@ -109,7 +109,6 @@ export const Table = () => {
         <button
           className="hover:underline cursor-pointer text-xs text-primary-dark"
           onClick={() => {
-            // console.log(r);
 
             onNavigate({
               title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity]} ${r.title}`,

@@ -109,3 +109,21 @@ export interface IGetSalesProspectByIdResponse {
     label: string;
   };
 }
+
+export interface ISmartLeadPatient {
+  patientId: number;
+  fullName: string;
+  cellPhoneNumber: string;
+  lastReceptionDate: string;
+}
+
+export interface ISmartLeadResponse {
+  list: ISmartLeadPatient[];
+  pagination: {
+    totalCount: number;
+    totalPages: number;
+    pageNumber: number;
+    pageSize: number;
+  };
+  extraData?: unknown;
+}

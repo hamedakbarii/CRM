@@ -58,6 +58,9 @@ const InventoriesPage = lazy(
   () => import("@/features/admin/pages/Inventories/ui"),
 );
 const VoipPage = lazy(() => import("@/features/admin/pages/voip/ui"));
+const RoleBuilderPage = lazy(
+  () => import("@/features/admin/pages/roleBuilder/ui"),
+);
 
 import { AdminRoutes } from "./types";
 import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
@@ -275,6 +278,14 @@ const adminRoutes: RouteObject[] = [
             <InventoriesProvider>
               <VoipPage />
             </InventoriesProvider>
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.RoleBuilder,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <RoleBuilderPage />
           </Suspense>
         ),
       },

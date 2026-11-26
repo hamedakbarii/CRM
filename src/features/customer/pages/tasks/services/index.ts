@@ -131,6 +131,24 @@ const deleteTaskComment = async (
   return res.data;
 };
 
+const sendForCompletedTask = async (
+  taskCode: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<null>>(
+    "V1/messages/send-for-completed-task",
+    null,
+    {
+      ...config,
+      params: {
+        ...(config?.params ?? {}),
+        taskCode,
+      },
+    },
+  );
+  return res.data;
+};
+
 export {
   getTasks,
   getTask,
@@ -143,4 +161,5 @@ export {
   createTaskComment,
   editTaskComment,
   deleteTaskComment,
+  sendForCompletedTask,
 };

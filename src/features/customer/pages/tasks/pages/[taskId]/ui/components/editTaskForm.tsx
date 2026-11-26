@@ -8,7 +8,7 @@ import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { editTask } from "../../../../services";
+import { editTask, sendForCompletedTask } from "../../../../services";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
@@ -305,6 +305,18 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         },
         { signal },
       );
+
+      if (
+        values.taskStatus === TaskStatus.Completed &&
+        task.taskStatus !== TaskStatus.Completed &&
+        task.code
+      ) {
+        try {
+          await sendForCompletedTask(task.code, { signal });
+        } catch (err) {
+          console.error("SEND_FOR_COMPLETED_TASK_ERROR", err);
+        }
+      }
 
       return message;
     },

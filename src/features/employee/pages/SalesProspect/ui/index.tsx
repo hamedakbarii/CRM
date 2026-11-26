@@ -1,13 +1,19 @@
-import Container from "@/shared/modules/container";
-import Actions from "./components/actions";
-import { Table } from "./components/table";
+import { useState } from "react";
 import { Stack } from "@mui/material";
-import Filter from "./components/filter";
-import { useSalesProspectCtx } from "./context/hooks";
-import Sidebar from "./components/sidebar";
+
+import Container from "@/shared/modules/container";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 
+import Actions from "./components/actions";
+import Filter from "./components/filter";
+import Sidebar from "./components/sidebar";
+import SmartLeadModal from "./components/smartLeadModal";
+import { Table } from "./components/table";
+import { useSalesProspectCtx } from "./context/hooks";
+
 export default function SalesProspect() {
+  const [smartLeadOpen, setSmartLeadOpen] = useState(false);
   const {
     states: { actions },
     actions: { setActions },
@@ -16,9 +22,19 @@ export default function SalesProspect() {
   return (
     <Container className="h-screen overflow-auto">
       <div className="flex flex-col gap-2 h-full">
-        <div className="flex justify-between items-center">
+        <div className="flex justify-between items-center gap-2">
           <Actions />
-          <Filter />
+          <div className="flex items-center gap-2">
+            <ButtonUI
+              variant="contained"
+              size="small"
+              onClick={() => setSmartLeadOpen(true)}
+              className="!whitespace-nowrap bg-gray-700!"
+            >
+              سرنخ هوشمند
+            </ButtonUI>
+            <Filter />
+          </div>
         </div>
 
         <SidebarFilterContainer
@@ -37,6 +53,11 @@ export default function SalesProspect() {
           </div>
         </Stack>
       </div>
+
+      <SmartLeadModal
+        open={smartLeadOpen}
+        onClose={() => setSmartLeadOpen(false)}
+      />
     </Container>
   );
 }

@@ -5,6 +5,7 @@ import {
   IGetSalesProspectResponse,
   IProspectSmsCalculation,
   ISendSmsToProspectBody,
+  ISmartLeadResponse,
 } from "./types";
 import { ISelectListParams } from "@/shared/constants/types";
 import { IGetEmployeeSelectListParams } from "@/shared/services/models/getEmployeeSelectList";
@@ -221,6 +222,20 @@ const getCreateProspectReason = async (
   });
   return res?.data;
 };
+
+// TODO: confirm parsizProductUniqueId source and final query params/response mapping.
+const getSmartLeadPatients = async (
+  parsizProductUniqueId: string | number,
+  params?: { PageNumber?: number; PageSize?: number; Q?: string },
+  { signal }: { signal?: AbortSignal } = {},
+) => {
+  const res = await http.get<IResBase<ISmartLeadResponse>>(
+    `V1/parsiz-patient/get-by-filter/${parsizProductUniqueId}`,
+    { params, signal },
+  );
+  return res?.data;
+};
+
 export {
   getAllSalesProspect,
   createSalesProspect,
@@ -239,4 +254,5 @@ export {
   sendSmsToProspect,
   calculateForProspect,
   getCreateProspectReason,
+  getSmartLeadPatients,
 };

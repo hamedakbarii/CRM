@@ -21,7 +21,12 @@ import {
 } from "@mui/material";
 import { useLocation } from "react-router-dom";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
-import { attachFile, deleteAttachedFile, editTask } from "../../../../services";
+import {
+  attachFile,
+  deleteAttachedFile,
+  editTask,
+  sendForCompletedTask,
+} from "../../../../services";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
@@ -354,6 +359,19 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         },
         { signal },
       );
+
+      if (
+        values.taskStatus === TaskStatus.Completed &&
+        task.taskStatus !== TaskStatus.Completed &&
+        task.code
+      ) {
+        try {
+          await sendForCompletedTask(task.code, { signal });
+        } catch (err) {
+          console.error("SEND_FOR_COMPLETED_TASK_ERROR", err);
+        }
+      }
+
       console.log("message", message, "data", data);
       return message;
     },

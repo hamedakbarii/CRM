@@ -118,8 +118,13 @@ export default function ProformaInvoiceModal({
       return;
     }
 
+    if (!values.accountingPersonId?.value) {
+      toast.error("لطفا طرف حساب را انتخاب کنید");
+      return;
+    }
+
     const payload: IProformaFactor = {
-      accountingPersonId: values.accountingPersonId?.value,
+      accountingPersonId: values.accountingPersonId.value,
       description: values?.description,
       termsAndConditions: values?.termsAndConditions,
       settlementType: values?.settlementType ?? 0,

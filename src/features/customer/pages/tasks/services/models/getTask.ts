@@ -5,6 +5,7 @@ import { TaskTypes } from "@/shared/constants/enums/taskType";
 
 interface IGetTaskResponse {
   id: number;
+  code: number;
   title: string;
   description: string;
   priority: Priority;
