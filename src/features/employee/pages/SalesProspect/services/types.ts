@@ -111,10 +111,24 @@ export interface IGetSalesProspectByIdResponse {
 }
 
 export interface ISmartLeadPatient {
-  patientId: number;
-  fullName: string;
-  cellPhoneNumber: string;
-  lastReceptionDate: string;
+  patientId?: number;
+  id?: number;
+  fullName?: string;
+  firstName?: string;
+  lastName?: string;
+  cellPhoneNumber?: string;
+  phoneNumber?: string;
+  telephoneNumber?: string;
+  nationalCode?: string;
+  gender?: string;
+  birthDate?: string;
+  address?: string;
+  emailAddress?: string;
+  email?: string;
+  lastReceptionDate?: string;
+  clinicName?: string;
+  centerName?: string;
+  [key: string]: unknown;
 }
 
 export interface ISmartLeadResponse {

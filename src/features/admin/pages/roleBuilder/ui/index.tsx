@@ -4,16 +4,19 @@ import { FormControlLabel, Switch, TextField, Typography } from "@mui/material";
 import toast from "react-hot-toast";
 
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
+import { getParsizTebProducts } from "@/shared/services";
+import { IParsizTebProduct } from "@/shared/services/models/parsizTebProducts";
 
 import {
   getRoleBuilderSetting,
   setRoleBuilderSetting,
-  updateRoleBuilderSetting,
+  // updateRoleBuilderSetting,
 } from "../services";
 import { IRoleBuilderSettings } from "../services/models";
-
-// TODO: Replace with real parsizProductUniqueId source once API contract is finalized.
-const PARSIZ_PRODUCT_UNIQUE_ID = "";
 
 type FieldType = "boolean" | "number";
 
@@ -292,22 +295,47 @@ const SECTIONS: ISectionConfig[] = [
 
 export default function RoleBuilder() {
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [hasExisting, setHasExisting] = useState(false);
+  const [products, setProducts] = useState<IParsizTebProduct[]>([]);
+  const [parsizProductId, setParsizProductId] = useState<number | null>(null);
 
   const { control, handleSubmit, reset } = useForm<IRoleBuilderSettings>({
     defaultValues: DEFAULT_VALUES,
   });
 
-  const productId = PARSIZ_PRODUCT_UNIQUE_ID;
+  useEffect(() => {
+    let cancelled = false;
+    const loadProducts = async () => {
+      setIsLoadingProducts(true);
+      try {
+        const res = await getParsizTebProducts();
+        const list = Array.isArray(res?.data) ? res.data : [];
+        if (!cancelled) {
+          setProducts(list);
+          setParsizProductId((current) => current ?? list[0]?.id ?? null);
+        }
+      } catch (err) {
+        console.error("ROLE_BUILDER_PRODUCTS_ERROR", err);
+        if (!cancelled) toast.error("خطا در دریافت لیست مراکز پارسیز.");
+      } finally {
+        if (!cancelled) setIsLoadingProducts(false);
+      }
+    };
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
-    if (!productId) return;
+    if (!parsizProductId) return;
     let cancelled = false;
     const loadSettings = async () => {
       setIsLoading(true);
       try {
-        const res = await getRoleBuilderSetting(productId);
+        const res = await getRoleBuilderSetting(parsizProductId);
         const data = res?.data ?? res?.value ?? res;
         if (!cancelled && data && typeof data === "object") {
           reset({ ...DEFAULT_VALUES, ...data });
@@ -323,20 +351,26 @@ export default function RoleBuilder() {
     return () => {
       cancelled = true;
     };
-  }, [productId, reset]);
+  }, [parsizProductId, reset]);
+
+  const handleProductChange = (productId: number | null) => {
+    setParsizProductId(productId);
+    setHasExisting(false);
+    reset(DEFAULT_VALUES);
+  };
 
   const onSubmit = handleSubmit(async (values) => {
-    if (!productId) {
-      toast.error("شناسه محصول پارسیز تنظیم نشده است.");
+    if (!parsizProductId) {
+      toast.error("لطفاً مرکز مورد نظر را انتخاب کنید.");
       return;
     }
     setIsSaving(true);
     try {
       const payload = { ...DEFAULT_VALUES, ...values };
       if (hasExisting) {
-        await updateRoleBuilderSetting(productId, payload);
+        await setRoleBuilderSetting(parsizProductId, payload);
       } else {
-        await setRoleBuilderSetting(productId, payload);
+        await setRoleBuilderSetting(parsizProductId, payload);
         setHasExisting(true);
       }
       toast.success("تنظیمات Role Builder با موفقیت ذخیره شد.");
@@ -348,7 +382,19 @@ export default function RoleBuilder() {
     }
   });
 
-  const missingProductId = useMemo(() => !productId, [productId]);
+  const productOptions = useMemo<IAutoCompleteUIOptions<string, number>[]>(
+    () =>
+      products.map((product) => ({
+        label: [product.centerName, product.centerType, product.serviceType]
+          .filter(Boolean)
+          .join(" - "),
+        value: product.id,
+      })),
+    [products],
+  );
+  const selectedProduct =
+    productOptions.find((option) => option.value === parsizProductId) ?? null;
+  const missingProductId = !parsizProductId;
 
   return (
     <div className="p-4 md:p-6 space-y-6 overflow-auto">
@@ -363,12 +409,22 @@ export default function RoleBuilder() {
         </div>
       </div>
 
-      {/* {missingProductId && (
-        <div className="rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-4 py-3 text-sm">
-          `parsizProductUniqueId` هنوز مشخص نشده است. بعد از تعیین منبع آن، مقدار
-          ثابت در `roleBuilder/ui/index.tsx` یا منبع تنظیمات را متصل کنید.
-        </div>
-      )} */}
+      <div className="max-w-md">
+        <AutocompleteUI
+          label="مرکز پارسیز"
+          loading={isLoadingProducts}
+          disabled={isLoadingProducts || isSaving}
+          selectOption={productOptions}
+          value={selectedProduct}
+          onChange={(option) => handleProductChange(option?.value ?? null)}
+          noOptionsText="مرکزی یافت نشد"
+        />
+        {missingProductId && !isLoadingProducts && (
+          <div className="mt-2 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 text-sm">
+            مرکزی برای تنظیمات یافت نشد.
+          </div>
+        )}
+      </div>
 
       {isLoading ? (
         <div className="text-sm text-gray-500">در حال دریافت تنظیمات...</div>

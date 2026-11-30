@@ -36,6 +36,7 @@ import {
   ICreateUserNotificationBody,
   IGetUserNotificationResponse,
 } from "./models/userNotification";
+import { IParsizTebProduct } from "./models/parsizTebProducts";
 
 const getUserDetail = async (config?: AxiosRequestConfig) => {
   const res = await http.get<IResBase<IGetUserDetailApiResponse>>(
@@ -278,7 +279,16 @@ const getActivityByReminder = async () => {
   return res?.data;
 };
 
+const getParsizTebProducts = async (config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IParsizTebProduct[]>>(
+    "V1/Customer/parsiz_teb_prodcts",
+    { ...config },
+  );
+  return res.data;
+};
+
 export {
+  getParsizTebProducts,
   getUserDetail,
   getCustomersSelectList,
   getUsersSelectList,

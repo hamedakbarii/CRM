@@ -1,17 +1,31 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { CircularProgress } from "@mui/material";
 import toast from "react-hot-toast";
 
 import { DialogUI } from "@/shared/ui/dialogUI";
-// import { ButtonUI } from "@/shared/ui/buttonUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
+import { getParsizTebProducts } from "@/shared/services";
+import { IParsizTebProduct } from "@/shared/services/models/parsizTebProducts";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 import { createSalesProspect, getSmartLeadPatients } from "../../services";
 import { ISmartLeadPatient } from "../../services/types";
 import { useSalesProspectCtx } from "../context/hooks";
 
-// TODO: Replace with real parsizProductUniqueId source once API contract is finalized.
-const PARSIZ_PRODUCT_UNIQUE_ID = "";
+const PATIENTS_PAGE_SIZE = 50;
+
+const getFullName = (item: ISmartLeadPatient) =>
+  item.fullName?.trim() ||
+  [item.firstName, item.lastName].filter(Boolean).join(" ").trim();
+
+const getCellPhone = (item: ISmartLeadPatient) =>
+  item.cellPhoneNumber?.trim() || item.phoneNumber?.trim() || "";
+
+const getPatientKey = (item: ISmartLeadPatient, index: number) =>
+  String(item.patientId ?? item.id ?? index);
 
 interface SmartLeadModalProps {
   open: boolean;
@@ -19,8 +33,11 @@ interface SmartLeadModalProps {
 }
 
 export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
+  const [isLoadingProducts, setIsLoadingProducts] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
-  const [addingId, setAddingId] = useState<number | null>(null);
+  const [addingKey, setAddingKey] = useState<string | null>(null);
+  const [products, setProducts] = useState<IParsizTebProduct[]>([]);
+  const [parsizProductId, setParsizProductId] = useState<number | null>(null);
   const [items, setItems] = useState<ISmartLeadPatient[]>([]);
 
   const {
@@ -28,22 +45,56 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
   } = useSalesProspectCtx();
 
   useEffect(() => {
-    if (!open || !PARSIZ_PRODUCT_UNIQUE_ID) return;
+    if (!open) return;
+    let cancelled = false;
+    const loadProducts = async () => {
+      setIsLoadingProducts(true);
+      try {
+        const res = await getParsizTebProducts();
+        const list = Array.isArray(res?.data) ? res.data : [];
+        if (!cancelled) {
+          setProducts(list);
+          setParsizProductId((current) =>
+            current && list.some((product) => product.id === current)
+              ? current
+              : (list[0]?.id ?? null),
+          );
+        }
+      } catch (err) {
+        console.error("SMART_LEAD_PRODUCTS_ERROR", err);
+        if (!cancelled) toast.error("خطا در دریافت لیست مراکز پارسیز.");
+      } finally {
+        if (!cancelled) setIsLoadingProducts(false);
+      }
+    };
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!open || !parsizProductId) return;
     let cancelled = false;
     const loadItems = async () => {
       setIsLoading(true);
+      setItems([]);
       try {
-        const res = await getSmartLeadPatients(PARSIZ_PRODUCT_UNIQUE_ID, {
+        const res = await getSmartLeadPatients(parsizProductId, {
           PageNumber: 1,
-          PageSize: 50,
+          PageSize: PATIENTS_PAGE_SIZE,
         });
-        const data = (res as any)?.data ?? (res as any)?.value ?? res;
+        const data = (res as any)?.data ?? res;
         if (!cancelled) {
-          setItems(Array.isArray(data?.list) ? data.list : []);
+          if (Array.isArray(data)) {
+            setItems(data);
+          } else {
+            setItems(Array.isArray(data?.list) ? data.list : []);
+          }
         }
       } catch (err) {
         console.error("SMART_LEAD_GET_ERROR", err);
-        if (!cancelled) toast.error("خطا در دریافت سرنخ‌های هوشمند.");
+        // if (!cancelled) toast.error("خطا در دریافت سرنخ‌های هوشمند.");
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -52,16 +103,47 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
     return () => {
       cancelled = true;
     };
-  }, [open]);
+  }, [open, parsizProductId]);
 
-  const handleAdd = async (item: ISmartLeadPatient) => {
-    setAddingId(item.patientId);
+  const productOptions = useMemo<IAutoCompleteUIOptions<string, number>[]>(
+    () =>
+      products.map((product) => ({
+        label: [product.centerName, product.centerType, product.serviceType]
+          .filter(Boolean)
+          .join(" - "),
+        value: product.id,
+      })),
+    [products],
+  );
+  const selectedProduct =
+    productOptions.find((option) => option.value === parsizProductId) ?? null;
+
+  const handleAdd = async (item: ISmartLeadPatient, key: string) => {
+    const fullName = getFullName(item);
+    const cellPhoneNumber = getCellPhone(item);
+
+    if (!fullName) {
+      toast.error("نام بیمار برای ساخت سرنخ موجود نیست.");
+      return;
+    }
+    if (!cellPhoneNumber) {
+      toast.error("شماره همراه بیمار برای ساخت سرنخ موجود نیست.");
+      return;
+    }
+
+    setAddingKey(key);
     try {
-      // TODO: Confirm exact mapping/endpoint for adding smart lead item to prospects.
       await createSalesProspect({
-        targetFullName: item.fullName,
-        cellPhoneNumber: item.cellPhoneNumber,
-        title: item.fullName,
+        title: fullName,
+        targetFullName: fullName,
+        cellPhoneNumber,
+        telephoneNumber: item.telephoneNumber,
+        emailAddress: item.emailAddress ?? item.email,
+        address: item.address,
+        gender: item.gender,
+        nationalCode: item.nationalCode,
+        birthDate: item.birthDate,
+        targetCompany: item.clinicName ?? item.centerName,
       });
       toast.success("سرنخ با موفقیت اضافه شد.");
       getSalesProspectList({ reset: true });
@@ -69,7 +151,7 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
       console.error("SMART_LEAD_ADD_ERROR", err);
       toast.error("خطا در افزودن سرنخ.");
     } finally {
-      setAddingId(null);
+      setAddingKey(null);
     }
   };
 
@@ -82,12 +164,17 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
       fullWidth
     >
       <div className="min-h-[220px]">
-        {/* {!PARSIZ_PRODUCT_UNIQUE_ID && (
-          <div className="mb-3 rounded-lg border border-amber-300 bg-amber-50 text-amber-800 px-3 py-2 text-sm">
-            `parsizProductUniqueId` هنوز مشخص نشده است. بعد از تعیین منبع، آن را
-            در `smartLeadModal.tsx` متصل کنید.
-          </div>
-        )} */}
+        <div className="mb-3">
+          <AutocompleteUI
+            label="مرکز پارسیز"
+            loading={isLoadingProducts}
+            disabled={isLoadingProducts || isLoading}
+            selectOption={productOptions}
+            value={selectedProduct}
+            onChange={(option) => setParsizProductId(option?.value ?? null)}
+            noOptionsText="مرکزی یافت نشد"
+          />
+        </div>
 
         {isLoading ? (
           <div className="flex items-center justify-center py-10">
@@ -99,42 +186,42 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
           </div>
         ) : (
           <div className="space-y-2 max-h-[60vh] overflow-auto">
-            {items.map((item) => (
-              <button
-                key={item.patientId}
-                type="button"
-                disabled={addingId === item.patientId}
-                onClick={() => handleAdd(item)}
-                className="w-full text-right rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50 transition disabled:opacity-60"
-              >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <div className="font-medium text-gray-800 truncate">
-                      {item.fullName || "-"}
+            {items.map((item, index) => {
+              const key = getPatientKey(item, index);
+              const fullName = getFullName(item) || "-";
+              const cellPhoneNumber = getCellPhone(item);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  disabled={addingKey === key}
+                  onClick={() => handleAdd(item, key)}
+                  className="w-full text-right rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50 transition disabled:opacity-60"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="font-medium text-gray-800 truncate">
+                        {fullName}
+                      </div>
+                      <div className="text-xs text-gray-500 mt-1">
+                        {cellPhoneNumber || "-"}
+                        {item.nationalCode
+                          ? ` • کد ملی: ${item.nationalCode}`
+                          : ""}
+                        {item.lastReceptionDate
+                          ? ` • آخرین پذیرش: ${ToShamsiDate(item.lastReceptionDate, "date-time")}`
+                          : ""}
+                      </div>
                     </div>
-                    <div className="text-xs text-gray-500 mt-1">
-                      {item.cellPhoneNumber || "-"}
-                      {item.lastReceptionDate
-                        ? ` • آخرین پذیرش: ${ToShamsiDate(item.lastReceptionDate, "date-time")}`
-                        : ""}
+                    <div className="shrink-0 text-xs text-primary-600">
+                      {addingKey === key ? "در حال افزودن..." : "افزودن"}
                     </div>
                   </div>
-                  <div className="shrink-0 text-xs text-primary-600">
-                    {addingId === item.patientId
-                      ? "در حال افزودن..."
-                      : "افزودن"}
-                  </div>
-                </div>
-              </button>
-            ))}
+                </button>
+              );
+            })}
           </div>
         )}
-
-        {/* <div className="flex justify-end mt-4">
-          <ButtonUI variant="outlined" onClick={onClose}>
-            بستن
-          </ButtonUI>
-        </div> */}
       </div>
     </DialogUI>
   );
