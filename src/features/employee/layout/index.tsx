@@ -400,7 +400,7 @@ function EmployeeLayout() {
       >
         {cache.map(({ path, element }) => (
           <Stack
-            key={`${userType}-${path}-${location.pathname}`}
+            key={`${userType}-${path}`}
             style={{
               display: path === location.pathname ? "flex" : "none",
               height: "100%",

@@ -7,7 +7,7 @@ import { customerLogin, Login } from "@/features/auth/services";
 import { ILoginResponse } from "@/features/auth/services/models/login";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useAppDispatch } from "@/app/store/hooks/useAppDispatch";
-import { login } from "@/app/store/user";
+import { login, logout } from "@/app/store/user";
 import { User } from "@/shared/constants/enums";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { FormField } from "@/shared/ui/formField";
@@ -88,9 +88,15 @@ export const LoginForm = ({ onSuccess }: LoginFormProps) => {
     ({ data, token }) => {
       toast.success("عملیات با موفقیت انجام شد");
 
-      dispatch(login(token));
       if (showCaptcha) setShowCaptcha(false);
+
+      // پاک کردن وضعیت قدیمی کاربر قبل از باز کردن مدال انتخاب محل کار.
+      // در صورتی که userType قدیمی در localStorage باقی مانده باشد، با تنظیم
+      // توکن، RouteProvider بلافاصله به مسیرهای خصوصی میرود و مدال قبل از
+      // نمایش، unmount میشود.
+      dispatch(logout());
       onSuccess(data);
+      dispatch(login(token));
     },
     () => {
       setShowCaptcha(true);

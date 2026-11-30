@@ -1,6 +1,8 @@
+import { useMemo } from "react";
 import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { User } from "@/shared/constants/enums";
 import { useAuthTokenExpirySync } from "@/shared/hooks/useAuthTokenExpirySync";
 
 import useRoutesDefinition from "@/app/routes";
@@ -16,7 +18,9 @@ function parseExpireDate(expire: string | undefined | null): number | null {
 
 const RouteProvider = () => {
   const { routesDefinition } = useRoutesDefinition();
-  const userToken = useAppSelector((store) => store.user.token);
+  const { token: userToken, userType } = useAppSelector(
+    (store) => store.user,
+  );
 
   const hasValidToken = Boolean(
     userToken?.token &&
@@ -24,11 +28,21 @@ const RouteProvider = () => {
     parseExpireDate(userToken.expireDate)! > Date.now(),
   );
 
-  const userIsLogin = hasValidToken;
+  // تا زمانی که محل کار/نقش انتخاب نشده، مسیرهای عمومی و مدال لاگین حفظ میشوند.
+  const hasSelectedWorkplace =
+    userType !== undefined && userType !== User.None;
+  const userIsLogin = hasValidToken && hasSelectedWorkplace;
 
   const currentRoutes = userIsLogin ? "private" : "public";
 
-  const router = createBrowserRouter(routesDefinition[currentRoutes]);
+  const { public: publicRoutes, private: privateRoutes } = routesDefinition;
+  const router = useMemo(
+    () =>
+      createBrowserRouter(
+        currentRoutes === "private" ? privateRoutes : publicRoutes,
+      ),
+    [currentRoutes, publicRoutes, privateRoutes],
+  );
 
   useAuthTokenExpirySync({});
 

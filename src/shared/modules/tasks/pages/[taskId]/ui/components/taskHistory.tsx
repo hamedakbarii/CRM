@@ -30,7 +30,7 @@ const TaskHistory = ({ histories, task }: TaskHistoryProps) => {
   }, [histories]);
 
   return (
-    <div className="w-full lg:w-1/3 h-auto min-h-0 flex flex-col gap-4">
+    <div className="w-full lg:w-1/3 h-auto lg:h-full min-h-0 flex flex-col gap-4 lg:overflow-hidden">
       {/* Header */}
       <div className="flex flex-col gap-1 shrink-0">
         <p className="text-slate-700 font-semibold pr-2">تاریخچه تغییرات</p>
@@ -52,7 +52,7 @@ const TaskHistory = ({ histories, task }: TaskHistoryProps) => {
       </div>
 
       {/* History List */}
-      <div className="w-full flex flex-col gap-2 h-auto overflow-visible">
+      <div className="w-full min-h-0 flex-1 flex flex-col gap-2 overflow-y-auto overflow-x-hidden pl-1">
         {normalizedHistory.length > 0 ? (
           normalizedHistory.map((h, index) => (
             <div

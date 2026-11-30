@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
@@ -25,6 +25,7 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { DialogUI } from "@/shared/ui/dialogUI";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 import { AddTaskSchema } from "../../../shared/schema";
@@ -81,6 +82,22 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
+  const [completedNotifyOpen, setCompletedNotifyOpen] = useState(false);
+  const completedNotifyResolver = useRef<((value: boolean) => void) | null>(
+    null,
+  );
+
+  const askCompletedNotify = () =>
+    new Promise<boolean>((resolve) => {
+      completedNotifyResolver.current = resolve;
+      setCompletedNotifyOpen(true);
+    });
+
+  const handleCompletedNotifyClose = (confirmed: boolean) => {
+    setCompletedNotifyOpen(false);
+    completedNotifyResolver.current?.(confirmed);
+    completedNotifyResolver.current = null;
+  };
   const location = useLocation();
   const {
     control,
@@ -311,10 +328,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         task.taskStatus !== TaskStatus.Completed &&
         task.code
       ) {
-        try {
-          await sendForCompletedTask(task.code, { signal });
-        } catch (err) {
-          console.error("SEND_FOR_COMPLETED_TASK_ERROR", err);
+        const shouldNotify = await askCompletedNotify();
+        if (shouldNotify) {
+          try {
+            await sendForCompletedTask(task.code, { signal });
+          } catch (err) {
+            console.error("SEND_FOR_COMPLETED_TASK_ERROR", err);
+          }
         }
       }
 
@@ -701,6 +721,26 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           onCancel={() => navigate("/tasks")}
         />
       </div>
+
+      <DialogUI
+        open={completedNotifyOpen}
+        onClose={() => handleCompletedNotifyClose(false)}
+        title="اطلاع رسانی"
+        maxWidth="xs"
+        fullWidth
+      >
+        <div className="space-y-6">
+          <p className="text-sm text-gray-700">اطلاع رسانی به گروه بله؟</p>
+          <SubmitButtons
+            submitButtonType="button"
+            submitLabel="تایید"
+            cancelLabel="لغو"
+            onSubmit={() => handleCompletedNotifyClose(true)}
+            onCancel={() => handleCompletedNotifyClose(false)}
+            className="!justify-end !py-0 !size-auto"
+          />
+        </div>
+      </DialogUI>
     </form>
   );
 };
