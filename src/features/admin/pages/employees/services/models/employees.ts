@@ -1,5 +1,6 @@
-import { JobPosition } from "@/shared/constants/enums/jobPosition";
 import { IPagination } from "@/shared/constants/types";
+import { JobPosition } from "@/shared/constants/enums/jobPosition";
+import { IEmployeePosition } from "./employee";
 
 interface IGetEmployeesParams {
   Position?: JobPosition;
@@ -16,8 +17,11 @@ interface IGetEmployeesResponse {
 interface IList {
   employeeId: number;
   employeeName: string;
-  position: number;
+  positions: IEmployeePosition[];
   userId: number;
+  status: boolean;
+  permissions?: string[] | null;
+  contentPermissions?: string[] | null;
 }
 
 export { IGetEmployeesParams, IGetEmployeesResponse };

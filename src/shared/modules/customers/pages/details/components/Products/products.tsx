@@ -6,12 +6,14 @@ interface ProductsProps {
   customer: any;
   refreshKey: any;
   onActivityChange: any;
+  onSaved: () => void;
 }
 
 export default function Products({
   customer,
   refreshKey,
   onActivityChange,
+  onSaved,
 }: ProductsProps) {
   // states
   const [selectedTab, setSelectedTab] = useState(0);
@@ -92,6 +94,7 @@ export default function Products({
             customer={customer}
             refreshKey={refreshKey}
             onActivityChange={onActivityChange}
+            onSaved={onSaved}
           />
         )}
 

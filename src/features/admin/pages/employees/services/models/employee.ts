@@ -13,13 +13,20 @@ export interface IPermissions {
   permissions: IPermission[];
 }
 
+// ─── Position ─────────────────────────────────────────────────
+export interface IEmployeePosition {
+  key: JobPosition;
+  label: string;
+}
+
 // ─── Employee Response ────────────────────────────────────────
 export interface IGetEmployeeResponse {
   employeeId: number;
   employeeName: string;
-  position: JobPosition[];
+  position: IEmployeePosition[];
   userId: number;
   email: string | null;
   phoneNumber: string | null;
-  permissions: IPermissions[];
+  permissions: string[];
+  contentPermissions?: string[] | null;
 }

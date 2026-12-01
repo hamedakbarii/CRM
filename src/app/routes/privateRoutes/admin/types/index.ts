@@ -104,6 +104,10 @@ enum AdminRoutes {
    * تنظیمات Role Builder
    */
   RoleBuilder = "/role-builder",
+  /**
+   * تنظیمات سطح دسترسی
+   */
+  AccessSettings = "/access-settings",
 }
 
 const AdminRoutesLabel = {
@@ -133,6 +137,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.Inventories]: "موجودی کالاها",
   [AdminRoutes.Voip]: "تلفن سنترال",
   [AdminRoutes.RoleBuilder]: "تنظیمات Role Builder",
+  [AdminRoutes.AccessSettings]: "تنظیمات سطح دسترسی",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];

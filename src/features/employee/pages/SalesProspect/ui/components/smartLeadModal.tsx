@@ -17,15 +17,13 @@ import { useSalesProspectCtx } from "../context/hooks";
 
 const PATIENTS_PAGE_SIZE = 50;
 
-const getFullName = (item: ISmartLeadPatient) =>
-  item.fullName?.trim() ||
-  [item.firstName, item.lastName].filter(Boolean).join(" ").trim();
+const getFullName = (item: ISmartLeadPatient) => item.fullName?.trim() ?? "";
 
 const getCellPhone = (item: ISmartLeadPatient) =>
-  item.cellPhoneNumber?.trim() || item.phoneNumber?.trim() || "";
+  item.cellPhoneNumber?.trim() ?? "";
 
 const getPatientKey = (item: ISmartLeadPatient, index: number) =>
-  String(item.patientId ?? item.id ?? index);
+  String(item.patientId ?? index);
 
 interface SmartLeadModalProps {
   open: boolean;
@@ -51,7 +49,8 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
       setIsLoadingProducts(true);
       try {
         const res = await getParsizTebProducts();
-        const list = Array.isArray(res?.data) ? res.data : [];
+        const raw = (res as any)?.data ?? (res as any)?.value ?? res;
+        const list = Array.isArray(raw) ? raw : [];
         if (!cancelled) {
           setProducts(list);
           setParsizProductId((current) =>
@@ -81,10 +80,10 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
       setItems([]);
       try {
         const res = await getSmartLeadPatients(parsizProductId, {
-          PageNumber: 1,
-          PageSize: PATIENTS_PAGE_SIZE,
+          pageNumber: 1,
+          pageSize: PATIENTS_PAGE_SIZE,
         });
-        const data = (res as any)?.data ?? res;
+        const data = (res as any)?.data ?? (res as any)?.value ?? res;
         if (!cancelled) {
           if (Array.isArray(data)) {
             setItems(data);
@@ -137,13 +136,6 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
         title: fullName,
         targetFullName: fullName,
         cellPhoneNumber,
-        telephoneNumber: item.telephoneNumber,
-        emailAddress: item.emailAddress ?? item.email,
-        address: item.address,
-        gender: item.gender,
-        nationalCode: item.nationalCode,
-        birthDate: item.birthDate,
-        targetCompany: item.clinicName ?? item.centerName,
       });
       toast.success("سرنخ با موفقیت اضافه شد.");
       getSalesProspectList({ reset: true });
@@ -205,9 +197,6 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
                       </div>
                       <div className="text-xs text-gray-500 mt-1">
                         {cellPhoneNumber || "-"}
-                        {item.nationalCode
-                          ? ` • کد ملی: ${item.nationalCode}`
-                          : ""}
                         {item.lastReceptionDate
                           ? ` • آخرین پذیرش: ${ToShamsiDate(item.lastReceptionDate, "date-time")}`
                           : ""}

@@ -223,14 +223,13 @@ const getCreateProspectReason = async (
   return res?.data;
 };
 
-// TODO: confirm parsizProductUniqueId source and final query params/response mapping.
 const getSmartLeadPatients = async (
-  parsizProductUniqueId: string | number,
-  params?: { PageNumber?: number; PageSize?: number; Q?: string },
+  parsizTebProductId: number,
+  params?: { pageNumber?: number; pageSize?: number },
   { signal }: { signal?: AbortSignal } = {},
 ) => {
   const res = await http.get<IResBase<ISmartLeadResponse>>(
-    `V1/parsiz-patient/get-by-filter/${parsizProductUniqueId}`,
+    `V1/parsiz-patient/get-by-filter/${parsizTebProductId}`,
     { params, signal },
   );
   return res?.data;

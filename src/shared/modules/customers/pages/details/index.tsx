@@ -59,6 +59,12 @@ const CustomerDetailsPage = () => {
     setRefreshKey((prev) => prev + 1);
   };
 
+  const handleCustomerSaved = () => {
+    if (customerId) {
+      getCustomerById(Number(customerId));
+    }
+  };
+
   useEffect(() => {
     if (customerId) {
       getCustomerById(Number(customerId));
@@ -79,6 +85,7 @@ const CustomerDetailsPage = () => {
             customer={customer}
             refreshKey={refreshKey}
             onActivityChange={handleActivityChange}
+            onSaved={handleCustomerSaved}
           />
         )}
         {isError && (
@@ -96,12 +103,14 @@ interface CustomerDetailsProps {
   customer: IGetCustomerResponse;
   refreshKey: number;
   onActivityChange: () => void;
+  onSaved: () => void;
 }
 
 const CustomerDetails = ({
   customer,
   refreshKey,
   onActivityChange,
+  onSaved,
 }: CustomerDetailsProps) => {
   const {
     handlers: { onNavigate },
@@ -139,13 +148,14 @@ const CustomerDetails = ({
           </TooltipUI>
         }
       >
-        <Info customer={customer} />
+        <Info customer={customer} onSaved={onSaved} />
       </Card>
 
       <Products
         customer={customer}
         refreshKey={refreshKey}
         onActivityChange={onActivityChange}
+        onSaved={onSaved}
       />
 
       <CustomerNotesCustom

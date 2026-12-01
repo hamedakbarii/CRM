@@ -118,6 +118,12 @@ const menuItems: IBasicMenu[] = [
         path: AdminRoutes.RoleBuilder,
         show: true,
       },
+      {
+        id: 5,
+        subTitle: AdminRoutesLabel[AdminRoutes.AccessSettings],
+        path: AdminRoutes.AccessSettings,
+        show: true,
+      },
     ],
   },
 ];
