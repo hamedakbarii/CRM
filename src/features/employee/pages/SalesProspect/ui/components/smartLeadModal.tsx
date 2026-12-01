@@ -141,7 +141,7 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
       getSalesProspectList({ reset: true });
     } catch (err) {
       console.error("SMART_LEAD_ADD_ERROR", err);
-      toast.error("خطا در افزودن سرنخ.");
+      // toast.error("خطا در افزودن سرنخ.");
     } finally {
       setAddingKey(null);
     }
