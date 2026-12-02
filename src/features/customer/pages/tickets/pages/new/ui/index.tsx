@@ -125,7 +125,7 @@ export default function AddTicketForm() {
         fileExtension: file.name.split(".").pop()?.toLowerCase() || "png",
       }));
 
-      const { message } = await createTicket(
+      const { data } = await createTicket(
         {
           title: values.title,
           description: values.description,
@@ -134,10 +134,10 @@ export default function AddTicketForm() {
         },
         { signal },
       );
-      return message;
+      return data;
     },
-    (message) => {
-      if (message) toast.success(message);
+    (data) => {
+      if (data) toast.success(data);
       // getTicketsList({});
       setUploadedFiles([]);
       setValue("files", []);
@@ -147,146 +147,207 @@ export default function AddTicketForm() {
   );
 
   return (
-    <div className="p-4">
-      <h2>تیکت جدید</h2>
-      <form
-        onSubmit={handleSubmit(onSubmit)}
-        className="flex flex-col gap-4 mt-10"
-      >
-        {/* Title Field */}
-        <div className="space-y-1">
-          <FormField
-            control={control}
-            name="title"
-            errors={errors}
-            renderField={(field) => (
-              <TextFieldUI
-                {...field}
-                disabled={isPending}
-                fullWidth
-                label="عنوان"
-              />
-            )}
-          />
+    <div
+      dir="rtl"
+      className="w-full min-h-screen bg-gray-50 p-4 pb-24 overflow-y-auto"
+    >
+      <div className="w-full">
+        {/* Header */}
+        <div className="mb-6">
+          <h2 className="text-lg font-semibold text-gray-800">تیکت جدید</h2>
+          <p className="mt-1 text-sm text-gray-500">
+            اطلاعات درخواست خود را وارد کنید.
+          </p>
         </div>
 
-        {/* Contract Support Field */}
-        <div className="space-y-1">
-          <FormField
-            control={control}
-            name="contractSupport"
-            errors={errors}
-            renderField={(field) => (
-              <AutocompleteUI
-                {...field}
-                disabled={isPending}
-                label="قرارداد پشتیبانی"
-                selectOption={supportContractOptions}
-                onLoadMore={loadSupportContractOptions}
-              />
-            )}
-          />
-        </div>
-
-        {/* Description Field */}
-        <div className="space-y-1 sm:col-span-2">
-          <FormField
-            control={control}
-            name="description"
-            errors={errors}
-            renderField={(field) => (
-              <div className="relative">
-                <TextFieldUI
-                  {...field}
-                  disabled={isPending}
-                  fullWidth
-                  label="توضیحات"
-                  multiline
-                  minRows={10}
-                  value={field.value || ""}
-                  onChange={(value) => {
-                    if (value.length <= MAX_DESCRIPTION_LENGTH) {
-                      field.onChange(value);
-                    }
-                  }}
-                />
-                <p className="absolute -bottom-5 left-1 cursor-default bg-white px-1 text-xs text-gray-500">
-                  {`${(field.value || "").length.toLocaleString(
-                    "fa-IR",
-                  )} / ${MAX_DESCRIPTION_LENGTH.toLocaleString("fa-IR")}`}
-                </p>
+        {/* Form Container */}
+        <div className="w-full rounded-lg border border-gray-200 bg-white p-5 md:p-7">
+          <form
+            onSubmit={handleSubmit(onSubmit)}
+            className="flex flex-col gap-7"
+          >
+            {/* Basic Information */}
+            <div className="space-y-5">
+              <div className="border-b border-gray-100 pb-3">
+                <h3 className="text-sm font-semibold text-gray-700">
+                  اطلاعات اصلی
+                </h3>
               </div>
-            )}
-          />
-        </div>
 
-        <div className="space-y-1 w-full sm:col-span-2">
-          <FormField
-            control={control}
-            name="files"
-            errors={errors}
-            renderField={() => (
-              <div className="flex flex-col gap-2">
-                <div className="flex items-center gap-2">
-                  <input
-                    ref={fileInputRef}
-                    type="file"
-                    multiple
-                    accept="image/*,.pdf,.doc,.docx"
-                    onChange={handleFileChange}
-                    className="hidden"
-                    id="file-upload"
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Title */}
+                <div className="space-y-1">
+                  <FormField
+                    control={control}
+                    name="title"
+                    errors={errors}
+                    renderField={(field) => (
+                      <TextFieldUI
+                        {...field}
+                        disabled={isPending}
+                        fullWidth
+                        label="عنوان"
+                      />
+                    )}
                   />
-                  <label
-                    className="cursor-pointer inline-flex items-center rounded-md text-xs font-semibold text-gray-50 py-2 px-3 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
-                    htmlFor="file-upload"
-                  >
-                    <span>انتخاب فایل</span>
-                  </label>
-                  {/* <span className="text-sm text-gray-500">
-                    ({uploadedFiles.length} فایل انتخاب شده)
-                  </span> */}
                 </div>
 
-                {uploadedFiles.length > 0 && (
-                  <div className="mt-3 space-y-2">
-                    {uploadedFiles.map((file, index) => (
-                      <div
-                        key={index}
-                        className="flex items-center justify-between bg-gray-50 p-2 rounded border"
-                      >
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm text-gray-700">
-                            📄 {file.name}
-                          </span>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => removeFile(index)}
-                          className="text-red-500 hover:text-red-700 text-sm"
-                        >
-                          <ICONS.Remove size={17} className="cursor-pointer" />
-                        </button>
-                      </div>
-                    ))}
+                {/* Contract Support */}
+                <div className="space-y-1">
+                  <FormField
+                    control={control}
+                    name="contractSupport"
+                    errors={errors}
+                    renderField={(field) => (
+                      <AutocompleteUI
+                        {...field}
+                        disabled={isPending}
+                        label="قرارداد پشتیبانی"
+                        selectOption={supportContractOptions}
+                        onLoadMore={loadSupportContractOptions}
+                      />
+                    )}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Description */}
+            <div className="space-y-4">
+              <div className="border-b border-gray-100 pb-3">
+                <h3 className="text-sm font-semibold text-gray-700">
+                  توضیحات درخواست
+                </h3>
+              </div>
+
+              <FormField
+                control={control}
+                name="description"
+                errors={errors}
+                renderField={(field) => (
+                  <div className="relative pb-5">
+                    <TextFieldUI
+                      {...field}
+                      disabled={isPending}
+                      fullWidth
+                      label="توضیحات"
+                      multiline
+                      minRows={10}
+                      value={field.value || ""}
+                      onChange={(value) => {
+                        if (value.length <= MAX_DESCRIPTION_LENGTH) {
+                          field.onChange(value);
+                        }
+                      }}
+                    />
+
+                    <p className="absolute bottom-0 left-1 cursor-default bg-white px-1 text-xs text-gray-500">
+                      {`${(field.value || "").length.toLocaleString(
+                        "fa-IR",
+                      )} / ${MAX_DESCRIPTION_LENGTH.toLocaleString("fa-IR")}`}
+                    </p>
                   </div>
                 )}
-              </div>
-            )}
-          />
-        </div>
+              />
+            </div>
 
-        {/* Submit Button */}
-        <div className="flex justify-center items-end absolute bottom-5 left-1/2 -translate-x-1/2">
-          <ButtonUI
-            type="submit"
-            disabled={isPending}
-            className="!text-base !px-8 !py-2 !bg-gray-700"
-          >
-            {isPending ? "در حال ثبت..." : "ثبت"}
-          </ButtonUI>
+            {/* Attachments */}
+            <div className="space-y-4">
+              <div className="border-b border-gray-100 pb-3">
+                <h3 className="text-sm font-semibold text-gray-700">
+                  فایل‌های پیوست
+                </h3>
+              </div>
+
+              <FormField
+                control={control}
+                name="files"
+                errors={errors}
+                renderField={() => (
+                  <div className="flex flex-col gap-3">
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <input
+                        ref={fileInputRef}
+                        type="file"
+                        multiple
+                        accept="image/*,.pdf,.doc,.docx"
+                        onChange={handleFileChange}
+                        className="hidden"
+                        id="file-upload"
+                        disabled={isPending}
+                      />
+
+                      <label
+                        className="cursor-pointer inline-flex items-center gap-2 rounded-md text-xs font-semibold text-gray-50 py-2.5 px-4 bg-gray-600 hover:bg-gray-600/60 transition-colors duration-300"
+                        htmlFor="file-upload"
+                      >
+                        <span>انتخاب فایل</span>
+                      </label>
+
+                      <span className="text-xs text-gray-500">
+                        فرمت‌های مجاز: تصویر، PDF و Word
+                      </span>
+                    </div>
+
+                    {uploadedFiles.length > 0 && (
+                      <div className="mt-2 space-y-2">
+                        <div className="flex items-center justify-between mb-3">
+                          <span className="text-sm font-medium text-gray-700">
+                            فایل‌های انتخاب شده
+                          </span>
+                          <span className="text-xs text-gray-500">
+                            {uploadedFiles.length.toLocaleString("fa-IR")} فایل
+                          </span>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                          {uploadedFiles.map((file, index) => (
+                            <div
+                              key={index}
+                              className="flex items-center justify-between gap-2 bg-gray-50 p-3 rounded-md border border-gray-200"
+                            >
+                              <div className="flex items-center gap-2 min-w-0">
+                                <span className="text-gray-500">📄</span>
+                                <span className="text-sm text-gray-700 truncate">
+                                  {file.name}
+                                </span>
+                              </div>
+
+                              <button
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => removeFile(index)}
+                                className="text-red-500 hover:text-red-700 shrink-0"
+                              >
+                                <ICONS.Remove size={17} />
+                              </button>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+              />
+            </div>
+
+            {/* Submit Button */}
+            <div className="flex justify-center items-center border-t border-gray-100 pt-5">
+              <ButtonUI
+                type="submit"
+                disabled={isPending}
+                className="!bg-gray-700"
+              >
+                {isPending ? (
+                  <span className="text-white">درحال ثبت</span>
+                ) : (
+                  "ثبت"
+                )}
+              </ButtonUI>
+            </div>
+          </form>
         </div>
-      </form>
+      </div>
     </div>
   );
 }

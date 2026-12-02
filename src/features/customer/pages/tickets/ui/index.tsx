@@ -4,50 +4,56 @@ import { TicketsProvider } from "./context";
 import { Sidebar } from "./components/sidebar";
 import { Actions } from "./components/actions";
 import { Table } from "./components/table";
-import { useState } from "react";
-import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
+import { useEffect, useState } from "react";
 import { cn } from "@/shared/lib";
+import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 
 const TicketsPage = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkScreenSize = () => {
+      const mobileView = window.innerWidth < 768;
+      setIsMobile(mobileView);
+      if (!mobileView) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
+
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const closeSidebar = () => setIsSidebarOpen(false);
 
   return (
     <Container className="h-screen overflow-auto">
       <TicketsProvider>
-        <Grid container spacing={3} className="h-[calc(100vh-180px)]">
-          <Grid
-            size={{
-              xs: 12,
-              md: isSidebarOpen ? 3 : 0,
-              lg: isSidebarOpen ? 2.5 : 0,
-            }}
-            className={cn(
-              "relative transition-all duration-300",
-
-              isSidebarOpen ? "block" : "hidden md:hidden lg:hidden",
-            )}
+        <Grid
+          container
+          spacing={3}
+          className="h-[calc(100vh-180px)] relative"
+        >
+          <SidebarFilterContainer
+            isOpen={isSidebarOpen}
+            isMobile={isMobile}
+            onClose={closeSidebar}
           >
-            <div className="flex flex-col gap-4 h-full bg-white p-2 shadow-lg md:shadow-none lg:shadow-none relative z-50">
-              <Sidebar />
-            </div>
-          </Grid>
+            <Sidebar />
+          </SidebarFilterContainer>
           <Grid
-            size={{
-              xs: 12,
-              md: isSidebarOpen ? 9 : 12,
-              lg: isSidebarOpen ? 9.5 : 12,
-            }}
-            className="flex flex-col space-y-1!"
+            size={12}
+            className={cn(
+              "flex flex-col space-y-1! transition-all duration-300",
+              isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : "",
+            )}
           >
             <Stack className="flex! flex-row! justify-between pl-2">
               <div className="flex gap-1 items-center justify-center">
-                <SidebarToggleButton
-                  // disabled={!isMobile}
-                  onClick={() => {
-                    setIsSidebarOpen(!isSidebarOpen);
-                  }}
-                />
-                <Actions />
+                <Actions onMenuClick={toggleSidebar} />
               </div>
             </Stack>
             <Stack className="flex-1 space-y-2! min-h-0">

@@ -13,7 +13,11 @@ import {
 } from "@/app/routes/privateRoutes/customer/types";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
-export const Actions = () => {
+interface ActionsProps {
+  onMenuClick: () => void;
+}
+
+export const Actions = ({ onMenuClick }: ActionsProps) => {
   const {
     states: {
       isLoading,
@@ -38,6 +42,14 @@ export const Actions = () => {
   });
 
   const actionButtons = [
+    {
+      label: "منو",
+      icon: (
+        <ICONS.Menu className={cn("size-5", isLoading ? "" : "text-black")} />
+      ),
+      onClick: onMenuClick,
+      disabled: isLoading,
+    },
     {
       label: "افزودن",
       icon: (
@@ -92,6 +104,7 @@ export const Actions = () => {
       disabled: isLoading,
     },
   ];
+
   return (
     <div className="flex items-center gap-2">
       {actionButtons.map((a) => (

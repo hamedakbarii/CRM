@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 
@@ -13,9 +13,12 @@ import TaskHistory from "./components/taskHistory";
 
 import { IGetTaskResponse } from "../../../services/models/getTask";
 import { ICONS } from "@/shared/constants/icons";
+import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
+import Loading from "@/shared/ui/loading";
 
 const EditTaskPage = () => {
   const { taskId } = useParams<{ taskId: string }>();
+  const location = useLocation();
 
   const [task, setTask] = useState<IGetTaskResponse | null>(null);
 
@@ -36,22 +39,21 @@ const EditTaskPage = () => {
     (error) => console.log("ERROR_IN_GETTING_TASK", error),
   );
 
+  // refetch whenever this cached tab becomes active again so the form shows
+  // the latest server-side values (e.g. task status) without a page refresh
   useEffect(() => {
-    if (taskId) {
-      getTaskById(Number(taskId));
-    }
-  }, [taskId]);
+    if (!taskId) return;
+    if (location.pathname !== `${AdminRoutes.Tasks}/${taskId}`) return;
+
+    getTaskById(Number(taskId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskId, location.pathname]);
 
   return (
     <Container className="overflow-y-auto">
-      {isLoading && (
-        <div className="flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-          <ICONS.Loader className="size-5 animate-spin" />
-          در حال دریافت اطلاعات تسک...
-        </div>
-      )}
+      {isLoading && <Loading label="در حال دریافت اطلاعات تسک..." />}
 
-      {task && (
+      {!isLoading && task && (
         <Stack className="relative pb-20">
           <Stack className="">
             <EditTaskForm task={task} />

@@ -56,7 +56,6 @@ import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { IFile, ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
-import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import {
   TaskTypes,
   TaskTypesIcons,
@@ -107,6 +106,38 @@ type IForm = z.infer<typeof AddTaskSchema> & {
   isArchivedReason?: string;
 };
 
+const getTaskFormValues = (task: IGetTaskResponse | null) => ({
+  title: task?.title ?? "",
+  taskStatus: task?.taskStatus ?? TaskStatus.Pending,
+  priority: task?.priority ?? Priority.Medium,
+  dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
+  taskBoard: task
+    ? { label: task.taskBoardName, value: task.taskBoardId }
+    : undefined,
+  employee: task
+    ? { label: task.employeeName, value: task.employeeId }
+    : undefined,
+  customers: task
+    ? task.customers.map((c) => ({
+        label: c.name,
+        value: c.id,
+      }))
+    : null,
+  taskLabels: task
+    ? task.lables.map((c) => ({
+        label: c.name,
+        value: c.id,
+      }))
+    : undefined,
+  taskType: task ? task.type : TaskTypes.Bug,
+  description: task?.description ?? "",
+  isReviewed: task ? task.isReviewed : false,
+  isTested: task ? task.isTested : false,
+  reasonForReferral: "",
+  isArchived: task?.isArchived,
+  isArchivedReason: "",
+});
+
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const { userType } = useAppSelector((s) => s.user);
   const isAdmin = userType === 2;
@@ -142,7 +173,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [isCheckListModalOpen, setIsCheckListModalOpen] = useState(false);
 
   const {
-    states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
   const [completedNotifyOpen, setCompletedNotifyOpen] = useState(false);
@@ -195,37 +225,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     setValue,
     watch,
   } = useForm<IForm>({
-    defaultValues: {
-      title: task?.title ?? "",
-      taskStatus: task?.taskStatus ?? TaskStatus.Pending,
-      priority: task?.priority ?? Priority.Medium,
-      dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
-      taskBoard: task
-        ? { label: task.taskBoardName, value: task.taskBoardId }
-        : undefined,
-      employee: task
-        ? { label: task.employeeName, value: task.employeeId }
-        : undefined,
-      customers: task
-        ? task.customers.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
-        : null,
-      taskLabels: task
-        ? task.lables.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
-        : undefined,
-      taskType: task ? task.type : TaskTypes.Bug,
-      description: task?.description ?? "",
-      isReviewed: task ? task.isReviewed : false,
-      isTested: task ? task.isTested : false,
-      reasonForReferral: "",
-      isArchived: task?.isArchived,
-      isArchivedReason: "",
-    },
+    defaultValues: getTaskFormValues(task),
     resolver: zodResolver(AddTaskSchema),
   });
 
@@ -426,18 +426,15 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     setNewFiles([]);
   }, [task]);
 
+  // keep the form in sync with the latest task fetched from the server
+  // (the detail view stays mounted in the layout tab cache)
   useEffect(() => {
     if (!task) return;
 
-    const path = `${AdminRoutes.Tasks}/${task.id}`;
-    const exist = Boolean(tabItems.find((t) => t.path === path));
-
-    if (!exist) {
-      reset();
-      clearErrors();
-      setNewFiles([]);
-    }
-  }, [location.pathname, task, tabItems]);
+    reset(getTaskFormValues(task));
+    clearErrors();
+    setNewFiles([]);
+  }, [task, reset, clearErrors]);
 
   useEffect(() => {
     if (watchIsArchived) {

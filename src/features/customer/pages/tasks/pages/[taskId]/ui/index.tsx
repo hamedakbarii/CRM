@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useLocation, useParams } from "react-router-dom";
 import { Stack } from "@mui/material";
 import { useEffect, useState } from "react";
 
@@ -18,9 +18,11 @@ import {
 } from "@/app/routes/privateRoutes/admin/types";
 import { IGetTaskResponse } from "../../../services/models/getTask";
 import { ICONS } from "@/shared/constants/icons";
+import Loading from "@/shared/ui/loading";
 
 const EditTaskPage = () => {
   const { taskId } = useParams<{ taskId: string }>();
+  const location = useLocation();
 
   const [task, setTask] = useState<IGetTaskResponse | null>(null);
 
@@ -41,11 +43,15 @@ const EditTaskPage = () => {
     (error) => console.log("ERROR_IN_GETTING_TASK", error)
   );
 
+  // refetch whenever this cached tab becomes active again so the form shows
+  // the latest server-side values (e.g. task status) without a page refresh
   useEffect(() => {
-    if (taskId) {
-      getTaskById(Number(taskId));
-    }
-  }, []);
+    if (!taskId) return;
+    if (location.pathname !== `${AdminRoutes.Tasks}/${taskId}`) return;
+
+    getTaskById(Number(taskId));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [taskId, location.pathname]);
 
   return (
     <Container className="overflow-y-auto">
@@ -61,17 +67,13 @@ const EditTaskPage = () => {
           },
         ]}
         isLoading={isLoading}
-        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditTask]} ${task?.title
-          }`}
+        currentRoute={`${AdminRoutesLabel[AdminRoutes.EditTask]} ${
+          !isLoading ? task?.title ?? "" : ""
+        }`}
         copy
       />
-      {isLoading && (
-        <div className="flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-          <ICONS.Loader className="size-5 animate-spin" />
-          در حال دریافت اطلاعات تسک...
-        </div>
-      )}
-      {task && (
+      {isLoading && <Loading label="در حال دریافت اطلاعات تسک..." />}
+      {!isLoading && task && (
         <Stack className="relative space-y-10 pb-20">
           <Stack className="pb-20">
             <EditTaskForm task={task} />

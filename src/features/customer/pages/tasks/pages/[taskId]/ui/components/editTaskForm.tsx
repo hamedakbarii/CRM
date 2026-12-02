@@ -39,7 +39,6 @@ import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IGetTaskResponse } from "../../../../services/models/getTask";
 import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
-import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 
 import {
   TaskTypes,
@@ -77,9 +76,53 @@ const today = utils("fa").getToday();
 
 type IForm = z.infer<typeof AddTaskSchema>;
 
+const getTaskFormValues = (task: IGetTaskResponse | null) => ({
+  title: task?.title ?? "",
+  taskStatus: task?.taskStatus ?? TaskStatus.Pending,
+  priority: task?.priority ?? Priority.Medium,
+  dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
+  taskBoard: task
+    ? { label: task.taskBoardName, value: task.taskBoardId }
+    : undefined,
+  employee: task
+    ? { label: task.employeeName, value: task.employeeId }
+    : undefined,
+  customers: task
+    ? task.customers.map((c) => ({
+        label: c.name,
+        value: c.id,
+      }))
+    : null,
+  taskLabels: task
+    ? task.lables.map((c) => ({
+        label: c.name,
+        value: c.id,
+      }))
+    : undefined,
+  taskType: task ? task.type : TaskTypes.Bug,
+  description: task?.description ?? "",
+  files: task
+    ? task.files.map((f, index) => {
+        const fileNameWithExtension = f.picture.split("/").pop() ?? "";
+        const fileName = fileNameWithExtension.substring(
+          0,
+          fileNameWithExtension.indexOf("."),
+        );
+
+        return {
+          id: index,
+          file: f.picture,
+          fileName,
+          fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
+        };
+      })
+    : null,
+  isReviewed: task ? task.isReviewed : false,
+  isTested: task ? task.isTested : false,
+});
+
 const EditTaskForm = ({ task }: EditTaskProps) => {
   const {
-    states: { tabItems },
     handlers: { onCloseTab },
   } = useTabCtx();
   const [completedNotifyOpen, setCompletedNotifyOpen] = useState(false);
@@ -108,50 +151,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     getValues,
     setValue,
   } = useForm<IForm>({
-    defaultValues: {
-      title: task?.title ?? "",
-      taskStatus: task?.taskStatus ?? TaskStatus.Pending,
-      priority: task?.priority ?? Priority.Medium,
-      dueDate: task?.dueDate ? convertISOToDayValue(task.dueDate) : null,
-      taskBoard: task
-        ? { label: task.taskBoardName, value: task.taskBoardId }
-        : undefined,
-      employee: task
-        ? { label: task.employeeName, value: task.employeeId }
-        : undefined,
-      customers: task
-        ? task.customers.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
-        : null,
-      taskLabels: task
-        ? task.lables.map((c) => ({
-            label: c.name,
-            value: c.id,
-          }))
-        : undefined,
-      taskType: task ? task.type : TaskTypes.Bug,
-      description: task?.description ?? "",
-      files: task
-        ? task.files.map((f, index) => {
-            const fileNameWithExtension = f.picture.split("/").pop() ?? "";
-            const fileName = fileNameWithExtension.substring(
-              0,
-              fileNameWithExtension.indexOf("."),
-            );
-
-            return {
-              id: index,
-              file: f.picture,
-              fileName,
-              fileExtension: f.picture.substring(f.picture.lastIndexOf(".")),
-            };
-          })
-        : null,
-      isReviewed: task ? task.isReviewed : false,
-      isTested: task ? task.isTested : false,
-    },
+    defaultValues: getTaskFormValues(task),
     resolver: zodResolver(AddTaskSchema),
   });
   const navigate = useNavigate();
@@ -349,13 +349,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     },
   );
 
+  // keep the form in sync with the latest task fetched from the server
+  // (the detail view stays mounted in the layout tab cache)
   useEffect(() => {
     if (!task) return;
 
-    const path = `${AdminRoutes.Tasks}/${task.id}`;
-    const exist = Boolean(tabItems.find((t) => t.path === path));
-    if (!exist) resetForm();
-  }, [location.pathname]);
+    reset(getTaskFormValues(task));
+    clearErrors();
+  }, [task, reset, clearErrors]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="h-full p-1.5 space-y-3">
