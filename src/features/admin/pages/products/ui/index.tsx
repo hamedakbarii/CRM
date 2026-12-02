@@ -12,7 +12,6 @@ import { Table } from "./components/table";
 //   AdminRoutes,
 //   AdminRoutesLabel,
 // } from "@/app/routes/privateRoutes/admin/types";
-import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { useEffect, useState } from "react";
 import { cn } from "@/shared/lib";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
@@ -71,8 +70,7 @@ const ProductsPage = () => {
               >
                 <Stack className="!flex !flex-row justify-between pl-2">
                   <div className="flex gap-1 items-center justify-center">
-                    <SidebarToggleButton onClick={toggleSidebar} />
-                    <Actions />
+                    <Actions onMenuClick={toggleSidebar} />
                   </div>
                 </Stack>
                 <Stack className="flex-1 !space-y-2 min-h-0">

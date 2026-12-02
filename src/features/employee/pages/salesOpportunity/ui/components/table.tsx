@@ -18,11 +18,28 @@ import { deleteOpportunity, getStagesSelectList } from "../../services";
 import toast from "react-hot-toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { cn } from "@/shared/lib";
 
 interface Stage {
   key: number;
   label: string;
 }
+
+// هر مرحله یک رنگ مخصوص به خودش دارد (۵: فروش موفق، ۶: فروش ناموفق)
+const stageBadgeColors = [
+  "bg-slate-100 text-slate-600 ring-slate-200",
+  "bg-sky-50 text-sky-700 ring-sky-200",
+  "bg-violet-50 text-violet-700 ring-violet-200",
+  "bg-amber-50 text-amber-700 ring-amber-200",
+  "bg-orange-50 text-orange-700 ring-orange-200",
+  "bg-emerald-50 text-emerald-700 ring-emerald-200",
+  "bg-rose-50 text-rose-700 ring-rose-200",
+  "bg-cyan-50 text-cyan-700 ring-cyan-200",
+  "bg-indigo-50 text-indigo-700 ring-indigo-200",
+];
+
+const getStageBadgeClass = (stage: number) =>
+  stageBadgeColors[Math.abs(stage) % stageBadgeColors.length];
 
 export const Table = () => {
   const {
@@ -109,7 +126,6 @@ export const Table = () => {
         <button
           className="hover:underline cursor-pointer text-xs text-primary-dark"
           onClick={() => {
-
             onNavigate({
               title: `${EmployeeRoutesLabel[EmployeeRoutes.SalesOpportunity]} ${r.title}`,
               path: `${EmployeeRoutes.SalesOpportunity}/details/${r.id}`,
@@ -126,10 +142,21 @@ export const Table = () => {
       title: "مرحله",
       width: 100,
       render: (v) => {
-        if (!v) return "-";
+        if (v === undefined || v === null) return "-";
 
         const stage = stages?.find((item) => item.key === v);
-        return <span className="text-xs">{stage?.label || `مرحله ${v}`}</span>;
+        return (
+          <div className="flex justify-center items-center">
+            <span
+              className={cn(
+                "flex justify-center items-center rounded-full w-20 py-0.5 text-xs ring-1 ring-inset",
+                getStageBadgeClass(Number(v)),
+              )}
+            >
+              {stage?.label || `مرحله ${v}`}
+            </span>
+          </div>
+        );
       },
     },
     {
@@ -160,7 +187,9 @@ export const Table = () => {
       dataIndex: "salesProbability",
       title: "احتمال فروش",
       width: 80,
-      render: (v) => <span className="text-xs">{v ? `${toPersianDigits(v)}%` : "-"}</span>,
+      render: (v) => (
+        <span className="text-xs">{v ? `${toPersianDigits(v)}%` : "-"}</span>
+      ),
     },
 
     {
@@ -193,7 +222,11 @@ export const Table = () => {
       width: 100,
       render: (v) => {
         if (!v && v !== 0) return "-";
-        return <span className="text-xs">{ toPersianDigits(Number(v).toLocaleString("fa-IR")) }</span>;
+        return (
+          <span className="text-xs">
+            {toPersianDigits(Number(v).toLocaleString("fa-IR"))}
+          </span>
+        );
       },
     },
     {
@@ -201,14 +234,24 @@ export const Table = () => {
       dataIndex: "opportunityAccountName",
       title: "حساب",
       width: 180,
-      render: (v) => (v ? <span className="text-xs">{v}</span> : <span className="text-xs">-</span>),
+      render: (v) =>
+        v ? (
+          <span className="text-xs">{v}</span>
+        ) : (
+          <span className="text-xs">-</span>
+        ),
     },
     {
       key: "employeeName",
       dataIndex: "employeeName",
       title: "کارمند",
       width: 120,
-      render: (v) => (v ? <span className="text-xs">{v}</span> : <span className="text-xs">-</span>),
+      render: (v) =>
+        v ? (
+          <span className="text-xs">{v}</span>
+        ) : (
+          <span className="text-xs">-</span>
+        ),
     },
     {
       key: "",

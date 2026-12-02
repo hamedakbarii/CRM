@@ -57,7 +57,7 @@ export const AddProduct = ({ onClose }: AddProductProps) => {
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -68,13 +68,13 @@ export const AddProduct = ({ onClose }: AddProductProps) => {
       getProductsList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_ADDING_PRODUCT_FORM", error)
+    (error) => console.error("ERROR_IN_ADDING_PRODUCT_FORM", error),
   );
 
   return (
     <DialogUI
       open
-      title="افزودن محصول"
+      title="افزودن محصول یا خدمت"
       onClose={handleClose}
       contentClassName="!pb-12 !pt-4"
     >

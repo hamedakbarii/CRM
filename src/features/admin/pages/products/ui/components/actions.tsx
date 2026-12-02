@@ -11,7 +11,11 @@ import { EditProduct } from "./editProduct";
 
 import { ICONS } from "@/shared/constants/icons";
 
-export const Actions = () => {
+interface ActionsProps {
+  onMenuClick: () => void;
+}
+
+export const Actions = ({ onMenuClick }: ActionsProps) => {
   const {
     states: { isLoading, selectedProduct, product },
     actions: { setSelectedProduct, setProduct },
@@ -24,6 +28,14 @@ export const Actions = () => {
   });
 
   const actionButtons = [
+    {
+      label: "منو",
+      icon: (
+        <ICONS.Menu className={cn("size-5", isLoading ? "" : "text-black")} />
+      ),
+      onClick: onMenuClick,
+      disabled: isLoading,
+    },
     {
       label: "افزودن",
       icon: (

@@ -120,7 +120,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.EditCustomer]: "ویرایش مشتری",
   [AdminRoutes.EditProduct]: "ویرایش محصول",
   [AdminRoutes.Contracts]: "قرارداد ها",
-  [AdminRoutes.Products]: "محصولات",
+  [AdminRoutes.Products]: "محصولات و خدمات",
   [AdminRoutes.TaskBoards]: "تسک‌ بورد",
   [AdminRoutes.TaskBoardContributers]: "اعضای بورد تسک‌",
   [AdminRoutes.Tasks]: "تسک‌",

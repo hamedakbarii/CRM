@@ -88,12 +88,12 @@ const menuItems: IBasicMenu[] = [
     icon: <ICONS.Settings />,
     show: true,
     submenu: [
-      {
-        id: 1,
-        subTitle: AdminRoutesLabel[AdminRoutes.ProductsAndServices],
-        path: AdminRoutes.ProductsAndServices,
-        show: true,
-      },
+      // {
+      //   id: 1,
+      //   subTitle: AdminRoutesLabel[AdminRoutes.ProductsAndServices],
+      //   path: AdminRoutes.ProductsAndServices,
+      //   show: true,
+      // },
       {
         id: 2,
         subTitle: AdminRoutesLabel[AdminRoutes.ProductAndServiceCategories],
