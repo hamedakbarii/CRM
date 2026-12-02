@@ -20,7 +20,7 @@ export default function Loading({
         <div className="relative flex size-24 items-center justify-center">
           <span className="absolute inset-0 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
           <img
-            src="/images/logo-no-bg.png"
+            src="/images/mainLogo.png"
             alt="پارسیز طب"
             className="size-16 object-contain"
           />
