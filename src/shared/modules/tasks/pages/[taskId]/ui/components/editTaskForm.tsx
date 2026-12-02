@@ -325,13 +325,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     return data;
   };
 
-  const resetForm = () => {
-    reset();
-    clearErrors();
-    setServerFiles([]);
-    setNewFiles([]);
-  };
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: any, { signal }) => {
       if (!task) return;
@@ -399,7 +392,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       if (message) toast.success(message);
       const path = location.pathname;
       onCloseTab(path);
-      resetForm();
     },
   );
 

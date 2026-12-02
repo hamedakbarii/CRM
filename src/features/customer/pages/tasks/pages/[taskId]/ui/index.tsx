@@ -1,6 +1,6 @@
 import { useLocation, useParams } from "react-router-dom";
 import { Stack } from "@mui/material";
-import { useEffect, useState } from "react";
+import { useLayoutEffect, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getTask } from "../../../services";
@@ -45,7 +45,7 @@ const EditTaskPage = () => {
 
   // refetch whenever this cached tab becomes active again so the form shows
   // the latest server-side values (e.g. task status) without a page refresh
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!taskId) return;
     if (location.pathname !== `${AdminRoutes.Tasks}/${taskId}`) return;
 

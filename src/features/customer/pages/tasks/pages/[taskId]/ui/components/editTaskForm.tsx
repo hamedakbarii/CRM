@@ -275,11 +275,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     return data;
   };
 
-  const resetForm = () => {
-    reset();
-    clearErrors();
-  };
-
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       if (!task) return;
@@ -345,7 +340,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       const path = location.pathname;
       onCloseTab(path);
-      resetForm();
     },
   );
 
