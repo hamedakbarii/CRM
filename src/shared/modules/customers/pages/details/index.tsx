@@ -33,6 +33,7 @@ import CustomerSystemAccess from "./components/customerSystemAccess";
 import SupportContractsCustom from "./components/supportContractsCustom/ui";
 import CustomerContactsCustom from "./components/customerContactsCustom/ui";
 import SmsLog from "./components/smsLog/ui";
+import Loading from "@/shared/ui/loading";
 
 const CustomerDetailsPage = () => {
   const { customerId } = useParams<{ customerId: string }>();
@@ -75,11 +76,13 @@ const CustomerDetailsPage = () => {
     <Container>
       <Stack>
         {isLoading && (
-          <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-            <ICONS.Loader className="size-5 animate-spin" />
-            در حال دریافت اطلاعات مشتری...
-          </div>
+          // <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
+          //   <ICONS.Loader className="size-5 animate-spin" />
+          //   در حال دریافت اطلاعات مشتری...
+          // </div>
+          <Loading label="در حال دریافت اطلاعات مشتری..." />
         )}
+
         {customer && (
           <CustomerDetails
             customer={customer}
