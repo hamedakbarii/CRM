@@ -75,13 +75,7 @@ const CustomerDetailsPage = () => {
   return (
     <Container>
       <Stack>
-        {isLoading && (
-          // <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-          //   <ICONS.Loader className="size-5 animate-spin" />
-          //   در حال دریافت اطلاعات مشتری...
-          // </div>
-          <Loading label="در حال دریافت اطلاعات مشتری..." />
-        )}
+        {isLoading && <Loading label="در حال دریافت اطلاعات مشتری..." />}
 
         {customer && (
           <CustomerDetails

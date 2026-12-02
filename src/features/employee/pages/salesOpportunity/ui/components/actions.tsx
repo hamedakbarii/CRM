@@ -26,11 +26,7 @@ export default function Actions() {
   const actionButtons = [
     {
       label: "منو",
-      icon: (
-        <ICONS.Menu
-          className={cn("size-5", isLoading ? "animate-spin" : "text-black ")}
-        />
-      ),
+      icon: <ICONS.Menu className={cn("size-5 text-black ")} />,
       onClick: () => setActions((prev) => ({ ...prev, showSidebar: true })),
       disabled: isLoading,
     },
@@ -84,11 +80,7 @@ export default function Actions() {
     },
     {
       label: "خروجی اکسل",
-      icon: (
-        <ICONS.FileDown
-          className={cn("size-5", isLoading ? "animate-spin" : "text-sky-600 ")}
-        />
-      ),
+      icon: <ICONS.FileDown className={cn("size-5 text-sky-600 ")} />,
       onClick: () => {
         exportToExcelHandler();
       },

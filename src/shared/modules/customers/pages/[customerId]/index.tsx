@@ -49,13 +49,7 @@ const EditCustomerPage = () => {
   return (
     <Container>
       <Stack className="min-h-[calc(100vh-150px)]">
-        {isLoading && (
-          // <div className="size-full flex items-center justify-center gap-2 border border-gray-300 rounded-sm">
-          //   <ICONS.Loader className="size-5 animate-spin" />
-          //   در حال دریافت اطلاعات مشتری...
-          // </div>
-          <Loading label="در حال دریافت اطلاعات مشتری..." />
-        )}
+        {isLoading && <Loading label="در حال دریافت اطلاعات مشتری..." />}
 
         <div className="h-[calc(100vh-150px)] overflow-y-auto relative">
           {customer && <EditCustomerForm customer={customer} />}

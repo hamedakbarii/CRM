@@ -192,6 +192,13 @@ export default function Table({
       render: (v) => (v ? v : "-"),
     },
     {
+      key: "avalableAmount",
+      dataIndex: "avalableAmount",
+      title: "موجودی",
+      width: 150,
+      render: (v) => (v ? v : "-"),
+    },
+    {
       key: "mainUnitTypeName",
       dataIndex: "mainUnitTypeName",
       title: "نوع واحد کالا",

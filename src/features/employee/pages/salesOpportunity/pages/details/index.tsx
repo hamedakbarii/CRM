@@ -32,6 +32,7 @@ import { cn } from "@/shared/lib";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
 import { useProductsAndServicesOpportunityCtx } from "./components/productsAndServices/ui/context/hooks";
+import Loading from "@/shared/ui/loading";
 
 interface SalesOpportunityForm {
   title: string;
@@ -139,11 +140,9 @@ export default function SalesOpportunityDetails() {
   );
 
   const openProformaPreview = () => {
-    // if (!proformaInvoicePreview?.data || !proformaInvoiceFile) return;
     if (!proformaInvoiceFile) return;
 
     try {
-      // setProformaPreviewUrl(createPdfUrl(proformaInvoicePreview.data));
       setProformaPreviewUrl(createPdfUrl(proformaInvoiceFile));
       setShowProformaPreview(true);
     } catch (error) {
@@ -424,19 +423,7 @@ export default function SalesOpportunityDetails() {
   }, [proformaPreviewUrl]);
 
   if (isLoading) {
-    return (
-      <div
-        dir="rtl"
-        className="min-h-[70vh] flex items-center justify-center bg-slate-50/60 rounded-2xl"
-      >
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-10 w-10 rounded-full border-4 border-slate-200 border-t-slate-700 animate-spin" />
-          <p className="text-sm font-medium text-slate-500">
-            در حال دریافت اطلاعات فرصت فروش...
-          </p>
-        </div>
-      </div>
-    );
+    return <Loading label="در حال دریافت اطلاعات فرصت فروش..." />;
   }
 
   return (
