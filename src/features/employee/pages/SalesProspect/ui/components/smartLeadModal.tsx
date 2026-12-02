@@ -188,22 +188,17 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
                   type="button"
                   disabled={addingKey === key}
                   onClick={() => handleAdd(item, key)}
-                  className="w-full text-right rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50 transition disabled:opacity-60"
+                  className="w-full text-right rounded-lg border border-gray-200 px-4 py-3 hover:bg-gray-50 transition disabled:opacity-60 cursor-pointer"
                 >
-                  <div className="flex items-center justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="font-medium text-gray-800 truncate">
-                        {fullName}
-                      </div>
-                      <div className="text-xs text-gray-500 mt-1">
-                        {cellPhoneNumber || "-"}
-                        {item.lastReceptionDate
-                          ? ` • آخرین پذیرش: ${ToShamsiDate(item.lastReceptionDate, "date-time")}`
-                          : ""}
-                      </div>
+                  <div className="flex items-center gap-2">
+                    <div className="font-medium text-gray-800 truncate">
+                      {fullName}
                     </div>
-                    <div className="shrink-0 text-xs text-primary-600">
-                      {addingKey === key ? "در حال افزودن..." : "افزودن"}
+                    <div className="text-xs text-gray-500">
+                      {cellPhoneNumber || "-"}
+                      {item.lastReceptionDate
+                        ? ` • آخرین پذیرش: ${ToShamsiDate(item.lastReceptionDate, "date-time")}`
+                        : ""}
                     </div>
                   </div>
                 </button>
