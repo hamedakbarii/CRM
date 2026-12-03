@@ -9,6 +9,8 @@ import {
   Path,
   useWatch,
 } from "react-hook-form";
+import { IconButton } from "@mui/material";
+import { ICONS } from "@/shared/constants/icons";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { editableRowClassName } from "@/shared/ui/editableRow";
 
@@ -65,13 +67,27 @@ export function EditableField<
         }}
       >
         <p className="text-gray-500 text-sm w-48">{label}</p>
-        <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-10 flex items-center">
-          {displayValue !== undefined &&
-          displayValue !== null &&
-          displayValue !== ""
-            ? toPersianDigits(formattedDisplayValue as string | number)
-            : "-"}
-        </p>
+        <div className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-10 px-2 rounded">
+          <p className="text-sm flex-1">
+            {displayValue !== undefined &&
+            displayValue !== null &&
+            displayValue !== ""
+              ? toPersianDigits(formattedDisplayValue as string | number)
+              : "-"}
+          </p>
+          {!disabled && (
+            <IconButton
+              size="small"
+              className="opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={(event) => {
+                event.stopPropagation();
+                setIsEditing(true);
+              }}
+            >
+              <ICONS.Edit size={15} />
+            </IconButton>
+          )}
+        </div>
       </div>
     );
   }

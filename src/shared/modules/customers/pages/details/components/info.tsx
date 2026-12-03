@@ -412,7 +412,7 @@ export const Info = ({ customer, onSaved }: InfoProps) => {
           />
 
           <EditableAutocomplete
-            label="نیاز به پیگیری مدیریت:"
+            label="نیاز به پیگیری مدیریت"
             value={customer.managementFollowUp ? 1 : 0}
             name="managementFollowUp"
             options={yesNoOptions}
@@ -421,7 +421,7 @@ export const Info = ({ customer, onSaved }: InfoProps) => {
           />
 
           <EditableAutocomplete
-            label="وضعیت:"
+            label="وضعیت"
             value={customer.status ? 1 : 0}
             name="status"
             options={statusOptions}
@@ -430,7 +430,7 @@ export const Info = ({ customer, onSaved }: InfoProps) => {
           />
 
           <EditableAutocomplete
-            label="نقش:"
+            label="نقش"
             value={customer.accountType ?? undefined}
             name="accountType"
             options={accountTypeOptions}

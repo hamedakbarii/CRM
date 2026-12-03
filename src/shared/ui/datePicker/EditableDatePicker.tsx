@@ -1,5 +1,6 @@
 // shared/ui/editableDatePicker/index.tsx
 import { useState, useRef, useEffect } from "react";
+import { IconButton } from "@mui/material";
 import {
   Control,
   Controller,
@@ -7,6 +8,7 @@ import {
   FieldValues,
   Path,
 } from "react-hook-form";
+import { ICONS } from "@/shared/constants/icons";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import {
   convertISOToDayValue,
@@ -108,9 +110,21 @@ export function EditableDatePicker<
         onClick={handleStartEdit}
       >
         <p className="text-gray-500 text-sm w-48">{label}:</p>
-        <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-[40px] flex items-center">
-          {displayValue}
-        </p>
+        <div className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-10 px-2 rounded">
+          <p className="text-sm flex-1">{displayValue}</p>
+          {!disabled && (
+            <IconButton
+              size="small"
+              className="opacity-0 group-hover:opacity-100 transition-opacity"
+              onClick={(event) => {
+                event.stopPropagation();
+                handleStartEdit();
+              }}
+            >
+              <ICONS.Edit size={15} />
+            </IconButton>
+          )}
+        </div>
       </div>
     );
   }
