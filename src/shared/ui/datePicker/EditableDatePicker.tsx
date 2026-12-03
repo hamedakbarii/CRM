@@ -13,6 +13,7 @@ import {
   dateObjectToISOString,
 } from "@/shared/lib/helper/dateTimeHelper";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { editableRowClassName } from "@/shared/ui/editableRow";
 
 interface IEditableDatePickerProps<
   T extends FieldValues,
@@ -45,6 +46,7 @@ export function EditableDatePicker<
   const [selectedDate, setSelectedDate] = useState<string | undefined>(
     value ? new Date(value).toISOString() : undefined,
   );
+  const containerRef = useRef<HTMLDivElement>(null);
   const initialValueRef = useRef<string | undefined>(
     value ? new Date(value).toISOString() : undefined,
   );
@@ -53,6 +55,23 @@ export function EditableDatePicker<
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setSelectedDate(value ? new Date(value).toISOString() : undefined);
   }, [value]);
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    const handleDocumentPointerDown = (event: PointerEvent) => {
+      if (!containerRef.current?.contains(event.target as Node)) {
+        setSelectedDate(initialValueRef.current);
+        setIsEditing(false);
+      }
+    };
+
+    document.addEventListener("pointerdown", handleDocumentPointerDown);
+
+    return () => {
+      document.removeEventListener("pointerdown", handleDocumentPointerDown);
+    };
+  }, [isEditing]);
 
   const getDisplayValue = (dateStr?: string): string => {
     if (!dateStr) return "-";
@@ -69,7 +88,9 @@ export function EditableDatePicker<
 
   const handleStartEdit = () => {
     if (disabled) return;
-    const normalizedValue = value ? new Date(value).toISOString() : undefined;
+    const normalizedValue = selectedDate
+      ? new Date(selectedDate).toISOString()
+      : undefined;
     initialValueRef.current = normalizedValue;
     setSelectedDate(normalizedValue);
     setIsEditing(true);
@@ -83,7 +104,7 @@ export function EditableDatePicker<
   if (!isEditing) {
     return (
       <div
-        className="flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 rounded transition-colors"
+        className={editableRowClassName(disabled)}
         onClick={handleStartEdit}
       >
         <p className="text-gray-500 text-sm w-48">{label}:</p>
@@ -95,7 +116,7 @@ export function EditableDatePicker<
   }
 
   return (
-    <div className="flex items-center gap-1">
+    <div ref={containerRef} className="flex items-center gap-1">
       <p className="text-gray-500 text-sm w-36">{label}:</p>
       <div className="flex-1 relative">
         <Controller
@@ -119,6 +140,7 @@ export function EditableDatePicker<
                   }
 
                   setSelectedDate(newValue);
+                  initialValueRef.current = newValue;
 
                   field.onChange(newValue);
 

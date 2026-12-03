@@ -13,6 +13,7 @@ import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import { ICONS } from "@/shared/constants/icons";
+import { editableRowClassName } from "@/shared/ui/editableRow";
 
 type Option = IAutoCompleteUIOptions<string, number>;
 
@@ -73,16 +74,16 @@ export function EditableMultipleAutocomplete<
 
   if (!isEditing) {
     return (
-      <div className={`flex items-center gap-1 group ${className}`}>
-        <p className="text-gray-500 text-sm w-48">{label}:</p>
-        <div
-          className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-10 cursor-pointer hover:bg-gray-50 px-2 rounded transition-colors"
-          onClick={() => {
-            if (disabled) return;
+      <div
+        className={editableRowClassName(disabled, className)}
+        onClick={() => {
+          if (disabled) return;
 
-            setIsEditing(true);
-          }}
-        >
+          setIsEditing(true);
+        }}
+      >
+        <p className="text-gray-500 text-sm w-48">{label}:</p>
+        <div className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-10 px-2 rounded transition-colors">
           <p className="text-sm flex-1">
             <PopoverCol title={displayText} maxLengthValue={20} />
           </p>

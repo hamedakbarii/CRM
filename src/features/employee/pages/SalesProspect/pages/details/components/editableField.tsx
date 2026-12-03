@@ -10,6 +10,7 @@ import {
   useWatch,
 } from "react-hook-form";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { editableRowClassName } from "@/shared/ui/editableRow";
 
 interface IEditableFieldProps<
   T extends FieldValues,
@@ -56,7 +57,7 @@ export function EditableField<
   if (!isEditing) {
     return (
       <div
-        className={`flex items-center gap-1 cursor-pointer ${disabled ? "hover:bg-gray-100" : ""} p-1 rounded transition-colors`}
+        className={editableRowClassName(disabled)}
         onClick={() => {
           if (disabled) return;
 
