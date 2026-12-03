@@ -105,8 +105,10 @@ const Calendar = () => {
   >(() => {
     const savedEmployeeId = sessionStorageUtils.getItem(
       STORAGE_KEYS.SELECTED_EMPLOYEE_ID,
-    );
-    return savedEmployeeId ?? undefined;
+    ) as number | null;
+
+    // به‌صورت پیش‌فرض، فعالیت‌های کاربر لاگین‌کننده نمایش داده شود
+    return savedEmployeeId ?? userInfo?.employeeId ?? undefined;
   });
 
   const [employees, setEmployees] = useState<IGetEmployeesResponse | null>(

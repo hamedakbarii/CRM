@@ -110,29 +110,64 @@ const TablePaginationUI: FC<IProps> = ({
   rowsPerPage,
   ...props
 }) => {
-  const calculateLabel = () => {
-    const pn = page + 1;
-    const ps = rowsPerPage;
-    const total = totalCount;
+  const getOptionValue = (option: number | { value: number; label: string }) =>
+    typeof option === "number" ? option : option.value;
 
-    if (!pn || !ps || !total) {
-      return `نمایش ۰ از ۰ نتیجه`;
+  // MUI فقط مقادیری را نمایش می‌دهد که در لیست گزینه‌ها باشند.
+  // اگر اندازه صفحه‌ی برگشتی از سرور در لیست نباشد (مثلاً ۲۰)، مقدار سلکت خالی می‌شود؛
+  // پس همان مقدار را به گزینه‌ها اضافه می‌کنیم تا «تعداد» همیشه نمایش داده شود.
+  const normalizedRowsPerPageOptions = (() => {
+    if (!rowsPerPageOptions?.length || !Number.isFinite(rowsPerPage))
+      return rowsPerPageOptions;
+
+    const options = [...rowsPerPageOptions];
+
+    if (!options.some((option) => getOptionValue(option) === rowsPerPage)) {
+      options.push({
+        value: rowsPerPage,
+        label: rowsPerPage.toLocaleString("fa-IR"),
+      });
     }
 
-    if (pn > Math.ceil(total / ps)) {
-      return `نمایش ۰ از ${total.toLocaleString("fa-IR")} نتیجه`;
+    return options.sort((a, b) => getOptionValue(a) - getOptionValue(b));
+  })();
+
+  const calculateLabel = ({
+    from,
+    to,
+    count,
+  }: {
+    from: number;
+    to: number;
+    count: number;
+  }) => {
+    const totalPages =
+      rowsPerPage > 0 ? Math.max(1, Math.ceil(totalCount / rowsPerPage)) : 1;
+    const currentPage = Math.min(Math.max(page + 1, 1), totalPages);
+
+    if (!totalCount) {
+      return <span className="text-xs">نمایش ۰ از ۰ نتیجه</span>;
     }
 
-    const start = (pn - 1) * ps + 1;
-    // const end = Math.min(pn * ps, total);
+    const range =
+      count === -1
+        ? `نمایش ${from.toLocaleString("fa-IR")} تا ${to.toLocaleString(
+            "fa-IR",
+          )} از بیشتر از ${to.toLocaleString("fa-IR")} نتیجه`
+        : `نمایش ${from.toLocaleString("fa-IR")} تا ${to.toLocaleString(
+            "fa-IR",
+          )} از ${count.toLocaleString("fa-IR")} نتیجه`;
 
-    // return `نمایش ${start.toLocaleString("fa-IR")}-${end.toLocaleString(
-    //   "fa-IR"
-    // )} از ${total.toLocaleString("fa-IR")} نتیجه`;
     return (
-      <div className="text-xs">
-        {`نمایش ${start.toLocaleString("fa-IR")} از ${total.toLocaleString("fa-IR")} نتیجه`}
-      </div>
+      <span className="inline-flex items-center gap-2 text-xs">
+        <span>{range}</span>
+        <span className="text-gray-400">|</span>
+        <span className="text-gray-600">
+          {`صفحه ${currentPage.toLocaleString("fa-IR")} از ${totalPages.toLocaleString(
+            "fa-IR",
+          )}`}
+        </span>
+      </span>
     );
   };
 
@@ -144,7 +179,7 @@ const TablePaginationUI: FC<IProps> = ({
       onPageChange={(_, newPage) => onPageChange(newPage, rowsPerPage)}
       onRowsPerPageChange={(e) => onPageChange(0, parseInt(e.target.value, 10))}
       labelDisplayedRows={calculateLabel}
-      rowsPerPageOptions={rowsPerPageOptions}
+      rowsPerPageOptions={normalizedRowsPerPageOptions}
       ActionsComponent={TablePaginationActions}
       {...props}
     />
