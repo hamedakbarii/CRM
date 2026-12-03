@@ -17,6 +17,8 @@ import { ICONS } from "@/shared/constants/icons";
 import { useNavigate } from "react-router-dom";
 import { NewestCustomersActions } from "./actions/newestCustomersAction";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
+import { ShowAllButton } from "@/shared/ui/showAllButton";
 
 export const NewestCustomers = () => {
   const navigate = useNavigate();
@@ -65,7 +67,7 @@ export const NewestCustomers = () => {
       key: "picture",
       dataIndex: "picture",
       title: "تصویر",
-      width: 60,
+      width: 56,
       render: (v: string, r) => {
         const imageSrc = v?.startsWith("data:")
           ? v
@@ -74,15 +76,17 @@ export const NewestCustomers = () => {
         return (
           <div className="flex justify-center">
             {v ? (
-              <div className="relative size-5.5 rounded-full overflow-hidden">
+              <div className="relative size-7 shrink-0 overflow-hidden rounded-full ring-2 ring-gray-100">
                 <img
                   src={imageSrc}
                   alt={r.centerName}
-                  className="object-fill"
+                  className="size-full object-cover"
                 />
               </div>
             ) : (
-              <ICONS.NoImage className="text-gray-500" />
+              <div className="flex size-7 items-center justify-center rounded-full bg-gray-100 text-gray-400 ring-2 ring-gray-50">
+                <ICONS.User className="size-4" />
+              </div>
             )}
           </div>
         );
@@ -95,7 +99,8 @@ export const NewestCustomers = () => {
       width: 180,
       render: (v, r) => (
         <button
-          className="hover:underline cursor-pointer text-[13px] text-primary-dark"
+          title={v}
+          className="mx-auto block max-w-full truncate cursor-pointer text-[13px] font-medium text-primary-dark hover:underline"
           onClick={() => {
             onNavigate({
               title: `${AdminRoutesLabel[AdminRoutes.CustomerDetails]} ${
@@ -113,55 +118,81 @@ export const NewestCustomers = () => {
       key: "status",
       dataIndex: "status",
       title: "وضعیت",
-      width: 10,
+      width: 84,
       render: (value) => {
-        return value === true ? (
-          <div className="w-3 h-3 rounded-full bg-primary"></div>
-        ) : (
-          <div className="w-3 h-3 rounded-full bg-red-500"></div>
+        const isActive = value === true;
+
+        return (
+          <div className="flex justify-center">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                isActive
+                  ? "bg-emerald-50 text-emerald-700"
+                  : "bg-rose-50 text-rose-600"
+              }`}
+            >
+              <span
+                className={`size-1.5 rounded-full ${
+                  isActive ? "bg-emerald-500" : "bg-rose-500"
+                }`}
+              />
+              {isActive ? "فعال" : "غیرفعال"}
+            </span>
+          </div>
         );
       },
     },
   ];
 
+  const handleShowAll = () => {
+    const path = `${AdminRoutes.Customers}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${AdminRoutesLabel[AdminRoutes.Customers]}`,
+        path,
+      });
+    } else {
+      navigate(path);
+    }
+  };
+
+  const customersCount = customersList?.list?.length ?? 0;
+
   return (
     <CustomersProvider>
       <Card
-        ishaveborders={false}
-        title="جدیدترین مشتری‌ها"
-        className="w-full rounded-none"
+        title={
+          <span className="flex items-center gap-2">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+              <ICONS.User className="size-4" />
+            </span>
+            <span className="text-sm font-semibold text-gray-800">
+              جدیدترین مشتری‌ها
+            </span>
+            {customersCount > 0 && (
+              <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
+                {toPersianDigits(customersCount)}
+              </span>
+            )}
+          </span>
+        }
+        className="w-full h-[360px] flex flex-col overflow-hidden bg-white shadow-sm"
+        bodyClassName="flex min-h-0 flex-1 flex-col p-2"
         actions={<NewestCustomersActions />}
       >
-        <div className="h-full">
+        <div className="dashboard-scroll relative min-h-0 flex-1 overflow-hidden">
           <MuiTable
             loading={isLoading}
             rowKey="customerId"
             columns={columns}
             data={customersList?.list ?? []}
             showHeader={false}
-            tableFooter={
-              <div className="flex justify-center w-full my-auto">
-                <button
-                  onClick={() => {
-                    const path = `${AdminRoutes.Customers}`;
-                    const exist = tabItems.find((t) => t.path === path);
-                    if (!exist) {
-                      onNavigate({
-                        title: `${AdminRoutesLabel[AdminRoutes.Customers]}`,
-                        path,
-                      });
-                    } else {
-                      navigate(path);
-                    }
-                  }}
-                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
-                >
-                  نمایش همه
-                </button>
-              </div>
-            }
+            boxProps={{ className: "!min-h-0 border-gray-100" }}
           />
         </div>
+
+        <ShowAllButton onClick={handleShowAll} />
       </Card>
     </CustomersProvider>
   );

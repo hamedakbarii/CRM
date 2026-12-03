@@ -28,7 +28,10 @@ import { OrderTypes } from "@/shared/constants/enums/orderTypes";
 import {
   TaskStatus,
   TaskStatusColor,
+  TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
+import { ICONS } from "@/shared/constants/icons";
+import { ShowAllButton } from "@/shared/ui/showAllButton";
 
 export const NewestTasks = () => {
   const navigate = useNavigate();
@@ -106,11 +109,11 @@ export const NewestTasks = () => {
       key: "title",
       dataIndex: "title",
       title: "عنوان",
-      width: 200,
+      width: 160,
       render: (v, r) => (
         <button
           type="button"
-          className="hover:underline cursor-pointer flex items-center justify-center gap-2 w-full relative text-center m-0! p-0! text-[13px] text-primary-dark"
+          className="hover:underline cursor-pointer flex items-center justify-start gap-1.5 w-full relative m-0! p-0! text-[13px] text-primary-dark"
           onClick={() => {
             const path = `${AdminRoutes.Tasks}/${r.id}`;
             const exist = tabItems.find((t) => t.path === path);
@@ -125,9 +128,15 @@ export const NewestTasks = () => {
           }}
         >
           <TooltipUI title={TaskTypesLabel[r.type]}>
-            <span className="absolute right-0">{TaskTypesIcons[r.type]}</span>
+            <span className="flex shrink-0 items-center">
+              {TaskTypesIcons[r.type]}
+            </span>
           </TooltipUI>
-          <PopoverCol title={v} maxLengthValue={31} className="w-full" />
+          <PopoverCol
+            title={v}
+            maxLengthValue={20}
+            className="min-w-0 flex-1 truncate text-right"
+          />
         </button>
       ),
     },
@@ -135,64 +144,75 @@ export const NewestTasks = () => {
       key: "taskStatus",
       dataIndex: "taskStatus",
       title: "وضعیت",
-      width: 70,
+      width: 110,
       disabled: isLoading,
       render: (v: TaskStatus) => {
-        const backgroundColor = TaskStatusColor[v];
-        if (!backgroundColor)
-          return (
-            <div className="flex items-center justify-center">
-              <p className="size-3.5 rounded-full bg-gray-400" />
-            </div>
-          );
+        const backgroundColor = TaskStatusColor[v] ?? "#9ca3af";
 
         return (
           <div className="flex items-center justify-center">
-            <p className="size-3.5 rounded-full" style={{ backgroundColor }} />
+            <span className="max-w-full gap-1.5 rounded-full border border-gray-200/70 bg-white px-2 py-0.5 text-[10px] text-gray-600 w-20 flex justify-center items-center">
+              <span
+                className="size-2 shrink-0 rounded-full"
+                style={{ backgroundColor }}
+              />
+              <span className="truncate">{TaskStatusLabel[v] ?? "-"}</span>
+            </span>
           </div>
         );
       },
     },
   ];
 
+  const handleShowAll = () => {
+    const path = `${AdminRoutes.Tasks}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${AdminRoutesLabel[AdminRoutes.Tasks]}`,
+        path,
+      });
+    } else {
+      navigate(path);
+    }
+  };
+
+  const tasksCount = tasksList?.list?.length ?? 0;
+
   return (
     <TasksProvider>
       <Card
-        ishaveborders={false}
-        title="آخرین تسک‌ها"
-        className="w-full rounded-none"
+        title={
+          <span className="flex items-center gap-2">
+            <span className="flex size-7 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+              <ICONS.SquareCheck className="size-4" />
+            </span>
+            <span className="text-sm font-semibold text-gray-800">
+              آخرین تسک‌ها
+            </span>
+            {tasksCount > 0 && (
+              <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
+                {toPersianDigits(tasksCount)}
+              </span>
+            )}
+          </span>
+        }
+        className="w-full h-[360px] flex flex-col overflow-hidden bg-white shadow-sm"
+        bodyClassName="flex min-h-0 flex-1 flex-col p-2"
         actions={<NewestTasksActions />}
       >
-        <div className="h-full">
+        <div className="dashboard-scroll relative min-h-0 flex-1 overflow-hidden">
           <MuiTable
             loading={isLoading}
             rowKey="id"
             columns={columns}
             data={tasksList?.list ?? []}
             showHeader={false}
-            tableFooter={
-              <div className="flex justify-center w-full my-auto">
-                <button
-                  onClick={() => {
-                    const path = `${AdminRoutes.Tasks}`;
-                    const exist = tabItems.find((t) => t.path === path);
-                    if (!exist) {
-                      onNavigate({
-                        title: `${AdminRoutesLabel[AdminRoutes.Tasks]}`,
-                        path,
-                      });
-                    } else {
-                      navigate(path);
-                    }
-                  }}
-                  className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
-                >
-                  نمایش همه
-                </button>
-              </div>
-            }
+            boxProps={{ className: "!min-h-0 border-gray-100" }}
           />
         </div>
+
+        <ShowAllButton onClick={handleShowAll} />
       </Card>
     </TasksProvider>
   );

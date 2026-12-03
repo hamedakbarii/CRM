@@ -30,7 +30,7 @@ import {
   TaskStatusColor,
   TaskStatusLabel,
 } from "@/shared/constants/enums/taskStatus";
-import { ShowAllButton } from "./showAllButton";
+import { ShowAllButton } from "@/shared/ui/showAllButton";
 
 export const NewestTasks = () => {
   const navigate = useNavigate();
@@ -144,7 +144,7 @@ export const NewestTasks = () => {
 
         return (
           <div className="flex items-center justify-center">
-            <span className="inline-flex max-w-full items-center gap-1.5 rounded-full border border-gray-200/70 bg-white px-2 py-0.5 text-[10px] text-gray-600">
+            <span className="max-w-full gap-1.5 rounded-full border border-gray-200/70 bg-white px-2 py-0.5 text-[10px] text-gray-600 w-20 flex justify-center items-center">
               <span
                 className="size-2 shrink-0 rounded-full"
                 style={{ backgroundColor }}

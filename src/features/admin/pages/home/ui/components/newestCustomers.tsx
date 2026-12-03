@@ -18,7 +18,7 @@ import { useNavigate } from "react-router-dom";
 import { NewestCustomersActions } from "./actions/newestCustomersAction";
 import { CustomersProvider } from "@/shared/modules/customers/ui/context";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-import { ShowAllButton } from "./showAllButton";
+import { ShowAllButton } from "@/shared/ui/showAllButton";
 
 // const BASE_URL =
 //   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";

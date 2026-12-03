@@ -11,6 +11,8 @@ import { Card } from "@/shared/ui/card";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { ShowAllButton } from "@/shared/ui/showAllButton";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -108,11 +110,40 @@ export default function MyActivitiesList() {
     },
   ];
 
+  const handleShowAll = () => {
+    const path = `${EmployeeRoutes.CustomerActivities}`;
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities]}`,
+        path,
+      });
+    } else {
+      navigate(path);
+    }
+  };
+
+  const activitiesCount = customerActivitiesList?.list?.length ?? 0;
+
   return (
     <Card
-      ishaveborders={false}
-      title="لیست فعالیت های امروز من"
-      className="w-full! h-full! rounded-none"
+      title={
+        <span className="flex items-center gap-2">
+          <span className="flex size-7 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+            <ICONS.CalendarClock className="size-4" />
+          </span>
+          <span className="text-sm font-semibold text-gray-800">
+            لیست فعالیت‌های امروز من
+          </span>
+          {activitiesCount > 0 && (
+            <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
+              {toPersianDigits(activitiesCount)}
+            </span>
+          )}
+        </span>
+      }
+      className="w-full h-[360px] flex flex-col overflow-hidden bg-white shadow-sm"
+      bodyClassName="flex min-h-0 flex-1 flex-col p-2"
       actions={
         <div>
           <TooltipUI title={"بازنشانی"} placement="bottom">
@@ -128,36 +159,18 @@ export default function MyActivitiesList() {
         </div>
       }
     >
-      <div className="size-full!">
+      <div className="dashboard-scroll relative min-h-0 flex-1 overflow-hidden">
         <MuiTable
           loading={isLoading}
           rowKey="id"
           columns={columns}
           data={customerActivitiesList?.list ?? []}
           showHeader={false}
-          tableFooter={
-            <div className="flex justify-center w-full my-auto">
-              <button
-                onClick={() => {
-                  const path = `${EmployeeRoutes.CustomerActivities}`;
-                  const exist = tabItems.find((t) => t.path === path);
-                  if (!exist) {
-                    onNavigate({
-                      title: `${EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities]}`,
-                      path,
-                    });
-                  } else {
-                    navigate(path);
-                  }
-                }}
-                className="text-black text-sm font-medium bg-gray-300 w-full h-10 cursor-pointer transition-all duration-300 hover:opacity-70"
-              >
-                نمایش همه
-              </button>
-            </div>
-          }
+          boxProps={{ className: "!min-h-0 border-gray-100" }}
         />
       </div>
+
+      <ShowAllButton onClick={handleShowAll} />
     </Card>
   );
 }

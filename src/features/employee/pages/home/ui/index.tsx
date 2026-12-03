@@ -39,11 +39,11 @@ const EmployeeHomePage = () => {
           <Shortcuts />
         </Stack>
 
-        <Stack className="w-full! min-w-0 xl:h-full! grid! sm:grid-cols-2! lg:grid-cols-3! gap-2 xl:gap-0">
+        <Stack className="w-full! min-w-0 grid! sm:grid-cols-2! lg:grid-cols-3! gap-2">
           <NewestTasks />
           <NewestCustomers />
 
-          <div className="w-full xl:h-full! col-span-2 lg:col-span-1">
+          <div className="w-full col-span-2 lg:col-span-1">
             <CustomerActivitiesProvider
               employee={employee as any}
               completionTime={getTodayDateString()}
