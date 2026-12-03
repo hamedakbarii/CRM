@@ -4,7 +4,6 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
 import { useTicketsCtx } from "../context/hooks";
 import { AddTicket } from "./addTicket";
-import { EditTicket } from "./editTicket";
 import { ICONS } from "@/shared/constants/icons";
 import {
   EmployeeRoutes,
@@ -15,9 +14,8 @@ import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
 export const Actions = () => {
   const {
-    states: { isLoading, selectedTicket, ticket },
-    actions: { setSelectedTicket, setTicket },
-    handlers: { getTicketsList, getTicketById },
+    states: { isLoading },
+    handlers: { getTicketsList },
   } = useTicketsCtx();
 
   const {
@@ -27,7 +25,6 @@ export const Actions = () => {
 
   const [actions, setActions] = useState({
     add: false,
-    edit: false,
   });
 
   const actionButtons = [
@@ -55,24 +52,6 @@ export const Actions = () => {
         }
       },
       disabled: isLoading,
-    },
-    {
-      label: "ویرایش",
-      icon: (
-        <ICONS.Edit
-          className={cn(
-            "size-5",
-            selectedTicket && !isLoading && "text-sky-600",
-          )}
-        />
-      ),
-      onClick: () => {
-        if (!selectedTicket) return;
-
-        setActions((prev) => ({ ...prev, edit: true }));
-        getTicketById(selectedTicket.id);
-      },
-      disabled: !selectedTicket || isLoading,
     },
     // {
     //   label: "حذف",
@@ -124,18 +103,6 @@ export const Actions = () => {
         />
       )}
 
-      {actions.edit && ticket && (
-        <EditTicket
-          onClose={() => {
-            setActions((prev) => ({
-              ...prev,
-              edit: false,
-            }));
-            setSelectedTicket(null);
-            setTicket(null);
-          }}
-        />
-      )}
     </div>
   );
 };

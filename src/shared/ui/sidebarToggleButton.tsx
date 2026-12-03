@@ -1,5 +1,7 @@
 // src/app/routes/privateRoutes/admin/tasks/components/SidebarToggleButton.tsx
-import { Menu as MenuIcon } from "lucide-react";
+import { ICONS } from "@/shared/constants/icons";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 interface SidebarToggleButtonProps {
   onClick: () => void;
@@ -15,12 +17,14 @@ export const SidebarToggleButton = ({
   }
 
   return (
-    <button
-      onClick={onClick}
-      className="p-2 rounded-md hover:bg-gray-100 focus:outline-none mb-2 self-start transition-colors translate-y-1 flex"
-      aria-label="Toggle Menu"
-    >
-      <MenuIcon className="w-6 h-6 text-gray-700" />
-    </button>
+    <TooltipUI title="منو" placement="bottom">
+      <ButtonUI
+        onClick={onClick}
+        aria-label="Toggle Menu"
+        className="!min-w-fit !p-1.5 !bg-transparent opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+      >
+        <ICONS.Menu className="size-5 text-gray-700" />
+      </ButtonUI>
+    </TooltipUI>
   );
 };

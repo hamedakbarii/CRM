@@ -4,6 +4,7 @@
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { useEffect, useState } from "react";
 import { getPreFactorsList } from "../../services";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 interface PreFactor {
   id: number;
@@ -60,6 +61,7 @@ export default function PreInvoiceTable() {
       dataIndex: "id",
       title: "شماره پیش‌فاکتور",
       width: 130,
+      render: (v) => (v ? toPersianDigits(v) : "-"),
     },
     {
       key: "saleDate",

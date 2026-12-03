@@ -49,6 +49,7 @@ const TicketsPage = () => {
           >
             <Sidebar />
           </SidebarFilterContainer>
+
           <Grid
             size={12}
             className={cn(
@@ -57,11 +58,12 @@ const TicketsPage = () => {
             )}
           >
             <Stack className="!flex !flex-row justify-between pl-2">
-              <div className="flex gap-1 items-center justify-center">
+              <div className="flex gap-2 items-center justify-center">
                 <SidebarToggleButton onClick={toggleSidebar} />
                 <Actions />
               </div>
             </Stack>
+
             <Stack className="flex-1 !space-y-2 min-h-0">
               <div className="bg-white rounded-lg shadow-sm p-2 overflow-hidden h-full">
                 <Table />

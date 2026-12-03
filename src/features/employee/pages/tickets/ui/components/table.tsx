@@ -2,8 +2,12 @@ import { useEffect, useState } from "react"; // Import useState
 
 import MuiTable from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { useTicketsCtx } from "../context/hooks";
+import { EditTicket } from "./editTicket";
+import { ICONS } from "@/shared/constants/icons";
 
 import { IColumn } from "@/shared/ui/table/muiTable";
 import { IGetTicketsResponse } from "../../services/models/getTickets";
@@ -18,9 +22,16 @@ import { useNavigate } from "react-router-dom";
 
 export const Table = () => {
   const {
-    states: { isLoading, ticketsList, selectedTicket, pageNumber, pageSize },
-    actions: { setPageNumber, setPageSize, setSelectedTicket },
-    handlers: { getTicketsList },
+    states: {
+      isLoading,
+      ticketsList,
+      selectedTicket,
+      pageNumber,
+      pageSize,
+      ticket,
+    },
+    actions: { setPageNumber, setPageSize, setSelectedTicket, setTicket },
+    handlers: { getTicketsList, getTicketById },
   } = useTicketsCtx();
 
   const {
@@ -31,6 +42,7 @@ export const Table = () => {
 
   const [reversedTicketsList, setReversedTicketsList] =
     useState<IGetTicketsResponse | null>(null);
+  const [isEditOpen, setIsEditOpen] = useState(false);
 
   useEffect(() => {
     getTicketsList({});
@@ -212,7 +224,39 @@ export const Table = () => {
         />
       ),
     },
+    {
+      key: "actions",
+      dataIndex: "id",
+      title: "عملیات",
+      width: 80,
+      render: (_, r) => (
+        <div className="flex justify-center">
+          <TooltipUI title="ویرایش" placement="bottom">
+            <ButtonUI
+              disabled={isLoading}
+              className="!min-w-fit !p-1 !bg-transparent !border-none !shadow-none opacity-70 hover:opacity-100 transition-all"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+
+                setSelectedTicket(r);
+                getTicketById(r.id);
+                setIsEditOpen(true);
+              }}
+            >
+              <ICONS.Edit className="text-sky-600 size-4" />
+            </ButtonUI>
+          </TooltipUI>
+        </div>
+      ),
+    },
   ];
+
+  const closeEdit = () => {
+    setIsEditOpen(false);
+    setSelectedTicket(null);
+    setTicket(null);
+  };
 
   return (
     <div className="h-full">
@@ -232,6 +276,8 @@ export const Table = () => {
           setPageSize(ps);
         }}
       />
+
+      {isEditOpen && ticket && <EditTicket onClose={closeEdit} />}
     </div>
   );
 };
