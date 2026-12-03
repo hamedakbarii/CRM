@@ -32,29 +32,36 @@ export const SidebarFilter = ({
   };
 
   return (
-    <form onSubmit={handleSearch} className={cn("!space-y-3", className)}>
-      {children}
+    <form
+      onSubmit={handleSearch}
+      className={cn("flex min-h-0 flex-1 flex-col", className)}
+    >
+      <div className="sidebar-filter-scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overflow-x-hidden pe-1 [&>*]:!m-0 [&_.MuiFormControl-root]:!m-0">
+        {children}
+      </div>
 
-      <ButtonUI
-        fullWidth
-        type="submit"
-        disabled={disabled}
-        className="!py-2 !sticky bottom-0 z-10 !bg-gray-700"
-        endIcon={<ICONS.Search className="size-4" />}
-      >
-        جستجو
-      </ButtonUI>
+      <div className="shrink-0 space-y-2 border-t border-gray-100 bg-white pt-3">
+        <ButtonUI
+          fullWidth
+          type="submit"
+          disabled={disabled}
+          className="!py-2 !bg-gray-700"
+          endIcon={<ICONS.Search className="size-4" />}
+        >
+          جستجو
+        </ButtonUI>
 
-      <ButtonUI
-        type="button"
-        onClick={removeFiltersHandler}
-        fullWidth
-        disabled={disabled}
-        className="!py-2 !sticky bottom-0 z-10 !bg-gray-200 text-black!"
-        endIcon={<ICONS.Close className="size-4" />}
-      >
-        حذف فیلتر ها
-      </ButtonUI>
+        <ButtonUI
+          type="button"
+          onClick={removeFiltersHandler}
+          fullWidth
+          disabled={disabled}
+          className="!py-2 !bg-gray-200 text-black!"
+          endIcon={<ICONS.Close className="size-4" />}
+        >
+          حذف فیلتر ها
+        </ButtonUI>
+      </div>
     </form>
   );
 };

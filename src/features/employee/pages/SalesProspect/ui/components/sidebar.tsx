@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSalesProspectCtx } from "../context/hooks";
 import {
+  getCreateProspectReason,
   getSalesProspectRanksSelectList,
   getSalesProspectSourceSelectList,
   getSalesProspectStatusSelectList,
@@ -18,9 +19,17 @@ import {
 } from "@/shared/ui/autoCompleteUI";
 import { SidebarFilter } from "@/shared/modules/sidebarFilter";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { ISalesProspectSearchFilters } from "../context/interface";
 
 type IOption = IAutoCompleteUIOptions<string, number>;
+type IBooleanOption = IAutoCompleteUIOptions<string, boolean>;
+
+const convertedOptions: IBooleanOption[] = [
+  { label: "تبدیل‌شده", value: true },
+  { label: "تبدیل‌نشده", value: false },
+];
 
 export default function Sidebar() {
   const {
@@ -33,6 +42,7 @@ export default function Sidebar() {
   const [positionOptions, setPositionOptions] = useState<IOption[]>([]);
   const [sourceOptions, setSourceOptions] = useState<IOption[]>([]);
   const [statusOptions, setStatusOptions] = useState<IOption[]>([]);
+  const [createReasonOptions, setCreateReasonOptions] = useState<IOption[]>([]);
   const [rankOptions, setRankOptions] = useState<IOption[]>([]);
   const [employeeOptions, setEmployeeOptions] = useState<IOption[]>([]);
   const [cityOptions, setCityOptions] = useState<IOption[]>([]);
@@ -131,6 +141,30 @@ export default function Sidebar() {
     return data;
   };
 
+  const loadCreateReasonOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ) => {
+    const { data } = await getCreateProspectReason(
+      {
+        Q: params.searchedValue,
+        PageNumber: params.PageNumber,
+        PageSize: params.PageSize,
+      },
+      { signal },
+    );
+    if (!data) return;
+
+    const options = data.map((item: { key: number; label: string }) => ({
+      label: item.label,
+      value: item.key,
+    }));
+    setCreateReasonOptions((current) =>
+      params.PageNumber === 1 ? options : [...current, ...options],
+    );
+    return data;
+  };
+
   const loadRankOptions = async (
     params: ILoadMoreParams,
     signal?: AbortSignal,
@@ -203,8 +237,10 @@ export default function Sidebar() {
     return data;
   };
 
-  const selectedOption = (options: IOption[], value: number | null) =>
-    options.find((option) => option.value === value) ?? null;
+  const selectedOption = <V extends number | string | boolean>(
+    options: IAutoCompleteUIOptions<string, V>[],
+    value: V | null,
+  ) => options.find((option) => option.value === value) ?? null;
 
   return (
     <SidebarFilter
@@ -253,6 +289,12 @@ export default function Sidebar() {
         value={searchFilters.CellPhoneNumber}
         onChange={(value) => updateFilter("CellPhoneNumber", value)}
       />
+      <TextFieldUI
+        disabled={isLoading}
+        label="شماره تلفن"
+        value={searchFilters.TelephoneNumber}
+        onChange={(value) => updateFilter("TelephoneNumber", value)}
+      />
       <AutocompleteUI
         disabled={isLoading}
         label="منبع"
@@ -273,6 +315,19 @@ export default function Sidebar() {
           updateFilter("SalesProspectsStatus", option?.value ?? null)
         }
         onLoadMore={loadStatusOptions}
+      />
+      <AutocompleteUI
+        disabled={isLoading}
+        label="علت ایجاد"
+        selectOption={createReasonOptions}
+        value={selectedOption(
+          createReasonOptions,
+          searchFilters.SalesProspectCreateReason,
+        )}
+        onChange={(option) =>
+          updateFilter("SalesProspectCreateReason", option?.value ?? null)
+        }
+        onLoadMore={loadCreateReasonOptions}
       />
       <AutocompleteUI
         disabled={isLoading}
@@ -297,6 +352,41 @@ export default function Sidebar() {
         value={selectedOption(cityOptions, searchFilters.IranCityId)}
         onChange={(option) => updateFilter("IranCityId", option?.value ?? null)}
         onLoadMore={loadCityOptions}
+      />
+      <TextFieldUI
+        disabled={isLoading}
+        label="شرکت هدف"
+        value={searchFilters.TargetCompany}
+        onChange={(value) => updateFilter("TargetCompany", value)}
+      />
+      <TextFieldUI
+        disabled={isLoading}
+        label="نام بازاریاب"
+        value={searchFilters.MarketerName}
+        onChange={(value) => updateFilter("MarketerName", value)}
+      />
+      <AutocompleteUI
+        disabled={isLoading}
+        label="وضعیت تبدیل"
+        selectOption={convertedOptions}
+        value={selectedOption(convertedOptions, searchFilters.Converted)}
+        onChange={(option) => updateFilter("Converted", option?.value ?? null)}
+      />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        mode="single"
+        label="از تاریخ"
+        value={searchFilters.FromDate}
+        onChange={(value) => updateFilter("FromDate", value as DayValue)}
+      />
+      <DatePickerUI
+        fullWidth
+        disabled={isLoading}
+        mode="single"
+        label="تا تاریخ"
+        value={searchFilters.ToDate}
+        onChange={(value) => updateFilter("ToDate", value as DayValue)}
       />
     </SidebarFilter>
   );

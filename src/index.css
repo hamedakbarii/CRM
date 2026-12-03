@@ -51,6 +51,28 @@ body {
   overflow: hidden;
 }
 
+.sidebar-filter-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.sidebar-filter-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.sidebar-filter-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.sidebar-filter-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.sidebar-filter-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
 .fc-daygrid-day-top {
   color: black !important;
   opacity: 1 !important;

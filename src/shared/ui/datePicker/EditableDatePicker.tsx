@@ -86,7 +86,7 @@ export function EditableDatePicker<
         className="flex items-center gap-1 cursor-pointer hover:bg-gray-100 p-1 rounded transition-colors"
         onClick={handleStartEdit}
       >
-        <p className="text-gray-500 text-sm w-36">{label}:</p>
+        <p className="text-gray-500 text-sm w-48">{label}:</p>
         <p className="text-sm flex-1 border-b border-dashed border-gray-300 min-h-[40px] flex items-center">
           {displayValue}
         </p>

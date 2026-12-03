@@ -1,4 +1,5 @@
 import { Dispatch, SetStateAction } from "react";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import {
   IGetSalesProspectList,
   IGetSalesProspectResponse,
@@ -10,11 +11,18 @@ export interface ISalesProspectSearchFilters {
   ProductId: number | null;
   PositionInOrganization: number | null;
   CellPhoneNumber: string;
+  TelephoneNumber: string;
   Source: number | null;
   SalesProspectsStatus: number | null;
+  SalesProspectCreateReason: number | null;
   Rank: number | null;
   EmployeeId: number | null;
   IranCityId: number | null;
+  TargetCompany: string;
+  MarketerName: string;
+  Converted: boolean | null;
+  FromDate: DayValue;
+  ToDate: DayValue;
 }
 
 export interface ICtxValue {

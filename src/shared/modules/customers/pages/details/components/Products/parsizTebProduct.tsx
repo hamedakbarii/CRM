@@ -332,7 +332,7 @@ export default function ParsizTebProduct({
       <form onSubmit={handleSubmit(onSubmit)} className="w-full">
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-x-6 gap-y-3 my-3">
           <EditableAutocomplete
-            label="نوع مرکز:"
+            label="نوع مرکز"
             value={normalizedProduct?.centerType ?? undefined}
             name="centerType"
             options={centerTypesOptions}
@@ -343,7 +343,7 @@ export default function ParsizTebProduct({
           />
 
           <EditableAutocomplete
-            label="نوع سرور:"
+            label="نوع سرور"
             value={normalizedProduct?.serverType ?? undefined}
             name="serverType"
             options={serverTypesOptions}
@@ -354,7 +354,7 @@ export default function ParsizTebProduct({
           />
 
           <EditableAutocomplete
-            label="نوع سرویس:"
+            label="نوع سرویس"
             value={normalizedProduct?.serviceType ?? undefined}
             name="serviceType"
             options={serviceTypesOptions}
@@ -384,14 +384,14 @@ export default function ParsizTebProduct({
           />
 
           <EditableDatePicker
-            label="تاریخ خرید نرم افزار:"
+            label="تاریخ خرید نرم افزار"
             value={toSafeISO(normalizedProduct?.purchaseDate)}
             name="purchaseDate"
             {...fieldProps}
           />
 
           <EditableMultipleAutocomplete
-            label="جزئیات مرکز:"
+            label="جزئیات مرکز"
             value={buildSelectedOptions(
               normalizedProduct?.centerDetailsType,
               "centerDetailsType",
@@ -403,7 +403,7 @@ export default function ParsizTebProduct({
           />
 
           <EditableMultipleAutocomplete
-            label="جزئیات بخش های مرکز:"
+            label="جزئیات بخش های مرکز"
             value={buildSelectedOptions(
               normalizedProduct?.departmentType,
               "departmentType",
@@ -415,7 +415,7 @@ export default function ParsizTebProduct({
           />
 
           <EditableAutocomplete
-            label="وضعیت استقرار:"
+            label="وضعیت استقرار"
             value={normalizedProduct?.deploymentType ?? undefined}
             name="deploymentType"
             options={deploymentTypesOptions}

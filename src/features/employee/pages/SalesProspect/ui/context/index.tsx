@@ -1,4 +1,6 @@
 import { createContext, useEffect, useState } from "react";
+import moment from "jalali-moment";
+import { DayValue } from "@hassanmojab/react-modern-calendar-datepicker";
 import { ICtxValue, ISalesProspectSearchFilters } from "./interface";
 import { exportToExcel, getAllSalesProspect } from "../../services";
 import {
@@ -19,11 +21,29 @@ const emptySearchFilters: ISalesProspectSearchFilters = {
   ProductId: null,
   PositionInOrganization: null,
   CellPhoneNumber: "",
+  TelephoneNumber: "",
   Source: null,
   SalesProspectsStatus: null,
+  SalesProspectCreateReason: null,
   Rank: null,
   EmployeeId: null,
   IranCityId: null,
+  TargetCompany: "",
+  MarketerName: "",
+  Converted: null,
+  FromDate: null,
+  ToDate: null,
+};
+
+const toApiDateTime = (date: DayValue, endOfDay = false) => {
+  if (!date) return undefined;
+
+  const parsedDate = moment(
+    `${date.year}/${date.month}/${date.day}`,
+    "jYYYY/jMM/jDD",
+  );
+
+  return (endOfDay ? parsedDate.endOf("day") : parsedDate).toISOString();
 };
 
 const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
@@ -74,11 +94,19 @@ const SalesProspectProvider = ({ children }: { children: React.ReactNode }) => {
           PositionInOrganization:
             activeFilters.PositionInOrganization ?? undefined,
           CellPhoneNumber: activeFilters.CellPhoneNumber || undefined,
+          TelephoneNumber: activeFilters.TelephoneNumber || undefined,
           Source: activeFilters.Source ?? undefined,
           SalesProspectsStatus: activeFilters.SalesProspectsStatus ?? undefined,
+          SalesProspectCreateReason:
+            activeFilters.SalesProspectCreateReason ?? undefined,
           Rank: activeFilters.Rank ?? undefined,
           EmployeeId: values.employeeId,
           IranCityId: activeFilters.IranCityId ?? undefined,
+          TargetCompany: activeFilters.TargetCompany || undefined,
+          MarketerName: activeFilters.MarketerName || undefined,
+          Converted: activeFilters.Converted ?? undefined,
+          FromDate: toApiDateTime(activeFilters.FromDate),
+          ToDate: toApiDateTime(activeFilters.ToDate, true),
         },
         { signal },
       );

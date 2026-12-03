@@ -55,7 +55,7 @@ export const SidebarFilterContainer: React.FC<SidebarFilterContainerProps> = ({
   if (!showSidebar && isMobile) return null;
 
   const sidebarClass = cn(
-    "fixed top-[103px] start-0 h-full z-50 transition-all duration-300 ease-out",
+    "fixed top-[103px] bottom-0 start-0 z-50 transition-all duration-300 ease-out",
     showSidebar ? "-translate-x-15" : "translate-x-full",
   );
 
@@ -78,7 +78,7 @@ export const SidebarFilterContainer: React.FC<SidebarFilterContainerProps> = ({
       >
         <div
           className={cn(
-            "w-full h-full flex flex-col gap-4 bg-white p-4 shadow-2xl rounded-r-lg",
+            "w-full h-full min-h-0 flex flex-col gap-4 overflow-hidden bg-white p-4 shadow-2xl rounded-r-lg",
             className,
           )}
         >

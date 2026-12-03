@@ -74,7 +74,7 @@ export function EditableMultipleAutocomplete<
   if (!isEditing) {
     return (
       <div className={`flex items-center gap-1 group ${className}`}>
-        <p className="text-gray-500 text-sm w-36">{label}:</p>
+        <p className="text-gray-500 text-sm w-48">{label}:</p>
         <div
           className="flex-1 flex items-center justify-between border-b border-dashed border-gray-300 min-h-10 cursor-pointer hover:bg-gray-50 px-2 rounded transition-colors"
           onClick={() => {
@@ -104,7 +104,10 @@ export function EditableMultipleAutocomplete<
   }
 
   return (
-    <div ref={editContainerRef} className={`flex items-center gap-1 ${className}`}>
+    <div
+      ref={editContainerRef}
+      className={`flex items-center gap-1 ${className}`}
+    >
       <p className="text-gray-500 text-sm w-36">{label}:</p>
       <div className="w-full">
         <FormField
