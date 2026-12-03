@@ -487,9 +487,38 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
               { value: 50, label: (50).toLocaleString("fa-IR") },
               { value: 100, label: (100).toLocaleString("fa-IR") },
             ]}
+            labelRowsPerPage="تعداد:"
             sx={{
               direction: "ltr",
-              marginTop: "-15px",
+              overflow: "hidden",
+              minHeight: 36,
+              ".MuiTablePagination-toolbar": {
+                minHeight: 36,
+                padding: 0,
+                justifyContent: "center",
+                flexWrap: "nowrap",
+                gap: "4px",
+              },
+              ".MuiTablePagination-selectLabel": {
+                display: { xs: "none", sm: "block" },
+                margin: 0,
+                fontSize: "12px",
+                whiteSpace: "nowrap",
+              },
+              ".MuiTablePagination-select": {
+                display: { xs: "none", sm: "inline-flex" },
+                marginRight: "4px",
+                marginLeft: "4px",
+                fontSize: "12px",
+              },
+              ".MuiTablePagination-displayedRows": {
+                margin: 0,
+                fontSize: "12px",
+                whiteSpace: "nowrap",
+              },
+              ".MuiTablePagination-actions": {
+                marginLeft: "4px",
+              },
             }}
           />
         </div>

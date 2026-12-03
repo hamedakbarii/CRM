@@ -49,8 +49,9 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
   };
 
   return (
-    <Box sx={{ flexShrink: 0, ml: 2.5, direction: "rtl" }}>
+    <Box sx={{ flexShrink: 0, ml: 1, direction: "rtl" }}>
       <IconButton
+        size="small"
         disabled={page >= Math.ceil(count / rowsPerPage) - 1}
         onClick={handleLastPageButtonClick}
         aria-label="first page"
@@ -62,6 +63,7 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         )}
       </IconButton>
       <IconButton
+        size="small"
         disabled={page >= Math.ceil(count / rowsPerPage) - 1}
         onClick={handleNextButtonClick}
         aria-label="previous page"
@@ -73,6 +75,7 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         )}
       </IconButton>
       <IconButton
+        size="small"
         onClick={handleBackButtonClick}
         disabled={page === 0}
         aria-label="next page"
@@ -84,6 +87,7 @@ function TablePaginationActions(props: TablePaginationActionsProps) {
         )}
       </IconButton>
       <IconButton
+        size="small"
         onClick={handleFirstPageButtonClick}
         disabled={page === 0}
         aria-label="last page"

@@ -17,12 +17,17 @@ const SupportContractsCustom = ({
 }: SupportContractsCustomProps) => {
   return (
     <SupportContractsProvider customerId={customerId}>
-      <div className={cn("border border-gray-200 rounded-sm", className)}>
+      <div
+        className={cn(
+          "flex flex-col border border-gray-200 rounded-sm",
+          className,
+        )}
+      >
         <div className="flex items-center gap-2">
           <h1 className="p-3">{title}</h1>
           <Actions />
         </div>
-        <div className="p-2 h-5/6">
+        <div className="p-2 flex-1 min-h-0">
           <Table />
         </div>
       </div>
