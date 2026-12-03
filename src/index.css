@@ -73,6 +73,29 @@ body {
   background: #94a3b8;
 }
 
+.dashboard-scroll .MuiTableContainer-root {
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+}
+
+.dashboard-scroll .MuiTableContainer-root::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dashboard-scroll .MuiTableContainer-root::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.dashboard-scroll .MuiTableContainer-root::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.dashboard-scroll .MuiTableContainer-root::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
 .fc-daygrid-day-top {
   color: black !important;
   opacity: 1 !important;

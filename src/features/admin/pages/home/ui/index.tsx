@@ -21,7 +21,7 @@ const AdminHomePage = () => {
           <Shortcuts />
         </Stack>
 
-        <Stack className="size-full h-11/12 flex flex-col md:!flex-row gap-2">
+        <Stack className="flex flex-col md:!flex-row gap-3">
           <NewestTasks />
           <NewestCustomers />
         </Stack>

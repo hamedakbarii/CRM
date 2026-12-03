@@ -25,6 +25,7 @@ import { ColumnItem } from "./columnItem";
 import { ButtonUI } from "../../buttonUI";
 import TablePaginationUI from "../pagination/tablePaginationUI";
 import { ICONS } from "@/shared/constants/icons";
+import { cn } from "@/shared/lib";
 
 export interface IColumn<T> {
   title: ReactNode;
@@ -203,10 +204,13 @@ const MuiTable = <T,>(props: Iprops<T>): JSX.Element => {
   return (
     <Box
       ref={TableRef}
-      className={`!relative min-h-[300px] border border-gray-200 rounded-lg ${
-        disableInternalScroll ? "!overflow-visible" : "h-full overflow-hidden"
-      }`}
       {...boxProps}
+      className={cn(
+        `!relative min-h-[300px] border border-gray-200 rounded-lg ${
+          disableInternalScroll ? "!overflow-visible" : "h-full overflow-hidden"
+        }`,
+        boxProps?.className,
+      )}
     >
       <TableContainer className={classValue} {...tableContainerProps}>
         <Table

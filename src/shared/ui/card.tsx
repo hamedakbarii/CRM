@@ -16,6 +16,7 @@ interface CardProps {
   title: string | ReactNode;
   accordion?: boolean;
   className?: string;
+  bodyClassName?: string;
   actions?: React.ReactNode;
   children: React.ReactNode;
   filter?: React.ReactNode;
@@ -26,6 +27,7 @@ export const Card = ({
   title,
   accordion,
   className,
+  bodyClassName,
   actions,
   children,
   filter,
@@ -100,7 +102,7 @@ export const Card = ({
         {actions}
       </div>
       {ishaveborders && <hr className="text-gray-300" />}
-      <div className="p-2 h-5/6">{children}</div>
+      <div className={cn("p-2", bodyClassName ?? "h-5/6")}>{children}</div>
     </div>
   );
 };

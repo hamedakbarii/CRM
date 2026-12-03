@@ -94,12 +94,12 @@ const menuItems: IBasicMenu[] = [
       //   path: AdminRoutes.ProductsAndServices,
       //   show: true,
       // },
-      {
-        id: 2,
-        subTitle: AdminRoutesLabel[AdminRoutes.ProductAndServiceCategories],
-        path: AdminRoutes.ProductAndServiceCategories,
-        show: true,
-      },
+      // {
+      //   id: 2,
+      //   subTitle: AdminRoutesLabel[AdminRoutes.ProductAndServiceCategories],
+      //   path: AdminRoutes.ProductAndServiceCategories,
+      //   show: true,
+      // },
       {
         id: 3,
         subTitle: AdminRoutesLabel[AdminRoutes.OtherSettings],
