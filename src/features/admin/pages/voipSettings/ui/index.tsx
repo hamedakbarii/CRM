@@ -238,7 +238,7 @@ export default function VoipSettingsPage() {
 
   return (
     <div
-      className="p-4 md:p-6 w-full mx-auto relative bg-gray-50/50 min-h-screen"
+      className="p-4 md:p-6 w-full mx-auto relative bg-gray-50/50 h-full overflow-y-auto"
       dir="rtl"
     >
       <div className="mb-6">

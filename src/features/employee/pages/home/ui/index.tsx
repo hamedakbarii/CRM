@@ -39,7 +39,7 @@ const EmployeeHomePage = () => {
           <Shortcuts />
         </Stack>
 
-        <Stack className="w-full! min-w-0 grid! sm:grid-cols-2! lg:grid-cols-3! gap-2">
+        <Stack className="w-full! min-w-0 grid! sm:grid-cols-2! lg:grid-cols-3! gap-2 pr-3">
           <NewestTasks />
           <NewestCustomers />
 
