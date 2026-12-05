@@ -8,7 +8,7 @@ import { ConfirmProvider } from "@/app/providers/confirm/confirmUI";
 import { globalStore } from "@/app/store";
 
 import { rtlCache, theme } from "@/app/config/theme.ts";
-// import { VoipProvider } from "./app/providers/VoipProvider";
+import { VoipProvider } from "./app/providers/VoipProvider";
 
 function App() {
   return (
@@ -16,10 +16,10 @@ function App() {
       <ThemeProvider theme={theme}>
         <Provider store={globalStore}>
           <ConfirmProvider>
-            {/* <VoipProvider> */}
-            <Toaster />
-            {/* </VoipProvider> */}
-            <RouteProvider />
+            <VoipProvider>
+              <Toaster />
+              <RouteProvider />
+            </VoipProvider>
           </ConfirmProvider>
         </Provider>
       </ThemeProvider>

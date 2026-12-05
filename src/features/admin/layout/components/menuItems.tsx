@@ -113,6 +113,12 @@ const menuItems: IBasicMenu[] = [
         show: true,
       },
       {
+        id: 6,
+        subTitle: AdminRoutesLabel[AdminRoutes.VoipSettings],
+        path: AdminRoutes.VoipSettings,
+        show: true,
+      },
+      {
         id: 4,
         subTitle: AdminRoutesLabel[AdminRoutes.RoleBuilder],
         path: AdminRoutes.RoleBuilder,

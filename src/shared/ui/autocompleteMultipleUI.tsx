@@ -267,7 +267,15 @@ const AutocompleteMultipleUI = <
         };
 
         return (
-          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 0.5 }}>
+          <Box
+            sx={{
+              display: "flex",
+              flexWrap: "nowrap",
+              overflow: "hidden",
+              maxWidth: "100%",
+              gap: 0.5,
+            }}
+          >
             {visibleTags.map((option, index) => {
               const { key, ...tagProps } = getTagProps({ index });
               return (

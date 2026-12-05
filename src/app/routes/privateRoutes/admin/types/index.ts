@@ -101,6 +101,10 @@ enum AdminRoutes {
    */
   Voip = "/voip",
   /**
+   * تنظیمات VoIP
+   */
+  VoipSettings = "/voip-settings",
+  /**
    * تنظیمات Role Builder
    */
   RoleBuilder = "/role-builder",
@@ -136,6 +140,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.OtherSettings]: "سایر تنظیمات",
   [AdminRoutes.Inventories]: "موجودی کالاها",
   [AdminRoutes.Voip]: "تلفن سنترال",
+  [AdminRoutes.VoipSettings]: "تنظیمات Voip",
   [AdminRoutes.RoleBuilder]: "تنظیمات Role Builder",
   [AdminRoutes.AccessSettings]: "تنظیمات سطح دسترسی",
 } as const;

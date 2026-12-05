@@ -5,8 +5,10 @@ const getAllTenant = async () => {
   return res?.data;
 };
 
-const getTenant = async () => {
-  const res = await http.get("V1/voip-gateway/get-tenant");
+const getTenant = async (tenantId: number) => {
+  const res = await http.get("V1/voip-gateway/get-tenant", {
+    params: { tenantId },
+  });
   return res?.data;
 };
 

@@ -124,7 +124,7 @@ export const TableHeader = <T,>(props: TableHeaderProps<T>): JSX.Element => {
         </div>
 
         <Menu anchorEl={anchorEl} open={open} onClose={handleClose}>
-          <MenuItem className="!w-full min-w-xs max-w-xs flex justify-between gap-2">
+          <MenuItem className="!w-full min-w-[360px] max-w-[420px] flex justify-between items-center gap-2">
             {searchComponent}
 
             <ButtonUI

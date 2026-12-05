@@ -1,11 +1,19 @@
 "use client";
 
-import { createContext, useCallback, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import type { HubConnection } from "@microsoft/signalr";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { voipHubService } from "@/features/admin/pages/voip/services/voipHubService";
 import { getTenant } from "@/features/admin/pages/voip/services";
+import { localStoragesName } from "@/shared/constants/enums";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
 
 // ۱. تعریف نوع داده‌ها
 type IncomingCall = {
@@ -43,6 +51,9 @@ const extractTenantSecretKey = (response: any): string | null => {
   );
 };
 
+const extractCallId = (data: any): string =>
+  String(data?.callId ?? data?.id ?? data?.callID ?? "");
+
 const VoipContext = createContext<VoipContextType | undefined>(undefined);
 
 // ۲. ساخت Provider
@@ -55,11 +66,31 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
   // دریافت اطلاعات کاربر از استور
   const { userInfo } = useAppSelector((s) => s.user);
   const employeeId = userInfo?.employeeId;
+  const token = useAppSelector((s) => s.user.token);
+  const tenants = useAppSelector((s) => s.user.tenants);
 
   useEffect(() => {
-    if (!employeeId) {
+    if (!employeeId || !token) {
+      return;
+    }
+
+    // مرکز (tenant) فعلی: ابتدا انتخاب کاربر، سپس تنها مرکز موجود
+    const prefs = localStorageUtils.getItem(
+      localStoragesName.workPlacePreferencesKey,
+    ) as { tenantId?: number } | null;
+
+    const savedTenantId = prefs?.tenantId;
+    const tenantList = tenants ?? [];
+
+    const currentTenantId =
+      savedTenantId &&
+      (!tenantList.length || tenantList.some((t) => t.id === savedTenantId))
+        ? savedTenantId
+        : (tenantList[0]?.id ?? null);
+
+    if (!currentTenantId) {
       console.log(
-        "⏳ [VoipProvider] employeeId موجود نیست، اتصال برقرار نمیشود.",
+        "⏳ [VoipProvider] tenantId مشخص نیست، دریافت کلید و اتصال انجام نمی‌شود.",
       );
       return;
     }
@@ -68,11 +99,22 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
 
     const onIncomingCall = (data: IncomingCall) => {
       console.log("📥 [VoipProvider] تماس ورودی دریافت شد:", data);
-      setIncomingCall(data);
 
-      // پخش صدای زنگ
+      const normalized: IncomingCall = {
+        ...data,
+        callId: extractCallId(data),
+        callerNumber:
+          data?.callerNumber ?? data?.originCaller ?? data?.from ?? "ناشناس",
+        callerName: data?.callerName ?? data?.callerIdName,
+      };
+
+      setIncomingCall(normalized);
+
+      // پخش صدای زنگ (در صورت وجود فایل)
       const audio = new Audio("/sounds/ringtone.mp3");
-      audio.play().catch(() => console.log("🔇 خطا در پخش صدای زنگ"));
+      audio.play().catch(() => {
+        /* فایل زنگ موجود نیست؛ نادیده گرفته می‌شود */
+      });
     };
 
     const onCallEnded = () => {
@@ -86,7 +128,8 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       // ۱. دریافت tenant جاری و کلید مخفی آن
       let tenantSecretKey = envTenantSecretKey;
       try {
-        const tenant = await getTenant();
+        const tenant = await getTenant(currentTenantId);
+        console.log("🏢 [VoipProvider] پاسخ get-tenant:", tenant);
         tenantSecretKey = extractTenantSecretKey(tenant) ?? tenantSecretKey;
       } catch (error) {
         console.error("❌ [VoipProvider] خطا در دریافت اطلاعات tenant:", error);
@@ -104,12 +147,27 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       tenantSecretKeyRef.current = tenantSecretKey;
 
       // ۲. برقراری اتصال به هاب
+      voipHubService.cancelScheduledStop();
+
       const connection = await voipHubService.startConnection();
       if (!connection || disposed) return;
 
       connectionRef.current = connection;
 
-      // ۳. ثبت شنوندهها قبل از ثبت داخلی
+      connection.onreconnecting(() => {
+        console.warn("🔌 [VoipProvider] اتصال هاب قطع شد، در حال تلاش مجدد...");
+        setIsConnected(false);
+      });
+      connection.onreconnected(() => {
+        console.log("🔌 [VoipProvider] اتصال هاب دوباره برقرار شد.");
+        setIsConnected(true);
+      });
+      connection.onclose(() => {
+        console.warn("🛑 [VoipProvider] اتصال هاب بسته شد.");
+        setIsConnected(false);
+      });
+
+      // ۳. ثبت شنونده‌ها قبل از ثبت داخلی
       connection.on("ReceiveIncomingCall", onIncomingCall);
       connection.on("CallEnded", onCallEnded);
 
@@ -123,7 +181,7 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       setIsConnected(registered);
       console.log(
         registered
-          ? "📞 [VoipProvider] داخلی با موفقیت در هاب ثبت شد."
+          ? `📞 [VoipProvider] داخلی ${employeeId} با موفقیت در هاب ثبت شد.`
           : "❌ [VoipProvider] ثبت داخلی در هاب ناموفق بود.",
       );
     };
@@ -146,11 +204,12 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
           employeeId,
         );
       }
-      void voipHubService.stopConnection();
+
+      voipHubService.scheduleStop();
       connectionRef.current = null;
       tenantSecretKeyRef.current = "";
     };
-  }, [employeeId]);
+  }, [employeeId, token, tenants]);
 
   // توابع کمکی برای کنترل تماس
   const answerCall = useCallback((callId: string) => {
@@ -180,7 +239,69 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       }}
     >
       {children}
+
+      {incomingCall && (
+        <IncomingCallBanner
+          call={incomingCall}
+          onAnswer={() => answerCall(incomingCall.callId)}
+          onReject={() => hangupCall(incomingCall.callId)}
+        />
+      )}
     </VoipContext.Provider>
+  );
+}
+
+function IncomingCallBanner({
+  call,
+  onAnswer,
+  onReject,
+}: {
+  call: IncomingCall;
+  onAnswer: () => void;
+  onReject: () => void;
+}) {
+  return (
+    <div
+      dir="rtl"
+      className="fixed bottom-6 left-6 z-[99999] w-80 rounded-2xl border border-emerald-300 bg-white shadow-2xl overflow-hidden animate-[fadeIn_.2s_ease-out]"
+    >
+      <div className="bg-emerald-500 text-white px-4 py-2 text-sm font-bold flex items-center gap-2">
+        <span className="relative flex size-2">
+          <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-75" />
+          <span className="relative inline-flex size-2 rounded-full bg-white" />
+        </span>
+        تماس ورودی
+      </div>
+
+      <div className="p-4 space-y-1">
+        <p className="text-lg font-bold text-gray-800" dir="ltr">
+          {call.callerNumber}
+        </p>
+        {call.callerName && (
+          <p className="text-sm text-gray-500">{call.callerName}</p>
+        )}
+        {call.calleeNumber && (
+          <p className="text-xs text-gray-400" dir="ltr">
+            → {call.calleeNumber}
+          </p>
+        )}
+      </div>
+
+      <div className="flex gap-2 px-4 pb-4">
+        <button
+          onClick={onAnswer}
+          className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 transition-colors"
+        >
+          پاسخ
+        </button>
+        <button
+          onClick={onReject}
+          className="flex-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2 transition-colors"
+        >
+          رد تماس
+        </button>
+      </div>
+    </div>
   );
 }
 
