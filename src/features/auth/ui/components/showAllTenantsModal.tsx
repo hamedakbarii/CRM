@@ -87,7 +87,21 @@ export default function ShowAllTenantsModal({
       dispatch(setUserInfo(data));
       dispatch(setUserRoles(data.userRoles));
 
-      dispatch(setUserType(User.Admin));
+      // نقش فعال باید از نقش‌های واقعی سرور انتخاب شود؛ نه ادمینِ ثابت.
+      const serverRoleKeys = [
+        ...((response?.data?.roles ?? []) as { key: number }[]).map(
+          (role) => role.key,
+        ),
+        ...(data.userRoles ?? []),
+      ].filter((role): role is number => typeof role === "number");
+
+      const activeUserType = serverRoleKeys.includes(User.SuperAdmin)
+        ? User.SuperAdmin
+        : serverRoleKeys.includes(User.Admin)
+          ? User.Admin
+          : (serverRoleKeys[0] as User | undefined) ?? User.Admin;
+
+      dispatch(setUserType(activeUserType));
 
       onAfterSubmit?.();
       onClose();

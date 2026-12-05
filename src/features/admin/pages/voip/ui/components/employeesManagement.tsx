@@ -1,10 +1,26 @@
+/* eslint-disable react-hooks/set-state-in-effect */
+import { useEffect, useState } from "react";
+import type { FormEvent } from "react";
+
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
+import { DialogUI } from "@/shared/ui/dialogUI";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
+import { SubmitButtons } from "@/shared/ui/submitButtons";
+import toast from "@/shared/ui/toast";
+import { useConfirm } from "@/app/providers/confirm/useConfirm";
+import { numberCheck } from "@/shared/lib/helper/numberCheck";
+import { getEmployeeSelectList } from "@/shared/services";
+import type { ILoadMoreParams } from "@/shared/constants/types";
+
 import {
   addTenantEmployee,
   deleteTenantEmployee,
   getAllTenantEmployee,
 } from "../../services";
-import { useEffect, useState } from "react";
 
 type Employee = {
   id: number;
@@ -13,82 +29,164 @@ type Employee = {
   extensionNumber: number;
 };
 
-type AddEmployeeData = {
-  employeeId: number;
-  employeeName: string;
-  extensionNumber: number;
-};
+type EmployeeOption = IAutoCompleteUIOptions<string, number>;
 
 export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
+  const confirm = useConfirm();
+
   const [loadingEmployees, setLoadingEmployees] = useState(false);
   const [employees, setEmployees] = useState<Employee[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
-  const [newEmployee, setNewEmployee] = useState<AddEmployeeData>({
-    employeeId: 0,
-    employeeName: "",
-    extensionNumber: 0,
-  });
-  const [employeeMessage, setEmployeeMessage] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
-
+  const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([]);
+  const [selectedEmployee, setSelectedEmployee] =
+    useState<EmployeeOption | null>(null);
+  const [extensionNumber, setExtensionNumber] = useState("");
   const [loadingAddEmployee, setLoadingAddEmployee] = useState(false);
 
-  const handleEmployeeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setNewEmployee((prev) => ({
-      ...prev,
-      [name]: name === "employeeName" ? value : Number(value),
-    }));
+  const fetchEmployees = async () => {
+    setLoadingEmployees(true);
+    try {
+      const res = await getAllTenantEmployee();
+      // پاسخ سرور: { statusCode, data: [...] } و نام کارمند در فیلد name است
+      const rawList: any[] = Array.isArray(res?.data)
+        ? res.data
+        : (res?.data?.list ?? res?.value ?? []);
+
+      setEmployees(
+        rawList.map((item) => ({
+          id: item.id,
+          employeeId: item.employeeId,
+          employeeName: item.name ?? item.employeeName ?? "",
+          extensionNumber: item.extensionNumber,
+        })),
+      );
+    } catch (error) {
+      console.error("Error fetching employees:", error);
+      setEmployees([]);
+    } finally {
+      setLoadingEmployees(false);
+    }
   };
 
-  const handleAddEmployeeSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLoadingAddEmployee(true);
-    setEmployeeMessage(null);
+  useEffect(() => {
+    if (activeTab === "employees") {
+      fetchEmployees();
+    }
+  }, [activeTab]);
+
+  const loadEmployeeOptions = async (
+    params: ILoadMoreParams,
+    signal?: AbortSignal,
+  ): Promise<
+    { list: { id: number; name: string }[]; pagination: any } | undefined
+  > => {
     try {
-      const res = await addTenantEmployee(newEmployee);
-      if (res.isSuccess) {
-        setEmployeeMessage({
-          type: "success",
-          text: "کارمند با موفقیت اضافه شد.",
-        });
-        fetchEmployees();
-        setTimeout(() => {
-          setIsModalOpen(false);
-          setNewEmployee({
-            employeeId: 0,
-            employeeName: "",
-            extensionNumber: 0,
-          });
-          setEmployeeMessage(null);
-        }, 1500);
-      }
-    } catch (error: any) {
-      setEmployeeMessage({
-        type: "error",
-        text: error?.response?.data?.message || "خطا در افزودن کارمند.",
+      const res = await getEmployeeSelectList(
+        {
+          Q: params.searchedValue,
+          PageNumber: params.PageNumber,
+          PageSize: params.PageSize,
+        },
+        { signal },
+      );
+
+      const list = res?.data?.list ?? [];
+      const newOptions: EmployeeOption[] = list.map((d) => ({
+        label: d.employeeName,
+        value: d.employeeId,
+      }));
+
+      setEmployeeOptions((prev) =>
+        params.PageNumber === 1 ? newOptions : [...prev, ...newOptions],
+      );
+
+      return {
+        list: list.map((d) => ({ id: d.employeeId, name: d.employeeName })),
+        pagination: res?.data?.pagination ?? {
+          totalCount: list.length,
+          totalPages: 1,
+          pageNumber: 1,
+          pageSize: 10,
+        },
+      };
+    } catch (error) {
+      console.error("Error loading employees:", error);
+      return undefined;
+    }
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedEmployee(null);
+    setExtensionNumber("");
+  };
+
+  const handleAddEmployeeSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    if (!selectedEmployee) {
+      toast.error("ابتدا کارمند را انتخاب کنید.");
+      return;
+    }
+
+    if (!extensionNumber) {
+      toast.error("شماره داخلی را وارد کنید.");
+      return;
+    }
+
+    setLoadingAddEmployee(true);
+    try {
+      const res = await addTenantEmployee({
+        employeeId: selectedEmployee.value,
+        employeeName: selectedEmployee.label,
+        extensionNumber: Number(extensionNumber),
       });
+
+      if (res?.isSuccess === false) {
+        toast.error(res?.message || "خطا در افزودن کارمند.");
+        return;
+      }
+
+      toast.success(res?.message || "کارمند با موفقیت اضافه شد.");
+      await fetchEmployees();
+      handleCloseModal();
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "خطا در افزودن کارمند.",
+      );
     } finally {
       setLoadingAddEmployee(false);
     }
   };
 
   const handleDeleteEmployee = async (id: number) => {
-    if (!confirm("آیا از حذف این کارمند مطمئن هستید؟")) return;
-    setLoadingEmployees(true);
-    try {
-      const res = await deleteTenantEmployee(id);
-      if (res.isSuccess) {
-        setEmployees((prev) => prev.filter((emp) => emp.id !== id));
-      }
-    } catch {
-      alert("خطا در حذف کارمند");
-    } finally {
-      setLoadingEmployees(false);
-    }
+    await confirm({
+      description: "آیا از حذف این کارمند از سیستم تلفن مطمئن هستید؟",
+    })
+      .then(async () => {
+        setLoadingEmployees(true);
+        try {
+          const res = await deleteTenantEmployee(id);
+
+          if (res?.isSuccess === false) {
+            toast.error(res?.message || "خطا در حذف کارمند.");
+            return;
+          }
+
+          toast.success(res?.message || "کارمند حذف شد.");
+          setEmployees((prev) => prev.filter((emp) => emp.id !== id));
+        } catch (error: any) {
+          toast.error(
+            error?.response?.data?.message || "خطا در حذف کارمند.",
+          );
+        } finally {
+          setLoadingEmployees(false);
+        }
+      })
+      .catch(() => {
+        /* لغو شد */
+      });
   };
 
   const employeeColumns: IColumn<Employee>[] = [
@@ -118,9 +216,6 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
       align: "center",
       render: (_, record) => (
         <div className="flex gap-3 justify-center">
-          <button className="text-blue-600 hover:text-blue-800 text-xs font-medium">
-            ویرایش
-          </button>
           <button
             onClick={() => handleDeleteEmployee(record.id)}
             className="text-red-600 hover:text-red-800 text-xs font-medium"
@@ -132,31 +227,12 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
     },
   ];
 
-  const fetchEmployees = async () => {
-    setLoadingEmployees(true);
-    try {
-      const res = await getAllTenantEmployee();
-      if (res.isSuccess && res.value) {
-        setEmployees(res.value);
-      }
-    } catch (error) {
-      console.error("Error fetching employees:", error);
-    } finally {
-      setLoadingEmployees(false);
-    }
-  };
-
-  useEffect(() => {
-    if (activeTab === "employees") {
-      fetchEmployees();
-    }
-  }, [activeTab]);
-
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
         <h2 className="text-lg font-bold text-gray-800">لیست کارمندان VoIP</h2>
       </div>
+
       <div className="relative h-[450px] w-full border border-gray-100 rounded-xl overflow-hidden bg-white">
         <MuiTable
           columns={employeeColumns}
@@ -170,93 +246,50 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
       </div>
 
       {isModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 transform transition-all animate-in fade-in zoom-in-95 duration-200">
-            <div className="flex justify-between items-center mb-6">
-              <h3 className="text-xl font-bold text-gray-800">
-                افزودن کارمند جدید
-              </h3>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="text-gray-400 hover:text-gray-600 bg-gray-100 hover:bg-gray-200 rounded-full w-8 h-8 flex items-center justify-center transition-colors"
-              >
-                &times;
-              </button>
+        <DialogUI
+          open
+          title="افزودن کارمند جدید"
+          onClose={handleCloseModal}
+          maxWidth="xs"
+          contentClassName="!pt-4 !pb-16"
+        >
+          <form
+            onSubmit={handleAddEmployeeSubmit}
+            className="grid grid-cols-1 gap-3"
+          >
+            <AutocompleteUI
+              label="کارمند"
+              required
+              disabled={loadingAddEmployee}
+              selectOption={employeeOptions}
+              value={selectedEmployee}
+              onChange={(option) => setSelectedEmployee(option)}
+              onLoadMore={loadEmployeeOptions}
+              noOptionsText="کارمندی یافت نشد"
+            />
+
+            <TextFieldUI
+              label="شماره داخلی (Extension)"
+              required
+              type="number"
+              value={extensionNumber}
+              onChange={(value) => numberCheck(value, setExtensionNumber)}
+              disabled={loadingAddEmployee}
+              dir="ltr"
+              placeholder="مثال: 103"
+            />
+
+            <div className="absolute right-1/2 translate-x-1/2 bottom-0 flex items-center justify-center gap-2">
+              <SubmitButtons
+                loading={loadingAddEmployee}
+                disabled={loadingAddEmployee}
+                submitLabel="ثبت کارمند"
+                cancelLabel="انصراف"
+                onCancel={handleCloseModal}
+              />
             </div>
-
-            <form onSubmit={handleAddEmployeeSubmit} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  شناسه کارمند (Employee ID)
-                </label>
-                <input
-                  type="number"
-                  name="employeeId"
-                  value={newEmployee.employeeId || ""}
-                  onChange={handleEmployeeChange}
-                  required
-                  className="w-full border-gray-300 rounded-lg shadow-sm p-2.5 border focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-left"
-                  dir="ltr"
-                  placeholder="مثال: 3"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  نام کارمند (Employee Name)
-                </label>
-                <input
-                  type="text"
-                  name="employeeName"
-                  value={newEmployee.employeeName}
-                  onChange={handleEmployeeChange}
-                  required
-                  className="w-full border-gray-300 rounded-lg shadow-sm p-2.5 border focus:ring-2 focus:ring-blue-100 focus:border-blue-500"
-                  placeholder="مثال: محمد حسینی"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  شماره داخلی (Extension)
-                </label>
-                <input
-                  type="number"
-                  name="extensionNumber"
-                  value={newEmployee.extensionNumber || ""}
-                  onChange={handleEmployeeChange}
-                  required
-                  className="w-full border-gray-300 rounded-lg shadow-sm p-2.5 border focus:ring-2 focus:ring-blue-100 focus:border-blue-500 text-left"
-                  dir="ltr"
-                  placeholder="مثال: 103"
-                />
-              </div>
-
-              {employeeMessage && (
-                <div
-                  className={`p-3.5 rounded-lg text-sm font-medium mt-4 ${employeeMessage.type === "success" ? "bg-green-50 text-green-700 border border-green-200" : "bg-red-50 text-red-700 border border-red-200"}`}
-                >
-                  {employeeMessage.text}
-                </div>
-              )}
-
-              <div className="pt-6 mt-2 flex justify-end gap-3">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(false)}
-                  className="bg-gray-100 hover:bg-gray-200 text-gray-700 py-2.5 px-5 rounded-lg transition-colors font-medium"
-                >
-                  انصراف
-                </button>
-                <button
-                  type="submit"
-                  disabled={loadingAddEmployee}
-                  className="bg-blue-600 hover:bg-blue-700 text-white py-2.5 px-6 rounded-lg shadow-sm transition-all disabled:opacity-50 font-medium"
-                >
-                  {loadingAddEmployee ? "در حال ارسال..." : "ثبت کارمند"}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
+          </form>
+        </DialogUI>
       )}
     </div>
   );

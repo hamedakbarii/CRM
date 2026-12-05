@@ -328,7 +328,13 @@ function AdminLayout() {
           </Stack>
           <Stack className="h-full overflow-y-auto scrollbar-none gap-1">
             {activeMenu?.submenu
-              ?.filter((x) => x.show)
+              ?.filter(
+                (x) =>
+                  x.show &&
+                  (!x.allowedUserTypes ||
+                    (userType !== undefined &&
+                      x.allowedUserTypes.includes(userType))),
+              )
               ?.map((item, index) => (
                 <BasicMenuItem
                   key={`${item.id}-${index}`}

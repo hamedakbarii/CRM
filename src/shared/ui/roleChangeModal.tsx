@@ -81,26 +81,46 @@ export const RoleChangeModal = ({
     });
   });
 
+  // نقش‌های واقعی کاربر طبق پاسخ سرور؛ نقش فعلی ذخیره‌شده اگر جزو آن‌ها نباشد
+  // نباید به‌عنوان گزینه اضافه شود (مثلاً نقش ادمینِ پیش‌فرض برای سوپر ادمین).
+  const userRoleList = Array.from(
+    new Set<number>([
+      ...(userInfo?.userRoles ?? []),
+      ...(storedUserRoles ?? []),
+    ]),
+  ).filter((role) => role !== User.None);
+
+  const fallbackRoles = userRoleList.length
+    ? userRoleList
+    : currentRole
+      ? [currentRole]
+      : [];
+
   // نقش‌های هر مرکز جداگانه از employeeRoles همان مرکز خوانده می‌شود
   const roleOptions: IRoleOption[] = selectedTenant?.employeeRoles?.length
-    ? selectedTenant.employeeRoles.map((role) => ({
-        label: role.label,
-        value: `tenant-${selectedTenant.id}-role-${role.key}`,
-        userType: getUserTypeFromRoleLabel(role.label) ?? User.Employee,
-      }))
-    : Array.from(
-        new Set([
-          ...(userInfo?.userRoles ?? []),
-          ...(storedUserRoles ?? []),
-          ...(currentRole ? [currentRole] : []),
-        ]),
-      )
-        .filter((role) => role !== User.None)
+    ? selectedTenant.employeeRoles
+        .filter((role) => {
+          if (!userRoleList.length) return true;
+          const mappedUserType =
+            getUserTypeFromRoleLabel(role.label) ?? User.Employee;
+          return (
+            userRoleList.includes(role.key) ||
+            userRoleList.includes(mappedUserType)
+          );
+        })
         .map((role) => ({
-          label: UserLabelFa[role] ?? employeeRoleLabelByKey.get(role) ?? `نقش ${role}`,
-          value: `user-role-${role}`,
-          userType: role,
-        }));
+          label: role.label,
+          value: `tenant-${selectedTenant.id}-role-${role.key}`,
+          userType: getUserTypeFromRoleLabel(role.label) ?? User.Employee,
+        }))
+    : fallbackRoles.map((role) => ({
+        label:
+          UserLabelFa[role] ??
+          employeeRoleLabelByKey.get(role) ??
+          `نقش ${role}`,
+        value: `user-role-${role}`,
+        userType: role as User,
+      }));
 
   const preferredRoleValue =
     roleOptions.find((option) => option.userType === currentRole)?.value ??

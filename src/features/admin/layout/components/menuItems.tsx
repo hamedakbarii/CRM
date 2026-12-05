@@ -1,4 +1,5 @@
 import { ICONS } from "@/shared/constants/icons";
+import { User } from "@/shared/constants/enums";
 import { IBasicMenu } from "../types";
 import {
   AdminRoutes,
@@ -113,10 +114,18 @@ const menuItems: IBasicMenu[] = [
         show: true,
       },
       {
+        id: 7,
+        subTitle: AdminRoutesLabel[AdminRoutes.VoipConnectionSettings],
+        path: AdminRoutes.VoipConnectionSettings,
+        show: true,
+        allowedUserTypes: [User.Admin],
+      },
+      {
         id: 6,
         subTitle: AdminRoutesLabel[AdminRoutes.VoipSettings],
         path: AdminRoutes.VoipSettings,
         show: true,
+        allowedUserTypes: [User.SuperAdmin],
       },
       {
         id: 4,

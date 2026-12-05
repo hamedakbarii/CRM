@@ -11,7 +11,7 @@ export default function VoipPage() {
 
   return (
     <div
-      className="p-4 md:p-6 w-full mx-auto relative bg-gray-50/50 min-h-screen"
+      className="p-4 md:p-6 w-full mx-auto relative bg-gray-50/50 h-full overflow-y-auto"
       dir="rtl"
     >
       <div className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -25,8 +25,8 @@ export default function VoipPage() {
         </div>
       </div>
 
-      <div className="relative w-full h-full bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="flex border-b border-gray-200 bg-gray-50/50 px-4 pt-2 gap-2">
+      <div className="relative w-full bg-white rounded-xl shadow-sm border border-gray-200">
+        <div className="flex border-b border-gray-200 bg-gray-50/50 px-4 pt-2 gap-2 rounded-t-xl overflow-hidden">
           <button
             onClick={() => setActiveTab("settings")}
             className={`py-3 px-6 text-sm font-medium rounded-t-lg transition-all duration-200 ${activeTab === "settings" ? "bg-white text-blue-600 border-t-2 border-t-blue-500 shadow-[0_-2px_10px_rgba(0,0,0,0.02)]" : "text-gray-500 hover:text-gray-700 hover:bg-gray-100"}`}

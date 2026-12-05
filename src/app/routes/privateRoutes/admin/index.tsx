@@ -4,6 +4,7 @@ import { Navigate, RouteObject } from "react-router-dom";
 import Error from "@/shared/ui/error";
 
 import { TabProvider } from "@/app/providers/tabProvider";
+import { AdminOnly, SuperAdminOnly } from "./roleGuards";
 
 const AdminLayout = lazy(() => import("@/features/admin/layout"));
 const AdminHomePage = lazy(() => import("@/features/admin/pages/home/ui"));
@@ -60,6 +61,9 @@ const InventoriesPage = lazy(
 const VoipPage = lazy(() => import("@/features/admin/pages/voip/ui"));
 const VoipSettingsPage = lazy(
   () => import("@/features/admin/pages/voipSettings/ui"),
+);
+const VoipConnectionSettingsPage = lazy(
+  () => import("@/features/admin/pages/voipConnectionSettings/ui"),
 );
 const RoleBuilderPage = lazy(
   () => import("@/features/admin/pages/roleBuilder/ui"),
@@ -290,9 +294,21 @@ const adminRoutes: RouteObject[] = [
       {
         path: AdminRoutes.VoipSettings,
         element: (
-          <Suspense fallback={loadingFallback}>
-            <VoipSettingsPage />
-          </Suspense>
+          <SuperAdminOnly>
+            <Suspense fallback={loadingFallback}>
+              <VoipSettingsPage />
+            </Suspense>
+          </SuperAdminOnly>
+        ),
+      },
+      {
+        path: AdminRoutes.VoipConnectionSettings,
+        element: (
+          <AdminOnly>
+            <Suspense fallback={loadingFallback}>
+              <VoipConnectionSettingsPage />
+            </Suspense>
+          </AdminOnly>
         ),
       },
       {

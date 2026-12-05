@@ -1,11 +1,15 @@
 import { useState } from "react";
-import type { ChangeEvent, FormEvent } from "react";
+import type { FormEvent } from "react";
+
 import { setTenantSetting } from "../../services";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { numberCheck } from "@/shared/lib/helper/numberCheck";
+import toast from "@/shared/ui/toast";
 
 type TenantSettingData = {
   host: string;
-  port: number;
+  port: string;
   username: string;
   password: string;
 };
@@ -13,45 +17,37 @@ type TenantSettingData = {
 export default function Connecting() {
   const [settingData, setSettingData] = useState<TenantSettingData>({
     host: "",
-    port: 5060,
+    port: "5060",
     username: "",
     password: "",
   });
 
   const [loadingSettings, setLoadingSettings] = useState(false);
 
-  //   const [settingsMessage, setSettingsMessage] = useState<{
-  //     type: "success" | "error";
-  //     text: string;
-  //   } | null>(null);
-
-  const handleSettingChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-
-    setSettingData((prev) => ({
-      ...prev,
-      [name]: name === "port" ? Number(value) : value,
-    }));
+  const handleChange = (field: keyof TenantSettingData, value: string) => {
+    setSettingData((prev) => ({ ...prev, [field]: value }));
   };
 
   const handleSaveSettings = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
 
     setLoadingSettings(true);
-    // setSettingsMessage(null);
-
     try {
-      await setTenantSetting(settingData);
+      const res = await setTenantSetting({
+        ...settingData,
+        port: Number(settingData.port),
+      });
 
-      //   setSettingsMessage({
-      //     type: "success",
-      //     text: "تنظیمات با موفقیت ذخیره شد.",
-      //   });
-    } catch {
-      //   setSettingsMessage({
-      //     type: "error",
-      //     text: error?.response?.data?.message || "خطایی رخ داد.",
-      //   });
+      if (res?.isSuccess === false) {
+        toast.error(res?.message || "ذخیره تنظیمات انجام نشد.");
+        return;
+      }
+
+      toast.success(res?.message || "تنظیمات با موفقیت ذخیره شد.");
+    } catch (error: any) {
+      toast.error(
+        error?.response?.data?.message || "خطا در ذخیره تنظیمات.",
+      );
     } finally {
       setLoadingSettings(false);
     }
@@ -60,97 +56,52 @@ export default function Connecting() {
   return (
     <form
       onSubmit={handleSaveSettings}
-      className="w-full h-full min-h-[500px] flex flex-col"
+      className="w-full grid md:grid-cols-2 gap-5"
     >
-      <div className="w-full grid md:grid-cols-2 gap-5">
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            آدرس سرور (Host)
-          </label>
+      <TextFieldUI
+        label="آدرس سرور (Host)"
+        value={settingData.host}
+        onChange={(value) => handleChange("host", value)}
+        required
+        dir="ltr"
+        placeholder="sip.example.com"
+      />
 
-          <input
-            type="text"
-            name="host"
-            value={settingData.host}
-            onChange={handleSettingChange}
-            required
-            className="w-full border border-gray-300 rounded-lg shadow-sm p-2.5 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors text-left"
-            placeholder="sip.example.com"
-            dir="ltr"
-          />
-        </div>
+      <TextFieldUI
+        label="پورت (Port)"
+        type="number"
+        value={settingData.port}
+        onChange={(value) => numberCheck(value, (val) => handleChange("port", val))}
+        required
+        dir="ltr"
+        placeholder="5060"
+      />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            پورت (Port)
-          </label>
+      <TextFieldUI
+        label="نام کاربری (Username)"
+        value={settingData.username}
+        onChange={(value) => handleChange("username", value)}
+        required
+        dir="ltr"
+      />
 
-          <input
-            type="number"
-            name="port"
-            value={settingData.port}
-            onChange={handleSettingChange}
-            required
-            min={1}
-            max={65535}
-            className="w-full border border-gray-300 rounded-lg shadow-sm p-2.5 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors text-left"
-            placeholder="5060"
-            dir="ltr"
-          />
-        </div>
+      <TextFieldUI
+        label="رمز عبور (Password)"
+        type="password"
+        value={settingData.password}
+        onChange={(value) => handleChange("password", value)}
+        required
+        dir="ltr"
+      />
 
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            نام کاربری (Username)
-          </label>
-
-          <input
-            type="text"
-            name="username"
-            value={settingData.username}
-            onChange={handleSettingChange}
-            required
-            className="w-full border border-gray-300 rounded-lg shadow-sm p-2.5 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors text-left"
-            dir="ltr"
-          />
-        </div>
-
-        <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1.5">
-            رمز عبور (Password)
-          </label>
-
-          <input
-            type="password"
-            name="password"
-            value={settingData.password}
-            onChange={handleSettingChange}
-            required
-            className="w-full border border-gray-300 rounded-lg shadow-sm p-2.5 focus:ring-2 focus:ring-blue-100 focus:border-blue-500 transition-colors text-left"
-            dir="ltr"
-          />
-        </div>
-      </div>
-
-      {/* {settingsMessage && (
-        <div
-          className={`mt-4 p-3.5 rounded-lg text-sm font-medium ${
-            settingsMessage.type === "success"
-              ? "bg-green-50 text-green-700 border border-green-200"
-              : "bg-red-50 text-red-700 border border-red-200"
-          }`}
-        >
-          {settingsMessage.text}
-        </div>
-      )} */}
-
-      <div className="mt-auto flex justify-center">
+      <div className="md:col-span-2 flex justify-center mt-2">
         <ButtonUI
           type="submit"
+          loading={loadingSettings}
           disabled={loadingSettings}
           className="bg-gray-700!"
         >
-          {loadingSettings ? "در حال ذخیره..." : "ذخیره تنظیمات"}
+          ذخیره تنظیمات
         </ButtonUI>
       </div>
     </form>
