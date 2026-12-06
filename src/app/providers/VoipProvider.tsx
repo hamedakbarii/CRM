@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useEffect, useRef, useState } from "react";
+import { Avatar, TextField } from "@mui/material";
 import type { HubConnection } from "@microsoft/signalr";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
@@ -104,6 +105,9 @@ const normalizeIncomingCall = (data: any): IncomingCall => {
 /** شناسه تماس پایان‌یافته */
 const extractCallId = (data: any): string =>
   toText(pick(data, "callId", "CallId", "callID", "CallID", "id", "Id")) ?? "";
+
+const AVATAR_BASE_URL =
+  import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
 const VoipContext = createContext<VoipContextType | undefined>(undefined);
 
@@ -331,6 +335,8 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       {incomingCall && (
         <IncomingCallBanner
           call={incomingCall}
+          employeeName={userInfo?.name}
+          employeePicture={userInfo?.picture}
           onAnswer={() => answerCall(incomingCall.callId)}
           onReject={() => hangupCall(incomingCall.callId)}
         />
@@ -341,17 +347,24 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
 
 function IncomingCallBanner({
   call,
+  employeeName,
+  employeePicture,
   // onAnswer,
   // onReject,
 }: {
   call: IncomingCall;
+  employeeName?: string;
+  employeePicture?: string;
   onAnswer: () => void;
   onReject: () => void;
 }) {
+  const [title, setTitle] = useState("");
+  const [note, setNote] = useState("");
+
   return (
     <div
       dir="rtl"
-      className="fixed bottom-6 left-6 z-[99999] w-80 rounded-2xl border border-emerald-300 bg-white shadow-2xl overflow-hidden animate-[fadeIn_.2s_ease-out]"
+      className="fixed bottom-6 left-6 z-[99999] w-96 max-w-[calc(100vw-3rem)] rounded-2xl border border-emerald-300 bg-white shadow-2xl overflow-hidden animate-[fadeIn_.2s_ease-out]"
     >
       <div className="bg-emerald-500 text-white px-4 py-2 text-sm font-bold flex items-center gap-2">
         <span className="relative flex size-2">
@@ -361,34 +374,65 @@ function IncomingCallBanner({
         تماس ورودی
       </div>
 
-      <div className="p-4 space-y-1">
-        <p className="text-lg font-bold text-gray-800" dir="ltr">
-          {call.callerNumber}
-        </p>
-        {call.callerName && (
-          <p className="text-sm text-gray-500">{call.callerName}</p>
-        )}
-        {call.calleeNumber && (
-          <p className="text-xs text-gray-400" dir="ltr">
-            → {call.calleeNumber}
-          </p>
-        )}
-      </div>
+      <div className="p-4 space-y-3">
+        <div className="flex items-center gap-3">
+          <Avatar
+            src={
+              employeePicture ? AVATAR_BASE_URL + employeePicture : undefined
+            }
+            className="!w-11 !h-11 bg-emerald-100 !text-emerald-700 font-bold"
+          >
+            {employeeName?.trim().charAt(0) || "؟"}
+          </Avatar>
 
-      {/* <div className="flex gap-2 px-4 pb-4">
-        <button
-          onClick={onAnswer}
-          className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 transition-colors"
-        >
-          پاسخ
-        </button>
-        <button
-          onClick={onReject}
-          className="flex-1 rounded-lg bg-red-600 hover:bg-red-700 text-white text-sm font-medium py-2 transition-colors"
-        >
-          رد تماس
-        </button>
-      </div> */}
+          <div className="min-w-0">
+            <p className="text-sm font-bold text-gray-800 truncate">
+              {employeeName?.trim() || "کارمند"}
+            </p>
+            <p className="text-xs text-gray-400">کارمند پاسخ‌گو</p>
+          </div>
+
+          <div className="ms-auto text-left shrink-0">
+            <p className="text-[11px] text-gray-400">شماره تماس‌گیرنده</p>
+            <p className="text-lg font-bold text-gray-800" dir="ltr">
+              {call.callerNumber}
+            </p>
+          </div>
+        </div>
+
+        {(call.callerName || call.calleeNumber) && (
+          <div className="flex items-center justify-between gap-2 text-xs text-gray-500">
+            {call.callerName && <span>{call.callerName}</span>}
+            {call.calleeNumber && (
+              <span className="text-gray-400" dir="ltr">
+                → {call.calleeNumber}
+              </span>
+            )}
+          </div>
+        )}
+
+        <div className="my-2">
+          <TextField
+            size="small"
+            fullWidth
+            label="عنوان"
+            value={title}
+            onChange={(event) => setTitle(event.target.value)}
+            placeholder="عنوان تماس"
+          />
+        </div>
+
+        <TextField
+          size="small"
+          fullWidth
+          multiline
+          minRows={3}
+          label="متن"
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="توضیحات تماس..."
+        />
+      </div>
     </div>
   );
 }

@@ -17,11 +17,9 @@ type CallLog = {
   endAt?: string | null;
 };
 
-/** نمایش تاریخ/ساعت شمسی؛ مقدارهای نامعتبر با "-" جایگزین می‌شوند */
 const formatCallDate = (value?: string | null) => {
   if (!value) return "-";
 
-  // برخی سرویس‌ها کسر ثانیه را با بیش از ۳ رقم می‌فرستند (مثل 2026-12-06T11:10:40.2935761)
   const normalized = String(value).replace(/(\.\d{3})\d+/, "$1");
   const date = new Date(normalized);
 
@@ -50,16 +48,18 @@ export default function CallLogs({ activeTab }: { activeTab: any }) {
       key: "originCaller",
       dataIndex: "originCaller",
       align: "center",
-      render: (val) =>
-        <span dir="ltr">{val ? toPersianDigits(val) : "-"}</span>,
+      render: (val) => (
+        <span dir="ltr">{val ? toPersianDigits(val) : "-"}</span>
+      ),
     },
     {
       title: "شماره مقصد",
       key: "destinationCaller",
       dataIndex: "destinationCaller",
       align: "center",
-      render: (val) =>
-        <span dir="ltr">{val ? toPersianDigits(val) : "-"}</span>,
+      render: (val) => (
+        <span dir="ltr">{val ? toPersianDigits(val) : "-"}</span>
+      ),
     },
     // {
     //   title: "نام تماس‌گیرنده",
@@ -68,6 +68,14 @@ export default function CallLogs({ activeTab }: { activeTab: any }) {
     //   align: "right",
     //   render: (val) => val || "ناشناس",
     // },
+
+    {
+      title: "علت",
+      key: "cause",
+      dataIndex: "cause",
+      align: "center",
+      render: (val) => <span dir="ltr">{val}</span>,
+    },
     {
       title: "تاریخ شروع",
       key: "startAt",
