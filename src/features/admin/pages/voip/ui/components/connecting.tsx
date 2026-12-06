@@ -38,11 +38,6 @@ export default function Connecting() {
         port: Number(settingData.port),
       });
 
-      if (res?.isSuccess === false) {
-        toast.error(res?.message || "ذخیره تنظیمات انجام نشد.");
-        return;
-      }
-
       toast.success(res?.message || "تنظیمات با موفقیت ذخیره شد.");
     } catch (error: any) {
       toast.error(

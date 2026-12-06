@@ -104,18 +104,23 @@ export default function CallLogs({ activeTab }: { activeTab: any }) {
         params.ToDate = dateObjectToISOString(filters.toDate);
 
       const res = await getCallLogs(params);
+      // پاسخ سرور: { statusCode, message, data: { list, pagination } }
+      const value = res?.data;
 
-      if (res.isSuccess && res.value) {
-        setCallLogs(res.value.list || []);
+      if (value) {
+        setCallLogs(value.list ?? []);
         setPagination({
-          totalCount: res.value.pagination?.totalCount || 0,
-          totalPages: res.value.pagination?.totalPages || 1,
-          pageNumber: page,
-          pageSize: size,
+          totalCount: value.pagination?.totalCount ?? 0,
+          totalPages: value.pagination?.totalPages ?? 1,
+          pageNumber: value.pagination?.pageNumber ?? page,
+          pageSize: value.pagination?.pageSize ?? size,
         });
+      } else {
+        setCallLogs([]);
       }
     } catch (error) {
       console.error("Error fetching call logs:", error);
+      setCallLogs([]);
     } finally {
       setLoadingCallLogs(false);
     }

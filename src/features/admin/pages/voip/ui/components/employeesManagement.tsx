@@ -20,14 +20,8 @@ import {
   addTenantEmployee,
   deleteTenantEmployee,
   getAllTenantEmployee,
+  type TenantEmployee,
 } from "../../services";
-
-type Employee = {
-  id: number;
-  employeeId: number;
-  employeeName: string;
-  extensionNumber: number;
-};
 
 type EmployeeOption = IAutoCompleteUIOptions<string, number>;
 
@@ -35,7 +29,7 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
   const confirm = useConfirm();
 
   const [loadingEmployees, setLoadingEmployees] = useState(false);
-  const [employees, setEmployees] = useState<Employee[]>([]);
+  const [employees, setEmployees] = useState<TenantEmployee[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const [employeeOptions, setEmployeeOptions] = useState<EmployeeOption[]>([]);
@@ -47,20 +41,9 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
   const fetchEmployees = async () => {
     setLoadingEmployees(true);
     try {
+      // پاسخ سرور: { statusCode, message, data: [...] }
       const res = await getAllTenantEmployee();
-      // پاسخ سرور: { statusCode, data: [...] } و نام کارمند در فیلد name است
-      const rawList: any[] = Array.isArray(res?.data)
-        ? res.data
-        : (res?.data?.list ?? res?.value ?? []);
-
-      setEmployees(
-        rawList.map((item) => ({
-          id: item.id,
-          employeeId: item.employeeId,
-          employeeName: item.name ?? item.employeeName ?? "",
-          extensionNumber: item.extensionNumber,
-        })),
-      );
+      setEmployees(Array.isArray(res?.data) ? res.data : []);
     } catch (error) {
       console.error("Error fetching employees:", error);
       setEmployees([]);
@@ -139,22 +122,14 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
     try {
       const res = await addTenantEmployee({
         employeeId: selectedEmployee.value,
-        employeeName: selectedEmployee.label,
         extensionNumber: Number(extensionNumber),
       });
-
-      if (res?.isSuccess === false) {
-        toast.error(res?.message || "خطا در افزودن کارمند.");
-        return;
-      }
 
       toast.success(res?.message || "کارمند با موفقیت اضافه شد.");
       await fetchEmployees();
       handleCloseModal();
     } catch (error: any) {
-      toast.error(
-        error?.response?.data?.message || "خطا در افزودن کارمند.",
-      );
+      toast.error(error?.response?.data?.message || "خطا در افزودن کارمند.");
     } finally {
       setLoadingAddEmployee(false);
     }
@@ -169,17 +144,10 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
         try {
           const res = await deleteTenantEmployee(id);
 
-          if (res?.isSuccess === false) {
-            toast.error(res?.message || "خطا در حذف کارمند.");
-            return;
-          }
-
           toast.success(res?.message || "کارمند حذف شد.");
           setEmployees((prev) => prev.filter((emp) => emp.id !== id));
         } catch (error: any) {
-          toast.error(
-            error?.response?.data?.message || "خطا در حذف کارمند.",
-          );
+          toast.error(error?.response?.data?.message || "خطا در حذف کارمند.");
         } finally {
           setLoadingEmployees(false);
         }
@@ -189,11 +157,11 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
       });
   };
 
-  const employeeColumns: IColumn<Employee>[] = [
+  const employeeColumns: IColumn<TenantEmployee>[] = [
     {
       title: "نام",
-      key: "employeeName",
-      dataIndex: "employeeName",
+      key: "name",
+      dataIndex: "name",
       align: "right",
       sortable: true,
     },

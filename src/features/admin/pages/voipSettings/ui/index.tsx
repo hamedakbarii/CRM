@@ -2,6 +2,15 @@ import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 
 import { getAllTenant, getTenant } from "@/features/admin/pages/voip/services";
+import {
+  DEFAULT_VOIP_HUB_URL,
+  VOIP_HUB_URL_KEY,
+  clearHubUrlOverride,
+  normalizeHubUrl,
+  resolveHubUrl,
+  saveHubUrlOverride,
+  voipHubService,
+} from "@/features/admin/pages/voip/services/voipHubService";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
@@ -46,6 +55,11 @@ const normalizeTenantInfo = (res: any): TenantInfo | null => {
   return raw as TenantInfo;
 };
 
+const readStoredHubUrl = (): string => {
+  const stored = localStorageUtils.getItem(VOIP_HUB_URL_KEY);
+  return typeof stored === "string" ? stored : "";
+};
+
 const getSelectedTenantIdFromPrefs = (): number | null => {
   const prefs = localStorageUtils.getItem(
     localStoragesName.workPlacePreferencesKey,
@@ -63,6 +77,12 @@ export default function VoipSettingsPage() {
 
   const [loadingTenants, setLoadingTenants] = useState(false);
   const [loadingTenant, setLoadingTenant] = useState(false);
+
+  const [hubUrlInput, setHubUrlInput] = useState<string>(readStoredHubUrl);
+  const [hubUrlOverride, setHubUrlOverride] = useState<string>(readStoredHubUrl);
+  const [testingHub, setTestingHub] = useState(false);
+
+  const effectiveHubUrl = resolveHubUrl();
 
   useEffect(() => {
     let cancelled = false;
@@ -143,6 +163,40 @@ export default function VoipSettingsPage() {
     }
   };
 
+  const handleSaveHubUrl = () => {
+    const normalized = normalizeHubUrl(hubUrlInput);
+    if (!normalized) {
+      toast.error("آدرس هاب تماس را وارد کنید.");
+      return;
+    }
+
+    saveHubUrlOverride(normalized);
+    setHubUrlInput(normalized);
+    setHubUrlOverride(normalized);
+    toast.success("آدرس هاب ذخیره شد. برای اتصال مجدد صفحه را تازه کنید.");
+  };
+
+  const handleResetHubUrl = () => {
+    clearHubUrlOverride();
+    setHubUrlInput("");
+    setHubUrlOverride("");
+    toast.success("آدرس هاب به مقدار پیش‌فرض بازگشت.");
+  };
+
+  const handleTestHub = async () => {
+    setTestingHub(true);
+    try {
+      const connection = await voipHubService.startConnection();
+      if (connection) {
+        toast.success("اتصال به هاب تماس برقرار شد.");
+      } else {
+        toast.error("اتصال به هاب تماس برقرار نشد. کنسول مرورگر را بررسی کنید.");
+      }
+    } finally {
+      setTestingHub(false);
+    }
+  };
+
   const tenantOptions = tenants.map((tenant) => ({
     label: tenant.name,
     value: tenant.id,
@@ -217,6 +271,65 @@ export default function VoipSettingsPage() {
               نام مرکز در سامانه VoIP: {tenantInfo.name}
             </p>
           )}
+        </section>
+
+        {/* سرور هاب تماس */}
+        <section className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h2 className="text-lg font-bold text-gray-800 mb-1">
+            سرور هاب تماس (Call Hub)
+          </h2>
+          <p className="text-xs text-gray-500 mb-4">
+            آدرس پایه هاب SignalR. اگر آدرس کامل negotiate را وارد کنید، به‌صورت
+            خودکار به آدرس هاب تبدیل می‌شود.
+          </p>
+
+          <div className="grid md:grid-cols-[1fr_auto_auto_auto] gap-3 items-end">
+            <TextFieldUI
+              label="آدرس هاب"
+              value={hubUrlInput}
+              onChange={(value) => setHubUrlInput(value)}
+              placeholder={resolveHubUrl()}
+              dir="ltr"
+            />
+
+            <ButtonUI
+              type="button"
+              onClick={handleSaveHubUrl}
+              className="bg-gray-700! h-[42px]"
+            >
+              ذخیره آدرس
+            </ButtonUI>
+
+            <ButtonUI
+              type="button"
+              onClick={handleResetHubUrl}
+              disabled={!hubUrlOverride}
+              className="bg-gray-500! h-[42px]"
+            >
+              بازگشت به پیش‌فرض
+            </ButtonUI>
+
+            <ButtonUI
+              type="button"
+              onClick={handleTestHub}
+              loading={testingHub}
+              className="h-[42px]"
+            >
+              تست اتصال
+            </ButtonUI>
+          </div>
+
+          <p className="text-xs text-gray-500 mt-3">
+            آدرس فعال فعلی:{" "}
+            <span className="font-mono text-gray-700" dir="ltr">
+              {effectiveHubUrl || "—"}
+            </span>
+          </p>
+
+          <p className="text-xs text-gray-400 mt-1">
+            مثال: {DEFAULT_VOIP_HUB_URL}/negotiate?negotiateVersion=1 به‌صورت خودکار
+            به {DEFAULT_VOIP_HUB_URL} تبدیل می‌شود.
+          </p>
         </section>
       </div>
     </div>

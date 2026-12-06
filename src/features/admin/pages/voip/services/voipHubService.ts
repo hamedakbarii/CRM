@@ -10,6 +10,12 @@ import localStorageUtils from "@/shared/lib/utils/localStorage";
 const envHubUrl: string | undefined =
   import.meta.env.VITE_REACT_APP_VOIP_HUB_URL;
 
+/**
+ * آدرس پیش‌فرض هاب تماس (VoIP Gateway).
+ * آدرس هاب با آدرس سرور CRM یکی نیست و روی پورت جداگانه سرویس VoIP قرار دارد.
+ */
+export const DEFAULT_VOIP_HUB_URL = "http://192.168.10.16:1015/callhub";
+
 /** کلید ذخیره آدرس هاب در صفحه «تنظیمات VoIP» */
 export const VOIP_HUB_URL_KEY = "voipHubUrl";
 
@@ -18,29 +24,71 @@ const readStoredHubUrl = (): string => {
   return typeof stored === "string" ? stored.trim() : "";
 };
 
+/**
+ * آدرس ورودی کاربر را به آدرس پایه هاب تبدیل می‌کند:
+ * - حذف `/negotiate?negotiateVersion=1` و پارامترهای کوئری
+ * - حذف اسلش انتهایی
+ * - افزودن `http://` در صورت نبودن پروتکل
+ * مثال: `http://192.168.10.16:1015/callhub/negotiate?negotiateVersion=1` ← `http://192.168.10.16:1015/callhub`
+ */
+export const normalizeHubUrl = (url: string): string => {
+  let value = (url ?? "").trim().replace(/^["']+|["']+$/g, "");
+  if (!value) return "";
+
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(value)) {
+    value = `http://${value}`;
+  }
+
+  return value
+    .replace(/\/negotiate\/?(\?.*)?$/i, "")
+    .replace(/[?#].*$/, "")
+    .replace(/\/+$/, "");
+};
+
 export const saveHubUrlOverride = (url: string): void => {
-  localStorageUtils.setItem(VOIP_HUB_URL_KEY, url.trim());
+  const normalized = normalizeHubUrl(url);
+  if (!normalized) return;
+  localStorageUtils.setItem(VOIP_HUB_URL_KEY, normalized);
 };
 
 export const clearHubUrlOverride = (): void => {
   localStorageUtils.removeItem(VOIP_HUB_URL_KEY);
 };
 
-/**
- * آدرس هاب تماس. اولویت: تنظیم ذخیره‌شده در پنل، سپس متغیر محیطی و در نهایت آدرس سرور اصلی.
- */
-export const resolveHubUrl = (): string => {
-  const storedHubUrl = readStoredHubUrl();
-  if (storedHubUrl) return storedHubUrl;
-
-  if (envHubUrl) return envHubUrl;
-
+/** آدرسی که نسخه قدیمی به‌صورت خودکار از آدرس سرور CRM می‌ساخت */
+const legacyDerivedHubUrl = (): string => {
   const baseUrl: string =
     import.meta.env.VITE_REACT_APP_BASE_URL ||
     import.meta.env.VITE_REACT_APP_API_BASE_URL ||
     "";
+  if (!baseUrl) return "";
+  return normalizeHubUrl(`${baseUrl.replace(/\/+$/, "")}/callhub`);
+};
 
-  return `${baseUrl.replace(/\/+$/, "")}/callhub`;
+/**
+ * آدرس هاب تماس.
+ * اولویت: تنظیم ذخیره‌شده در پنل، سپس متغیر محیطی و در نهایت آدرس پیش‌فرض درگاه VoIP.
+ * (آدرس سرور CRM پایه هاب نیست، چون هاب روی پورت 1015 سرویس VoIP است.)
+ */
+export const resolveHubUrl = (): string => {
+  const storedHubUrl = normalizeHubUrl(readStoredHubUrl());
+  const legacyHubUrl = legacyDerivedHubUrl();
+
+  // اگر مقدار ذخیره‌شده همان آدرس قدیمی و اشتباه سرور CRM باشد، پاک و نادیده گرفته می‌شود
+  if (storedHubUrl && storedHubUrl === legacyHubUrl) {
+    console.warn(
+      "⚠️ [CallHub] آدرس ذخیره‌شده در مرورگر همان آدرس قدیمی سرور CRM است و نادیده گرفته شد:",
+      storedHubUrl,
+    );
+    clearHubUrlOverride();
+  } else if (storedHubUrl) {
+    return storedHubUrl;
+  }
+
+  const normalizedEnvUrl = normalizeHubUrl(envHubUrl ?? "");
+  if (normalizedEnvUrl) return normalizedEnvUrl;
+
+  return normalizeHubUrl(DEFAULT_VOIP_HUB_URL);
 };
 
 class VoipHubService {
@@ -73,8 +121,18 @@ class VoipHubService {
         this.connection = null;
       }
 
+      const hubUrl = resolveHubUrl();
+      console.log(
+        "🔗 [CallHub] آدرس هاب:",
+        hubUrl,
+        "| ذخیره‌شده:",
+        readStoredHubUrl() || "—",
+        "| env:",
+        envHubUrl || "—",
+      );
+
       const newConnection = new HubConnectionBuilder()
-        .withUrl(resolveHubUrl(), { withCredentials: false })
+        .withUrl(hubUrl, { withCredentials: false })
         .configureLogging(LogLevel.Information)
         .withAutomaticReconnect([0, 2000, 5000, 10000, 30000])
         .build();

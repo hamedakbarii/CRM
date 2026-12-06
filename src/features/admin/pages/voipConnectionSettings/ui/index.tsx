@@ -129,12 +129,9 @@ export default function VoipConnectionSettingsPage() {
         ...settingData,
       });
 
-      if (res?.isSuccess === false) {
-        toast.error(res?.message || "ذخیره تنظیمات انجام نشد.");
-        return;
-      }
-
-      toast.success("تنظیمات اتصال تلفن با موفقیت ذخیره شد.");
+      toast.success(
+        res?.message || "تنظیمات اتصال تلفن با موفقیت ذخیره شد.",
+      );
     } catch (error: any) {
       toast.error(
         error?.response?.data?.message || "خطا در ذخیره تنظیمات اتصال تلفن.",

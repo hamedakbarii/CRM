@@ -51,8 +51,64 @@ const extractTenantSecretKey = (response: any): string | null => {
   );
 };
 
+/** اولین فیلد موجود را برمی‌گرداند (پاسخ هاب می‌تواند camelCase یا PascalCase باشد) */
+const pick = (data: any, ...keys: string[]): any => {
+  for (const key of keys) {
+    if (data && data[key] !== undefined && data[key] !== null) return data[key];
+  }
+  return undefined;
+};
+
+const toText = (value: any): string | undefined => {
+  if (value === undefined || value === null) return undefined;
+  const text = String(value).trim();
+  return text ? text : undefined;
+};
+
+/** یکسان‌سازی DTO تماس ورودی برای هر دو حالت camelCase و PascalCase */
+const normalizeIncomingCall = (data: any): IncomingCall => {
+  // اگر سرور DTO را داخل یک فیلد (مثل callInfo) بفرستد، همان باز می‌شود
+  const payload = data?.callInfo ?? data?.CallInfo ?? data;
+  const calleeNumber = toText(
+    pick(
+      payload,
+      "calleeNumber",
+      "CalleeNumber",
+      "destination",
+      "Destination",
+      "to",
+      "To",
+    ),
+  );
+  const callerName = toText(
+    pick(payload, "callerName", "CallerName", "callerIdName", "CallerIdName"),
+  );
+
+  return {
+    ...payload,
+    callId:
+      toText(pick(payload, "callId", "CallId", "callID", "CallID", "id", "Id")) ??
+      "",
+    callerNumber:
+      toText(
+        pick(
+          payload,
+          "callerNumber",
+          "CallerNumber",
+          "originCaller",
+          "OriginCaller",
+          "from",
+          "From",
+        ),
+      ) ?? "ناشناس",
+    ...(calleeNumber ? { calleeNumber } : {}),
+    ...(callerName ? { callerName } : {}),
+  };
+};
+
+/** شناسه تماس پایان‌یافته */
 const extractCallId = (data: any): string =>
-  String(data?.callId ?? data?.id ?? data?.callID ?? "");
+  toText(pick(data, "callId", "CallId", "callID", "CallID", "id", "Id")) ?? "";
 
 const VoipContext = createContext<VoipContextType | undefined>(undefined);
 
@@ -73,6 +129,9 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
     if (!employeeId || !token) {
       return;
     }
+
+    // جلوگیری از اجرای توقف زمان‌بندی‌شده ریمونت قبلی (StrictMode / تغییر وابستگی‌ها)
+    voipHubService.cancelScheduledStop();
 
     // مرکز (tenant) فعلی: ابتدا انتخاب کاربر، سپس تنها مرکز موجود
     const prefs = localStorageUtils.getItem(
@@ -97,16 +156,26 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
 
     let disposed = false;
 
-    const onIncomingCall = (data: IncomingCall) => {
+    const onIncomingCall = (data: any) => {
       console.log("📥 [VoipProvider] تماس ورودی دریافت شد:", data);
 
-      const normalized: IncomingCall = {
-        ...data,
-        callId: extractCallId(data),
-        callerNumber:
-          data?.callerNumber ?? data?.originCaller ?? data?.from ?? "ناشناس",
-        callerName: data?.callerName ?? data?.callerIdName,
-      };
+      if (!data || typeof data !== "object") {
+        console.warn(
+          "⚠️ [VoipProvider] محتوای رویداد ReceiveIncomingCall قابل استفاده نیست:",
+          data,
+        );
+      }
+
+      const normalized = normalizeIncomingCall(data ?? {});
+
+      console.log("📞 [VoipProvider] تماس نرمال‌شده:", normalized);
+
+      if (!normalized.callId) {
+        console.warn(
+          "⚠️ [VoipProvider] شناسه تماس در پیام پیدا نشد. کلیدهای پیام:",
+          Object.keys(data ?? {}),
+        );
+      }
 
       setIncomingCall(normalized);
 
@@ -117,9 +186,17 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       });
     };
 
-    const onCallEnded = () => {
-      console.log("📴 [VoipProvider] تماس پایان یافت.");
-      setIncomingCall(null);
+    const onCallEnded = (data: any) => {
+      console.log("📴 [VoipProvider] تماس پایان یافت:", data);
+
+      const endedCallId = extractCallId(data);
+
+      setIncomingCall((previous) => {
+        if (!previous) return previous;
+        // اگر شناسه‌ای در پیام نبود یا برای همین تماس بود، بنر بسته می‌شود
+        if (!endedCallId || !previous.callId) return null;
+        return previous.callId === endedCallId ? null : previous;
+      });
     };
 
     const init = async () => {
@@ -161,6 +238,19 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       connection.onreconnected(() => {
         console.log("🔌 [VoipProvider] اتصال هاب دوباره برقرار شد.");
         setIsConnected(true);
+
+        // پس از هر اتصال مجدد، ثبت داخلی باید دوباره به هاب اعلام شود
+        void voipHubService
+          .registerExtension(tenantSecretKey, employeeId)
+          .then((ok) => {
+            if (disposed) return;
+            setIsConnected(ok);
+            console.log(
+              ok
+                ? `📞 [VoipProvider] ثبت مجدد داخلی ${employeeId} پس از اتصال مجدد انجام شد.`
+                : "❌ [VoipProvider] ثبت مجدد داخلی پس از اتصال مجدد ناموفق بود.",
+            );
+          });
       });
       connection.onclose(() => {
         console.warn("🛑 [VoipProvider] اتصال هاب بسته شد.");
@@ -170,6 +260,9 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       // ۳. ثبت شنونده‌ها قبل از ثبت داخلی
       connection.on("ReceiveIncomingCall", onIncomingCall);
       connection.on("CallEnded", onCallEnded);
+      console.log(
+        "👂 [VoipProvider] شنونده‌های هاب ثبت شدند: ReceiveIncomingCall، CallEnded",
+      );
 
       // ۴. ثبت داخلی با شناسه کارمند واقعی
       const registered = await voipHubService.registerExtension(
