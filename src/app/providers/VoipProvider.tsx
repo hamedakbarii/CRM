@@ -1,12 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  useCallback,
-  useEffect,
-  useRef,
-  useState,
-} from "react";
+import { createContext, useCallback, useEffect, useRef, useState } from "react";
 import type { HubConnection } from "@microsoft/signalr";
 
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
@@ -87,8 +81,9 @@ const normalizeIncomingCall = (data: any): IncomingCall => {
   return {
     ...payload,
     callId:
-      toText(pick(payload, "callId", "CallId", "callID", "CallID", "id", "Id")) ??
-      "",
+      toText(
+        pick(payload, "callId", "CallId", "callID", "CallID", "id", "Id"),
+      ) ?? "",
     callerNumber:
       toText(
         pick(
@@ -346,8 +341,8 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
 
 function IncomingCallBanner({
   call,
-  onAnswer,
-  onReject,
+  // onAnswer,
+  // onReject,
 }: {
   call: IncomingCall;
   onAnswer: () => void;
@@ -380,7 +375,7 @@ function IncomingCallBanner({
         )}
       </div>
 
-      <div className="flex gap-2 px-4 pb-4">
+      {/* <div className="flex gap-2 px-4 pb-4">
         <button
           onClick={onAnswer}
           className="flex-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium py-2 transition-colors"
@@ -393,7 +388,7 @@ function IncomingCallBanner({
         >
           رد تماس
         </button>
-      </div>
+      </div> */}
     </div>
   );
 }

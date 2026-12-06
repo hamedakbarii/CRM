@@ -18,7 +18,7 @@ export const EmployeeFilter: React.FC<EmployeeFilterProps> = ({
 }) => {
   return (
     <div className="flex items-center gap-2">
-      <FormControl size="small" fullWidth sx={{ minWidth: 200 }}>
+      <FormControl size="small" fullWidth sx={{ minWidth: 0 }}>
         <Select
           labelId="employee-select-label"
           id="employee-select"

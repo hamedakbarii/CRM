@@ -197,7 +197,7 @@ const Calendar = () => {
         title="فعالیت ‌های"
         className="size-full"
         filter={
-          <div className="w-[500px] pt-1">
+          <div className="min-w-[110px] w-[22vw] max-w-[320px] pt-1">
             <EmployeeFilter
               isLoading={pendToGetEmployees}
               employeesData={employees}

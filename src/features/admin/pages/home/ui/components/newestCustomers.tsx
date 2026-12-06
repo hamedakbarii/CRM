@@ -180,7 +180,7 @@ export const NewestCustomers = () => {
             )}
           </span>
         }
-        className="w-full md:w-1/2 h-[360px] flex flex-col overflow-hidden bg-white shadow-sm"
+        className="w-full lg:w-1/2 xl:w-full 2xl:w-1/2 h-[360px] flex flex-col overflow-hidden bg-white shadow-sm"
         bodyClassName="flex min-h-0 flex-1 flex-col p-2"
         actions={<NewestCustomersActions />}
       >
