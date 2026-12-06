@@ -1,14 +1,33 @@
 import { useEffect, useState } from "react";
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
 import { getCallLogs } from "../../services";
+import {
+  toPersianDigits,
+  ToShamsiDate,
+} from "@/shared/lib/helper/dateTimeHelper";
 
 type CallLog = {
   id: number;
-  tenantName: string;
-  originCaller: string;
-  destinationCaller: string;
-  callerIdName: string;
-  createDate: string;
+  tenantName?: string;
+  originCaller?: string;
+  destinationCaller?: string;
+  callerIdName?: string;
+  cause?: string | null;
+  startAt?: string | null;
+  endAt?: string | null;
+};
+
+/** نمایش تاریخ/ساعت شمسی؛ مقدارهای نامعتبر با "-" جایگزین می‌شوند */
+const formatCallDate = (value?: string | null) => {
+  if (!value) return "-";
+
+  // برخی سرویس‌ها کسر ثانیه را با بیش از ۳ رقم می‌فرستند (مثل 2026-12-06T11:10:40.2935761)
+  const normalized = String(value).replace(/(\.\d{3})\d+/, "$1");
+  const date = new Date(normalized);
+
+  if (Number.isNaN(date.getTime())) return "-";
+
+  return ToShamsiDate(date, "date-time");
 };
 
 export default function CallLogs({ activeTab }: { activeTab: any }) {
@@ -31,31 +50,37 @@ export default function CallLogs({ activeTab }: { activeTab: any }) {
       key: "originCaller",
       dataIndex: "originCaller",
       align: "center",
-      render: (val) => <span dir="ltr">{val || "-"}</span>,
+      render: (val) =>
+        <span dir="ltr">{val ? toPersianDigits(val) : "-"}</span>,
     },
     {
       title: "شماره مقصد",
       key: "destinationCaller",
       dataIndex: "destinationCaller",
       align: "center",
-      render: (val) => <span dir="ltr">{val || "-"}</span>,
+      render: (val) =>
+        <span dir="ltr">{val ? toPersianDigits(val) : "-"}</span>,
     },
+    // {
+    //   title: "نام تماس‌گیرنده",
+    //   key: "callerIdName",
+    //   dataIndex: "callerIdName",
+    //   align: "right",
+    //   render: (val) => val || "ناشناس",
+    // },
     {
-      title: "نام تماس‌گیرنده",
-      key: "callerIdName",
-      dataIndex: "callerIdName",
-      align: "right",
-      render: (val) => val || "ناشناس",
-    },
-    {
-      title: "تاریخ و زمان",
-      key: "createDate",
-      dataIndex: "createDate",
+      title: "تاریخ شروع",
+      key: "startAt",
+      dataIndex: "startAt",
       align: "center",
-      render: (val) => {
-        if (!val) return "-";
-        return new Date(val).toLocaleString("fa-IR");
-      },
+      render: (val) => <span dir="ltr">{formatCallDate(val)}</span>,
+    },
+    {
+      title: "تاریخ پایان",
+      key: "endAt",
+      dataIndex: "endAt",
+      align: "center",
+      render: (val) => <span dir="ltr">{formatCallDate(val)}</span>,
     },
   ];
 
@@ -97,7 +122,7 @@ export default function CallLogs({ activeTab }: { activeTab: any }) {
   }, [activeTab]);
 
   return (
-    <div className="relative h-full w-full border border-gray-100 rounded-xl overflow-hidden bg-white">
+    <div className="relative h-full min-h-[400px] w-full border border-gray-100 rounded-xl overflow-hidden bg-white">
       <MuiTable
         columns={logColumns}
         data={callLogs}

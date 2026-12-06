@@ -10,6 +10,9 @@ import {
   IAutoCompleteUIOptions,
 } from "@/shared/ui/autoCompleteUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+import { ButtonUI } from "@/shared/ui/buttonUI";
+import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { cn } from "@/shared/lib";
 import toast from "@/shared/ui/toast";
 import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
@@ -22,6 +25,8 @@ import {
   getAllTenantEmployee,
   type TenantEmployee,
 } from "../../services";
+import { ICONS } from "@/shared/constants/icons";
+import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 
 type EmployeeOption = IAutoCompleteUIOptions<string, number>;
 
@@ -162,22 +167,22 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
       title: "نام",
       key: "name",
       dataIndex: "name",
-      align: "right",
-      sortable: true,
+      align: "center",
     },
     {
       title: "شماره داخلی",
       key: "extensionNumber",
       dataIndex: "extensionNumber",
       align: "center",
-      sortable: true,
+      render: (val) => <span dir="ltr">{toPersianDigits(val) || "-"}</span>,
     },
-    {
-      title: "شناسه",
-      key: "employeeId",
-      dataIndex: "employeeId",
-      align: "center",
-    },
+    // {
+    //   title: "شناسه",
+    //   key: "employeeId",
+    //   dataIndex: "employeeId",
+    //   align: "center",
+    //   render: (val) => <span dir="ltr">{toPersianDigits(val) || "-"}</span>,
+    // },
     {
       title: "عملیات",
       key: "actions",
@@ -186,9 +191,9 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
         <div className="flex gap-3 justify-center">
           <button
             onClick={() => handleDeleteEmployee(record.id)}
-            className="text-red-600 hover:text-red-800 text-xs font-medium"
+            className="text-red-300 hover:text-red-500 text-xs font-medium"
           >
-            حذف
+            <ICONS.Remove size={15} className="" />
           </button>
         </div>
       ),
@@ -198,7 +203,23 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
   return (
     <div>
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-lg font-bold text-gray-800">لیست کارمندان VoIP</h2>
+        <div className="flex items-center gap-2">
+          <TooltipUI title="افزودن" placement="bottom">
+            <ButtonUI
+              disabled={loadingEmployees}
+              onClick={() => setIsModalOpen(true)}
+              className="!min-w-fit !p-1.5 !bg-transparent disabled:!bg-gray-300/50 opacity-60 hover:opacity-100 !border !border-gray-300 !shadow-sm"
+            >
+              <ICONS.Add
+                className={cn("size-5", !loadingEmployees && "text-green-600")}
+              />
+            </ButtonUI>
+          </TooltipUI>
+
+          <h2 className="text-lg font-bold text-gray-800">
+            لیست کارمندان VoIP
+          </h2>
+        </div>
       </div>
 
       <div className="relative h-[450px] w-full border border-gray-100 rounded-xl overflow-hidden bg-white">
@@ -207,7 +228,6 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
           data={employees}
           rowKey="id"
           loading={loadingEmployees}
-          onAddClick={() => setIsModalOpen(true)}
           disableInternalScroll={false}
           boxProps={{ className: "h-full !border-0" }}
         />

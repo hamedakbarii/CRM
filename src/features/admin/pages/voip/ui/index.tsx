@@ -11,7 +11,7 @@ export default function VoipPage() {
 
   return (
     <div
-      className="p-4 md:p-6 w-full mx-auto relative bg-gray-50/50 h-full overflow-y-auto"
+      className="p-4 md:p-6 w-full mx-auto relative bg-gray-50/50 h-full overflow-hidden flex flex-col"
       dir="rtl"
     >
       <div className="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -25,7 +25,7 @@ export default function VoipPage() {
         </div>
       </div>
 
-      <div className="relative w-full bg-white rounded-xl shadow-sm border border-gray-200">
+      <div className="relative flex-1 min-h-0 w-full flex flex-col overflow-hidden bg-white rounded-xl shadow-sm border border-gray-200">
         <div className="flex border-b border-gray-200 bg-gray-50/50 px-4 pt-2 gap-2 rounded-t-xl overflow-hidden">
           <button
             onClick={() => setActiveTab("settings")}
@@ -48,7 +48,7 @@ export default function VoipPage() {
         </div>
 
         {/* Tabs Content */}
-        <div className="p-6">
+        <div className="p-6 flex-1 min-h-0 overflow-y-auto">
           {activeTab === "settings" && <Connecting />}
 
           {activeTab === "employees" && (

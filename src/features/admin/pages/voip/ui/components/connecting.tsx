@@ -51,45 +51,47 @@ export default function Connecting() {
   return (
     <form
       onSubmit={handleSaveSettings}
-      className="w-full grid md:grid-cols-2 gap-5"
+      className="w-full min-h-full flex flex-col gap-5"
     >
-      <TextFieldUI
-        label="آدرس سرور (Host)"
-        value={settingData.host}
-        onChange={(value) => handleChange("host", value)}
-        required
-        dir="ltr"
-        placeholder="sip.example.com"
-      />
+      <div className="grid md:grid-cols-2 gap-5">
+        <TextFieldUI
+          label="آدرس سرور (Host)"
+          value={settingData.host}
+          onChange={(value) => handleChange("host", value)}
+          required
+          dir="ltr"
+          placeholder="sip.example.com"
+        />
 
-      <TextFieldUI
-        label="پورت (Port)"
-        type="number"
-        value={settingData.port}
-        onChange={(value) => numberCheck(value, (val) => handleChange("port", val))}
-        required
-        dir="ltr"
-        placeholder="5060"
-      />
+        <TextFieldUI
+          label="پورت (Port)"
+          type="number"
+          value={settingData.port}
+          onChange={(value) => numberCheck(value, (val) => handleChange("port", val))}
+          required
+          dir="ltr"
+          placeholder="5060"
+        />
 
-      <TextFieldUI
-        label="نام کاربری (Username)"
-        value={settingData.username}
-        onChange={(value) => handleChange("username", value)}
-        required
-        dir="ltr"
-      />
+        <TextFieldUI
+          label="نام کاربری (Username)"
+          value={settingData.username}
+          onChange={(value) => handleChange("username", value)}
+          required
+          dir="ltr"
+        />
 
-      <TextFieldUI
-        label="رمز عبور (Password)"
-        type="password"
-        value={settingData.password}
-        onChange={(value) => handleChange("password", value)}
-        required
-        dir="ltr"
-      />
+        <TextFieldUI
+          label="رمز عبور (Password)"
+          type="password"
+          value={settingData.password}
+          onChange={(value) => handleChange("password", value)}
+          required
+          dir="ltr"
+        />
+      </div>
 
-      <div className="md:col-span-2 flex justify-center mt-2">
+      <div className="mt-auto pt-6 flex justify-center">
         <ButtonUI
           type="submit"
           loading={loadingSettings}

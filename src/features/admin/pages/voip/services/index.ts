@@ -6,6 +6,11 @@ export type TenantEmployee = {
   employeeId: number;
   name: string;
   extensionNumber: number;
+  tenantName: string;
+  originCaller: string;
+  cause: string;
+  startAt: string;
+  endAt: string;  
 };
 
 export type VoipTenant = {
