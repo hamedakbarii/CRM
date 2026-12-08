@@ -10,7 +10,7 @@ import { getTenant } from "@/features/admin/pages/voip/services";
 import { localStoragesName } from "@/shared/constants/enums";
 import localStorageUtils from "@/shared/lib/utils/localStorage";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
-import { ICONS } from "@/shared/constants/icons";
+// import { ICONS } from "@/shared/constants/icons";
 
 // ۱. تعریف نوع داده‌ها
 type CallType = "IncomingCall" | "OutgoingCall";
@@ -487,8 +487,8 @@ function CallBanner({
   call,
   employeeName,
   employeePicture,
-  onAnswer,
-  onHangup,
+  // onAnswer,
+  // onHangup,
 }: {
   call: VoipCall;
   employeeName?: string;

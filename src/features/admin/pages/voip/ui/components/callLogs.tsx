@@ -1,20 +1,27 @@
 import { useEffect, useState } from "react";
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
-import { getCallLogs } from "../../services";
+import { getCallLogs, type VoipCallLog } from "../../services";
 import {
   toPersianDigits,
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
+import { ICONS } from "@/shared/constants/icons";
 
-type CallLog = {
-  id: number;
-  tenantName?: string;
-  originCaller?: string;
-  destinationCaller?: string;
-  callerIdName?: string;
-  cause?: string | null;
-  startAt?: string | null;
-  endAt?: string | null;
+type CallLog = VoipCallLog;
+
+/** نمایش فارسی نوع تماس بر اساس مقدار خام سرور */
+const getCallTypeMeta = (value?: string | null) => {
+  const normalized = String(value ?? "").toLowerCase();
+
+  if (normalized.includes("out")) {
+    return { label: "خروجی", className: "bg-sky-50 text-sky-600" };
+  }
+
+  if (normalized.includes("in")) {
+    return { label: "ورودی", className: "bg-emerald-50 text-emerald-600" };
+  }
+
+  return null;
 };
 
 const formatCallDate = (value?: string | null) => {
@@ -43,6 +50,26 @@ export default function CallLogs({ activeTab }: { activeTab: any }) {
   };
 
   const logColumns: IColumn<CallLog>[] = [
+    {
+      title: "نوع تماس",
+      key: "callType",
+      dataIndex: "callType",
+      align: "center",
+      render: (val) => {
+        const meta = getCallTypeMeta(val);
+
+        if (!meta) return <span>-</span>;
+
+        return (
+          <span
+            className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${meta.className}`}
+          >
+            <ICONS.Call className="size-3.5" />
+            {meta.label}
+          </span>
+        );
+      },
+    },
     {
       title: "شماره تماس‌گیرنده",
       key: "originCaller",

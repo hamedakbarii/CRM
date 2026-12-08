@@ -6,11 +6,6 @@ export type TenantEmployee = {
   employeeId: number;
   name: string;
   extensionNumber: number;
-  tenantName: string;
-  originCaller: string;
-  cause: string;
-  startAt: string;
-  endAt: string;  
 };
 
 export type VoipTenant = {
@@ -22,13 +17,18 @@ export type VoipTenant = {
   username?: string | null;
 };
 
+export type CallType = "IncomingCall" | "OutgoingCall";
+
 export type VoipCallLog = {
   id: number;
-  tenantName: string;
-  originCaller: string;
-  destinationCaller: string;
-  callerIdName: string;
-  createDate: string;
+  tenantName?: string | null;
+  originCaller?: string | null;
+  destinationCaller?: string | null;
+  callerIdName?: string | null;
+  cause?: string | null;
+  startAt?: string | null;
+  endAt?: string | null;
+  callType?: CallType | string | null;
 };
 
 export type PagedList<T> = {
