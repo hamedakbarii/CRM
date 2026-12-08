@@ -51,9 +51,9 @@ export const Table = () => {
     const res = await toggleCustomer(id, { signal });
     if (!res) return;
 
-    const { message } = res;
+    const { data } = res;
 
-    toast.success(message);
+    toast.success(data);
     getCustomersList({
       productId: null,
     });
