@@ -497,61 +497,8 @@ export default function EditProductModal({
       <FormProvider {...form}>
         <form
           onSubmit={handleSubmit(onSubmit as any, onError)}
-          className="grid grid-cols-2 sm:grid-cols-2 gap-3 px-6 pt-10 relative"
+          className="grid grid-cols-2 sm:grid-cols-2 gap-3 px-2 pt-5 relative"
         >
-          <div className="col-span-2 sm:col-span-1">
-            <FormField
-              control={control}
-              name="centerType"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteUI
-                  {...field}
-                  label="نوع مرکز"
-                  selectOption={centerTypesOptions}
-                  value={
-                    centerTypesOptions.find((o) => o.value === field.value) ||
-                    null
-                  }
-                  onChange={(o) => field.onChange(o ? o.value : null)}
-                />
-              )}
-            />
-          </div>
-
-          <div className="col-span-2 sm:col-span-1">
-            <FormField
-              control={control}
-              name="centerDetailsType"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteMultipleUI
-                  {...field}
-                  label="جزئیات مرکز"
-                  value={field.value ?? []}
-                  selectOption={centerDetailsTypesOptions}
-                  limitTags={6}
-                />
-              )}
-            />
-          </div>
-
-          <div className="col-span-2 sm:col-span-2">
-            <FormField
-              control={control}
-              name="departmentType"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteMultipleUI
-                  {...field}
-                  label="جزئیات بخش های مرکز"
-                  selectOption={departmentTypesOptions}
-                  value={field.value ?? []}
-                />
-              )}
-            />
-          </div>
-
           <div className="col-span-2 sm:col-span-2">
             <FormField
               control={control}
@@ -570,9 +517,9 @@ export default function EditProductModal({
             />
           </div>
 
-          <div className="w-full col-span-2">
+          {/* <div className="w-full col-span-2">
             <ProductInfo />
-          </div>
+          </div> */}
 
           <div className="w-full col-span-2">
             <ATMInfo />

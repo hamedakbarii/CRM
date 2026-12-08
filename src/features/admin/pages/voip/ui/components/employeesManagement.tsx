@@ -46,7 +46,6 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
   const fetchEmployees = async () => {
     setLoadingEmployees(true);
     try {
-      // پاسخ سرور: { statusCode, message, data: [...] }
       const res = await getAllTenantEmployee();
       setEmployees(Array.isArray(res?.data) ? res.data : []);
     } catch (error) {
@@ -176,13 +175,6 @@ export default function EmployeesManagement({ activeTab }: { activeTab: any }) {
       align: "center",
       render: (val) => <span dir="ltr">{toPersianDigits(val) || "-"}</span>,
     },
-    // {
-    //   title: "شناسه",
-    //   key: "employeeId",
-    //   dataIndex: "employeeId",
-    //   align: "center",
-    //   render: (val) => <span dir="ltr">{toPersianDigits(val) || "-"}</span>,
-    // },
     {
       title: "عملیات",
       key: "actions",
