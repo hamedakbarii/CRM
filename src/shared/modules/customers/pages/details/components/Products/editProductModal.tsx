@@ -3,21 +3,21 @@ import { useEffect, useMemo, useState } from "react";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
-import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
+// import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { FormField } from "@/shared/ui/formField";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
+// import {
+//   CenterTypes,
+//   CenterTypesLabel,
+// } from "@/shared/constants/enums/centerTypes";
 import {
-  CenterTypes,
-  CenterTypesLabel,
-} from "@/shared/constants/enums/centerTypes";
-import {
-  CenterDetailsTypes,
+  // CenterDetailsTypes,
   CenterDetailsTypesLabel,
 } from "@/shared/constants/enums/centerDetailsTypes";
 import { z } from "zod";
 import {
-  DepartmentTypes,
+  // DepartmentTypes,
   DepartmentTypesLabel,
 } from "@/shared/constants/enums/departmentTypes";
 import {
@@ -29,7 +29,7 @@ import { editProduct, getCustomer } from "../../../../services";
 import toast from "@/shared/ui/toast";
 import { EditProductSchema } from "./schema";
 import { IGetCustomerResponse } from "@/shared/modules/customers/services/models/getCustomer";
-import { ProductInfo } from "../../../shared/ui/productInfo";
+// import { ProductInfo } from "../../../shared/ui/productInfo";
 import { ATMInfo } from "../../../shared/ui/atmInfo";
 import { convertISOToDayValue } from "@/shared/lib/helper/dateTimeHelper";
 
@@ -191,38 +191,38 @@ export default function EditProductModal({
       : undefined;
   }, [productId, data]);
 
-  const centerTypesOptions = useMemo(
-    () =>
-      Object.entries(CenterTypes)
-        .filter(([, v]) => typeof v === "number")
-        .map(([, v]) => ({
-          label: CenterTypesLabel[v as CenterTypes],
-          value: v as CenterTypes,
-        })),
-    [],
-  );
+  // const centerTypesOptions = useMemo(
+  //   () =>
+  //     Object.entries(CenterTypes)
+  //       .filter(([, v]) => typeof v === "number")
+  //       .map(([, v]) => ({
+  //         label: CenterTypesLabel[v as CenterTypes],
+  //         value: v as CenterTypes,
+  //       })),
+  //   [],
+  // );
 
-  const centerDetailsTypesOptions = useMemo(
-    () =>
-      Object.entries(CenterDetailsTypes)
-        .filter(([, v]) => typeof v === "number")
-        .map(([, v]) => ({
-          label: CenterDetailsTypesLabel[v as CenterDetailsTypes],
-          value: v as CenterDetailsTypes,
-        })),
-    [],
-  );
+  // const centerDetailsTypesOptions = useMemo(
+  //   () =>
+  //     Object.entries(CenterDetailsTypes)
+  //       .filter(([, v]) => typeof v === "number")
+  //       .map(([, v]) => ({
+  //         label: CenterDetailsTypesLabel[v as CenterDetailsTypes],
+  //         value: v as CenterDetailsTypes,
+  //       })),
+  //   [],
+  // );
 
-  const departmentTypesOptions = useMemo(
-    () =>
-      Object.entries(DepartmentTypes)
-        .filter(([, v]) => typeof v === "number")
-        .map(([, v]) => ({
-          label: DepartmentTypesLabel[v as DepartmentTypes],
-          value: v as DepartmentTypes,
-        })),
-    [],
-  );
+  // const departmentTypesOptions = useMemo(
+  //   () =>
+  //     Object.entries(DepartmentTypes)
+  //       .filter(([, v]) => typeof v === "number")
+  //       .map(([, v]) => ({
+  //         label: DepartmentTypesLabel[v as DepartmentTypes],
+  //         value: v as DepartmentTypes,
+  //       })),
+  //   [],
+  // );
 
   const softwareStatusOptions = useMemo(
     () =>

@@ -278,7 +278,7 @@ export default function AnswerTicketPage() {
 
                           <div className="text-sm leading-8 break-words">
                             <PopoverCol
-                              title={message.senderPicture}
+                              title={message.message}
                               maxLengthValue={100}
                               dangerouslySetInnerHTML={{
                                 __html: message.message,
