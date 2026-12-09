@@ -13,10 +13,6 @@ const AdminHomePage = () => {
       className="w-full min-h-0 flex flex-col xl:!flex-row gap-4 h-full overflow-y-auto p-3"
     >
       <Stack className="w-full min-w-0 space-y-5 xl:w-1/2">
-        <Stack className="min-h-[250px] border border-gray-300 rounded-sm flex justify-center items-center">
-          Chart Section
-        </Stack>
-
         <Stack className="border border-gray-300 rounded-sm">
           <Shortcuts />
         </Stack>

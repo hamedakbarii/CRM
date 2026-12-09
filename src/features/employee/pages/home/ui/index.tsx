@@ -5,6 +5,7 @@ import { Shortcuts } from "./components/shortcuts";
 import { NewestTasks } from "./components/newestTasks";
 import { NewestCustomers } from "./components/newestCustomers";
 import MyActivitiesList from "./components/myActivitiesList";
+import { TasksByProduct } from "./components/tasksByProduct";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import SalesDahboard from "./components/saleDashboard/ui";
@@ -33,6 +34,10 @@ const EmployeeHomePage = () => {
       <Stack className="w-full! min-w-0 flex flex-col gap-2 xl:w-[70%]! xl:gap-0">
         <Stack className="w-full! min-w-0 shrink-0  flex justify-center items-center pr-3">
           <SalesDahboard />
+        </Stack>
+
+        <Stack className="pr-3">
+          <TasksByProduct />
         </Stack>
 
         <Stack>
