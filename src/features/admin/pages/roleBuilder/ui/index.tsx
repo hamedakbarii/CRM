@@ -411,7 +411,7 @@ export default function RoleBuilder() {
 
       <div className="max-w-md">
         <AutocompleteUI
-          label="مرکز پارسیز"
+          label="مرکز پارسیزطب"
           loading={isLoadingProducts}
           disabled={isLoadingProducts || isSaving}
           selectOption={productOptions}

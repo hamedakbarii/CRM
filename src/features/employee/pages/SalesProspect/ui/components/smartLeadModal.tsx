@@ -158,7 +158,7 @@ export default function SmartLeadModal({ open, onClose }: SmartLeadModalProps) {
       <div className="min-h-[220px]">
         <div className="mb-3">
           <AutocompleteUI
-            label="مرکز پارسیز"
+            label="مرکز پارسیزطب"
             loading={isLoadingProducts}
             disabled={isLoadingProducts || isLoading}
             selectOption={productOptions}

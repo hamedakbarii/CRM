@@ -146,7 +146,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.Voip]: "تلفن سنترال",
   [AdminRoutes.VoipSettings]: "تنظیمات Voip",
   [AdminRoutes.VoipConnectionSettings]: "تنظیمات اتصال تلفن",
-  [AdminRoutes.RoleBuilder]: "تنظیمات Role Builder",
+  [AdminRoutes.RoleBuilder]: "تنظیمات سرنخ هوشمند",
   [AdminRoutes.AccessSettings]: "تنظیمات سطح دسترسی",
 } as const;
 
