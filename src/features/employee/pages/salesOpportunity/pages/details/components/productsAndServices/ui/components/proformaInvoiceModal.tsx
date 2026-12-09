@@ -66,7 +66,7 @@ export default function ProformaInvoiceModal({
   fetchData: () => void;
 }) {
   const {
-    actions: { setProformaInvoiceFile },
+    actions: { setProformaInvoiceFile, setProformaInvoiceId },
   } = useProductsAndServicesOpportunityCtx();
 
   const [paymentMethodOptions, setPaymentMethodOptions] = useState<
@@ -152,7 +152,10 @@ export default function ProformaInvoiceModal({
         data: invoicePreview.data,
       });
 
-      setProformaInvoiceFile(invoicePreview.data);
+      setProformaInvoiceFile(invoicePreview.data ?? "");
+      if (invoicePreview?.id) {
+        setProformaInvoiceId(Number(invoicePreview.id));
+      }
       fetchData();
       onClose();
     } finally {

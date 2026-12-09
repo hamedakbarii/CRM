@@ -31,6 +31,7 @@ import ReasonsModal from "./components/reasonsModal";
 import { cn } from "@/shared/lib";
 import ProductsAndServicesOpportunity from "./components/productsAndServices/ui";
 import ProformaInvoiceModal from "./components/productsAndServices/ui/components/proformaInvoiceModal";
+import { getProformaFactorFile } from "./components/productsAndServices/services";
 import { useProductsAndServicesOpportunityCtx } from "./components/productsAndServices/ui/context/hooks";
 import Loading from "@/shared/ui/loading";
 
@@ -57,10 +58,39 @@ interface SalesOpportunityForm {
 const LOST_STAGE_ID = 6;
 const WON_STAGE_ID = 5;
 
-const createPdfUrl = (base64: string) => {
-  const normalizedBase64 = base64
-    .replace(/^data:application\/pdf;base64,/i, "")
-    .replace(/\s/g, "");
+const pickPdfBase64 = (payload: any): string => {
+  if (!payload) return "";
+  if (typeof payload === "string") return payload;
+
+  const candidates = [
+    payload?.data?.data,
+    payload?.data,
+    payload?.value?.data,
+    payload?.value,
+  ];
+
+  for (const candidate of candidates) {
+    if (typeof candidate === "string" && candidate.trim()) return candidate;
+  }
+
+  return "";
+};
+
+const createPdfUrl = (payload: string) => {
+  const trimmed = payload.trim();
+
+  if (trimmed.startsWith("%PDF")) {
+    return URL.createObjectURL(new Blob([trimmed], { type: "application/pdf" }));
+  }
+
+  const base64Marker = trimmed.indexOf("base64,");
+  const rawBase64 =
+    base64Marker >= 0 ? trimmed.slice(base64Marker + 7) : trimmed;
+  const normalizedBase64 = rawBase64
+    .replace(/^data:[^,]*,/i, "")
+    .replace(/\s/g, "")
+    .replace(/-/g, "+")
+    .replace(/_/g, "/");
   const binary = window.atob(normalizedBase64);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
 
@@ -73,7 +103,7 @@ export default function SalesOpportunityDetails() {
   } = useTabCtx();
 
   const {
-    states: { products, proformaInvoiceFile, isDirty },
+    states: { products, proformaInvoiceFile, proformaInvoiceId, isDirty },
     actions: { setProducts },
     handlers: { getTemporaryProformaInvoiceData },
   } = useProductsAndServicesOpportunityCtx();
@@ -138,16 +168,38 @@ export default function SalesOpportunityDetails() {
   const [proformaPreviewUrl, setProformaPreviewUrl] = useState<string | null>(
     null,
   );
+  const [isProformaLoading, setIsProformaLoading] = useState(false);
 
-  const openProformaPreview = () => {
-    if (!proformaInvoiceFile) return;
+  const hasProformaInvoice = !!proformaInvoiceId || !!proformaInvoiceFile;
 
+  const openProformaPreview = async () => {
+    if (!hasProformaInvoice) return;
+
+    setIsProformaLoading(true);
     try {
-      setProformaPreviewUrl(createPdfUrl(proformaInvoiceFile));
+      let base64 = typeof proformaInvoiceFile === "string" ? proformaInvoiceFile : "";
+
+      if (proformaInvoiceId) {
+        try {
+          const fileRes = await getProformaFactorFile(proformaInvoiceId);
+          base64 = pickPdfBase64(fileRes) || base64;
+        } catch (fileError) {
+          console.error("Unable to get proforma invoice file:", fileError);
+        }
+      }
+
+      if (!base64) {
+        toast.error("پیش‌فاکتور یافت نشد");
+        return;
+      }
+
+      setProformaPreviewUrl(createPdfUrl(base64));
       setShowProformaPreview(true);
     } catch (error) {
       console.error("Unable to preview proforma invoice:", error);
       toast.error("نمایش پیش‌فاکتور با خطا مواجه شد");
+    } finally {
+      setIsProformaLoading(false);
     }
   };
 
@@ -677,15 +729,18 @@ export default function SalesOpportunityDetails() {
               </h2>
 
               <div className="flex gap-2">
-                <ButtonUI
-                  variant="contained"
-                  color="primary"
-                  className="bg-primary-dark!"
-                  disabled={!proformaInvoiceFile}
-                  onClick={openProformaPreview}
-                >
-                  نمایش پیش فاکتور
-                </ButtonUI>
+                {hasProformaInvoice && (
+                  <ButtonUI
+                    variant="contained"
+                    color="primary"
+                    className="bg-primary-dark!"
+                    disabled={isProformaLoading}
+                    loading={isProformaLoading}
+                    onClick={openProformaPreview}
+                  >
+                    نمایش پیش فاکتور
+                  </ButtonUI>
+                )}
 
                 <ButtonUI
                   variant="contained"
@@ -779,7 +834,10 @@ export default function SalesOpportunityDetails() {
           <ProformaInvoiceModal
             fetchData={fetchData}
             products={products}
-            onClose={() => setShowProformaInvoiceModal(false)}
+            onClose={() => {
+              setShowProformaInvoiceModal(false);
+              getTemporaryProformaInvoiceData();
+            }}
           />
         )}
 

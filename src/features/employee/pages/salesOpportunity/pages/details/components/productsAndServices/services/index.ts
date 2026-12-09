@@ -35,6 +35,17 @@ const getTemporaryProformaInvoice = async (opportunityId: number) => {
   return res?.data;
 };
 
+const getProformaFactorFile = async (
+  proformaInvoiceId: number,
+  config?: { signal?: AbortSignal },
+) => {
+  const res = await http.get(
+    `V1/accounting_invoice/proforma-factor-file/${proformaInvoiceId}`,
+    config,
+  );
+  return res?.data;
+};
+
 const updateTemporaryProformaInvoice = async (
   tempProformaInvoiceId: number,
   params: any,
@@ -88,6 +99,7 @@ export {
   createProformaFactor,
   createTemporaryProformaInvoice,
   getTemporaryProformaInvoice,
+  getProformaFactorFile,
   updateTemporaryProformaInvoice,
   getPaymentMethods,
   getSettlementTypes,

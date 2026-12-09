@@ -57,8 +57,7 @@ const sumStatuses = (
   filter: (status: TaskStatus) => boolean,
 ) =>
   STATUS_CHART_ORDER.reduce(
-    (sum, status) =>
-      filter(status) ? sum + (counts[status] ?? 0) : sum,
+    (sum, status) => (filter(status) ? sum + (counts[status] ?? 0) : sum),
     0,
   );
 
@@ -151,7 +150,7 @@ export const TasksByProduct = () => {
   );
 
   return (
-    <div className="rounded-sm border border-gray-300 bg-white">
+    <div className="rounded-md mt-5 border border-gray-200 bg-white">
       <div className="flex items-center justify-between gap-2 border-b border-gray-200 px-3 py-2">
         <h2 className="text-sm font-bold text-gray-700">
           تحلیل تسک‌ها بر اساس محصول

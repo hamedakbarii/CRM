@@ -71,7 +71,7 @@ function Panel({
 }) {
   return (
     <section
-      className={`flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-[0_4px_20px_rgba(22,61,89,0.05)] ${className}`}
+      className={`flex flex-col overflow-hidden rounded-md border border-slate-200 bg-white shadow-[0_4px_20px_rgba(22,61,89,0.05)] ${className}`}
     >
       {children}
     </section>
@@ -454,11 +454,11 @@ export default function SalesDashboard() {
           {kpis.map((kpi) => (
             <div
               key={kpi.label}
-              className="flex flex-col rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_4px_20px_rgba(22,61,89,0.05)] transition hover:shadow-[0_6px_24px_rgba(22,61,89,0.08)]"
+              className="flex flex-col rounded-md border border-slate-200 bg-white p-2 shadow-[0_4px_20px_rgba(22,61,89,0.05)] transition hover:shadow-[0_6px_24px_rgba(22,61,89,0.08)]"
             >
               <div className="flex items-start justify-between">
                 <span
-                  className={`flex size-10 items-center justify-center rounded-xl ${kpi.bg} ${kpi.color}`}
+                  className={`flex size-10 items-center justify-center rounded-md ${kpi.bg} ${kpi.color}`}
                 >
                   <kpi.icon size={21} />
                 </span>
