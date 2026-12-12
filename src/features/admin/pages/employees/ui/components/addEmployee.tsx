@@ -1,3 +1,4 @@
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { AddEmployeeSchema } from "../../schemas";
 import { useForm } from "react-hook-form";
@@ -5,7 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
-import { createEmployee } from "../../services";
+import { createEmployee, getUserRoleOptions } from "../../services";
 
 import toast from "@/shared/ui/toast";
 import { DialogUI } from "@/shared/ui/dialogUI";
@@ -15,6 +16,10 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { PasswordFieldUI } from "@/shared/ui/passwordFieldUI";
 import { FileUploadUI } from "@/shared/ui/fileUploadUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
+import {
+  AutocompleteUI,
+  IAutoCompleteUIOptions,
+} from "@/shared/ui/autoCompleteUI";
 
 import { useEmployeesCtx } from "../context/hooks";
 
@@ -22,7 +27,6 @@ import {
   JobPosition,
   JobPositionLabels,
 } from "@/shared/constants/enums/jobPosition";
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { ICONS } from "@/shared/constants/icons";
 
 interface AddEmployeeProps {
@@ -56,26 +60,63 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
     },
     resolver: zodResolver(AddEmployeeSchema),
   });
-  
+
+  const [roleOptions, setRoleOptions] = useState<
+    IAutoCompleteUIOptions<string, number>[]
+  >([]);
+  const [selectedRole, setSelectedRole] = useState<
+    IAutoCompleteUIOptions<string, number> | null
+  >(null);
+
   const {
     handlers: { getEmployeesList },
   } = useEmployeesCtx();
 
+  useEffect(() => {
+    const controller = new AbortController();
+
+    const loadRoleOptions = async () => {
+      try {
+        const { data } = await getUserRoleOptions({
+          signal: controller.signal,
+        });
+
+        if (controller.signal.aborted) return;
+
+        setRoleOptions(
+          (data ?? []).map((option) => ({
+            label: option.label,
+            value: option.key,
+          })),
+        );
+      } catch (error) {
+        console.error("ERROR_IN_GETTING_USER_ROLES", error);
+      }
+    };
+
+    void loadRoleOptions();
+
+    return () => controller.abort();
+  }, []);
+
   const handleClose = () => {
     reset();
+    setSelectedRole(null);
     onClose();
   };
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: IForm, { signal }) => {
       let picture: string | undefined;
+      let pictureName: string | undefined;
       let pictureExtension: string | undefined;
       const file = values.file;
       if (file && typeof file !== "string") {
         picture = file.base64;
-        pictureExtension = `.${(
+        pictureName = file.name;
+        pictureExtension = (
           file.path.split(".").pop() || "png"
-        ).toLocaleLowerCase()}`;
+        ).toLocaleLowerCase();
       }
 
       const { message } = await createEmployee(
@@ -83,21 +124,23 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
           name: values.name,
           password: values.password,
           position: values.jobPosition.map((o) => o.value),
-          email: values.email ?? undefined,
-          phoneNumber: values.phoneNumber ?? undefined,
-          userName: values.userName ?? undefined,
+          email: values.email ?? "",
+          phoneNumber: values.phoneNumber ?? null,
+          userName: values.userName ?? null,
+          roles: selectedRole ? [selectedRole.value] : undefined,
           picture:
             picture && pictureExtension
               ? {
-                picture,
-                pictureExtension,
-                type: FolderFileTypes.User,
-              }
+                  id: 0,
+                  file: picture,
+                  fileName: pictureName || `picture.${pictureExtension}`,
+                  fileExtension: pictureExtension,
+                }
               : undefined,
         },
         {
           signal,
-        }
+        },
       );
 
       return message;
@@ -108,7 +151,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
       getEmployeesList({});
       handleClose();
     },
-    (error) => console.error("ERROR_IN_CREATING_EMPLOYEE", error)
+    (error) => console.error("ERROR_IN_CREATING_EMPLOYEE", error),
   );
 
   return (
@@ -117,6 +160,7 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
       title="افزودن کارمند"
       onClose={handleClose}
       contentClassName="!pb-16 !pt-4"
+      maxWidth="md"
     >
       <form
         onSubmit={handleSubmit(onSubmit)}
@@ -133,7 +177,6 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
                 disabled={isPending}
                 className="size-36 min-h-fit rounded-full"
                 imageClassName="size-[118px]"
-                // fileWrapperClassName="mx-auto w-fit"
                 inputLabel={<ICONS.Image />}
               />
             )}
@@ -185,6 +228,17 @@ export const AddEmployee = ({ onClose }: AddEmployeeProps) => {
                 required
               />
             )}
+          />
+        </div>
+
+        <div className="!space-y-1">
+          <AutocompleteUI
+            label="نقش کاربر"
+            fullWidth
+            disabled={isPending}
+            selectOption={roleOptions}
+            value={selectedRole}
+            onChange={setSelectedRole}
           />
         </div>
 

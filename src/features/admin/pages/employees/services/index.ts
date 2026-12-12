@@ -5,6 +5,9 @@ import { IGetEmployeesParams, IGetEmployeesResponse } from "./models/employees";
 import { IGetEmployeeResponse } from "./models/employee";
 import { ICreateEmployeeBody } from "./models/createEmployee";
 import { IEditEmployeeBody } from "./models/editEmployee";
+import {
+  IEnumOption,
+} from "./models/employees";
 
 const getEmployees = async (
   params: IGetEmployeesParams,
@@ -68,6 +71,14 @@ const getPremissions = async () => {
   return res?.data;
 };
 
+const getUserRoleOptions = async (config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IEnumOption[]>>(
+    "V1/Users/get-user-roles",
+    config,
+  );
+  return res.data;
+};
+
 export {
   getEmployees,
   getEmployee,
@@ -76,4 +87,5 @@ export {
   deleteEmployee,
   toggleEmployeeStatus,
   getPremissions,
+  getUserRoleOptions,
 };

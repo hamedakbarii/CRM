@@ -1,16 +1,19 @@
-import { FolderFileTypes } from "@/shared/constants/enums/folderFileTypes";
 import { JobPosition } from "@/shared/constants/enums/jobPosition";
 
+export interface ICreateEmployeePicture {
+  id: number;
+  file: string;
+  fileName: string;
+  fileExtension: string;
+}
+
 export interface ICreateEmployeeBody {
+  position: JobPosition[];
   name: string;
   email?: string;
   password: string;
-  phoneNumber?: string;
-  userName?: string;
-  picture?: {
-    picture: string;
-    pictureExtension: string;
-    type: FolderFileTypes;
-  };
-  position: JobPosition[];
+  phoneNumber?: string | null;
+  userName?: string | null;
+  roles?: number[] | null;
+  picture?: ICreateEmployeePicture;
 }

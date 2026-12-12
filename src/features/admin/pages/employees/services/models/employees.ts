@@ -24,4 +24,9 @@ interface IList {
   contentPermissions?: string[] | null;
 }
 
-export { IGetEmployeesParams, IGetEmployeesResponse };
+interface IEnumOption {
+  key: number;
+  label: string;
+}
+
+export { IGetEmployeesParams, IGetEmployeesResponse, IEnumOption };
