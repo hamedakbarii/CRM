@@ -14,6 +14,7 @@ import {
   IGetTaskCommentsResponse,
 } from "./models/getTaskComments";
 import { IGetChecklistResponse } from "./models/checkList";
+import { ITaskPrioritizationOption } from "./models/getTaskPrioritization";
 
 const getTasks = async (
   params: IGetTasksParams,
@@ -152,6 +153,33 @@ const getEmployeeInfo = async () => {
   return res?.data;
 };
 
+const getTaskPrioritization = async (config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<ITaskPrioritizationOption[]>>(
+    "V1/Task/get-task-prioritization",
+    config,
+  );
+  return res.data;
+};
+
+const updateTaskPriorization = async (
+  id: number,
+  taskPrioritization: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.put<IResBase<null>>(
+    `V1/Task/update-task-priorization/${id}`,
+    null,
+    {
+      ...config,
+      params: {
+        ...(config?.params ?? {}),
+        taskPrioritization,
+      },
+    },
+  );
+  return res.data;
+};
+
 const sendForCompletedTask = async (
   taskCode: number,
   config?: AxiosRequestConfig<any>,
@@ -184,5 +212,7 @@ export {
   deleteTaskComment,
   getCheckListItem,
   getEmployeeInfo,
+  getTaskPrioritization,
+  updateTaskPriorization,
   sendForCompletedTask,
 };

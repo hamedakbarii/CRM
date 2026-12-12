@@ -25,8 +25,11 @@ import {
   attachFile,
   deleteAttachedFile,
   editTask,
+  getTaskPrioritization,
   sendForCompletedTask,
+  updateTaskPriorization,
 } from "../../../../services";
+import { ITaskPrioritizationOption } from "../../../../services/models/getTaskPrioritization";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
@@ -171,6 +174,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   const [isShowArchivedCommentModal, setIsShowArchivedCommentModal] =
     useState(false);
   const [isCheckListModalOpen, setIsCheckListModalOpen] = useState(false);
+  const [prioritizationOptions, setPrioritizationOptions] = useState<
+    ITaskPrioritizationOption[]
+  >([]);
+  const [selectedPrioritization, setSelectedPrioritization] = useState<
+    number | ""
+  >("");
+  const [isSavingPrioritization, setIsSavingPrioritization] = useState(false);
 
   const {
     handlers: { onCloseTab },
@@ -399,6 +409,47 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
     setValue("isArchivedReason", reason);
     setIsShowArchivedCommentModal(false);
     toast.success("علت بایگانی ثبت شد");
+  };
+
+  // admin only: load the prioritization (scoring) options
+  useEffect(() => {
+    if (!isAdmin) return;
+
+    let isMounted = true;
+    (async () => {
+      try {
+        const { data } = await getTaskPrioritization();
+        if (isMounted) setPrioritizationOptions(data ?? []);
+      } catch (err) {
+        console.log("ERROR_IN_GETTING_TASK_PRIORITIZATION", err);
+      }
+    })();
+
+    return () => {
+      isMounted = false;
+    };
+  }, [isAdmin]);
+
+  const handleSavePrioritization = async () => {
+    if (!task) return;
+    if (selectedPrioritization === "") {
+      toast.error("ابتدا امتیاز را انتخاب کنید");
+      return;
+    }
+
+    setIsSavingPrioritization(true);
+    try {
+      const { message } = await updateTaskPriorization(
+        task.id,
+        selectedPrioritization,
+      );
+      toast.success(message || "امتیاز تسک ثبت شد");
+    } catch (err) {
+      console.log("ERROR_IN_UPDATING_TASK_PRIORITIZATION", err);
+      // toast.error("ثبت امتیاز تسک با خطا مواجه شد");
+    } finally {
+      setIsSavingPrioritization(false);
+    }
   };
 
   // server file default value init
@@ -819,6 +870,51 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             />
           </div>
         </div>
+
+        {/* Admin: task prioritization (scoring) */}
+        {isAdmin && (
+          <div className="border border-gray-300 rounded-sm p-3 space-y-2">
+            <p className="font-semibold">امتیازدهی و رتبه‌بندی تسک</p>
+            <p className="text-xs text-gray-500">
+              با انتخاب هر گزینه، سختی و امتیاز این تسک برای محاسبه عملکرد ثبت
+              می‌شود.
+            </p>
+            <div className="flex flex-wrap items-end gap-2">
+              <div className="w-full max-w-2xs">
+                <Select
+                  value={selectedPrioritization}
+                  onChange={(e) =>
+                    setSelectedPrioritization(Number(e.target.value))
+                  }
+                  disabled={isSavingPrioritization}
+                  fullWidth
+                  size="small"
+                  displayEmpty
+                >
+                  <MenuItem value="">
+                    <span className="text-gray-400">انتخاب امتیاز</span>
+                  </MenuItem>
+                  {prioritizationOptions.map((o) => (
+                    <MenuItem key={o.key} value={o.key}>
+                      {o.label}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </div>
+              <ButtonUI
+                onClick={handleSavePrioritization}
+                variant="contained"
+                className="bg-gray-600!"
+                loading={isSavingPrioritization}
+                disabled={
+                  selectedPrioritization === "" || isSavingPrioritization
+                }
+              >
+                ثبت امتیاز
+              </ButtonUI>
+            </div>
+          </div>
+        )}
 
         {/* Description */}
         <div className="space-y-2">
