@@ -192,7 +192,7 @@ export default function AnswerTicketPage() {
 
               <ButtonUI
                 variant="contained"
-                className="!rounded-xl !bg-indigo-600 !px-4 !py-2 hover:!bg-indigo-700"
+                className="!bg-gray-700 !px-4 !py-2 hover:!bg-gray-600"
                 onClick={convertToTaskHandler}
                 disabled={isConverting || !ticket || ticket.isConvertedToTask}
               >
@@ -325,7 +325,7 @@ export default function AnswerTicketPage() {
             {/* Description */}
             <div className="border-t border-slate-100 p-4 sm:p-6">
               <div className="mb-3 flex items-center gap-2">
-                <div className="h-5 w-1 rounded-full bg-indigo-500" />
+                <div className="h-5 w-1 rounded-full bg-primary-dark" />
                 <h3 className="text-sm font-bold text-slate-700">
                   شرح درخواست
                 </h3>
@@ -338,10 +338,11 @@ export default function AnswerTicketPage() {
 
             {/* Reply Button */}
             <div className="flex justify-end border-t border-slate-100 p-4 sm:px-6">
-              <button
+              <ButtonUI
                 type="button"
+                variant="contained"
                 onClick={() => setIsShowEditor((prev) => !prev)}
-                className="flex items-center gap-2 rounded-xl bg-indigo-50 px-5 py-2.5 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-100"
+                className="flex items-center gap-2 rounded-xl !bg-gray-700 px-5 py-2.5 text-sm font-semibold text-white transition"
               >
                 <svg
                   xmlns="http://www.w3.org/2000/svg"
@@ -358,7 +359,7 @@ export default function AnswerTicketPage() {
                   <path d="M22 2 11 13" />
                 </svg>
                 {isShowEditor ? "بستن پاسخ" : "ارسال پاسخ"}
-              </button>
+              </ButtonUI>
             </div>
           </div>
 
