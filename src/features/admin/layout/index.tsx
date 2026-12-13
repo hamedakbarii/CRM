@@ -35,6 +35,7 @@ import { menuItems } from "./components/menuItems";
 import ProfileSection from "./components/profileSection";
 import Shortcuts from "./components/shortcuts";
 import { Searchbar } from "../../../components/searchbar";
+import { VoipStatusButton } from "@/shared/ui/voipStatusButton";
 import { ICONS } from "@/shared/constants/icons";
 import { ITabItems } from "@/app/providers/tabProvider/types";
 import { IBasicMenu, IBasicSubMenu } from "./types";
@@ -202,6 +203,7 @@ function AdminLayout() {
 
           <div className="flex items-center gap-2 z-10">
             {/* <ReminderPanel /> */}
+            <VoipStatusButton />
             <ProfileSection />
           </div>
         </Toolbar>

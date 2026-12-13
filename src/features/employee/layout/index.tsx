@@ -49,6 +49,7 @@ import {
 } from "@/app/routes/privateRoutes/employee/types";
 import { Searchbar } from "../../../components/searchbar";
 import ReminderPanel from "../../../shared/modules/notifications/reminderPanel";
+import { VoipStatusButton } from "@/shared/ui/voipStatusButton";
 
 interface ICachedView {
   path: string;
@@ -233,6 +234,7 @@ function EmployeeLayout() {
           </div>
 
           <div className="flex items-center gap-2 z-10">
+            <VoipStatusButton />
             <ReminderPanel />
             <ProfileSection />
           </div>
