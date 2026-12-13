@@ -631,7 +631,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
   }, [watch("taskStatus"), task?.taskStatus]);
 
   return (
-    <div className="flex flex-col pt-4">
+    <div className="flex flex-col">
       <div
         className="cursor-pointer hover:text-blue-600 transition-colors flex gap-2 items-center mb-2"
         onClick={handleCopyToClipboard}
@@ -649,7 +649,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
       <form
         onSubmit={handleSubmit(onSubmit, onerror)}
-        className="h-full p-1.5 space-y-3"
+        className="h-full space-y-3"
       >
         <div className="flex flex-col md:flex-row gap-4">
           <FormField
@@ -729,20 +729,29 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
           {/* Status */}
-          <div className="!space-y-1 w-full xl:max-w-2xs">
+          <div className="!space-y-1 w-full sm:col-span-2 lg:col-span-2 xl:col-span-2 2xl:col-span-2">
             <FormField
               control={control}
               name="taskStatus"
               errors={errors}
               renderField={(field) => (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-semibold">وضعیت:</span>
+                <div className="flex items-center gap-1.5 min-w-0 w-full">
+                  <span className="text-sm font-semibold shrink-0">وضعیت:</span>
                   <Select
                     {...field}
                     disabled={isPending}
                     fullWidth
                     size="small"
                     required
+                    className="min-w-0"
+                    sx={{
+                      minWidth: 0,
+                      "& .MuiSelect-select": {
+                        overflow: "hidden",
+                        textOverflow: "ellipsis",
+                        whiteSpace: "nowrap",
+                      },
+                    }}
                   >
                     {taskStatusOptions.map((o) => (
                       <MenuItem key={o.label} value={o.value}>

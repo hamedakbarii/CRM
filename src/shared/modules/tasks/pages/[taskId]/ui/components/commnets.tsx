@@ -101,7 +101,9 @@ const TaskCommnets = ({ taskId, headerTitle }: CommnetsProps) => {
       <div className="relative space-y-1">
         {headerTitle && (
           <ButtonUI
-            className="bg-gray-200 text-black!"
+            variant="contained"
+            startIcon={<ICONS.Chat className="size-4" />}
+            className="!bg-gradient-to-r !from-primary-dark !to-green-500 !text-white !shadow-md hover:!shadow-xl rounded-xl px-5 py-2 font-semibold"
             onClick={() => {
               setIsShowSubmitCommentModal(true);
             }}

@@ -52,13 +52,13 @@ const EditTaskPage = () => {
   }, [taskId, location.pathname]);
 
   return (
-    <Container className="overflow-y-auto">
+    <Container className="overflow-hidden h-full">
       {isLoading && <Loading label="در حال دریافت اطلاعات تسک..." />}
 
       {!isLoading && task && (
-        <div className="w-full max-w-[1680px] mx-auto py-4 space-y-4">
+        <div className="w-full max-w-[98%] mx-auto py-2 space-y-1 h-[calc(100vh-150px)] flex flex-col">
           {/* Top navigation tabs */}
-          <div className="flex justify-end">
+          <div className="flex justify-end shrink-0">
             <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-white">
               <button
                 type="button"
@@ -86,14 +86,14 @@ const EditTaskPage = () => {
           </div>
 
           {/* Two-panel layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-[16fr_9fr] gap-3 lg:gap-4">
+          <div className="grid grid-cols-1 lg:grid-cols-[16fr_9fr] gap-3 lg:gap-4 flex-1 min-h-0">
             {/* Right panel: task editing & details */}
-            <div className="bg-[#E4E4E4] rounded-2xl p-4 lg:p-6 min-h-[720px]">
+            <div className="bg-gray-100 rounded-md p-2 overflow-y-auto min-h-0">
               <EditTaskForm task={task} />
             </div>
 
             {/* Left panel: comments or change history */}
-            <div className="bg-[#E4E4E4] rounded-2xl p-4 lg:p-6 min-h-[720px] overflow-y-auto [&>div]:lg:!w-full">
+            <div className="bg-gray-100 rounded-md p-2 lg:p-6 overflow-y-auto min-h-0 [&>div]:lg:!w-full">
               {activeTab === "comments" ? (
                 <TaskCommnets
                   headerTitle="ثبت نظر"
