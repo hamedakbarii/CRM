@@ -313,7 +313,7 @@ function VoipProvider({ children }: { children: React.ReactNode }) {
       // ۱. دریافت tenant جاری و کلید مخفی آن
       let tenantSecretKey = envTenantSecretKey;
       try {
-        const tenant = await getTenant(currentTenantId);
+        const tenant = await getTenant(currentTenantId, { silent: true });
         console.log("🏢 [VoipProvider] پاسخ get-tenant:", tenant);
         tenantSecretKey = extractTenantSecretKey(tenant) ?? tenantSecretKey;
       } catch (error) {

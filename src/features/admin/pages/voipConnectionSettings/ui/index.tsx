@@ -81,7 +81,7 @@ export default function VoipConnectionSettingsPage() {
     const loadTenantInfo = async () => {
       setLoading(true);
       try {
-        const res = await getTenant(tenantId);
+        const res = await getTenant(tenantId, { silent: true });
         if (cancelled) return;
 
         const info = normalizeTenantInfo(res);

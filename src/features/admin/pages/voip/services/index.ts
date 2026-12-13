@@ -55,19 +55,21 @@ export type SetTenantSettingParams = {
   password: string;
 };
 
-const getAllTenant = async () => {
+const getAllTenant = async (options?: { silent?: boolean }) => {
   const res = await http.get<IResBase<PagedList<VoipTenant>>>(
     "V1/voip-gateway/get-all-tenant",
+    { silent: options?.silent } as any,
   );
   return res.data;
 };
 
-const getTenant = async (tenantId: number) => {
+const getTenant = async (tenantId: number, options?: { silent?: boolean }) => {
   const res = await http.get<IResBase<VoipTenant>>(
     "V1/voip-gateway/get-tenant",
     {
       params: { tenantId },
-    },
+      silent: options?.silent,
+    } as any,
   );
   return res.data;
 };

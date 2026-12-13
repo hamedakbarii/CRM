@@ -11,6 +11,12 @@ http.interceptors.response.use(
     return response;
   },
   (error) => {
+    // درخواست‌های «silent» (مثلاً بررسی وضعیت VoIP) نباید هیچ toast نمایش دهند؛
+    // فقط وضعیت متصل/قطع اهمیت دارد.
+    if ((error?.config as any)?.silent === true) {
+      return Promise.reject(error);
+    }
+
     try {
       const { status, data, request } = error.response || {};
 

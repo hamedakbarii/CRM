@@ -90,7 +90,7 @@ export default function VoipSettingsPage() {
     const loadTenants = async () => {
       setLoadingTenants(true);
       try {
-        const res = await getAllTenant();
+        const res = await getAllTenant({ silent: true });
         let list = normalizeTenantList(res);
 
         if (!list.length && storeTenants?.length) {
@@ -130,7 +130,7 @@ export default function VoipSettingsPage() {
       setLoadingTenant(true);
       setTenantInfo(null);
       try {
-        const res = await getTenant(selectedTenantId);
+        const res = await getTenant(selectedTenantId, { silent: true });
         console.log("🏢 [VoipSettings] پاسخ get-tenant:", res);
 
         if (cancelled) return;

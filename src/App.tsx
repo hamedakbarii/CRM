@@ -21,7 +21,7 @@ function App() {
               <RouteProvider />
             </VoipProvider>
           </ConfirmProvider>
-        </Provider>
+      </Provider>
       </ThemeProvider>
     </CacheProvider>
   );

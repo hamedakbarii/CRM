@@ -1,5 +1,4 @@
 import { useLocation, useParams } from "react-router-dom";
-import { Stack } from "@mui/material";
 import { useLayoutEffect, useState } from "react";
 
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -16,11 +15,14 @@ import { ICONS } from "@/shared/constants/icons";
 import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
 import Loading from "@/shared/ui/loading";
 
+type ActiveTab = "comments" | "history";
+
 const EditTaskPage = () => {
   const { taskId } = useParams<{ taskId: string }>();
   const location = useLocation();
 
   const [task, setTask] = useState<IGetTaskResponse | null>(null);
+  const [activeTab, setActiveTab] = useState<ActiveTab>("comments");
 
   const {
     isPending: isLoading,
@@ -54,20 +56,56 @@ const EditTaskPage = () => {
       {isLoading && <Loading label="در حال دریافت اطلاعات تسک..." />}
 
       {!isLoading && task && (
-        <Stack className="relative pb-20">
-          <Stack className="">
-            <EditTaskForm task={task} />
-          </Stack>
+        <div className="w-full max-w-[1680px] mx-auto py-4 space-y-4">
+          {/* Top navigation tabs */}
+          <div className="flex justify-end">
+            <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-white">
+              <button
+                type="button"
+                onClick={() => setActiveTab("comments")}
+                className={`px-4 py-1.5 text-sm transition-colors border-l border-gray-300 ${
+                  activeTab === "comments"
+                    ? "bg-gray-100 font-semibold text-gray-900"
+                    : "bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                لیست نظرات
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveTab("history")}
+                className={`px-4 py-1.5 text-sm transition-colors ${
+                  activeTab === "history"
+                    ? "bg-gray-100 font-semibold text-gray-900"
+                    : "bg-white text-gray-700 hover:bg-gray-50"
+                }`}
+              >
+                تاریخچه تغییرات
+              </button>
+            </div>
+          </div>
 
-          <Stack className="flex-col! lg:flex-row! gap-25 lg:gap-5 lg:h-180">
-            <TaskCommnets
-              headerTitle="ثبت نظر"
-              headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
-              taskId={task.id}
-            />
-            <TaskHistory histories={task.taskHistories} task={task} />
-          </Stack>
-        </Stack>
+          {/* Two-panel layout */}
+          <div className="grid grid-cols-1 lg:grid-cols-[16fr_9fr] gap-3 lg:gap-4">
+            {/* Right panel: task editing & details */}
+            <div className="bg-[#E4E4E4] rounded-2xl p-4 lg:p-6 min-h-[720px]">
+              <EditTaskForm task={task} />
+            </div>
+
+            {/* Left panel: comments or change history */}
+            <div className="bg-[#E4E4E4] rounded-2xl p-4 lg:p-6 min-h-[720px] overflow-y-auto [&>div]:lg:!w-full">
+              {activeTab === "comments" ? (
+                <TaskCommnets
+                  headerTitle="ثبت نظر"
+                  headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
+                  taskId={task.id}
+                />
+              ) : (
+                <TaskHistory histories={task.taskHistories} task={task} />
+              )}
+            </div>
+          </div>
+        </div>
       )}
 
       {isError && (
