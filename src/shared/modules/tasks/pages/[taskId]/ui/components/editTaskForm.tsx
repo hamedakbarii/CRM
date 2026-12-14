@@ -44,6 +44,7 @@ import {
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { FormField } from "@/shared/ui/formField";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
+import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
@@ -654,14 +655,13 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             name="taskType"
             errors={errors}
             renderField={(field) => (
-              <div className="!space-y-1 w-full md:max-w-50 flex items-center gap-1.5">
-                <span className="text-sm font-semibold">نوع:</span>
-                <Select
+              <div className="w-full md:max-w-50">
+                <SelectFieldUI
                   {...field}
-                  disabled={isPending}
-                  fullWidth
-                  size="small"
+                  label="نوع"
                   required
+                  error={!!errors.taskType}
+                  disabled={isPending}
                 >
                   {taskTypeOptions.map((o) => (
                     <MenuItem key={o.label} value={o.value}>
@@ -671,7 +671,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                       </div>
                     </MenuItem>
                   ))}
-                </Select>
+                </SelectFieldUI>
               </div>
             )}
           />
@@ -732,41 +732,38 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               name="taskStatus"
               errors={errors}
               renderField={(field) => (
-                <div className="flex items-center gap-1.5 min-w-0 w-full">
-                  <span className="text-sm font-semibold shrink-0">وضعیت:</span>
-                  <Select
-                    {...field}
-                    disabled={isPending}
-                    fullWidth
-                    size="small"
-                    required
-                    className="min-w-0"
-                    sx={{
-                      minWidth: 0,
-                      "& .MuiSelect-select": {
-                        overflow: "hidden",
-                        textOverflow: "ellipsis",
-                        whiteSpace: "nowrap",
-                      },
-                    }}
-                  >
-                    {taskStatusOptions.map((o) => (
-                      <MenuItem key={o.label} value={o.value}>
-                        <div className="flex items-center gap-2">
-                          <span
-                            className="inline-block size-3.5 rounded-full"
-                            style={{
-                              backgroundColor: o.color.startsWith("#")
-                                ? o.color
-                                : `#${o.color} `,
-                            }}
-                          />
-                          <p>{o.label}</p>
-                        </div>
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </div>
+                <SelectFieldUI
+                  {...field}
+                  label="وضعیت"
+                  required
+                  error={!!errors.taskStatus}
+                  disabled={isPending}
+                  className="min-w-0"
+                  sx={{
+                    minWidth: 0,
+                    "& .MuiSelect-select": {
+                      overflow: "hidden",
+                      textOverflow: "ellipsis",
+                      whiteSpace: "nowrap",
+                    },
+                  }}
+                >
+                  {taskStatusOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="inline-block size-3.5 rounded-full"
+                          style={{
+                            backgroundColor: o.color.startsWith("#")
+                              ? o.color
+                              : `#${o.color} `,
+                          }}
+                        />
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </SelectFieldUI>
               )}
             />
           </div>
@@ -778,24 +775,21 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
               name="priority"
               errors={errors}
               renderField={(field) => (
-                <div className="flex items-center gap-1.5">
-                  <span className="text-sm font-semibold">اولویت:</span>
-                  <Select
-                    {...field}
-                    disabled={isPending}
-                    fullWidth
-                    size="small"
-                    required
-                  >
-                    {priorityOptions.map((o) => (
-                      <MenuItem key={o.label} value={o.value}>
-                        <div className="flex items-center gap-2">
-                          <p>{o.label}</p>
-                        </div>
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </div>
+                <SelectFieldUI
+                  {...field}
+                  label="اولویت"
+                  required
+                  error={!!errors.priority}
+                  disabled={isPending}
+                >
+                  {priorityOptions.map((o) => (
+                    <MenuItem key={o.label} value={o.value}>
+                      <div className="flex items-center gap-2">
+                        <p>{o.label}</p>
+                      </div>
+                    </MenuItem>
+                  ))}
+                </SelectFieldUI>
               )}
             />
           </div>
@@ -811,11 +805,11 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   {...field}
                   value={field.value ?? null}
                   disabled={isPending}
-                  required
                   fullWidth
                   label="بورد تسک"
                   placeholder="Front-End"
                   selectOption={taskBoardOptions}
+                  required
                   onChange={(o) => {
                     if (o) {
                       loadTaskLabelOptions({
@@ -855,7 +849,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
 
           {/* TaskLabels */}
-          <div className="!space-y-1 w-full xl:max-w-2xs">
+          <div className="!space-y-1 w-full xl:max-w-2xs col-span-2">
             <FormField
               control={control}
               name="taskLabels"
@@ -1076,7 +1070,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         </div>
 
-        <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 bg-white w-[calc(100%-80px)] flex justify-center">
+        <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 w-[calc(100%-80px)] flex justify-center">
           <SubmitButtons
             loading={isPending}
             disabled={isPending}

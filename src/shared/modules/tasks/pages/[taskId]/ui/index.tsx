@@ -57,52 +57,53 @@ const EditTaskPage = () => {
 
       {!isLoading && task && (
         <div className="w-full max-w-[100%] mx-auto py-2 space-y-1 h-[calc(100vh-150px)] flex flex-col">
-          {/* Top navigation tabs */}
-          <div className="flex justify-end shrink-0">
-            <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-white">
-              <button
-                type="button"
-                onClick={() => setActiveTab("comments")}
-                className={`px-4 py-1.5 text-sm transition-colors border-l border-gray-300 ${
-                  activeTab === "comments"
-                    ? "bg-gray-100 font-semibold text-gray-900"
-                    : "bg-white text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                لیست نظرات
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("history")}
-                className={`px-4 py-1.5 text-sm transition-colors ${
-                  activeTab === "history"
-                    ? "bg-gray-100 font-semibold text-gray-900"
-                    : "bg-white text-gray-700 hover:bg-gray-50"
-                }`}
-              >
-                تاریخچه تغییرات
-              </button>
-            </div>
-          </div>
-
           {/* Two-panel layout */}
-          <div className="grid grid-cols-1 lg:grid-cols-[16fr_9fr] gap-3 lg:gap-4 flex-1 min-h-0">
+          <div className="grid grid-cols-1 lg:grid-cols-[18.5fr_6.5fr] gap-3 lg:gap-4 flex-1 min-h-0">
             {/* Right panel: task editing & details */}
-            <div className="bg-gray-100 rounded-md p-2  min-h-0">
+            <div className="bg-gray-50 shadow-lg rounded-md p-4 min-h-0 border border-gray-200">
               <EditTaskForm task={task} />
             </div>
 
             {/* Left panel: comments or change history */}
-            <div className="bg-gray-100 rounded-md p-2 lg:p-6 overflow-y-auto min-h-0 [&>div]:lg:!w-full">
-              {activeTab === "comments" ? (
-                <TaskCommnets
-                  headerTitle="ثبت نظر"
-                  headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
-                  taskId={task.id}
-                />
-              ) : (
-                <TaskHistory histories={task.taskHistories} task={task} />
-              )}
+            <div className="flex flex-col gap-2 min-h-0 border border-gray-200 rounded-md shadow-lg">
+              {/* Top navigation tabs */}
+              <div className="flex justify-center shrink-0 pt-2">
+                <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-white">
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("comments")}
+                    className={`cursor-pointer px-4 py-1.5 text-sm transition-colors border-l border-gray-300 ${
+                      activeTab === "comments"
+                        ? "bg-gray-100 font-semibold text-gray-900"
+                        : "bg-white text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    لیست نظرات
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setActiveTab("history")}
+                    className={`cursor-pointer px-4 py-1.5 text-sm transition-colors ${
+                      activeTab === "history"
+                        ? "bg-gray-100 font-semibold text-gray-900"
+                        : "bg-white text-gray-700 hover:bg-gray-50"
+                    }`}
+                  >
+                    تاریخچه تغییرات
+                  </button>
+                </div>
+              </div>
+              <div className="bg-gray-50 rounded-md p-2 lg:p-6 overflow-y-auto min-h-0 [&>div]:lg:!w-full h-full">
+                {activeTab === "comments" ? (
+                  <TaskCommnets
+                    headerTitle="ثبت نظر"
+                    headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
+                    taskId={task.id}
+                  />
+                ) : (
+                  <TaskHistory histories={task.taskHistories} task={task} />
+                )}
+              </div>
             </div>
           </div>
         </div>

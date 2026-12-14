@@ -267,10 +267,7 @@ export const DatePickerUI = memo(
                   disabled={disabled}
                   label={label}
                   value={formattedValue}
-                  slotProps={{
-                    input: { autoComplete: "off" },
-                    inputLabel: { shrink: !!date },
-                  }}
+                  slotProps={{ input: { autoComplete: "off" } }}
                   className="!z-10 w-full"
                   required={required}
                 />
@@ -326,12 +323,7 @@ export const DatePickerUI = memo(
                   disabled={disabled}
                   label={label}
                   value={formattedValue}
-                  slotProps={{
-                    input: { autoComplete: "off" },
-                    inputLabel: {
-                      shrink: !!(range?.from && range?.to),
-                    },
-                  }}
+                  slotProps={{ input: { autoComplete: "off" } }}
                 />
               );
             }}
@@ -380,3 +372,4 @@ export const DatePickerUI = memo(
     );
   },
 );
+       

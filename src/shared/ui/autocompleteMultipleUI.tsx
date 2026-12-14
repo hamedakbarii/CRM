@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { throttle } from "lodash";
 import {
   Fragment,
@@ -110,7 +111,7 @@ const AutocompleteMultipleUI = <
     filterOptions,
     onTextFieldKeyDown,
     onLoadMore,
-    maxTagsToShow = 2,
+    maxTagsToShow = 1,
     fontSize = "16px",
     maxTagLength = 25,
   } = props;
@@ -257,7 +258,7 @@ const AutocompleteMultipleUI = <
       noOptionsText={noOptionsText}
       renderTags={(tagValue, getTagProps) => {
         const visibleTags = tagValue.slice(0, maxTagsToShow);
-        const remainingCount = tagValue.length - maxTagsToShow;
+        const remainingCount = tagValue.length - visibleTags.length;
 
         const truncateText = (text: string, maxLength: number) => {
           if (!text) return "";
@@ -278,19 +279,25 @@ const AutocompleteMultipleUI = <
           >
             {visibleTags.map((option, index) => {
               const { key, ...tagProps } = getTagProps({ index });
+              const isLastVisible = index === visibleTags.length - 1;
               return (
                 <Chip
                   key={key}
-                  label={truncateText(option.label, maxTagLength)}
+                  label={
+                    <span className="flex items-center gap-1">
+                      {truncateText(option.label, maxTagLength)}
+                      {isLastVisible && remainingCount > 0 && (
+                        <span className="shrink-0">+{remainingCount}</span>
+                      )}
+                    </span>
+                  }
                   size="small"
+                  sx={{ maxWidth: "100%" }}
                   // onDelete={() => handleDeleteTag(option)}
                   {...tagProps}
                 />
               );
             })}
-            {remainingCount > 0 && (
-              <Chip label={`+${remainingCount}`} size="small" />
-            )}
           </Box>
         );
       }}
@@ -325,6 +332,12 @@ const AutocompleteMultipleUI = <
           validation={validation}
           inputRef={textFieldRef}
           onKeyDown={onTextFieldKeyDown}
+          sx={{
+            "& .MuiAutocomplete-inputRoot": {
+              flexWrap: "nowrap",
+              alignItems: "center",
+            },
+          }}
         />
       )}
       renderOption={(props, option, { selected, index }) => {
