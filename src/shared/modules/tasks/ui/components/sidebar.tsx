@@ -1,35 +1,26 @@
 import { useState } from "react";
-
 import {
   getTaskBoardSelectList,
   getTaskLabelSelectList,
 } from "@/shared/services";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
-
 import { DatePickerUI } from "@/shared/ui/datePicker";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import { AutocompleteMultipleUI } from "@/shared/ui/autocompleteMultipleUI";
 import { SidebarFilter } from "@/shared/modules/sidebarFilter";
-
 import { useTasksCtx } from "../context/hooks";
-
 import { ILoadMoreParams } from "@/shared/constants/types";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
-
 import {
   DayRange,
   DayValue,
 } from "@hassanmojab/react-modern-calendar-datepicker";
-
 import { OrderBy, OrderByLabel } from "@/shared/constants/enums/orderBy";
 import {
   OrderTypes,
   OrderTypesLabel,
 } from "@/shared/constants/enums/orderTypes";
-// import { ResetFilterButton } from "./ResetFilterButton";
-// import { ButtonUI } from "@/shared/ui/buttonUI";
-// import { ICONS } from "@/shared/constants/icons";
 
 const orderByOptions = Object.entries(OrderBy)
   .filter(([, v]) => typeof v === "number")
@@ -140,12 +131,14 @@ export const Sidebar = () => {
       }}
       onRemoveFilters={() => getTasksList({ reset: true })}
     >
-      <TextFieldUI
-        disabled={isLoading}
-        label="عنوان تسک"
-        value={name}
-        onChange={setName}
-      />
+      <div className="pt-2!">
+        <TextFieldUI
+          disabled={isLoading}
+          label="عنوان تسک"
+          value={name}
+          onChange={setName}
+        />
+      </div>
       <TextFieldUI
         disabled={isLoading}
         label="شماره تسک"

@@ -101,7 +101,7 @@ export const TextFieldUI: FC<ITextFieldUiKitProps> = ({
             <span className="text-red-500 text-[1rem]">*</span>
           </div>
         ) : (
-          label
+          <span className="text-sm">{label}</span>
         )
       }
       {...props}

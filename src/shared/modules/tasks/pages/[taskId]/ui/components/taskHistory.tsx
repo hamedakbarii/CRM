@@ -39,8 +39,8 @@ const TaskHistory = ({ histories, task }: TaskHistoryProps) => {
         <span>{task?.creatorName}</span>
 
         <span className="text-gray-400">
-          {timePart && `${toPersianTimes(timePart)} - `}
-          ({ToShamsiDate(task?.createDate ?? "")})
+          {timePart && `${toPersianTimes(timePart)} - `}(
+          {ToShamsiDate(task?.createDate ?? "")})
         </span>
       </div>
 
