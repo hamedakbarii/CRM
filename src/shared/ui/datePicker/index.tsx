@@ -51,6 +51,7 @@ export interface DateRangePickerUIProps {
   placeholder?: string | null;
   disabled?: boolean;
   required?: boolean;
+  calendarPopperPosition?: "auto" | "top" | "bottom";
 }
 
 // تابع کمکی برای مقایسه عمقی دو مقدار تاریخ
@@ -93,6 +94,7 @@ export const DatePickerUI = memo(
     placeholder = "تاریخ",
     disabled,
     required,
+    calendarPopperPosition,
   }: DateRangePickerUIProps) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -248,6 +250,7 @@ export const DatePickerUI = memo(
             inputPlaceholder={placeholder || ""}
             colorPrimary="#3b82f6"
             colorPrimaryLight="#e7f3ff"
+            calendarPopperPosition={calendarPopperPosition}
             wrapperClassName="relative"
             inputClassName="w-full text-start bg-transparent text-base disabled:cursor-not-allowed outline-none text-gray-600 rounded py-2 border-gray-400/70 placeholder:text-gray-500 hover:border-black focus:border-gray-400"
             shouldHighlightWeekends
@@ -299,6 +302,7 @@ export const DatePickerUI = memo(
             inputPlaceholder={placeholder || ""}
             colorPrimary="#3b82f6"
             colorPrimaryLight="#e7f3ff"
+            calendarPopperPosition={calendarPopperPosition}
             wrapperClassName="relative"
             inputClassName="!w-full !bg-transparent !text-base disabled:cursor-not-allowed outline-none !text-gray-600 rounded !py-2 !border-gray-400/70 placeholder:!text-gray-500 hover:!border-black focus:!border-gray-400"
             shouldHighlightWeekends
@@ -353,6 +357,7 @@ export const DatePickerUI = memo(
             inputPlaceholder={placeholder || ""}
             colorPrimary="#3b82f6"
             colorPrimaryLight="#e7f3ff"
+            calendarPopperPosition={calendarPopperPosition}
             wrapperClassName="relative"
             inputClassName="!w-full !text-start !bg-transparent !text-base disabled:cursor-not-allowed outline-none !text-gray-600 rounded !py-2 !border-gray-400/70 placeholder:!text-gray-500 hover:!border-black focus"
             shouldHighlightWeekends

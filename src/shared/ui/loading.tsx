@@ -16,7 +16,7 @@ export default function Loading({
         className,
       )}
     >
-      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white/80 px-10 py-8 shadow-2xl ring-1 ring-black/5">
+      <div className="flex flex-col items-center gap-4 rounded-2xl bg-white/80 px-10 py-8 ring-1 ring-black/5">
         <div className="relative flex size-24 items-center justify-center">
           <span className="absolute inset-0 animate-spin rounded-full border-4 border-primary/20 border-t-primary" />
           <img

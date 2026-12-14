@@ -649,33 +649,38 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         onSubmit={handleSubmit(onSubmit, onerror)}
         className="h-full space-y-3"
       >
-        <div className="flex flex-col md:flex-row gap-4">
-          <FormField
-            control={control}
-            name="taskType"
-            errors={errors}
-            renderField={(field) => (
-              <div className="w-full md:max-w-50">
-                <SelectFieldUI
-                  {...field}
-                  label="نوع"
-                  required
-                  error={!!errors.taskType}
-                  disabled={isPending}
-                >
-                  {taskTypeOptions.map((o) => (
-                    <MenuItem key={o.label} value={o.value}>
-                      <div className="flex items-center gap-2">
-                        {o.picture}
-                        <p>{o.label}</p>
-                      </div>
-                    </MenuItem>
-                  ))}
-                </SelectFieldUI>
-              </div>
-            )}
-          />
-          <div className="!space-y-1 w-full">
+        <div className="w-full grid grid-cols-5 gap-2">
+          {/* type */}
+          <div>
+            <FormField
+              control={control}
+              name="taskType"
+              errors={errors}
+              renderField={(field) => (
+                <div className="w-full">
+                  <SelectFieldUI
+                    {...field}
+                    label="نوع"
+                    required
+                    error={!!errors.taskType}
+                    disabled={isPending}
+                  >
+                    {taskTypeOptions.map((o) => (
+                      <MenuItem key={o.label} value={o.value}>
+                        <div className="flex items-center gap-2">
+                          {o.picture}
+                          <p>{o.label}</p>
+                        </div>
+                      </MenuItem>
+                    ))}
+                  </SelectFieldUI>
+                </div>
+              )}
+            />
+          </div>
+
+          {/* title */}
+          <div className="col-span-3">
             <FormField
               control={control}
               name="title"
@@ -693,7 +698,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
 
           {/* Employee */}
-          <div className="!space-y-1 w-full md:max-w-xs">
+          <div>
             <FormField
               control={control}
               name="employee"
@@ -724,9 +729,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6 gap-5">
+        <div className="w-full grid grid-cols-5 gap-2">
           {/* Status */}
-          <div className="!space-y-1 w-full sm:col-span-2 lg:col-span-2 xl:col-span-2 2xl:col-span-2">
+          <div className="!space-y-1 w-full">
             <FormField
               control={control}
               name="taskStatus"
@@ -828,7 +833,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
 
           {/* Customer */}
-          <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
+          <div className="!space-y-1 w-full ">
             <FormField
               control={control}
               name="customers"
@@ -849,7 +854,7 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
 
           {/* TaskLabels */}
-          <div className="!space-y-1 w-full xl:max-w-2xs col-span-2">
+          <div className="!space-y-1 w-full xl:max-w-2xs">
             <FormField
               control={control}
               name="taskLabels"
@@ -915,74 +920,25 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         )}
 
-        {/* Description */}
-        <div className="space-y-2">
-          <p className="font-semibold">توضیحات:</p>
-          <div className="space-y-2 w-full mt-[-25px]">
+        {/* Description (Editor) */}
+        <div>
+          <p>توضیحات:</p>
+          <div className="w-full mt-[-25px]">
             <FormField
               control={control}
               name="description"
               errors={errors}
               renderField={(field) => (
-                <NewEditor field={field} isLessHeight={false} />
+                <NewEditor field={field} isLessHeight={false} height="470px" />
               )}
             />
           </div>
         </div>
 
-        {/* Attachment */}
-        <div className="flex flex-col justify-center items-start gap-3">
-          <div className="space-y-1 flex items-center gap-2">
-            <p className="font-semibold">پیوست:</p>
-            <div className="flex items-center gap-2 flex-wrap">
-              <TooltipUI
-                title={isAdmin ? "ادمین نمیتواند فایلی را اضافه کن" : null}
-              >
-                <ButtonUI
-                  variant="contained"
-                  size="small"
-                  className="bg-gray-600!"
-                  onClick={() => {
-                    if (isAdmin) return;
-                    handleOpenFileDialog();
-                  }}
-                  disabled={isPending}
-                >
-                  انتخاب فایل
-                </ButtonUI>
-              </TooltipUI>
-
-              {serverFiles.map((file) => (
-                <FilePreview
-                  key={`server - ${file.id} `}
-                  file={{
-                    id: file.id,
-                    file: file.file,
-                    fileName: file.fileName,
-                    fileExtension: file.fileExtension,
-                  }}
-                  isServerFile={true}
-                  onRemove={() => handleRemoveFile(file, true)}
-                />
-              ))}
-
-              {newFiles.map((file) => (
-                <FilePreview
-                  key={`new- ${file.id} `}
-                  file={{
-                    id: file.id,
-                    file: file.file,
-                    fileName: file.fileName,
-                    fileExtension: file.fileExtension,
-                  }}
-                  isServerFile={false}
-                  onRemove={() => handleRemoveFile(file, false)}
-                />
-              ))}
-            </div>
-          </div>
-
+        {/* Attachment ...*/}
+        <div className="flex flex-col justify-center items-start gap-3 mt-[-25px]">
           <div className="flex w-full gap-2">
+            {/* endDate */}
             <div className="w-full max-w-xs">
               <FormField
                 control={control}
@@ -996,13 +952,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                     label="تاریخ سر رسید"
                     mode="single"
                     minimummDate={today}
+                    calendarPopperPosition="top"
                   />
                 )}
               />
             </div>
 
-            {/* isTest */}
-            <div className="!space-y-1 flex items-center">
+            <div className="flex items-center">
+              {/* isTest */}
               <FormField
                 control={control}
                 name="isTested"
@@ -1066,6 +1023,56 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   />
                 )}
               />
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <p className="font-semibold">پیوست:</p>
+            <div className="flex items-center gap-2 flex-wrap">
+              <TooltipUI
+                title={isAdmin ? "ادمین نمیتواند فایلی را اضافه کن" : null}
+              >
+                <ButtonUI
+                  variant="contained"
+                  size="small"
+                  className="bg-gray-600!"
+                  onClick={() => {
+                    if (isAdmin) return;
+                    handleOpenFileDialog();
+                  }}
+                  disabled={isPending}
+                >
+                  انتخاب فایل
+                </ButtonUI>
+              </TooltipUI>
+
+              {serverFiles.map((file) => (
+                <FilePreview
+                  key={`server - ${file.id} `}
+                  file={{
+                    id: file.id,
+                    file: file.file,
+                    fileName: file.fileName,
+                    fileExtension: file.fileExtension,
+                  }}
+                  isServerFile={true}
+                  onRemove={() => handleRemoveFile(file, true)}
+                />
+              ))}
+
+              {newFiles.map((file) => (
+                <FilePreview
+                  key={`new- ${file.id} `}
+                  file={{
+                    id: file.id,
+                    file: file.file,
+                    fileName: file.fileName,
+                    fileExtension: file.fileExtension,
+                  }}
+                  isServerFile={false}
+                  onRemove={() => handleRemoveFile(file, false)}
+                />
+              ))}
             </div>
           </div>
         </div>

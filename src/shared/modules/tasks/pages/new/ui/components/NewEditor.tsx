@@ -9,6 +9,7 @@ interface INewEditorProps {
   onImagesChange?: (files: any[]) => void;
   initialValue?: string;
   isLessHeight: boolean;
+  height?: string;
   uploadImage?: (file: File) => Promise<string>;
 }
 
@@ -21,6 +22,7 @@ const NewEditor: React.FC<INewEditorProps> = ({
   onImagesChange,
   initialValue,
   isLessHeight,
+  height,
   uploadImage,
 }) => {
   const editorRef = useRef<HTMLDivElement>(null);
@@ -194,9 +196,12 @@ const NewEditor: React.FC<INewEditorProps> = ({
     if (!editorRef.current) return;
 
     const applyHeight = () => {
-      const editorArea = editorRef.current?.querySelector(".tf-editor-area");
+      const editorArea = editorRef.current?.querySelector<HTMLElement>(
+        ".tf-editor-area",
+      );
       if (editorArea) {
         editorArea.classList.toggle("lessHeight", isLessHeight);
+        editorArea.style.height = height ?? "";
         return true;
       }
       return false;
@@ -214,7 +219,7 @@ const NewEditor: React.FC<INewEditorProps> = ({
     });
 
     return () => observer.disconnect();
-  }, [isLessHeight]);
+  }, [isLessHeight, height]);
 
   return (
     <div

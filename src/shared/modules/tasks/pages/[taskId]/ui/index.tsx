@@ -60,12 +60,12 @@ const EditTaskPage = () => {
           {/* Two-panel layout */}
           <div className="grid grid-cols-1 lg:grid-cols-[18.5fr_6.5fr] gap-3 lg:gap-4 flex-1 min-h-0">
             {/* Right panel: task editing & details */}
-            <div className="bg-gray-50 shadow-lg rounded-md p-4 min-h-0 border border-gray-200">
+            <div className="  rounded-md p-4 min-h-0  border-gray-200">
               <EditTaskForm task={task} />
             </div>
 
             {/* Left panel: comments or change history */}
-            <div className="flex flex-col gap-2 min-h-0 border border-gray-200 rounded-md shadow-lg">
+            <div className="flex flex-col gap-2 min-h-0  border-gray-200 rounded-md ">
               {/* Top navigation tabs */}
               <div className="flex justify-center shrink-0 pt-2">
                 <div className="inline-flex rounded-lg border border-gray-300 overflow-hidden bg-white">

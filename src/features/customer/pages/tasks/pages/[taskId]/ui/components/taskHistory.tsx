@@ -37,9 +37,9 @@ const TaskHistory = ({ histories }: TaskHistoryProps) => {
     <Stack className="space-y-4 w-full lg:w-1/3 max-h-[720px] lg:max-h-full">
       <div className="relative space-y-1">
         <p className="text-slate-700 font-semibold pr-2">تاریخچه تغییرات</p>
-        <p className="text-sm text-gray-400 pr-2">
+        {/* <p className="text-sm text-gray-400 pr-2">
           از این قسمت میتونید تاریخچه تغییرات تسک را مشاهده کنید.
-        </p>
+        </p> */}
       </div>
       <Stack className="space-y-3 h-11/12 overflow-y-auto">
         {normalizedHistory.length > 0 ? (
