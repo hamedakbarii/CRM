@@ -12,7 +12,7 @@ export default function Loading({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-[99] flex items-center justify-center bg-black/20 backdrop-blur-md animate-fade-in",
+        "fixed inset-0 z-[99] flex items-center justify-center bg-transparent backdrop-blur-md animate-fade-in",
         className,
       )}
     >

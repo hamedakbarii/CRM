@@ -15,5 +15,8 @@ export interface ICreateEmployeeBody {
   phoneNumber?: string | null;
   userName?: string | null;
   roles?: number[] | null;
+  permission?: number[] | null;
+  permissions?: string[] | null;
+  contentPermissions?: string[] | null;
   picture?: ICreateEmployeePicture;
 }

@@ -31,6 +31,8 @@ const AddEmployeeSchema = z.object({
       }),
     )
     .min(1, "حداقل انتخاب یک نقش الزامیست"),
+  roles: z.array(z.number()).nullable().optional(),
+  permission: z.array(z.number()).nullable().optional(),
 });
 
 const EditEmployeeSchema = z.object({

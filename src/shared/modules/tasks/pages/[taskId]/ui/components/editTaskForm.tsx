@@ -607,9 +607,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         toast.success("تغییر کارمند ثبت شد");
       }
       setShowCommentModal(false);
-      // else {
-      //   toast.error("لطفاً دلیل تغییر را وارد کنید");
-      // }
     }
   };
 
@@ -836,28 +833,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
             />
           </div>
 
-          {/* TaskLabels */}
-          <div className="!space-y-1 w-full xl:max-w-2xs">
-            <FormField
-              control={control}
-              name="taskLabels"
-              errors={errors}
-              renderField={(field) => (
-                <AutocompleteMultipleUI
-                  {...field}
-                  value={field.value ?? undefined}
-                  disabled={isPending}
-                  fullWidth
-                  label="برچسب"
-                  placeholder="Front-End"
-                  selectOption={taskLabelOptions}
-                  onLoadMore={loadTaskLabelOptions}
-                  // required
-                />
-              )}
-            />
-          </div>
-
           {/* Customer */}
           <div className="!space-y-1 w-full sm:col-span-2 xl:col-span-4 2xl:col-span-2">
             <FormField
@@ -874,6 +849,27 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
                   value={field.value ?? []}
                   selectOption={customerOptions}
                   onLoadMore={loadCustomerOptions}
+                />
+              )}
+            />
+          </div>
+
+          {/* TaskLabels */}
+          <div className="!space-y-1 w-full xl:max-w-2xs">
+            <FormField
+              control={control}
+              name="taskLabels"
+              errors={errors}
+              renderField={(field) => (
+                <AutocompleteMultipleUI
+                  {...field}
+                  value={field.value ?? undefined}
+                  disabled={isPending}
+                  fullWidth
+                  label="برچسب"
+                  placeholder="Front-End"
+                  selectOption={taskLabelOptions}
+                  onLoadMore={loadTaskLabelOptions}
                 />
               )}
             />
