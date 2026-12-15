@@ -1,3 +1,40 @@
+/* جلوگیری از به‌هم‌ریختن دیزاین با متن‌های طولانی و بدون فاصله (مثل لینک‌ها) */
+.custom-editor-wrapper {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.custom-editor-wrapper .tf-editor-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.custom-editor-wrapper .tf-editor-area {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.custom-editor-wrapper .tf-editor-area a {
+  word-break: break-all;
+}
+
+.custom-editor-wrapper .tf-editor-area pre,
+.custom-editor-wrapper .tf-editor-area code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.custom-editor-wrapper .tf-editor-area table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+}
+
 .custom-editor-wrapper .tf-editor-area img {
   max-width: 200px !important;
   max-height: 200px !important;

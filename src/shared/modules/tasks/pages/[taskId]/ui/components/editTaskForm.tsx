@@ -921,9 +921,9 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
         )}
 
         {/* Description (Editor) */}
-        <div>
+        <div className="min-w-0">
           <p>توضیحات:</p>
-          <div className="w-full mt-[-25px]">
+          <div className="w-full min-w-0 mt-[-25px]">
             <FormField
               control={control}
               name="description"
