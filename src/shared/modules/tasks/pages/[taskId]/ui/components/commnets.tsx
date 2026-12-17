@@ -11,16 +11,24 @@ import { IGetTaskCommentsResponse } from "../../../../services/models/getTaskCom
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import SubmitCommentModal from "./submitCommentModal";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 interface CommnetsProps {
   taskId: number;
   headerTitle?: string;
   headerSubtitle?: string;
+  creatorName?: string;
+  createDate?: string;
 }
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
 
-const TaskCommnets = ({ taskId, headerTitle }: CommnetsProps) => {
+const TaskCommnets = ({
+  taskId,
+  headerTitle,
+  creatorName,
+  createDate,
+}: CommnetsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
 
   const [comments, setComments] = useState<IGetTaskCommentsResponse | null>(
@@ -98,7 +106,7 @@ const TaskCommnets = ({ taskId, headerTitle }: CommnetsProps) => {
 
   return (
     <div ref={ref} className="space-y-6 max-h-full w-full lg:w-2/3">
-      <div className="relative space-y-1">
+      <div className="relative flex flex-wrap items-center justify-between gap-2">
         {headerTitle && (
           <ButtonUI
             variant="contained"
@@ -110,6 +118,18 @@ const TaskCommnets = ({ taskId, headerTitle }: CommnetsProps) => {
           >
             {headerTitle}
           </ButtonUI>
+        )}
+
+        {creatorName && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-600">
+            <span className="text-gray-500">ایجادکننده:</span>
+            <span className="font-medium text-gray-700">{creatorName}</span>
+            {createDate && (
+              <span className="text-gray-400">
+                {ToShamsiDate(createDate, "date-time")}
+              </span>
+            )}
+          </div>
         )}
       </div>
 

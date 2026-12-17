@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "react-hook-form";
-import { useEffect, useState } from "react";
-import { useLocation, useSearchParams } from "react-router-dom";
+import { useForm, useWatch } from "react-hook-form";
+import { useEffect, useRef, useState } from "react";
+import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import toast from "react-hot-toast";
 import moment from "jalali-moment";
 import { Checkbox, FormControlLabel, MenuItem, Select } from "@mui/material";
@@ -11,7 +11,11 @@ import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { useFormDraft } from "@/shared/hooks/useFormDraft";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 
-import { createTask } from "../../../../services";
+import { createTask, getTasks } from "../../../../services";
+import type { IGetTasksResponse } from "../../../../services/models/getTasks";
+import { OrderBy } from "@/shared/constants/enums/orderBy";
+import useDebounce from "@/shared/hooks/useDebounce";
+import { ICONS } from "@/shared/constants/icons";
 import {
   getCustomersSelectList,
   getEmployeeSelectList,
@@ -38,7 +42,10 @@ import {
 import { Priority, PriorityLabel } from "@/shared/constants/enums/priority";
 import { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ILoadMoreParams } from "@/shared/constants/types";
-import { AdminRoutes } from "@/app/routes/privateRoutes/admin/types";
+import {
+  AdminRoutes,
+  AdminRoutesLabel,
+} from "@/app/routes/privateRoutes/admin/types";
 
 import {
   TaskTypes,
@@ -76,8 +83,10 @@ type IForm = z.infer<typeof AddTaskSchema>;
 const CreateTaskForm = () => {
   const {
     states: { tabItems },
-    handlers: { onCloseTab },
+    handlers: { onCloseTab, onNavigate },
   } = useTabCtx();
+
+  const navigate = useNavigate();
 
   const [taskBoardOptions, setTaskBoardOptions] = useState<
     IAutoCompleteUIOptions<string, number>[]
@@ -138,6 +147,76 @@ const CreateTaskForm = () => {
       console.log("Draft restored:", draft);
     },
   });
+
+  // ─── Latest tasks suggestions for title field ──────────────
+  const watchedTitle = useWatch({ control, name: "title" });
+  const debouncedTitle = useDebounce(String(watchedTitle ?? ""), 400);
+  const [titleSuggestions, setTitleSuggestions] = useState<
+    IGetTasksResponse["list"]
+  >([]);
+  const [isTitleSuggestionsOpen, setIsTitleSuggestionsOpen] = useState(false);
+  const titleFieldRef = useRef<HTMLDivElement>(null);
+
+  const {
+    isPending: isLoadingTitleSuggestions,
+    onSubmit: loadTitleSuggestions,
+  } = useAbortableCall(
+    async (query: string, { signal }) => {
+      const { data } = await getTasks(
+        {
+          Q: query || undefined,
+          OrderBy: OrderBy.Newest,
+          PageNumber: 1,
+          PageSize: 8,
+        },
+        { signal },
+      );
+
+      return data?.list ?? [];
+    },
+    (list) => {
+      setTitleSuggestions(list);
+    },
+    (error) => console.log("ERROR_IN_GETTING_TITLE_SUGGESTIONS", error),
+  );
+
+  useEffect(() => {
+    if (!isTitleSuggestionsOpen) return;
+
+    loadTitleSuggestions(debouncedTitle.trim());
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedTitle, isTitleSuggestionsOpen]);
+
+  useEffect(() => {
+    if (!isTitleSuggestionsOpen) return;
+
+    const handleClickOutside = (event: MouseEvent) => {
+      if (!titleFieldRef.current?.contains(event.target as Node)) {
+        setIsTitleSuggestionsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handleClickOutside);
+
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isTitleSuggestionsOpen]);
+
+  const handleOpenSuggestedTask = (
+    task: IGetTasksResponse["list"][number],
+  ) => {
+    const path = `${AdminRoutes.Tasks}/${task.code}`;
+    setIsTitleSuggestionsOpen(false);
+
+    const exist = tabItems.find((t) => t.path === path);
+    if (!exist) {
+      onNavigate({
+        title: `${AdminRoutesLabel[AdminRoutes.EditTask]} ${task.title}`,
+        path,
+      });
+    } else {
+      navigate(path);
+    }
+  };
 
   const loadTaskBoardOptions = async (
     params: ILoadMoreParams,
@@ -393,7 +472,7 @@ const CreateTaskForm = () => {
         />
 
         {/* title */}
-        <div className="space-y-1! w-full">
+        <div className="relative w-full space-y-1!" ref={titleFieldRef}>
           <FormField
             control={control}
             name="title"
@@ -406,9 +485,67 @@ const CreateTaskForm = () => {
                 placeholder="تسک"
                 required
                 fullWidth
+                onChange={(value) => {
+                  field.onChange(value);
+                  setIsTitleSuggestionsOpen(true);
+                }}
+                onFocus={() => setIsTitleSuggestionsOpen(true)}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    setIsTitleSuggestionsOpen(false);
+                  }
+                }}
+                slotProps={{ htmlInput: { autoComplete: "off" } }}
               />
             )}
           />
+
+          {isTitleSuggestionsOpen && (
+            <div className="absolute top-full right-0 left-0 z-50 mt-1 max-h-72 overflow-y-auto rounded-md border border-gray-200 bg-white py-1 shadow-lg">
+              <div className="px-3 py-1.5 text-[11px] font-semibold text-gray-400">
+                آخرین تسک‌ها
+              </div>
+
+              {isLoadingTitleSuggestions && titleSuggestions.length === 0 ? (
+                <div className="flex items-center justify-center gap-2 py-4 text-xs text-gray-400">
+                  <ICONS.Loader className="size-4 animate-spin" />
+                  در حال بارگذاری...
+                </div>
+              ) : titleSuggestions.length === 0 ? (
+                <div className="py-4 text-center text-xs text-gray-400">
+                  تسکی یافت نشد
+                </div>
+              ) : (
+                titleSuggestions.map((task) => (
+                  <button
+                    key={task.id}
+                    type="button"
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={() => handleOpenSuggestedTask(task)}
+                    className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2 text-right transition-colors hover:bg-gray-50"
+                  >
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span
+                        className="size-2 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: (
+                            TaskStatusColor[task.taskStatus] ?? "#9ca3af"
+                          ).trim(),
+                        }}
+                      />
+                      <span className="truncate text-xs text-gray-700">
+                        {task.title}
+                      </span>
+                    </span>
+
+                    <span className="shrink-0 text-[10px] text-gray-400">
+                      {task.taskBoardName}
+                    </span>
+                  </button>
+                ))
+              )}
+            </div>
+          )}
         </div>
 
         {/* employee */}

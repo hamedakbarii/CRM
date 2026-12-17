@@ -41,6 +41,7 @@ interface IGetTaskResponse {
   }[];
   isTested: boolean;
   isReviewed: boolean;
+  creatorName?: string;
   isArchived: boolean;
 }
 

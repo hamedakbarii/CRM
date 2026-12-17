@@ -82,7 +82,7 @@
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
 }
 
-.tf-toolbar {
+.custom-editor-wrapper .tf-toolbar {
   display: none !important;
 }
 

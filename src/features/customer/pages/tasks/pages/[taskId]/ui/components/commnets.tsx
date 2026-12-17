@@ -18,11 +18,14 @@ import { WriteTaskCommentSchema } from "../../../shared/schema";
 
 import { IGetTaskCommentsResponse } from "../../../../services/models/getTaskComments";
 import { ICONS } from "@/shared/constants/icons";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 
 interface CommnetsProps {
   taskId: number;
   headerTitle?: string;
   headerSubtitle?: string;
+  creatorName?: string;
+  createDate?: string;
 }
 
 type IForm = z.infer<typeof WriteTaskCommentSchema>;
@@ -31,6 +34,8 @@ const TaskCommnets = ({
   taskId,
   headerTitle,
   headerSubtitle,
+  creatorName,
+  createDate,
 }: CommnetsProps) => {
   const { userInfo } = useAppSelector((s) => s.user);
 
@@ -108,12 +113,28 @@ const TaskCommnets = ({
   return (
     <div ref={ref} className="space-y-6 max-h-full w-full lg:w-2/3">
       <div className="relative space-y-1">
-        {headerTitle && (
-          <p className="text-slate-700 font-semibold pr-2">{headerTitle}</p>
-        )}
-        {headerSubtitle && (
-          <p className="text-sm text-gray-400 pr-2">{headerSubtitle}</p>
-        )}
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="space-y-1">
+            {headerTitle && (
+              <p className="text-slate-700 font-semibold pr-2">{headerTitle}</p>
+            )}
+            {headerSubtitle && (
+              <p className="text-sm text-gray-400 pr-2">{headerSubtitle}</p>
+            )}
+          </div>
+
+          {creatorName && (
+            <div className="flex flex-wrap items-center gap-1.5 text-xs text-gray-600">
+              <span className="text-gray-500">ایجادکننده:</span>
+              <span className="font-medium text-gray-700">{creatorName}</span>
+              {createDate && (
+                <span className="text-gray-400">
+                  {ToShamsiDate(createDate, "date-time")}
+                </span>
+              )}
+            </div>
+          )}
+        </div>
 
         <div className="px-2">
           <WriteTaskComment

@@ -40,6 +40,10 @@ enum EmployeeRoutes {
    */
   CustomerNotes = "/customer-notes",
   /**
+   * مدیریت یادداشت
+   */
+  NoteManagement = "/notes",
+  /**
    *لیست فعالیت ها
    */
   CustomerActivities = "/customer-activities",
@@ -116,6 +120,7 @@ const EmployeeRoutesLabel = {
   [EmployeeRoutes.NewTask]: "ایجاد تسک‌",
   [EmployeeRoutes.EditTask]: "ویرایش تسک‌",
   [EmployeeRoutes.CustomerNotes]: "یادداشت مشتری",
+  [EmployeeRoutes.NoteManagement]: "مدیریت یادداشت",
   [EmployeeRoutes.CustomerActivities]: "لیست فعالیت ها",
   [EmployeeRoutes.Tickets]: "تیکت ها",
   [EmployeeRoutes.TicketsAnswer]: "پاسخ تیکت ها",

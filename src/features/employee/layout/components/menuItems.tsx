@@ -28,6 +28,13 @@ const menuItems: IBasicMenu[] = [
     show: true,
   },
   {
+    id: 10,
+    title: EmployeeRoutesLabel[EmployeeRoutes.NoteManagement],
+    icon: <ICONS.Description />,
+    path: EmployeeRoutes.NoteManagement,
+    show: true,
+  },
+  {
     id: 4,
     title: EmployeeRoutesLabel[EmployeeRoutes.CustomerActivities],
     icon: <ICONS.Activity />,

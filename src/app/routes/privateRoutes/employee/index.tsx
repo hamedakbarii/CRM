@@ -27,6 +27,9 @@ const EditTaskPage = lazy(
 const CustomerNotesPage = lazy(
   () => import("@/features/employee/pages/customerNotes"),
 );
+const NoteManagementPage = lazy(
+  () => import("@/features/employee/pages/notes/ui"),
+);
 const CustomerActivitiesPage = lazy(
   () => import("@/features/employee/pages/customerActivity"),
 );
@@ -167,6 +170,14 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <CustomerNotesPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.NoteManagement,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <NoteManagementPage />
           </Suspense>
         ),
       },

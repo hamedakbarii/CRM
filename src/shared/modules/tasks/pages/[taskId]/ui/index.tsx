@@ -99,6 +99,8 @@ const EditTaskPage = () => {
                     headerTitle="ثبت نظر"
                     headerSubtitle="از این قسمت میتوانید نظر خود را ثبت کنید."
                     taskId={task.id}
+                    creatorName={task.creatorName}
+                    createDate={task.createDate}
                   />
                 ) : (
                   <TaskHistory histories={task.taskHistories} task={task} />

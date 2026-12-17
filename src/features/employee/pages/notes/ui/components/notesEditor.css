@@ -1,0 +1,58 @@
+.notes-editor {
+  width: 100%;
+  min-width: 0;
+}
+
+.notes-editor .tf-editor-container {
+  margin: 0;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  overflow: visible;
+  font-family: inherit !important;
+}
+
+.notes-editor .tf-toolbar {
+  display: flex !important;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  border-bottom: 1px solid #e2e8f0;
+  border-radius: 12px 12px 0 0;
+  background: #f8fafc;
+  padding: 6px 8px;
+}
+
+.notes-editor .tf-editor-area {
+  height: auto;
+  min-height: 420px;
+  max-height: calc(100dvh - 340px);
+  overflow-y: auto;
+  padding: 18px 20px;
+  border-radius: 0 0 12px 12px;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 1.9;
+  direction: rtl;
+  text-align: right;
+  outline: none;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.notes-editor .tf-editor-area a {
+  word-break: break-all;
+}
+
+.notes-editor .tf-editor-area pre,
+.notes-editor .tf-editor-area code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 1024px) {
+  .notes-editor .tf-editor-area {
+    min-height: 300px;
+    max-height: none;
+  }
+}
