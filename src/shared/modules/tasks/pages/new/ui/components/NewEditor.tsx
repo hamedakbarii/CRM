@@ -38,6 +38,15 @@ const NewEditor: React.FC<INewEditorProps> = ({
     }
   };
 
+  // دکمه‌های نوار ابزار react-textflux بدون type هستند و داخل فرم
+  // باعث ارسال فرم (submit) می‌شوند؛ جلوگیری از رفتار پیش‌فرض آن‌ها.
+  const handleClickCapture = (e: React.MouseEvent) => {
+    const target = e.target as HTMLElement;
+    if (target.closest(".tf-toolbar button, .tf-toolbar [role='button']")) {
+      e.preventDefault();
+    }
+  };
+
   const resizeImage = useCallback(async (file: File): Promise<File> => {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -229,6 +238,7 @@ const NewEditor: React.FC<INewEditorProps> = ({
       onDragOver={handleDragOver}
       onDrop={handleDrop}
       onClick={handleClick}
+      onClickCapture={handleClickCapture}
       onMouseDown={(e) => e.stopPropagation()}
     >
       <Editor
