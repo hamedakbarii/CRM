@@ -425,7 +425,6 @@ const CreateTaskForm = () => {
 
   const watchedTaskType = watch("taskType");
 
-  // وقتی نوع "باگ" انتخاب می‌شود، اولویت به‌صورت خودکار روی "خیلی فوری" قرار بگیرد
   useEffect(() => {
     if (watchedTaskType === TaskTypes.Bug) {
       setValue("priority", Priority.VeryUrgent);
