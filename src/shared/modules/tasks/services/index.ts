@@ -69,9 +69,16 @@ const attachFile = async (
   body: IAttachFileBody,
   config?: AxiosRequestConfig<any>,
 ) => {
+  const { taskId, file, fileName, fileExtension } = body;
+
   const res = await http.post<IResBase<null>>(
-    `V1/Task/${body.taskId}/File`,
-    body,
+    `V1/Task/${taskId}/File`,
+    {
+      id: taskId,
+      file,
+      fileName,
+      fileExtension,
+    },
     config,
   );
 

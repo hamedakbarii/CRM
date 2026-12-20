@@ -1077,12 +1077,14 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
           </div>
         </div>
 
-        <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 w-[calc(100%-80px)] flex justify-center">
-          <SubmitButtons
-            loading={isPending}
-            disabled={isPending}
-            isShowCancelBtn={false}
-          />
+        <div className="fixed bottom-0 left-1/4 -translate-x-1/4 z-20 w-[calc(100%-80px)] flex justify-center pointer-events-none">
+          <div className="pointer-events-auto w-fit">
+            <SubmitButtons
+              loading={isPending}
+              disabled={isPending}
+              isShowCancelBtn={false}
+            />
+          </div>
         </div>
       </form>
 
