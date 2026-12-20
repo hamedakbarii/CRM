@@ -401,7 +401,7 @@ export default function RoleBuilder() {
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <div>
           <Typography variant="h6" className="!font-bold !text-gray-800">
-            تنظیمات Role Builder
+            تنظیمات سرنخ هوشمند
           </Typography>
           <Typography variant="body2" className="!text-gray-500 !mt-1">
             شرایط شناسایی سرنخ هوشمند را تنظیم کنید.

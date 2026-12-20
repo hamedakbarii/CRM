@@ -8,12 +8,14 @@ import MyActivitiesList from "./components/myActivitiesList";
 import { TasksByProduct } from "./components/tasksByProduct";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
+import { getSelectedTenantName } from "@/shared/lib/helper/workPlacePreferences";
 import SalesDahboard from "./components/saleDashboard/ui";
 const Calendar = lazy(() => import("./components/calendar"));
 
 const EmployeeHomePage = () => {
   const { userInfo } = useAppSelector((s) => s.user);
   const { tenants } = useAppSelector((s) => s.user);
+  const selectedTenantName = getSelectedTenantName(tenants);
   const employee = userInfo?.employeeId;
 
   const getTodayDateString = (): string => {
@@ -62,8 +64,8 @@ const EmployeeHomePage = () => {
       <Stack className="w-full min-w-0 flex flex-col xl:h-full! xl:w-[30%]">
         <div className="w-full h-24 shrink-0 flex flex-col gap-2 justify-center items-center">
           خوش آمدید
-          {tenants?.[0]?.name ? (
-            <span className="text-sm text-gray-500">({tenants[0].name})</span>
+          {selectedTenantName ? (
+            <span className="text-sm text-gray-500">({selectedTenantName})</span>
           ) : null}
         </div>
 

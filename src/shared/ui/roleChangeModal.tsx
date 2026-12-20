@@ -7,19 +7,17 @@ import {
   setUserRoles,
   setUserType,
 } from "@/app/store/user";
-import {
-  localStoragesName,
-  User,
-  UserLabelFa,
-  getUserTypeFromRoleLabel,
-} from "@/shared/constants/enums";
+import { User, UserLabelFa, getUserTypeFromRoleLabel } from "@/shared/constants/enums";
 import {
   IAutoCompleteUIOptions,
   AutocompleteUI,
 } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import localStorageUtils from "@/shared/lib/utils/localStorage";
+import {
+  getWorkPlacePrefs,
+  saveWorkPlacePrefs,
+} from "@/shared/lib/helper/workPlacePreferences";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getUserDetail } from "@/shared/services";
 import { getTeanantDetails } from "@/features/auth/services";
@@ -44,9 +42,7 @@ export const RoleChangeModal = ({
     userType,
     userRoles: storedUserRoles,
   } = useAppSelector((state) => state.user);
-  const preferences = localStorageUtils.getItem(
-    localStoragesName.workPlacePreferencesKey,
-  ) as { tenantId?: number; userType?: User } | null;
+  const preferences = getWorkPlacePrefs();
   const currentRole = userType ?? preferences?.userType;
 
   const tenantOptions: IAutoCompleteUIOptions<string, number>[] = (
@@ -162,9 +158,10 @@ export const RoleChangeModal = ({
       }
 
       dispatch(setUserType(selectedRole.userType));
-      localStorageUtils.setItem(localStoragesName.workPlacePreferencesKey, {
+      saveWorkPlacePrefs({
         ...preferences,
         tenantId: targetTenantId ?? preferences?.tenantId,
+        tenantName: selectedTenant?.name ?? preferences?.tenantName,
         userType: selectedRole.userType,
       });
       onAfterSubmit?.();

@@ -31,7 +31,11 @@ import {
   getUserTypeFromRoleLabel,
 } from "@/shared/constants/enums";
 import { ICONS } from "@/shared/constants/icons";
-import localStorageUtils from "../lib/utils/localStorage";
+import localStorageUtils from "@/shared/lib/utils/localStorage";
+import {
+  getWorkPlacePrefs,
+  saveWorkPlacePrefs,
+} from "@/shared/lib/helper/workPlacePreferences";
 
 interface WorkPlaceModalProps {
   tenants?: ILoginResponse["tenants"];
@@ -46,33 +50,6 @@ const WorkPlaceSchema = z.object({
 });
 
 type IForm = z.infer<typeof WorkPlaceSchema>;
-
-type WorkPlacePrefs = {
-  tenantId?: number;
-  userType?: User;
-};
-
-const getWorkPlacePrefs = (): WorkPlacePrefs => {
-  try {
-    const raw = localStorageUtils.getItem(
-      localStoragesName.workPlacePreferencesKey,
-    );
-    return raw ? JSON.parse(raw) : {};
-  } catch {
-    return {};
-  }
-};
-
-const saveWorkPlacePrefs = (prefs: WorkPlacePrefs) => {
-  try {
-    localStorageUtils.setItem(
-      localStoragesName.workPlacePreferencesKey,
-      JSON.stringify(prefs),
-    );
-  } catch {
-    /* ignore */
-  }
-};
 
 type RoleEntry = User | { key: number; label: string };
 
@@ -318,6 +295,7 @@ export const WorkPlaceModal = ({
             dispatch(setUserType(values.userType));
             saveWorkPlacePrefs({
               tenantId: selectedTenantId,
+              tenantName: currentTenant?.name,
               userType: values.userType,
             });
             onAfterSubmit?.();
@@ -342,6 +320,7 @@ export const WorkPlaceModal = ({
         localStorageUtils.removeItem(localStoragesName.navigationTabsKey);
       }
       saveWorkPlacePrefs({
+        ...getWorkPlacePrefs(),
         tenantId: selectedTenantId ?? undefined,
         userType: values.userType,
       });

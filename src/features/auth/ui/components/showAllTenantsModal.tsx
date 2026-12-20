@@ -20,6 +20,7 @@ import {
 import { User } from "@/shared/constants/enums";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { getUserDetail } from "@/shared/services";
+import { saveWorkPlacePrefs } from "@/shared/lib/helper/workPlacePreferences";
 
 export default function ShowAllTenantsModal({
   onClose,
@@ -102,6 +103,15 @@ export default function ShowAllTenantsModal({
           : (serverRoleKeys[0] as User | undefined) ?? User.Admin;
 
       dispatch(setUserType(activeUserType));
+
+      const selectedTenant = tenantOptions.find(
+        (option) => option.value === selectedTenantId,
+      );
+      saveWorkPlacePrefs({
+        tenantId: selectedTenantId,
+        tenantName: selectedTenant?.label,
+        userType: activeUserType,
+      });
 
       onAfterSubmit?.();
       onClose();
