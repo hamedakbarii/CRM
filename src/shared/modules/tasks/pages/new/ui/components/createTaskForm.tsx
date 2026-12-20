@@ -202,9 +202,7 @@ const CreateTaskForm = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [isTitleSuggestionsOpen]);
 
-  const handleOpenSuggestedTask = (
-    task: IGetTasksResponse["list"][number],
-  ) => {
+  const handleOpenSuggestedTask = (task: IGetTasksResponse["list"][number]) => {
     const path = `${AdminRoutes.Tasks}/${task.id}`;
     setIsTitleSuggestionsOpen(false);
 
