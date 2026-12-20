@@ -42,6 +42,9 @@ type ILoadMoreParams = {
 const BASE_URL =
   import.meta.env.VITE_REACT_APP_API_BASE_URL?.replace(/\/api\/?$/, "") ?? "";
 
+// آرایه ثابت برای جلوگیری از ساخت مرجع جدید در هر رندر
+const EMPTY_SELECTED: never[] = [];
+
 export interface IAutoCompleteMultipleProps<TApi, TOption>
   extends BaseTextFieldProps, IReactFormHookProps {
   label?: string;
@@ -91,7 +94,7 @@ const AutocompleteMultipleUI = <
     label,
     loading,
     selectOption,
-    value = [],
+    value = EMPTY_SELECTED,
     fullWidth,
     className,
     classes,
@@ -173,8 +176,15 @@ const AutocompleteMultipleUI = <
     options: TOption[],
     state: FilterOptionsState<TOption>,
   ): TOption[] => {
-    return options.filter((x) =>
-      x.label?.toLowerCase().includes(state.inputValue?.toLowerCase()),
+    const query = state.inputValue?.toLowerCase() ?? "";
+    const selectedValues = new Set(value.map((item) => item.value));
+
+    // گزینه‌های انتخاب‌شده همیشه باید در لیست دیده شوند، حتی اگر
+    // با عبارت جستجو مطابقت نداشته باشند.
+    return options.filter(
+      (x) =>
+        selectedValues.has(x.value) ||
+        x.label?.toLowerCase().includes(query),
     );
   };
 
@@ -211,7 +221,23 @@ const AutocompleteMultipleUI = <
   }, []);
 
   const isLoading = pageNumber === 1 ? isFetchingMore : loading;
-  const memoizedOptions = useMemo(() => selectOption, [selectOption]);
+
+  // گزینه‌های انتخاب‌شده‌ای که در نتایج سرور (صفحه جاری/جستجو) وجود ندارند
+  // باید به لیست اضافه شوند تا با تیک انتخاب‌شده نمایش داده شوند.
+  const memoizedOptions = useMemo(() => {
+    const list = selectOption ?? [];
+    const selectedValues = new Set(value.map((item) => item.value));
+    const missingSelected = value.filter(
+      (item) => !list.some((option) => option.value === item.value),
+    );
+
+    if (!missingSelected.length) return list;
+
+    return [
+      ...missingSelected,
+      ...list.filter((option) => !selectedValues.has(option.value)),
+    ];
+  }, [selectOption, value]);
 
   // const handleDeleteTag = (optionToDelete: TOption) => {
   //   onChange(value.filter((v) => v.value !== optionToDelete.value));
@@ -253,7 +279,9 @@ const AutocompleteMultipleUI = <
         }
       }}
       options={memoizedOptions}
-      isOptionEqualToValue={(option, value) => option.value === value.value}
+      isOptionEqualToValue={(option, value) =>
+        String(option.value) === String(value.value)
+      }
       getOptionLabel={(option) => option?.label ?? ""}
       noOptionsText={noOptionsText}
       renderTags={(tagValue, getTagProps) => {
@@ -274,6 +302,7 @@ const AutocompleteMultipleUI = <
               flexWrap: "nowrap",
               overflow: "hidden",
               maxWidth: "100%",
+              minWidth: 0,
               gap: 0.5,
             }}
           >
@@ -284,15 +313,32 @@ const AutocompleteMultipleUI = <
                 <Chip
                   key={key}
                   label={
-                    <span className="flex items-center gap-1">
-                      {truncateText(option.label, maxTagLength)}
+                    <span className="flex w-full min-w-0 max-w-full items-center gap-1">
+                      <span className="min-w-0 truncate">
+                        {truncateText(option.label, maxTagLength)}
+                      </span>
                       {isLastVisible && remainingCount > 0 && (
-                        <span className="shrink-0">+{remainingCount}</span>
+                        <span
+                          className="shrink-0 font-semibold"
+                          style={{ marginLeft: 4, marginRight: 4 }}
+                        >
+                          +{remainingCount}
+                        </span>
                       )}
                     </span>
                   }
                   size="small"
-                  sx={{ maxWidth: "100%" }}
+                  sx={{
+                    maxWidth: "100%",
+                    minWidth: 0,
+                    gap: "4px",
+                    "& .MuiChip-label": {
+                      display: "flex",
+                      alignItems: "center",
+                      minWidth: 0,
+                      overflow: "hidden",
+                    },
+                  }}
                   // onDelete={() => handleDeleteTag(option)}
                   {...tagProps}
                 />
@@ -343,7 +389,7 @@ const AutocompleteMultipleUI = <
       renderOption={(props, option, { selected, index }) => {
         const { key, ...rest } = props;
 
-        const isLastOption = index === selectOption.length - 1;
+        const isLastOption = index === memoizedOptions.length - 1;
 
         return (
           <Fragment key={`frag-${option.value}-${index}`}>

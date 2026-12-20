@@ -33,10 +33,7 @@ import PageEditor from "./components/pageEditor";
 const findNewestByTitle = <T extends { id: number; title: string }>(
   list: T[],
   title: string,
-) =>
-  list
-    .filter((item) => item.title === title)
-    .sort((a, b) => b.id - a.id)[0];
+) => list.filter((item) => item.title === title).sort((a, b) => b.id - a.id)[0];
 
 interface IPageContentResult {
   contentId: number | null;
@@ -179,8 +176,11 @@ const NoteManagementPage = () => {
     console.log("ERROR_IN_GETTING_PAGES", error);
   }, []);
 
-  const { isPending: isLoadingPages, onSubmit: loadPages } =
-    useAbortableCall(fetchPages, onPagesLoaded, onPagesError);
+  const { isPending: isLoadingPages, onSubmit: loadPages } = useAbortableCall(
+    fetchPages,
+    onPagesLoaded,
+    onPagesError,
+  );
 
   const fetchPageContent = useCallback(
     async (
@@ -252,11 +252,7 @@ const NoteManagementPage = () => {
   }, []);
 
   const { isPending: isLoadingContent, onSubmit: loadPageContent } =
-    useAbortableCall(
-      fetchPageContent,
-      onPageContentLoaded,
-      onPageContentError,
-    );
+    useAbortableCall(fetchPageContent, onPageContentLoaded, onPageContentError);
 
   // ─── Effects ─────────────────────────────────────────────
   useEffect(() => {
@@ -320,7 +316,8 @@ const NoteManagementPage = () => {
     try {
       await deleteNote(id);
       toast.success("یادداشت حذف شد");
-      preferredNoteIdRef.current = selectedNoteId === id ? null : selectedNoteId;
+      preferredNoteIdRef.current =
+        selectedNoteId === id ? null : selectedNoteId;
       loadNotes(debouncedNoteSearch.trim());
     } catch (error) {
       console.log("ERROR_IN_DELETING_NOTE", error);
@@ -381,7 +378,8 @@ const NoteManagementPage = () => {
 
     try {
       await deleteSection(noteId, id);
-      preferredSectionIdRef.current = selectedSectionId === id ? null : selectedSectionId;
+      preferredSectionIdRef.current =
+        selectedSectionId === id ? null : selectedSectionId;
       loadSections(noteId);
       toast.success("بخش حذف شد");
     } catch (error) {
@@ -458,7 +456,8 @@ const NoteManagementPage = () => {
 
     try {
       await deletePage(noteId, sectionId, id);
-      preferredPageIdRef.current = selectedPageId === id ? null : selectedPageId;
+      preferredPageIdRef.current =
+        selectedPageId === id ? null : selectedPageId;
       loadPages({ noteId, sectionId });
       toast.success("صفحه حذف شد");
     } catch (error) {
@@ -579,7 +578,7 @@ const NoteManagementPage = () => {
       {/* columns */}
       <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto pb-1">
         <ListColumn<INote>
-          title="یادداشت‌ها"
+          title="دفترچه ها"
           icon={<ICONS.Description />}
           items={notes}
           selectedId={selectedNoteId}
@@ -669,8 +668,8 @@ const NoteManagementPage = () => {
                   : "یک یادداشت انتخاب یا ایجاد کنید"}
             </p>
             <p className="max-w-sm text-xs leading-6 text-slate-400">
-              هر یادداشت می‌تواند چند بخش داشته باشد و هر بخش شامل چند صفحه
-              با عنوان و متن است.
+              هر یادداشت می‌تواند چند بخش داشته باشد و هر بخش شامل چند صفحه با
+              عنوان و متن است.
             </p>
           </section>
         )}
