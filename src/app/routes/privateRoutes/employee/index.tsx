@@ -74,6 +74,7 @@ const NotificationsAndRemindersListPage = lazy(
   () => import("@/features/employee/pages/notificationsAndRemindersList/ui"),
 );
 const FactorsPage = lazy(() => import("@/features/employee/pages/factors/ui"));
+const ReportsPage = lazy(() => import("@/features/employee/pages/reports/ui"));
 
 import { EmployeeRoutes } from "./types";
 import { CustomerActivitiesProvider } from "@/shared/modules/customerActivities/ui/context";
@@ -328,6 +329,14 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <FactorsPage />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.Reports,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ReportsPage />
           </Suspense>
         ),
       },
