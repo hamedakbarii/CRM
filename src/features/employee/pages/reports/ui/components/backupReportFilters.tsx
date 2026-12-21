@@ -25,6 +25,7 @@ interface BackupReportFiltersProps {
   filters: IReportFilters;
   catalog: IReportEnumCatalog;
   disabled?: boolean;
+  hideEmployeeFilter?: boolean;
   onChange: (next: IReportFilters) => void;
 }
 
@@ -44,6 +45,7 @@ export const BackupReportFilters = ({
   filters,
   catalog,
   disabled,
+  hideEmployeeFilter,
   onChange,
 }: BackupReportFiltersProps) => {
   const [creatorOptions, setCreatorOptions] = useState<AutocompleteOption[]>(
@@ -217,19 +219,21 @@ export const BackupReportFilters = ({
         }}
       />
 
-      <AutocompleteUI
-        fullWidth
-        disabled={disabled}
-        label="کارمند"
-        selectOption={employeeOptions}
-        value={employeeValue}
-        onLoadMore={loadEmployeeOptions}
-        onChange={(option) => {
-          selectedEmployeeRef.current = option;
-          setSelectedEmployee(option);
-          onChange({ ...filters, employeeId: option ? option.value : null });
-        }}
-      />
+      {!hideEmployeeFilter && (
+        <AutocompleteUI
+          fullWidth
+          disabled={disabled}
+          label="کارمند"
+          selectOption={employeeOptions}
+          value={employeeValue}
+          onLoadMore={loadEmployeeOptions}
+          onChange={(option) => {
+            selectedEmployeeRef.current = option;
+            setSelectedEmployee(option);
+            onChange({ ...filters, employeeId: option ? option.value : null });
+          }}
+        />
+      )}
 
       <AutocompleteUI
         fullWidth

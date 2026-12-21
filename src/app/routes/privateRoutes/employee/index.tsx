@@ -336,7 +336,7 @@ const employeeRoutes: RouteObject[] = [
         path: EmployeeRoutes.Reports,
         element: (
           <Suspense fallback={loadingFallback}>
-            <ReportsPage />
+            <ReportsPage ownOnly />
           </Suspense>
         ),
       },

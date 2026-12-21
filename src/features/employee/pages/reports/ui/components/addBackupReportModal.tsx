@@ -6,7 +6,7 @@ import type { IResBase } from "@/app/config/intereptor/base";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import {
-  getEmployeeSelectList,
+  // getEmployeeSelectList,
   getProductsSelectList,
 } from "@/shared/services";
 import type { ILoadMoreParams } from "@/shared/constants/types";
@@ -34,6 +34,7 @@ import type {
   IReportEnumCatalog,
   ReportEnumValue,
 } from "../utils/reportUtils";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 interface AddBackupReportModalProps {
   catalog: IReportEnumCatalog;
@@ -140,16 +141,13 @@ export const AddBackupReportModal = ({
   onClose,
   onAdded,
 }: AddBackupReportModalProps) => {
-  const [employeeOptions, setEmployeeOptions] = useState<
-    AutocompleteOption[]
-  >([]);
   const [productOptions, setProductOptions] = useState<AutocompleteOption[]>(
     [],
   );
-  const [employee, setEmployee] = useState<AutocompleteOption | null>(null);
   const [product, setProduct] = useState<AutocompleteOption | null>(null);
-  const selectedEmployeeRef = useRef<AutocompleteOption | null>(null);
   const selectedProductRef = useRef<AutocompleteOption | null>(null);
+  const { userInfo } = useAppSelector((s) => s.user);
+  const employeeId = userInfo?.employeeId;
 
   const [enumValues, setEnumValues] = useState<{
     backupType: ReportEnumValue | "";
@@ -187,9 +185,7 @@ export const AddBackupReportModal = ({
           const list = Array.isArray(res.data) ? res.data : [];
           if (list.length === 0) return;
 
-          setter(
-            list.map((item) => ({ value: item.key, label: item.label })),
-          );
+          setter(list.map((item) => ({ value: item.key, label: item.label })));
         })
         .catch((error) => {
           console.error(`ERROR_IN_GET_${errorLabel}`, error);
@@ -224,40 +220,6 @@ export const AddBackupReportModal = ({
       delete next[key];
       return next;
     });
-  };
-
-  const loadEmployeeOptions = async (
-    params: ILoadMoreParams,
-    signal?: AbortSignal,
-  ) => {
-    const { data } = await getEmployeeSelectList(
-      {
-        Q: params.searchedValue,
-        PageNumber: params.PageNumber,
-        PageSize: params.PageSize,
-      },
-      { signal },
-    );
-    if (!data) return;
-
-    const newOptions: AutocompleteOption[] = data.list.map((item) => ({
-      label: item.employeeName,
-      value: item.employeeId,
-    }));
-    const selected = selectedEmployeeRef.current;
-    const firstPageOptions =
-      params.PageNumber === 1 && selected
-        ? [
-            selected,
-            ...newOptions.filter((option) => option.value !== selected.value),
-          ]
-        : newOptions;
-
-    setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? firstPageOptions : [...prev, ...newOptions],
-    );
-
-    return data;
   };
 
   const loadProductOptions = async (
@@ -335,22 +297,19 @@ export const AddBackupReportModal = ({
     const trimmedDescription = description.trim();
 
     const nextErrors: AddFormErrors = {};
-    if (!employee) nextErrors.employeeId = "انتخاب کارمند الزامی است";
     if (!product) nextErrors.productId = "انتخاب محصول الزامی است";
-    if (backupType === null)
-      nextErrors.backupType = "نوع بک‌آپ را مشخص کنید";
+    if (backupType === null) nextErrors.backupType = "نوع بک‌آپ را مشخص کنید";
     if (backupLocationType === null)
       nextErrors.backupLocationType = "محل ذخیره‌سازی را مشخص کنید";
     if (backupStatusType === null)
       nextErrors.backupStatusType = "وضعیت بک‌آپ را مشخص کنید";
-    if (!trimmedDescription)
-      nextErrors.description = "توضیحات را وارد کنید";
+    if (!trimmedDescription) nextErrors.description = "توضیحات را وارد کنید";
 
     setErrors(nextErrors);
 
     if (
       Object.keys(nextErrors).length > 0 ||
-      !employee ||
+      // !employee ||
       !product ||
       backupType === null ||
       backupLocationType === null ||
@@ -360,7 +319,7 @@ export const AddBackupReportModal = ({
     }
 
     submit({
-      employeeId: employee.value,
+      employeeId: employeeId!,
       productId: product.value,
       backupType,
       backupLocationType,
@@ -370,14 +329,14 @@ export const AddBackupReportModal = ({
   };
 
   return (
-    <DialogUI open title="ثبت گزارش بک‌آپ" onClose={onClose} maxWidth="sm">
+    <DialogUI open title="ثبت گزارش روزانه" onClose={onClose} maxWidth="sm">
       <form
         noValidate
         onSubmit={handleSubmit}
         className="flex flex-col gap-3 pb-1"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="space-y-1">
+          {/* <div className="space-y-1">
             <AutocompleteUI
               fullWidth
               required
@@ -396,7 +355,7 @@ export const AddBackupReportModal = ({
             {errors.employeeId && (
               <p className="text-[11px] text-rose-500">{errors.employeeId}</p>
             )}
-          </div>
+          </div> */}
 
           <div className="space-y-1">
             <AutocompleteUI

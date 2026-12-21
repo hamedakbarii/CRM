@@ -7,6 +7,7 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { cn } from "@/shared/lib";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 
@@ -41,7 +42,14 @@ const INITIAL_PAGINATION: IBackupReportPagination = {
   totalPages: 1,
 };
 
-const ReportsPage = () => {
+interface ReportsPageProps {
+  ownOnly?: boolean;
+}
+
+const ReportsPage = ({ ownOnly = false }: ReportsPageProps) => {
+  const { userInfo } = useAppSelector((s) => s.user);
+  const ownEmployeeId = ownOnly ? userInfo?.employeeId ?? null : null;
+
   const [draftFilters, setDraftFilters] = useState<IReportFilters>(
     createEmptyReportFilters,
   );
@@ -80,6 +88,17 @@ const ReportsPage = () => {
         values.pageNumber,
         values.pageSize,
       );
+
+      if (ownOnly) {
+        if (ownEmployeeId === null) {
+          return normalizeReportsResponse([], {
+            pageNumber: values.pageNumber,
+            pageSize: values.pageSize,
+          });
+        }
+        params.EmployeeId = ownEmployeeId;
+      }
+
       const res = await getBackupReports(params, { signal });
 
       return normalizeReportsResponse(res?.data, {
@@ -87,7 +106,7 @@ const ReportsPage = () => {
         pageSize: values.pageSize,
       });
     },
-    [],
+    [ownOnly, ownEmployeeId],
   );
 
   const onReportsLoaded = useCallback((result: IBackupReportsResult) => {
@@ -288,6 +307,7 @@ const ReportsPage = () => {
             catalog={enumCatalog}
             disabled={isLoading}
             resetKey={filterResetKey}
+            hideEmployeeFilter={ownOnly}
             onChange={setDraftFilters}
             onSearch={handleSearch}
             onReset={handleResetFilters}
@@ -314,15 +334,15 @@ const ReportsPage = () => {
 
           <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg bg-white p-2 shadow-sm">
             <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1">
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+              {/* <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
                 <ICONS.History className="size-4 text-primary-dark" />
-                <span>لیست گزارش‌های بک‌آپ</span>
+                <span>لیست گزارش‌های روزانه</span>
                 {!isLoading && (
                   <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary-dark">
                     {`${toPersianDigits(pagination.totalCount)} گزارش`}
                   </span>
                 )}
-              </div>
+              </div> */}
               {activeFilterCount > 0 && (
                 <span className="text-[10px] text-slate-400">
                   {`${toPersianDigits(activeFilterCount)} فیلتر فعال`}

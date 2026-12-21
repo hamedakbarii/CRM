@@ -55,6 +55,12 @@ const menuItems: IBasicMenu[] = [
         path: AdminRoutes.Inventories,
         show: true,
       },
+      {
+        id: 7,
+        subTitle: AdminRoutesLabel[AdminRoutes.Reports],
+        path: AdminRoutes.Reports,
+        show: true,
+      },
     ],
   },
   {

@@ -8,6 +8,7 @@ interface BackupReportSidebarProps {
   catalog: IReportEnumCatalog;
   disabled?: boolean;
   resetKey?: number;
+  hideEmployeeFilter?: boolean;
   onChange: (next: IReportFilters) => void;
   onSearch: () => void;
   onReset: () => void;
@@ -18,6 +19,7 @@ export const BackupReportSidebar = ({
   catalog,
   disabled,
   resetKey,
+  hideEmployeeFilter,
   onChange,
   onSearch,
   onReset,
@@ -33,6 +35,7 @@ export const BackupReportSidebar = ({
         filters={filters}
         catalog={catalog}
         disabled={disabled}
+        hideEmployeeFilter={hideEmployeeFilter}
         onChange={onChange}
       />
     </SidebarFilter>

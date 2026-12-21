@@ -116,6 +116,10 @@ enum AdminRoutes {
    * تنظیمات سطح دسترسی
    */
   AccessSettings = "/access-settings",
+  /**
+   * گزارشات
+   */
+  Reports = "/reports",
 }
 
 const AdminRoutesLabel = {
@@ -148,6 +152,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.VoipConnectionSettings]: "تنظیمات اتصال تلفن",
   [AdminRoutes.RoleBuilder]: "تنظیمات سرنخ هوشمند",
   [AdminRoutes.AccessSettings]: "تنظیمات سطح دسترسی",
+  [AdminRoutes.Reports]: "گزارشات",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];
