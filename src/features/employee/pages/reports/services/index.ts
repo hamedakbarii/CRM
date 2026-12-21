@@ -27,6 +27,11 @@ export interface ICreateBackupReportBody {
   productId: number | string;
 }
 
+export interface IBackupTypeOption {
+  key: number | string;
+  label: string;
+}
+
 export type IBackupReportRecord = Record<string, any>;
 
 const getBackupReports = async (
@@ -40,6 +45,37 @@ const getBackupReports = async (
       indexes: null,
     },
   });
+
+  return res.data;
+};
+
+const getBackupTypeOptions = async (config?: AxiosRequestConfig<any>) => {
+  const res = await http.get<IResBase<IBackupTypeOption[]>>(
+    "V1/backup_report/backup-type",
+    config,
+  );
+
+  return res.data;
+};
+
+const getBackupLocationTypeOptions = async (
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<IBackupTypeOption[]>>(
+    "V1/backup_report/backup-location_type",
+    config,
+  );
+
+  return res.data;
+};
+
+const getBackupStatusTypeOptions = async (
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<IBackupTypeOption[]>>(
+    "V1/backup_report/backup-status_type",
+    config,
+  );
 
   return res.data;
 };
@@ -65,4 +101,11 @@ const createBackupReport = async (
   return res.data;
 };
 
-export { getBackupReports, getBackupReportById, createBackupReport };
+export {
+  getBackupReports,
+  getBackupReportById,
+  getBackupTypeOptions,
+  getBackupLocationTypeOptions,
+  getBackupStatusTypeOptions,
+  createBackupReport,
+};

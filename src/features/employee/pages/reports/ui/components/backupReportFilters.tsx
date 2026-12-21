@@ -9,7 +9,7 @@ import {
   getUsersSelectList,
 } from "@/shared/services";
 import type { ILoadMoreParams } from "@/shared/constants/types";
-import { ICONS } from "@/shared/constants/icons";
+// import { ICONS } from "@/shared/constants/icons";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
@@ -303,7 +303,7 @@ export const BackupReportFilters = ({
         {renderEnumMenuItems(catalog.backupStatuses)}
       </SelectFieldUI>
 
-      {(catalog.backupTypes.length === 0 ||
+      {/* {(catalog.backupTypes.length === 0 ||
         catalog.backupLocations.length === 0 ||
         catalog.backupStatuses.length === 0) && (
         <div className="flex items-start gap-1.5 text-[11px] leading-5 text-slate-400">
@@ -313,7 +313,7 @@ export const BackupReportFilters = ({
             گزارش‌های موجود تکمیل می‌شوند.
           </span>
         </div>
-      )}
+      )} */}
     </div>
   );
 };

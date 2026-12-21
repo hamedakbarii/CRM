@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { MenuItem } from "@mui/material";
 
@@ -19,8 +19,16 @@ import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 
-import { createBackupReport } from "../../services";
-import type { ICreateBackupReportBody } from "../../services";
+import {
+  createBackupReport,
+  getBackupLocationTypeOptions,
+  getBackupStatusTypeOptions,
+  getBackupTypeOptions,
+} from "../../services";
+import type {
+  IBackupTypeOption,
+  ICreateBackupReportBody,
+} from "../../services";
 import type {
   IEnumOption,
   IReportEnumCatalog,
@@ -51,6 +59,7 @@ interface EnumFieldProps {
   value: ReportEnumValue | "";
   error?: string;
   disabled?: boolean;
+  forceSelect?: boolean;
   onChange: (value: ReportEnumValue | "") => void;
 }
 
@@ -60,9 +69,10 @@ const EnumField = ({
   value,
   error,
   disabled,
+  forceSelect,
   onChange,
 }: EnumFieldProps) => {
-  if (options.length > 0) {
+  if (options.length > 0 || forceSelect) {
     return (
       <div className="space-y-1">
         <SelectFieldUI
@@ -152,6 +162,60 @@ export const AddBackupReportModal = ({
   });
   const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<AddFormErrors>({});
+  const [backupTypeOptions, setBackupTypeOptions] = useState<IEnumOption[]>(
+    catalog.backupTypes,
+  );
+  const [backupLocationOptions, setBackupLocationOptions] = useState<
+    IEnumOption[]
+  >(catalog.backupLocations);
+  const [backupStatusOptions, setBackupStatusOptions] = useState<IEnumOption[]>(
+    catalog.backupStatuses,
+  );
+
+  useEffect(() => {
+    let isActive = true;
+
+    const loadOptions = (
+      request: Promise<IResBase<IBackupTypeOption[]>>,
+      setter: (options: IEnumOption[]) => void,
+      errorLabel: string,
+    ) => {
+      request
+        .then((res) => {
+          if (!isActive) return;
+
+          const list = Array.isArray(res.data) ? res.data : [];
+          if (list.length === 0) return;
+
+          setter(
+            list.map((item) => ({ value: item.key, label: item.label })),
+          );
+        })
+        .catch((error) => {
+          console.error(`ERROR_IN_GET_${errorLabel}`, error);
+        });
+    };
+
+    loadOptions(
+      getBackupTypeOptions(),
+      (options) => setBackupTypeOptions(options),
+      "BACKUP_TYPES",
+    );
+    loadOptions(
+      getBackupLocationTypeOptions(),
+      (options) => setBackupLocationOptions(options),
+      "BACKUP_LOCATION_TYPES",
+    );
+    loadOptions(
+      getBackupStatusTypeOptions(),
+      (options) => setBackupStatusOptions(options),
+      "BACKUP_STATUS_TYPES",
+    );
+
+    return () => {
+      isActive = false;
+    };
+  }, []);
 
   const clearError = (key: AddFormErrorKey) => {
     setErrors((prev) => {
@@ -359,7 +423,8 @@ export const AddBackupReportModal = ({
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <EnumField
             label="نوع بک‌آپ"
-            options={catalog.backupTypes}
+            options={backupTypeOptions}
+            forceSelect
             value={enumValues.backupType}
             error={errors.backupType}
             disabled={isPending}
@@ -370,7 +435,8 @@ export const AddBackupReportModal = ({
           />
           <EnumField
             label="محل ذخیره‌سازی"
-            options={catalog.backupLocations}
+            options={backupLocationOptions}
+            forceSelect
             value={enumValues.backupLocationType}
             error={errors.backupLocationType}
             disabled={isPending}
@@ -384,7 +450,8 @@ export const AddBackupReportModal = ({
           />
           <EnumField
             label="وضعیت بک‌آپ"
-            options={catalog.backupStatuses}
+            options={backupStatusOptions}
+            forceSelect
             value={enumValues.backupStatusType}
             error={errors.backupStatusType}
             disabled={isPending}
