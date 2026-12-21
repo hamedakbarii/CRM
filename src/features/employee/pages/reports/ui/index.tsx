@@ -1,4 +1,5 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
+import { Grid, Stack } from "@mui/material";
 
 import Container from "@/shared/modules/container";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -6,11 +7,14 @@ import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { cn } from "@/shared/lib";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
+import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 
 import { getBackupReports } from "../services";
 import { AddBackupReportModal } from "./components/addBackupReportModal";
+import { Actions } from "./components/actions";
 import { BackupReportDetailsModal } from "./components/backupReportDetailsModal";
-import { BackupReportFilters } from "./components/backupReportFilters";
+import { BackupReportSidebar } from "./components/sidebar";
 import { BackupReportsTable } from "./components/backupReportsTable";
 import {
   buildBackupReportParams,
@@ -45,7 +49,8 @@ const ReportsPage = () => {
     createEmptyReportFilters,
   );
   const [filterResetKey, setFilterResetKey] = useState(0);
-  const [isFiltersOpen, setIsFiltersOpen] = useState(true);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
 
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
@@ -109,8 +114,25 @@ const ReportsPage = () => {
   );
 
   useEffect(() => {
+    const checkScreenSize = () => {
+      const mobileView = window.innerWidth < 768;
+      setIsMobile(mobileView);
+      if (!mobileView) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    checkScreenSize();
+    window.addEventListener("resize", checkScreenSize);
+    return () => window.removeEventListener("resize", checkScreenSize);
+  }, []);
+
+  useEffect(() => {
     loadReports({ filters: appliedFilters, pageNumber, pageSize });
   }, [appliedFilters, pageNumber, pageSize, loadReports]);
+
+  const toggleSidebar = () => setIsSidebarOpen((prev) => !prev);
+  const closeSidebar = () => setIsSidebarOpen(false);
 
   const handleSearch = () => {
     setPageNumber(1);
@@ -147,12 +169,9 @@ const ReportsPage = () => {
     setSelectedReport(null);
   }, []);
 
-  const handleDetailLoaded = useCallback(
-    (report: IBackupReportNormalized) => {
-      setEnumCatalog((prev) => mergeReportEnumCatalog(prev, [report]));
-    },
-    [],
-  );
+  const handleDetailLoaded = useCallback((report: IBackupReportNormalized) => {
+    setEnumCatalog((prev) => mergeReportEnumCatalog(prev, [report]));
+  }, []);
 
   const handleOpenAdd = useCallback(() => setIsAddOpen(true), []);
   const handleCloseAdd = useCallback(() => setIsAddOpen(false), []);
@@ -235,16 +254,7 @@ const ReportsPage = () => {
           >
             حذف فیلترها
           </ButtonUI>
-        ) : (
-          <ButtonUI
-            type="button"
-            onClick={handleOpenAdd}
-            startIcon={<ICONS.Add className="size-4" />}
-            className="!text-xs"
-          >
-            ثبت گزارش بک‌آپ
-          </ButtonUI>
-        )}
+        ) : null}
       </div>
     );
   } else {
@@ -262,120 +272,68 @@ const ReportsPage = () => {
   }
 
   return (
-    <Container className="h-full min-h-0 gap-3 overflow-y-auto !p-3">
-      <header className="flex shrink-0 flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm">
-        <div className="flex items-center gap-3">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-dark">
-            <ICONS.History className="size-5" />
-          </span>
-          <div>
-            <h1 className="text-base font-bold text-slate-800">
-              گزارش بک‌آپ
-            </h1>
-            <p className="mt-0.5 text-[11px] text-slate-400">
-              مشاهده، فیلتر و ثبت گزارش‌های پشتیبان‌گیری
-            </p>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <ButtonUI
-            type="button"
-            variant="outlined"
-            color="inherit"
-            disabled={isLoading}
-            onClick={handleRefresh}
-            startIcon={
-              <ICONS.Refresh
-                className={cn("size-4", isLoading && "animate-spin")}
-              />
-            }
-            className="!text-xs"
-          >
-            بروزرسانی
-          </ButtonUI>
-
-          <ButtonUI
-            type="button"
-            variant="outlined"
-            color="primary"
-            onClick={() => setIsFiltersOpen((prev) => !prev)}
-            startIcon={<ICONS.Filter className="size-4" />}
-            className="!text-xs"
-          >
-            {activeFilterCount > 0
-              ? `فیلترها (${toPersianDigits(activeFilterCount)})`
-              : "فیلترها"}
-          </ButtonUI>
-
-          <ButtonUI
-            type="button"
-            onClick={handleOpenAdd}
-            startIcon={<ICONS.Add className="size-4" />}
-            className="!text-xs"
-          >
-            ثبت گزارش بک‌آپ
-          </ButtonUI>
-        </div>
-      </header>
-
-      <section className="shrink-0 rounded-xl border border-slate-200 bg-white shadow-sm">
-        <button
-          type="button"
-          onClick={() => setIsFiltersOpen((prev) => !prev)}
-          className="flex w-full items-center justify-between gap-2 px-4 py-2.5 text-right"
+    <Container className="h-screen overflow-auto">
+      <Grid
+        container
+        spacing={2}
+        className="min-h-[calc(100vh-180px)] relative"
+      >
+        <SidebarFilterContainer
+          isOpen={isSidebarOpen}
+          isMobile={isMobile}
+          onClose={closeSidebar}
         >
-          <span className="flex items-center gap-2 text-xs font-bold text-slate-600">
-            <ICONS.Filter className="size-4 text-primary-dark" />
-            <span>فیلترهای گزارش</span>
-            {activeFilterCount > 0 && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary-dark">
-                {toPersianDigits(activeFilterCount)}
-              </span>
-            )}
-          </span>
-          {isFiltersOpen ? (
-            <ICONS.ChevronUp className="size-4 text-slate-400" />
-          ) : (
-            <ICONS.ChevronDown className="size-4 text-slate-400" />
+          <BackupReportSidebar
+            filters={draftFilters}
+            catalog={enumCatalog}
+            disabled={isLoading}
+            resetKey={filterResetKey}
+            onChange={setDraftFilters}
+            onSearch={handleSearch}
+            onReset={handleResetFilters}
+          />
+        </SidebarFilterContainer>
+
+        <Grid
+          size={12}
+          className={cn(
+            "flex flex-col !space-y-2 transition-all duration-300",
+            isSidebarOpen && isMobile ? "pointer-events-none opacity-50" : "",
           )}
-        </button>
+        >
+          <Stack className="!flex !flex-row items-center justify-between pl-2">
+            <div className="flex items-center justify-center gap-2">
+              <SidebarToggleButton onClick={toggleSidebar} />
+              <Actions
+                isLoading={isLoading}
+                onAdd={handleOpenAdd}
+                onRefresh={handleRefresh}
+              />
+            </div>
+          </Stack>
 
-        {isFiltersOpen && (
-          <div className="border-t border-slate-100 px-4 py-3">
-            <BackupReportFilters
-              key={filterResetKey}
-              filters={draftFilters}
-              catalog={enumCatalog}
-              disabled={isLoading}
-              onChange={setDraftFilters}
-              onSearch={handleSearch}
-              onReset={handleResetFilters}
-            />
-          </div>
-        )}
-      </section>
+          <section className="flex min-h-0 flex-1 flex-col gap-2 overflow-hidden rounded-lg bg-white p-2 shadow-sm">
+            <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1">
+              <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
+                <ICONS.History className="size-4 text-primary-dark" />
+                <span>لیست گزارش‌های بک‌آپ</span>
+                {!isLoading && (
+                  <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary-dark">
+                    {`${toPersianDigits(pagination.totalCount)} گزارش`}
+                  </span>
+                )}
+              </div>
+              {activeFilterCount > 0 && (
+                <span className="text-[10px] text-slate-400">
+                  {`${toPersianDigits(activeFilterCount)} فیلتر فعال`}
+                </span>
+              )}
+            </div>
 
-      <section className="flex min-h-[420px] flex-1 flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 px-1">
-          <div className="flex items-center gap-2 text-xs font-bold text-slate-700">
-            <ICONS.History className="size-4 text-primary-dark" />
-            <span>لیست گزارش‌های بک‌آپ</span>
-            {!isLoading && (
-              <span className="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary-dark">
-                {`${toPersianDigits(pagination.totalCount)} گزارش`}
-              </span>
-            )}
-          </div>
-          {activeFilterCount > 0 && (
-            <span className="text-[10px] text-slate-400">
-              {`${toPersianDigits(activeFilterCount)} فیلتر فعال`}
-            </span>
-          )}
-        </div>
-
-        <div className="relative min-h-0 flex-1">{tableContent}</div>
-      </section>
+            <div className="relative min-h-0 flex-1">{tableContent}</div>
+          </section>
+        </Grid>
+      </Grid>
 
       {selectedReport && (
         <BackupReportDetailsModal
