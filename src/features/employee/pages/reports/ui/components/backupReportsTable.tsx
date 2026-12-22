@@ -1,13 +1,7 @@
-import {
-  toPersianDigits,
-  ToShamsiDate,
-} from "@/shared/lib/helper/dateTimeHelper";
-// import { ICONS } from "@/shared/constants/icons";
+import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 import MuiTable from "@/shared/ui/table/muiTable";
 import type { IColumn } from "@/shared/ui/table/muiTable";
-// import { TooltipUI } from "@/shared/ui/tooltipUI";
-
 import { getEnumLabel, getStatusTone } from "../utils/reportUtils";
 import type {
   IBackupReportNormalized,
@@ -63,24 +57,9 @@ export const BackupReportsTable = ({
   catalog,
   loading,
   selectedReport,
-  // onRowClick,
   onPaginationLoad,
 }: BackupReportsTableProps) => {
   const columns: IColumn<IBackupReportNormalized>[] = [
-    {
-      key: "id",
-      dataIndex: "id",
-      title: "شناسه",
-      width: 75,
-      render: (value) =>
-        value !== undefined && value !== null ? (
-          <span className="text-[11px] font-medium text-slate-500">
-            {`#${toPersianDigits(String(value))}`}
-          </span>
-        ) : (
-          <span className="text-slate-400">-</span>
-        ),
-    },
     {
       key: "createDate",
       dataIndex: "createDate",
@@ -156,57 +135,6 @@ export const BackupReportsTable = ({
       width: 135,
       render: (value) => renderNameCell(value),
     },
-    {
-      key: "creatorName",
-      dataIndex: "creatorName",
-      title: "ایجادکننده",
-      width: 120,
-      render: (value) => renderNameCell(value),
-    },
-    {
-      key: "description",
-      dataIndex: "description",
-      title: "توضیحات",
-      width: 220,
-      render: (value) =>
-        value ? (
-          <PopoverCol
-            title={value}
-            maxLengthValue={55}
-            className="text-[11px] text-slate-600"
-          />
-        ) : (
-          <span className="text-slate-400">-</span>
-        ),
-    },
-    // {
-    //   key: "actions",
-    //   dataIndex: "id",
-    //   title: "عملیات",
-    //   width: 70,
-    //   render: (_, record) => (
-    //     <TooltipUI title="مشاهده جزئیات">
-    //       <span
-    //         role="button"
-    //         tabIndex={0}
-    //         onClick={(event) => {
-    //           event.stopPropagation();
-    //           onRowClick(record);
-    //         }}
-    //         onKeyDown={(event) => {
-    //           if (event.key === "Enter" || event.key === " ") {
-    //             event.preventDefault();
-    //             event.stopPropagation();
-    //             onRowClick(record);
-    //           }
-    //         }}
-    //         className="inline-flex size-7 cursor-pointer items-center justify-center rounded-lg text-primary-dark transition-colors hover:bg-primary/10"
-    //       >
-    //         <ICONS.Eye className="size-4" />
-    //       </span>
-    //     </TooltipUI>
-    //   ),
-    // },
   ];
 
   return (
@@ -220,8 +148,6 @@ export const BackupReportsTable = ({
       pageSize={pagination.pageSize}
       totalCount={pagination.totalCount}
       totalPages={pagination.totalPages}
-      // onClick={onRowClick}
-      // onDoubleClick={onRowClick}
       onPaginationLoad={onPaginationLoad}
     />
   );

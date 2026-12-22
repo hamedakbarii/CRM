@@ -1,21 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-
 import { MenuItem } from "@mui/material";
-
 import type { IResBase } from "@/app/config/intereptor/base";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
-import {
-  // getEmployeeSelectList,
-  getProductsSelectList,
-} from "@/shared/services";
+import { getProductsSelectList } from "@/shared/services";
 import type { ILoadMoreParams } from "@/shared/constants/types";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
-import { TextAreaUI } from "@/shared/ui/textAreaUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 
@@ -49,8 +43,7 @@ type AddFormErrorKey =
   | "productId"
   | "backupType"
   | "backupLocationType"
-  | "backupStatusType"
-  | "description";
+  | "backupStatusType";
 
 type AddFormErrors = Partial<Record<AddFormErrorKey, string>>;
 
@@ -158,7 +151,6 @@ export const AddBackupReportModal = ({
     backupLocationType: "",
     backupStatusType: "",
   });
-  const [description, setDescription] = useState("");
   const [errors, setErrors] = useState<AddFormErrors>({});
   const [backupTypeOptions, setBackupTypeOptions] = useState<IEnumOption[]>(
     catalog.backupTypes,
@@ -198,12 +190,12 @@ export const AddBackupReportModal = ({
       "BACKUP_TYPES",
     );
     loadOptions(
-      getBackupLocationTypeOptions(),
+      getBackupLocationTypeOptions({ silent: true }),
       (options) => setBackupLocationOptions(options),
       "BACKUP_LOCATION_TYPES",
     );
     loadOptions(
-      getBackupStatusTypeOptions(),
+      getBackupStatusTypeOptions({ silent: true }),
       (options) => setBackupStatusOptions(options),
       "BACKUP_STATUS_TYPES",
     );
@@ -294,7 +286,6 @@ export const AddBackupReportModal = ({
       enumValues.backupLocationType,
     );
     const backupStatusType = normalizeEnumInput(enumValues.backupStatusType);
-    const trimmedDescription = description.trim();
 
     const nextErrors: AddFormErrors = {};
     if (!product) nextErrors.productId = "انتخاب محصول الزامی است";
@@ -303,13 +294,11 @@ export const AddBackupReportModal = ({
       nextErrors.backupLocationType = "محل ذخیره‌سازی را مشخص کنید";
     if (backupStatusType === null)
       nextErrors.backupStatusType = "وضعیت بک‌آپ را مشخص کنید";
-    if (!trimmedDescription) nextErrors.description = "توضیحات را وارد کنید";
 
     setErrors(nextErrors);
 
     if (
       Object.keys(nextErrors).length > 0 ||
-      // !employee ||
       !product ||
       backupType === null ||
       backupLocationType === null ||
@@ -324,7 +313,6 @@ export const AddBackupReportModal = ({
       backupType,
       backupLocationType,
       backupStatusType,
-      description: trimmedDescription,
     });
   };
 
@@ -336,28 +324,7 @@ export const AddBackupReportModal = ({
         className="flex flex-col gap-3 pb-1"
       >
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {/* <div className="space-y-1">
-            <AutocompleteUI
-              fullWidth
-              required
-              disabled={isPending}
-              label="کارمند"
-              selectOption={employeeOptions}
-              value={employee}
-              error={!!errors.employeeId}
-              onLoadMore={loadEmployeeOptions}
-              onChange={(option) => {
-                selectedEmployeeRef.current = option;
-                setEmployee(option);
-                clearError("employeeId");
-              }}
-            />
-            {errors.employeeId && (
-              <p className="text-[11px] text-rose-500">{errors.employeeId}</p>
-            )}
-          </div> */}
-
-          <div className="space-y-1">
+          <div className="space-y-1 col-span-2">
             <AutocompleteUI
               fullWidth
               required
@@ -419,25 +386,6 @@ export const AddBackupReportModal = ({
               clearError("backupStatusType");
             }}
           />
-        </div>
-
-        <div className="space-y-1">
-          <TextAreaUI
-            label="توضیحات"
-            required
-            multiline
-            minRows={3}
-            disabled={isPending}
-            value={description}
-            error={!!errors.description}
-            onChange={(value) => {
-              setDescription(value);
-              clearError("description");
-            }}
-          />
-          {errors.description && (
-            <p className="text-[11px] text-rose-500">{errors.description}</p>
-          )}
         </div>
 
         <SubmitButtons

@@ -332,7 +332,7 @@ const adminRoutes: RouteObject[] = [
         path: AdminRoutes.Reports,
         element: (
           <Suspense fallback={loadingFallback}>
-            <ReportsPage />
+            <ReportsPage canAdd={false} />
           </Suspense>
         ),
       },

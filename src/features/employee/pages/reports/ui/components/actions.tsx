@@ -5,18 +5,22 @@ import { TooltipUI } from "@/shared/ui/tooltipUI";
 
 interface ActionsProps {
   isLoading: boolean;
-  onAdd: () => void;
+  onAdd?: () => void;
   onRefresh: () => void;
 }
 
 export const Actions = ({ isLoading, onAdd, onRefresh }: ActionsProps) => {
   const actionButtons = [
-    {
-      label: "افزودن",
-      icon: <ICONS.Add className={cn("size-5", "text-green-600")} />,
-      onClick: onAdd,
-      disabled: isLoading,
-    },
+    ...(onAdd
+      ? [
+          {
+            label: "افزودن",
+            icon: <ICONS.Add className={cn("size-5", "text-green-600")} />,
+            onClick: onAdd,
+            disabled: isLoading,
+          },
+        ]
+      : []),
     {
       label: "بازنشانی",
       icon: (
