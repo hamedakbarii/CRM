@@ -447,7 +447,6 @@ const EditTaskForm = ({ task }: EditTaskProps) => {
       toast.success(message || "امتیاز تسک ثبت شد");
     } catch (err) {
       console.log("ERROR_IN_UPDATING_TASK_PRIORITIZATION", err);
-      // toast.error("ثبت امتیاز تسک با خطا مواجه شد");
     } finally {
       setIsSavingPrioritization(false);
     }

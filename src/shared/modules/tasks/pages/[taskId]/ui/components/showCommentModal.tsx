@@ -50,6 +50,10 @@ export default function ShowCommentModal({
       onClose={() => {
         if (!isPending) {
           setShowCommentModal(false);
+          if (pendingEmployeeChange?.oldEmployee) {
+            // برگرداندن مقدار انتخاب‌شده قبلی تا اینپوت با مقدار واقعی فرم هم‌خوان بماند
+            setValue("employee", { ...pendingEmployeeChange.oldEmployee });
+          }
           setPendingEmployeeChange(null);
           setValue("reasonForReferral", "");
         }
@@ -105,6 +109,10 @@ export default function ShowCommentModal({
               className="bg-red-500!"
               onClick={() => {
                 setShowCommentModal(false);
+                if (pendingEmployeeChange?.oldEmployee) {
+                  // برگرداندن مقدار انتخاب‌شده قبلی تا اینپوت با مقدار واقعی فرم هم‌خوان بماند
+                  setValue("employee", { ...pendingEmployeeChange.oldEmployee });
+                }
                 setPendingEmployeeChange(null);
                 setValue("reasonForReferral", "");
               }}

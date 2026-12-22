@@ -177,6 +177,13 @@ export const AutocompleteUI = <
     options: TOption[],
     state: FilterOptionsState<TOption>,
   ): TOption[] => {
+    // فیلتر محلی فقط وقتی اعمال شود که کاربر واقعاً در حال تایپ است.
+    // وقتی اینپوت فقط مقدار انتخاب‌شده را نمایش می‌دهد (بعد از انتخاب،
+    // sync شدن value یا باز/بسته شدن مودال)، باید همه گزینه‌ها دیده شوند.
+    if (!searchQuery.trim() || state.inputValue === value?.label) {
+      return options;
+    }
+
     return options.filter((x) =>
       x.label?.toLowerCase().includes(state.inputValue?.toLowerCase()),
     );
@@ -239,12 +246,21 @@ export const AutocompleteUI = <
       onChange={(_, newValue: TOption | null) => {
         onChange?.(newValue);
         setInputValue(newValue?.label ?? "");
+        // بعد از انتخاب گزینه، جستجوی سروری پاک شود تا دفعه بعد لیست کامل
+        // گزینه‌ها نمایش داده شود.
+        if (searchQuery !== "") {
+          setSearchQuery("");
+          setPageNumber(1);
+        }
       }}
       inputValue={inputValue}
       onInputChange={(_, newInputValue, reason) => {
         if (reason === "input") {
           setInputValue(newInputValue);
           setSearchQuery(newInputValue);
+        }
+        if (reason === "reset") {
+          setInputValue(newInputValue);
         }
         if (reason === "clear") {
           setInputValue("");

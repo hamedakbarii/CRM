@@ -8,7 +8,7 @@ import { Table } from "./components/table";
 import { Filter } from "./components/filter";
 import { StatusHelper } from "./components/statusHelper";
 import { cn } from "@/shared/lib";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { ResetFilterButton } from "./components/ResetFilterButton";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { getEmployeeInfo } from "../services";
@@ -20,7 +20,7 @@ import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 const TasksPageContent = () => {
   const {
-    states: { actions, taskFilter },
+    states: { actions, taskFilter, tasksList },
     actions: { setActions, setTaskFilter },
     handlers: { getTasksList },
   } = useTasksCtx();
@@ -28,19 +28,40 @@ const TasksPageContent = () => {
   const { userInfo } = useAppSelector((s) => s.user);
   const [employeeInfo, setEmployeeInfo] = useState<any>();
 
-  const fetchEmployeeInfo = async () => {
+  const fetchEmployeeInfo = useCallback(async () => {
     try {
       const response = await getEmployeeInfo();
       setEmployeeInfo(response?.data);
     } catch (err) {
       console.log(err);
     }
-  };
+  }, []);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     fetchEmployeeInfo();
-  }, []);
+  }, [fetchEmployeeInfo]);
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (tasksList) fetchEmployeeInfo();
+  }, [tasksList, fetchEmployeeInfo]);
+
+  useEffect(() => {
+    const refreshIfVisible = () => {
+      if (document.visibilityState === "visible") fetchEmployeeInfo();
+    };
+
+    window.addEventListener("focus", refreshIfVisible);
+    document.addEventListener("visibilitychange", refreshIfVisible);
+    const intervalId = window.setInterval(refreshIfVisible, 60_000);
+
+    return () => {
+      window.removeEventListener("focus", refreshIfVisible);
+      document.removeEventListener("visibilitychange", refreshIfVisible);
+      window.clearInterval(intervalId);
+    };
+  }, [fetchEmployeeInfo]);
 
   return (
     <Grid container spacing={2} className="min-h-[calc(100vh-130px)] relative">
