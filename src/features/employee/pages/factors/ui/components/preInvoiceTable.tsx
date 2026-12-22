@@ -75,6 +75,7 @@ export default function PreInvoiceTable() {
       dataIndex: "description",
       title: "شرح پیش‌فاکتور",
       width: 280,
+      render: (v) => (v ? v : "-"),
     },
     {
       key: "factorSum",
@@ -83,35 +84,6 @@ export default function PreInvoiceTable() {
       width: 150,
       render: (value: number) => formatPrice(value),
     },
-    // {
-    //   key: "balance",
-    //   dataIndex: "balance",
-    //   title: "مانده حساب",
-    //   width: 150,
-    //   render: (value: number) => formatPrice(value),
-    // },
-    // {
-    //   key: "isDebtor",
-    //   dataIndex: "isDebtor",
-    //   title: "وضعیت پرداخت",
-    //   width: 120,
-    //   render: (value: boolean) => (
-    //     <span
-    //       className={
-    //         value ? "text-red-600 font-medium" : "text-green-600 font-medium"
-    //       }
-    //     >
-    //       {value ? "بدهکار" : "تسویه شده"}
-    //     </span>
-    //   ),
-    // },
-    // {
-    //   key: "insuranceName",
-    //   dataIndex: "insuranceName",
-    //   title: "بیمه",
-    //   width: 120,
-    //   render: (value: string | null) => value || "-",
-    // },
     {
       key: "sentToTaxService",
       dataIndex: "sentToTaxService",

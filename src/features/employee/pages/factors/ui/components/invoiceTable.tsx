@@ -1,9 +1,12 @@
-/* eslint-disable react-hooks/set-state-in-effect */
-
 "use client";
 
 import MuiTable, { IColumn } from "@/shared/ui/table/muiTable";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { MenuItem } from "@mui/material";
+
+import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
+
 import { getFactorsList } from "../../services";
 
 interface Factor {
@@ -35,30 +38,49 @@ interface Factor {
   isDebtor: boolean;
 }
 
+const extractFactorsList = (response: any): Factor[] => {
+  const result = response?.data;
+
+  if (Array.isArray(result)) return result;
+  if (Array.isArray(result?.list)) return result.list;
+  if (Array.isArray(result?.value?.list)) return result.value.list;
+  if (Array.isArray(result?.data?.list)) return result.data.list;
+  if (Array.isArray(result?.value)) return result.value;
+  if (Array.isArray(result?.data)) return result.data;
+
+  return [];
+};
+
 export default function InvoiceTable() {
   const [data, setData] = useState<Factor[]>([]);
-  const [isLoading, setIsLoading] = useState(false);
+  const [isPayed, setIsPayed] = useState(false);
 
-  const fetchData = async () => {
-    try {
-      setIsLoading(true);
+  const fetchFactors = useCallback(
+    async (
+      values: { isPayed: boolean },
+      { signal }: { signal: AbortSignal },
+    ) => getFactorsList({ IsPayed: values.isPayed }, { signal }),
+    [],
+  );
 
-      const response = await getFactorsList();
+  const onFactorsLoaded = useCallback((response: any) => {
+    setData(extractFactorsList(response));
+  }, []);
 
-      const result = response?.data;
+  const onFactorsError = useCallback((error: unknown) => {
+    console.error("Error fetching factors:", error);
+    setData([]);
+  }, []);
 
-      setData(Array.isArray(result) ? result : (result?.list ?? []));
-    } catch (error) {
-      console.error("Error fetching factors:", error);
-      setData([]);
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const { isPending: isLoading, onSubmit: loadFactors } = useAbortableCall(
+    fetchFactors,
+    onFactorsLoaded,
+    onFactorsError,
+  );
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    loadFactors({ isPayed });
+  }, [isPayed, loadFactors]);
 
   // Format currency
   const formatPrice = (value: number) => {
@@ -158,8 +180,24 @@ export default function InvoiceTable() {
   ];
 
   return (
-    <div className="h-full w-full p-4">
-      <MuiTable loading={isLoading} rowKey="id" columns={columns} data={data} />
+    <div className="flex h-full w-full flex-col gap-3 p-4">
+      <div className="flex flex-wrap items-center gap-3">
+        <div className="w-52">
+          <SelectFieldUI
+            label="وضعیت پرداخت"
+            value={String(isPayed)}
+            disabled={isLoading}
+            onChange={(e) => setIsPayed(e.target.value === "true")}
+          >
+            <MenuItem value="false">پرداخت‌نشده</MenuItem>
+            <MenuItem value="true">پرداخت‌شده</MenuItem>
+          </SelectFieldUI>
+        </div>
+      </div>
+
+      <div className="min-h-0 flex-1">
+        <MuiTable loading={isLoading} rowKey="id" columns={columns} data={data} />
+      </div>
     </div>
   );
 }

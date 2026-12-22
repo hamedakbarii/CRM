@@ -1,7 +1,19 @@
+import type { AxiosRequestConfig } from "axios";
+
 import http from "@/app/config/intereptor";
 
-const getFactorsList = async () => {
-  const res = await http.get("V1/accounting_invoice/sale-factors");
+export interface IFactorsListParams {
+  IsPayed: boolean;
+}
+
+const getFactorsList = async (
+  params: IFactorsListParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get("V1/accounting_invoice/sale-factors", {
+    ...config,
+    params,
+  });
   return res?.data;
 };
 
