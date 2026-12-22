@@ -7,10 +7,10 @@ import type { IGetTasksResponse } from "@/shared/modules/tasks/services/models/g
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
-import {
-  TaskStatusColor,
-  TaskStatusLabel,
-} from "@/shared/constants/enums/taskStatus";
+// import {
+//   TaskStatusColor,
+//   // TaskStatusLabel,
+// } from "@/shared/constants/enums/taskStatus";
 import {
   TaskTypesIcons,
   TaskTypesLabel,
@@ -22,7 +22,7 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import {
   ToShamsiDate,
-  toPersianDigits,
+  // toPersianDigits,
 } from "@/shared/lib/helper/dateTimeHelper";
 
 const LatestTasksPanel = () => {
@@ -36,10 +36,7 @@ const LatestTasksPanel = () => {
   const [hasError, setHasError] = useState(false);
   const [hasLoaded, setHasLoaded] = useState(false);
 
-  const {
-    isPending: isLoading,
-    onSubmit: loadTasks,
-  } = useAbortableCall(
+  const { isPending: isLoading, onSubmit: loadTasks } = useAbortableCall(
     async ({ signal }) => {
       const { data } = await getTasks(
         {
@@ -90,6 +87,13 @@ const LatestTasksPanel = () => {
     loadTasks();
   };
 
+  const truncateText = (text: string, maxLength: number = 30) => {
+    if (!text) return text;
+    return text.length > maxLength
+      ? `${text.substring(0, maxLength)}...`
+      : text;
+  };
+
   return (
     <div className="flex h-full min-h-0 flex-col gap-3">
       <div className="flex shrink-0 items-center justify-between gap-2">
@@ -100,11 +104,6 @@ const LatestTasksPanel = () => {
           <span className="text-sm font-semibold text-gray-800">
             آخرین تسک‌ها
           </span>
-          {tasks.length > 0 && (
-            <span className="rounded-full bg-gray-100 px-1.5 py-0.5 text-[10px] font-medium text-gray-500">
-              {toPersianDigits(tasks.length)}
-            </span>
-          )}
         </div>
       </div>
 
@@ -141,66 +140,43 @@ const LatestTasksPanel = () => {
               key={task.id}
               type="button"
               onClick={() => handleOpenTask(task)}
-              className="group w-full cursor-pointer rounded-lg border border-gray-200 bg-white p-3 text-right transition-all hover:border-gray-300 hover:shadow-sm"
+              className="group w-full cursor-pointer rounded-lg border border-gray-200 bg-white py-1 px-2 flex items-start justify-between transition-all hover:border-gray-300 hover:shadow-sm"
             >
-              <div className="flex items-start justify-between gap-2">
+              <div className="">
                 <div className="flex min-w-0 items-center gap-2">
                   <span
-                    className="size-2.5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: (
-                        TaskStatusColor[task.taskStatus] ?? "#9ca3af"
-                      ).trim(),
-                    }}
-                  />
+                    className="flex shrink-0 items-center"
+                    title={TaskTypesLabel[task.type]}
+                  >
+                    {TaskTypesIcons[task.type]}
+                  </span>
                   <span
                     className="truncate text-sm font-medium text-gray-800 transition-colors group-hover:text-primary-dark"
                     title={task.title}
                   >
-                    {task.title}
+                    {truncateText(task.title, 40)}
                   </span>
                 </div>
-                <span
-                  className="flex shrink-0 items-center"
-                  title={TaskTypesLabel[task.type]}
-                >
-                  {TaskTypesIcons[task.type]}
-                </span>
-              </div>
 
-              <div className="mt-2 flex min-w-0 items-center gap-2 text-[11px] text-gray-500">
-                <span className="truncate" title={task.taskBoardName}>
-                  {task.taskBoardName || "-"}
-                </span>
-                {task.employeeName && (
-                  <>
-                    <span className="shrink-0 text-gray-300">•</span>
-                    <span className="truncate" title={task.employeeName}>
-                      {task.employeeName}
-                    </span>
-                  </>
-                )}
-              </div>
-
-              <div className="mt-2 flex items-center justify-between gap-2">
-                <span className="inline-flex min-w-0 items-center gap-1.5 rounded-full border border-gray-200/70 bg-gray-50 px-2 py-0.5 text-[10px] text-gray-600">
-                  <span
-                    className="size-1.5 shrink-0 rounded-full"
-                    style={{
-                      backgroundColor: (
-                        TaskStatusColor[task.taskStatus] ?? "#9ca3af"
-                      ).trim(),
-                    }}
-                  />
-                  <span className="truncate">
-                    {TaskStatusLabel[task.taskStatus] ?? "-"}
+                <div className="mt-2 flex min-w-0 items-center gap-2 text-[11px] text-gray-500">
+                  <span className="truncate" title={task.taskBoardName}>
+                    {task.taskBoardName || "-"}
                   </span>
-                </span>
-                <span className="flex shrink-0 items-center gap-1 text-[10px] text-gray-400">
-                  <ICONS.Clock className="size-3" />
-                  {ToShamsiDate(task.createDate, "date")}
-                </span>
+                  {task.employeeName && (
+                    <>
+                      <span className="shrink-0 text-gray-300">•</span>
+                      <span className="truncate" title={task.employeeName}>
+                        {task.employeeName}
+                      </span>
+                    </>
+                  )}
+                </div>
               </div>
+
+              <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                <ICONS.Clock className="size-3" />
+                {ToShamsiDate(task.createDate, "date")}
+              </span>
             </button>
           ))}
         </div>
