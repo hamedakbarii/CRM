@@ -86,8 +86,8 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   };
 
   return (
-    <div className="border border-gray-200 rounded-xl">
-      <div className="flex flex-col md:flex-row gap-3">
+    <div className="border border-gray-200 rounded-xl overflow-hidden">
+      <div className="flex flex-col md:flex-row gap-3 min-w-0">
         {actions.edit ? (
           <WriteTaskComment
             disabled={isEditing}
@@ -99,7 +99,7 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
           />
         ) : (
           //  CommentInfo
-          <div className="group bg-gray-100 py-2 px-4 space-y-5 rounded-sm w-full">
+          <div className="group bg-gray-100 py-2 px-4 space-y-5 rounded-sm w-full min-w-0">
             <div className="flex flex-col sm:flex-row justify-between items-center">
               <div className="flex flex-col sm:flex-row items-center gap-3 text-sm">
                 <div className="flex items-center gap-1.5">
@@ -151,8 +151,9 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
               </div>
             </div>
 
-            <div className="!space-y-1">
+            <div className="!space-y-1 min-w-0 max-w-full break-words [overflow-wrap:anywhere] [&_*]:!max-w-full [&_a]:break-all [&_img]:!h-auto [&_p]:break-words [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_table]:block [&_table]:overflow-x-auto [&_td]:break-words [&_th]:break-words">
               <PopoverCol
+                className="block min-w-0 max-w-full"
                 title={item.content}
                 maxLengthValue={100}
                 dangerouslySetInnerHTML={{
