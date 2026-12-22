@@ -1,37 +1,30 @@
 import { useRef, useState } from "react";
 
-import { MenuItem } from "@mui/material";
 import type { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import { getEmployeeSelectList } from "@/shared/services";
 import type { ILoadMoreParams } from "@/shared/constants/types";
-import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
-import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
-import { TextFieldUI } from "@/shared/ui/textFieldUI";
 
-import {
-  taskStatusOptions,
-  type ITaskReportFilters,
-} from "../utils/taskReportUtils";
+import type { IEmployeeReportFilters } from "../utils/employeeReportUtils";
 
-interface TaskReportFiltersProps {
-  filters: ITaskReportFilters;
+interface EmployeeReportFiltersProps {
+  filters: IEmployeeReportFilters;
   disabled?: boolean;
   hideEmployeeFilter?: boolean;
-  onChange: (next: ITaskReportFilters) => void;
+  onChange: (next: IEmployeeReportFilters) => void;
 }
 
 type AutocompleteOption = IAutoCompleteUIOptions<string, number>;
 
-export const TaskReportFilters = ({
+export const EmployeeReportFilters = ({
   filters,
   disabled,
   hideEmployeeFilter,
   onChange,
-}: TaskReportFiltersProps) => {
+}: EmployeeReportFiltersProps) => {
   const [employeeOptions, setEmployeeOptions] = useState<AutocompleteOption[]>(
     [],
   );
@@ -58,7 +51,7 @@ export const TaskReportFilters = ({
       value: item.employeeId,
     }));
     const selected = selectedEmployeeRef.current;
-    const firstPageOptions =
+    const nextOptions =
       params.PageNumber === 1 && selected
         ? [
             selected,
@@ -67,7 +60,7 @@ export const TaskReportFilters = ({
         : newOptions;
 
     setEmployeeOptions((prev) =>
-      params.PageNumber === 1 ? [...firstPageOptions] : [...prev, ...newOptions],
+      params.PageNumber === 1 ? [...nextOptions] : [...prev, ...newOptions],
     );
 
     return data;
@@ -84,18 +77,6 @@ export const TaskReportFilters = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <TextFieldUI
-        fullWidth
-        disabled={disabled}
-        label="کد تسک"
-        value={filters.taskCode}
-        onChange={(value) =>
-          numberCheck(value, (validValue) =>
-            onChange({ ...filters, taskCode: validValue }),
-          )
-        }
-      />
-
       {!hideEmployeeFilter && (
         <AutocompleteUI
           fullWidth
@@ -112,51 +93,11 @@ export const TaskReportFilters = ({
         />
       )}
 
-      <SelectFieldUI
-        label="وضعیت شروع"
-        value={filters.startTaskStatus}
-        disabled={disabled}
-        onChange={(event) =>
-          onChange({
-            ...filters,
-            startTaskStatus: event.target
-              .value as ITaskReportFilters["startTaskStatus"],
-          })
-        }
-      >
-        <MenuItem value="">همه</MenuItem>
-        {taskStatusOptions.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </SelectFieldUI>
-
-      <SelectFieldUI
-        label="وضعیت پایان"
-        value={filters.endTaskStatus}
-        disabled={disabled}
-        onChange={(event) =>
-          onChange({
-            ...filters,
-            endTaskStatus: event.target
-              .value as ITaskReportFilters["endTaskStatus"],
-          })
-        }
-      >
-        <MenuItem value="">همه</MenuItem>
-        {taskStatusOptions.map((option) => (
-          <MenuItem key={option.value} value={option.value}>
-            {option.label}
-          </MenuItem>
-        ))}
-      </SelectFieldUI>
-
       <DatePickerUI
         fullWidth
         disabled={disabled}
         mode="range"
-        label="بازه تاریخ"
+        label="بازه تاریخ گزارش"
         value={filters.dateRange}
         onChange={(value) =>
           onChange({ ...filters, dateRange: value as DayRange })

@@ -18,12 +18,16 @@ export interface IBackupReportParams {
   PageNumber?: number;
 }
 
-export interface ICreateBackupReportBody {
+export interface ICreateEmployeeReportBackupItem {
+  productId: number | string;
+  backupType: BackupEnumValue;
   backupLocationType: BackupEnumValue;
   backupStatusType: BackupEnumValue;
-  backupType: BackupEnumValue;
-  employeeId: number | string;
-  productId: number | string;
+  description?: string | null;
+}
+
+export interface ICreateEmployeeReportBody {
+  backupReports: ICreateEmployeeReportBackupItem[];
 }
 
 export interface IBackupTypeOption {
@@ -35,31 +39,12 @@ export type IBackupReportRecord = Record<string, any>;
 
 type RequestConfig = AxiosRequestConfig<any> & { silent?: boolean };
 
-export interface ITaskReportParams {
-  TaskCode?: number | string;
-  StartTaskStatus?: number;
-  EndTaskStatus?: number;
+export interface IEmployeeReportParams {
   EmployeeId?: number | string;
-  StartAt?: string;
-  EndAt?: string;
-  pageNumber?: number;
-  pageSize?: number;
-}
-
-export interface ITaskReportRecord {
-  id?: number | string;
-  taskCode?: number | string;
-  taskTitle?: string;
-  employeeId?: number | string;
-  employeeName?: string;
-  startDate?: string | null;
-  startTaskStatus?: number | string | null;
-  endDate?: string | null;
-  endTaskStatus?: number | string | null;
-  time?: number | string | null;
-  actualTime?: number | string | null;
-  description?: string | null;
-  [key: string]: any;
+  FromDate?: string;
+  ToDate?: string;
+  PageSize?: number;
+  PageNumber?: number;
 }
 
 const getBackupReports = async (
@@ -104,11 +89,11 @@ const getBackupStatusTypeOptions = async (config?: RequestConfig) => {
   return res.data;
 };
 
-const getTaskReports = async (
-  params: ITaskReportParams,
+const getEmployeeReports = async (
+  params: IEmployeeReportParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/Task/Spritnt", {
+  const res = await http.get<IResBase<any>>("V1/employee_report", {
     ...config,
     params,
     paramsSerializer: {
@@ -131,11 +116,11 @@ const getBackupReportById = async (
   return res.data;
 };
 
-const createBackupReport = async (
-  body: ICreateBackupReportBody,
+const createEmployeeReport = async (
+  body: ICreateEmployeeReportBody,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.post<IResBase<any>>("V1/backup_report", body, config);
+  const res = await http.post<IResBase<any>>("V1/employee_report", body, config);
 
   return res.data;
 };
@@ -146,6 +131,6 @@ export {
   getBackupTypeOptions,
   getBackupLocationTypeOptions,
   getBackupStatusTypeOptions,
-  createBackupReport,
-  getTaskReports,
+  createEmployeeReport,
+  getEmployeeReports,
 };

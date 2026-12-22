@@ -7,10 +7,6 @@ import type { IGetTasksResponse } from "@/shared/modules/tasks/services/models/g
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import { OrderBy } from "@/shared/constants/enums/orderBy";
 import { OrderTypes } from "@/shared/constants/enums/orderTypes";
-// import {
-//   TaskStatusColor,
-//   // TaskStatusLabel,
-// } from "@/shared/constants/enums/taskStatus";
 import {
   TaskTypesIcons,
   TaskTypesLabel,
@@ -22,7 +18,6 @@ import {
 import { ICONS } from "@/shared/constants/icons";
 import {
   ToShamsiDate,
-  // toPersianDigits,
 } from "@/shared/lib/helper/dateTimeHelper";
 
 const LatestTasksPanel = () => {

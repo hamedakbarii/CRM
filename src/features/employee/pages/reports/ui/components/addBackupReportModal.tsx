@@ -14,21 +14,20 @@ import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 
 import {
-  createBackupReport,
+  createEmployeeReport,
   getBackupLocationTypeOptions,
   getBackupStatusTypeOptions,
   getBackupTypeOptions,
 } from "../../services";
 import type {
   IBackupTypeOption,
-  ICreateBackupReportBody,
+  ICreateEmployeeReportBody,
 } from "../../services";
 import type {
   IEnumOption,
   IReportEnumCatalog,
   ReportEnumValue,
 } from "../utils/reportUtils";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 
 interface AddBackupReportModalProps {
   catalog: IReportEnumCatalog;
@@ -39,7 +38,6 @@ interface AddBackupReportModalProps {
 type AutocompleteOption = IAutoCompleteUIOptions<string, number>;
 
 type AddFormErrorKey =
-  | "employeeId"
   | "productId"
   | "backupType"
   | "backupLocationType"
@@ -139,8 +137,7 @@ export const AddBackupReportModal = ({
   );
   const [product, setProduct] = useState<AutocompleteOption | null>(null);
   const selectedProductRef = useRef<AutocompleteOption | null>(null);
-  const { userInfo } = useAppSelector((s) => s.user);
-  const employeeId = userInfo?.employeeId;
+  const [description, setDescription] = useState("");
 
   const [enumValues, setEnumValues] = useState<{
     backupType: ReportEnumValue | "";
@@ -185,7 +182,7 @@ export const AddBackupReportModal = ({
     };
 
     loadOptions(
-      getBackupTypeOptions(),
+      getBackupTypeOptions({ silent: true }),
       (options) => setBackupTypeOptions(options),
       "BACKUP_TYPES",
     );
@@ -250,9 +247,9 @@ export const AddBackupReportModal = ({
 
   const submitCreate = useCallback(
     async (
-      values: ICreateBackupReportBody,
+      values: ICreateEmployeeReportBody,
       { signal }: { signal: AbortSignal },
-    ) => createBackupReport(values, { signal }),
+    ) => createEmployeeReport(values, { signal }),
     [],
   );
 
@@ -260,7 +257,7 @@ export const AddBackupReportModal = ({
     (res: IResBase<any>) => {
       const message =
         res?.message || (typeof res?.data === "string" ? res.data : null);
-      toast.success(message || "گزارش بک‌آپ با موفقیت ثبت شد");
+      toast.success(message || "گزارش روزانه با موفقیت ثبت شد");
       onAdded();
       onClose();
     },
@@ -268,7 +265,7 @@ export const AddBackupReportModal = ({
   );
 
   const onCreateError = useCallback((error: unknown) => {
-    console.error("ERROR_IN_CREATE_BACKUP_REPORT", error);
+    console.error("ERROR_IN_CREATE_EMPLOYEE_REPORT", error);
   }, []);
 
   const { isPending, onSubmit: submit } = useAbortableCall(
@@ -307,12 +304,18 @@ export const AddBackupReportModal = ({
       return;
     }
 
+    const trimmedDescription = description.trim();
+
     submit({
-      employeeId: employeeId!,
-      productId: product.value,
-      backupType,
-      backupLocationType,
-      backupStatusType,
+      backupReports: [
+        {
+          productId: product.value,
+          backupType,
+          backupLocationType,
+          backupStatusType,
+          description: trimmedDescription ? trimmedDescription : null,
+        },
+      ],
     });
   };
 
@@ -385,6 +388,18 @@ export const AddBackupReportModal = ({
               setEnumValues((prev) => ({ ...prev, backupStatusType: value }));
               clearError("backupStatusType");
             }}
+          />
+        </div>
+
+        <div className="space-y-1">
+          <TextFieldUI
+            fullWidth
+            multiline
+            minRows={2}
+            disabled={isPending}
+            label="توضیحات (اختیاری)"
+            value={description}
+            onChange={setDescription}
           />
         </div>
 

@@ -70,18 +70,6 @@ export default function PreInvoiceTable() {
       width: 130,
       render: (value: string) => formatDate(value),
     },
-    // {
-    //   key: "patientId",
-    //   dataIndex: "patientId",
-    //   title: "شناسه بیمار",
-    //   width: 110,
-    // },
-    // {
-    //   key: "doctorId",
-    //   dataIndex: "doctorId",
-    //   title: "شناسه پزشک",
-    //   width: 110,
-    // },
     {
       key: "description",
       dataIndex: "description",
