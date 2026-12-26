@@ -75,6 +75,9 @@ const NotificationsAndRemindersListPage = lazy(
 );
 const FactorsPage = lazy(() => import("@/features/employee/pages/factors/ui"));
 const ReportsPage = lazy(() => import("@/features/employee/pages/reports/ui"));
+const NewReportPage = lazy(
+  () => import("@/features/employee/pages/reports/ui/pages/new/ui"),
+);
 const ReportDetailsPage = lazy(
   () => import("@/features/employee/pages/reports/ui/pages/[reportId]/ui"),
 );
@@ -340,6 +343,14 @@ const employeeRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <ReportsPage ownOnly />
+          </Suspense>
+        ),
+      },
+      {
+        path: EmployeeRoutes.NewReport,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <NewReportPage />
           </Suspense>
         ),
       },

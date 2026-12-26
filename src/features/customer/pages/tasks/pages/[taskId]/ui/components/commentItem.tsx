@@ -10,6 +10,7 @@ import { useConfirm } from "@/app/providers/confirm/useConfirm";
 import toast from "@/shared/ui/toast";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { TooltipUI } from "@/shared/ui/tooltipUI";
+import { Dialog, DialogContent } from "@mui/material";
 import { PopoverCol } from "@/shared/ui/popoverCol";
 
 import { WriteTaskComment } from "./writeTaskComment";
@@ -36,6 +37,16 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
   const [actions, setActions] = useState({
     edit: false,
   });
+  const [previewSrc, setPreviewSrc] = useState<string | null>(null);
+
+  const handleContentClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement;
+    if (target.tagName !== "IMG") return;
+    e.preventDefault();
+    e.stopPropagation();
+    const src = (target as HTMLImageElement).src;
+    if (src) setPreviewSrc(src);
+  };
 
   const { isPending: isDeleting, onSubmit: onDelete } = useAbortableCall(
     async (id: number, { signal }) => {
@@ -151,7 +162,10 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
               </div>
             </div>
 
-            <div className="!space-y-1 min-w-0 max-w-full break-words [overflow-wrap:anywhere] [&_*]:!max-w-full [&_a]:break-all [&_img]:!h-auto [&_p]:break-words [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_table]:block [&_table]:overflow-x-auto [&_td]:break-words [&_th]:break-words">
+            <div
+              onClick={handleContentClick}
+              className="!space-y-1 min-w-0 max-w-full break-words [overflow-wrap:anywhere] [&_*]:!max-w-full [&_a]:break-all [&_img]:!h-auto [&_img]:cursor-zoom-in [&_p]:break-words [&_pre]:overflow-x-auto [&_pre]:whitespace-pre-wrap [&_table]:block [&_table]:overflow-x-auto [&_td]:break-words [&_th]:break-words"
+            >
               <PopoverCol
                 className="block min-w-0 max-w-full"
                 title={item.content}
@@ -164,6 +178,39 @@ const CommentItem = ({ item, revalidateFn }: CommentItemProps) => {
           </div>
         )}
       </div>
+
+      <Dialog
+        open={!!previewSrc}
+        onClose={() => setPreviewSrc(null)}
+        maxWidth="lg"
+        fullWidth
+        PaperProps={{
+          sx: {
+            bgcolor: "transparent",
+            boxShadow: "none",
+            overflow: "visible",
+          },
+        }}
+      >
+        <DialogContent
+          onClick={() => setPreviewSrc(null)}
+          sx={{
+            p: 0,
+            display: "flex",
+            justifyContent: "center",
+            alignItems: "center",
+            cursor: "zoom-out",
+          }}
+        >
+          {previewSrc && (
+            <img
+              src={previewSrc}
+              alt="preview"
+              className="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl"
+            />
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

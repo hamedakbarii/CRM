@@ -112,6 +112,10 @@ enum EmployeeRoutes {
    */
   Reports = "/reports",
   /**
+   * ثبت گزارش روزانه
+   */
+  NewReport = "/reports/new",
+  /**
    * جزئیات گزارش روزانه
    */
   ReportDetails = "/reports/:reportId",
@@ -147,6 +151,7 @@ const EmployeeRoutesLabel = {
     "لیست اعلان ها و یادآوری ها",
   [EmployeeRoutes.Factors]: "فاکتورها",
   [EmployeeRoutes.Reports]: "گزارشات",
+  [EmployeeRoutes.NewReport]: "ثبت گزارش روزانه",
   [EmployeeRoutes.ReportDetails]: "جزئیات گزارش",
 } as const;
 

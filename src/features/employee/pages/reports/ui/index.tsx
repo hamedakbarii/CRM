@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Grid, Stack } from "@mui/material";
 
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
@@ -10,17 +10,18 @@ import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
-import TablePaginationUI from "@/shared/ui/table/pagination/tablePaginationUI";
 
 import { getAdminDailyReports, getDailyReports } from "../services";
-import { AddDailyReportModal } from "./components/addDailyReportModal";
 import { Actions } from "./components/actions";
-import { DailyReportCard } from "./components/dailyReportCard";
 import { EmployeeReportSidebar } from "./components/sidebar";
+import { ReportsTable } from "./components/reportsTable";
+import { ChangeReportStatusModal } from "./components/changeReportStatusModal";
 import {
   buildDailyReportParams,
   countDailyReportFilters,
   createEmptyDailyReportFilters,
+  DAILY_REPORT_CREATE_PATH,
+  DAILY_REPORT_CREATED_EVENT,
   normalizeDailyReportsResponse,
 } from "./utils/employeeReportUtils";
 import type {
@@ -70,7 +71,8 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
   const [pagination, setPagination] =
     useState<IDailyReportPagination>(INITIAL_PAGINATION);
   const [loadError, setLoadError] = useState(false);
-  const [isAddOpen, setIsAddOpen] = useState(false);
+  const [statusReport, setStatusReport] =
+    useState<IDailyReportSummary | null>(null);
 
   const fetchReports = useCallback(
     async (
@@ -172,17 +174,31 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
 
   const handleOpenAdd = useCallback(() => {
     if (!canAdd) return;
-    setIsAddOpen(true);
-  }, [canAdd]);
-  const handleCloseAdd = useCallback(() => setIsAddOpen(false), []);
+    onNavigate({
+      title: "ثبت گزارش روزانه",
+      path: DAILY_REPORT_CREATE_PATH,
+    });
+  }, [canAdd, onNavigate]);
 
-  const handleReportAdded = useCallback(() => {
-    if (pageNumber === 1) {
-      loadReports({ filters: appliedFilters, pageNumber, pageSize });
-    } else {
-      setPageNumber(1);
-    }
-  }, [pageNumber, appliedFilters, pageSize, loadReports]);
+  useEffect(() => {
+    const handleReportCreated = () => {
+      if (pageNumber === 1) {
+        handleRefresh();
+      } else {
+        setPageNumber(1);
+      }
+    };
+
+    window.addEventListener(
+      DAILY_REPORT_CREATED_EVENT,
+      handleReportCreated,
+    );
+    return () =>
+      window.removeEventListener(
+        DAILY_REPORT_CREATED_EVENT,
+        handleReportCreated,
+      );
+  }, [handleRefresh, pageNumber]);
 
   const handleOpenReport = useCallback(
     (report: IDailyReportSummary) => {
@@ -210,98 +226,60 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
   const activeFilterCount = countDailyReportFilters(appliedFilters, mode);
   const hasReports = reports.length > 0;
 
-  let content: ReactNode;
-
-  if (isLoading && !hasReports) {
-    content = (
-      <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-8 text-center">
-        <ICONS.Loader className="size-6 animate-spin text-slate-500" />
-        <p className="text-xs text-slate-500">در حال دریافت گزارش‌ها...</p>
-      </div>
-    );
-  } else if (loadError && !hasReports) {
-    content = (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-rose-200 bg-rose-50/40 p-8 text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-500">
-          <ICONS.ServerCrash className="size-6" />
-        </span>
-        <div>
-          <p className="text-sm font-bold text-slate-700">
-            دریافت گزارش‌ها ناموفق بود
-          </p>
-          <p className="mt-1 text-[11px] leading-5 text-slate-400">
-            اتصال به سرور یا دسترسی شما به این بخش را بررسی کنید.
-          </p>
-        </div>
-        <ButtonUI
-          type="button"
-          disabled={isLoading}
-          onClick={handleRefresh}
-          startIcon={<ICONS.Refresh className="size-4" />}
-          className="!text-xs"
-        >
-          تلاش دوباره
-        </ButtonUI>
-      </div>
-    );
-  } else if (!hasReports) {
-    content = (
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 p-8 text-center">
-        <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary-dark">
-          <ICONS.History className="size-6" />
-        </span>
-        <div>
-          <p className="text-sm font-bold text-slate-700">
-            {activeFilterCount > 0
-              ? "گزارشی با این فیلترها پیدا نشد"
-              : "هنوز گزارش روزانه‌ای ثبت نشده است"}
-          </p>
-          <p className="mt-1 text-[11px] leading-5 text-slate-400">
-            {activeFilterCount > 0
-              ? "فیلترها را تغییر دهید یا فیلترها را حذف کنید."
-              : "پس از ثبت فعالیت‌ها، گزارش روزانه در این بخش نمایش داده می‌شود."}
-          </p>
-        </div>
+  const content = loadError && !hasReports ? (
+    <div className="flex flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-dashed border-rose-200 bg-rose-50/40 p-8 text-center">
+      <span className="flex size-12 items-center justify-center rounded-2xl bg-rose-100 text-rose-500">
+        <ICONS.ServerCrash className="size-6" />
+      </span>
+      <div>
+        <p className="text-sm font-bold text-slate-700">
+          دریافت گزارش‌ها ناموفق بود
+        </p>
+        <p className="mt-1 text-[11px] leading-5 text-slate-400">
+          اتصال به سرور یا دسترسی شما به این بخش را بررسی کنید.
+        </p>
         {activeFilterCount > 0 ? (
           <ButtonUI
             type="button"
             variant="outlined"
             color="inherit"
+            disabled={isLoading}
             onClick={handleResetFilters}
             startIcon={<ICONS.Close className="size-4" />}
-            className="!text-xs"
+            className="mt-2 !text-xs"
           >
             حذف فیلترها
           </ButtonUI>
         ) : null}
       </div>
-    );
-  } else {
-    content = (
-      <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-1">
-        {reports.map((report) => (
-          <DailyReportCard
-            key={report.key}
-            report={report}
-            statusLabel={getEnumLabel(
-              report.reportStatus,
-              report.reportStatusLabel,
-              catalog.reportStatuses,
-            )}
-            onClick={() => handleOpenReport(report)}
-          />
-        ))}
-      </div>
-    );
-  }
+      <ButtonUI
+        type="button"
+        disabled={isLoading}
+        onClick={handleRefresh}
+        startIcon={<ICONS.Refresh className="size-4" />}
+        className="!text-xs"
+      >
+        تلاش دوباره
+      </ButtonUI>
+    </div>
+  ) : (
+    <div className="min-h-0 flex-1">
+      <ReportsTable
+        reports={reports}
+        pagination={pagination}
+        statusOptions={catalog.reportStatuses}
+        isLoading={isLoading}
+        canChangeStatus={ownOnly}
+        onOpenReport={handleOpenReport}
+        onChangeStatus={setStatusReport}
+        onPaginationLoad={handlePaginationLoad}
+      />
+    </div>
+  );
 
   return (
-    <Container className="h-screen overflow-auto">
-      <Grid
-        container
-        spacing={2}
-        className="min-h-[calc(100vh-180px)] relative"
-      >
+    <Container className="h-full overflow-hidden">
+      <Grid container spacing={2} className="relative h-full">
         <SidebarFilterContainer
           isOpen={isSidebarOpen}
           isMobile={isMobile}
@@ -350,27 +328,16 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
             <div className="relative flex min-h-0 flex-1 flex-col gap-2">
               {content}
             </div>
-
-            {hasReports && (
-              <div className="shrink-0 rounded-lg border border-slate-200 bg-white">
-                <TablePaginationUI
-                  totalCount={pagination.totalCount}
-                  page={Math.max(0, pageNumber - 1)}
-                  rowsPerPage={pageSize}
-                  rowsPerPageOptions={[10, 20, 50]}
-                  onPageChange={handlePaginationLoad}
-                  className="!text-xs"
-                />
-              </div>
-            )}
           </section>
         </Grid>
       </Grid>
 
-      {isAddOpen && canAdd && (
-        <AddDailyReportModal
-          onClose={handleCloseAdd}
-          onAdded={handleReportAdded}
+      {statusReport && (
+        <ChangeReportStatusModal
+          report={statusReport}
+          statusOptions={catalog.reportStatuses}
+          onClose={() => setStatusReport(null)}
+          onSuccess={handleRefresh}
         />
       )}
     </Container>

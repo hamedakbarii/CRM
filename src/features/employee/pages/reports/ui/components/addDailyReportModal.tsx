@@ -3,6 +3,7 @@ import { MenuItem } from "@mui/material";
 import type { IResBase } from "@/app/config/intereptor/base";
 import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
+import { cn } from "@/shared/lib";
 import { numberCheck } from "@/shared/lib/helper/numberCheck";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { getProductsSelectList } from "@/shared/services";
@@ -13,7 +14,6 @@ import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 import { DialogUI } from "@/shared/ui/dialogUI";
 import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
-import { SubmitButtons } from "@/shared/ui/submitButtons";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 
@@ -55,6 +55,7 @@ interface EnumFieldProps {
   value: ReportEnumValue | "";
   error?: string;
   disabled?: boolean;
+  className?: string;
   onChange: (value: ReportEnumValue | "") => void;
 }
 
@@ -64,18 +65,17 @@ const EnumField = ({
   value,
   error,
   disabled,
+  className,
   onChange,
 }: EnumFieldProps) => (
-  <div className="space-y-1">
+  <div className={cn("space-y-1", className)}>
     <SelectFieldUI
       label={label}
       required
       value={value}
       error={!!error}
       disabled={disabled}
-      onChange={(event) =>
-        onChange(event.target.value as ReportEnumValue | "")
-      }
+      onChange={(event) => onChange(event.target.value as ReportEnumValue | "")}
     >
       <MenuItem value="" disabled>
         انتخاب کنید
@@ -93,9 +93,7 @@ const EnumField = ({
   </div>
 );
 
-const normalizeEnumInput = (
-  value: ReportEnumValue | "",
-): number | null => {
+const normalizeEnumInput = (value: ReportEnumValue | ""): number | null => {
   if (value === "" || value === null || value === undefined) return null;
   if (typeof value === "number") return Number.isFinite(value) ? value : null;
 
@@ -163,7 +161,9 @@ export const AddDailyReportModal = ({
     fetched: AutocompleteOption[],
     selected: AutocompleteOption[],
     isFirstPage: boolean,
-    setter: (updater: (prev: AutocompleteOption[]) => AutocompleteOption[]) => void,
+    setter: (
+      updater: (prev: AutocompleteOption[]) => AutocompleteOption[],
+    ) => void,
   ) => {
     setter((prev) => {
       const base = isFirstPage ? [] : prev;
@@ -333,8 +333,7 @@ export const AddDailyReportModal = ({
     onCreateError,
   );
 
-  const handleSubmit = (event: React.FormEvent) => {
-    event.preventDefault();
+  const handleSubmit = () => {
     if (isPending) return;
 
     const nextErrors: Record<string, string> = {};
@@ -354,8 +353,7 @@ export const AddDailyReportModal = ({
         nextErrors[`${row.key}:backupLocationType`] =
           "محل ذخیره‌سازی را مشخص کنید";
       if (backupStatusType === null)
-        nextErrors[`${row.key}:backupStatusType`] =
-          "وضعیت بک‌آپ را مشخص کنید";
+        nextErrors[`${row.key}:backupStatusType`] = "وضعیت بک‌آپ را مشخص کنید";
 
       if (
         row.product &&
@@ -401,17 +399,64 @@ export const AddDailyReportModal = ({
   };
 
   return (
-    <DialogUI open title="ثبت گزارش روزانه" onClose={onClose} maxWidth="md">
+    <DialogUI
+      open
+      scrollable
+      title="ثبت گزارش روزانه"
+      onClose={onClose}
+      maxWidth="md"
+      contentClassName="!bg-slate-50/60 !px-5 sm:!px-6"
+      footer={
+        <div className="flex flex-col gap-2">
+          {formError && (
+            <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-600">
+              {formError}
+            </p>
+          )}
+          <div className="flex items-center justify-center gap-2">
+            <ButtonUI
+              type="button"
+              loading={isPending}
+              disabled={isPending}
+              onClick={handleSubmit}
+              className="!min-w-28 !bg-gray-700 !px-7 !py-1.5 !text-sm"
+            >
+              ثبت گزارش
+            </ButtonUI>
+            <ButtonUI
+              type="button"
+              color="error"
+              disabled={isPending}
+              onClick={onClose}
+              className="!min-w-28 !px-7 !py-1.5 !text-sm"
+            >
+              انصراف
+            </ButtonUI>
+          </div>
+        </div>
+      }
+    >
       <form
         noValidate
-        onSubmit={handleSubmit}
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleSubmit();
+        }}
         className="flex flex-col gap-4 pb-1"
       >
-        <section className="rounded-lg border border-slate-200 p-3">
-          <header className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-700">
-              گزارش بکاپ‌گیری
-            </h3>
+        <section className="space-y-3">
+          <header className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                <ICONS.History className="size-4" />
+              </span>
+              <h3 className="text-sm font-bold text-slate-700">
+                گزارش بکاپ‌گیری
+              </h3>
+              <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                {toPersianDigits(backupRows.length)} مورد
+              </span>
+            </div>
             <ButtonUI
               type="button"
               variant="outlined"
@@ -419,39 +464,48 @@ export const AddDailyReportModal = ({
               disabled={isPending}
               onClick={addBackupRow}
               startIcon={<ICONS.Add className="size-4" />}
-              className="!text-xs"
+              className="text-xs! bg-gray-600!"
             >
               افزودن بک‌آپ
             </ButtonUI>
           </header>
 
           {backupRows.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/40 py-3 text-center text-[11px] text-slate-400">
-              گزارش بک‌آپی اضافه نشده است.
-            </p>
+            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-white/60 px-3 py-5 text-center">
+              <ICONS.ServerCrash className="size-5 text-slate-300" />
+              <p className="text-[11px] text-slate-400">
+                گزارش بک‌آپی اضافه نشده است.
+              </p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {backupRows.map((row, index) => (
                 <div
                   key={row.key}
-                  className="space-y-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3"
+                  className="rounded-xl border border-slate-200/90 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-slate-500">
-                      بک‌آپ {toPersianDigits(index + 1)}
-                    </span>
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="flex size-5 items-center justify-center rounded-md bg-sky-50 text-[10px] font-bold text-sky-600">
+                        {toPersianDigits(index + 1)}
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        بک‌آپ
+                      </span>
+                    </div>
                     <ButtonUI
                       type="button"
                       disabled={isPending}
                       onClick={() => removeBackupRow(row.key)}
-                      className="!min-w-fit !rounded-full !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
+                      aria-label="حذف بک‌آپ"
+                      className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
                     >
                       <ICONS.Remove className="size-4 text-rose-500" />
                     </ButtonUI>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="space-y-1 sm:col-span-3">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+                    <div className="space-y-1 md:col-span-6">
                       <AutocompleteUI
                         fullWidth
                         required
@@ -478,7 +532,23 @@ export const AddDailyReportModal = ({
                       )}
                     </div>
 
+                    <div className="md:col-span-6">
+                      <TextFieldUI
+                        fullWidth
+                        multiline
+                        minRows={1}
+                        maxRows={4}
+                        disabled={isPending}
+                        label="توضیحات (اختیاری)"
+                        value={row.description}
+                        onChange={(value) =>
+                          updateBackupRow(row.key, { description: value })
+                        }
+                      />
+                    </div>
+
                     <EnumField
+                      className="md:col-span-4"
                       label="نوع بک‌آپ"
                       options={catalog.backupTypes}
                       value={row.backupType}
@@ -490,6 +560,7 @@ export const AddDailyReportModal = ({
                       }}
                     />
                     <EnumField
+                      className="md:col-span-4"
                       label="محل ذخیره‌سازی"
                       options={catalog.backupLocations}
                       value={row.backupLocationType}
@@ -503,6 +574,7 @@ export const AddDailyReportModal = ({
                       }}
                     />
                     <EnumField
+                      className="md:col-span-4"
                       label="وضعیت بک‌آپ"
                       options={catalog.backupStatuses}
                       value={row.backupStatusType}
@@ -516,29 +588,23 @@ export const AddDailyReportModal = ({
                       }}
                     />
                   </div>
-
-                  <TextFieldUI
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    disabled={isPending}
-                    label="توضیحات (اختیاری)"
-                    value={row.description}
-                    onChange={(value) =>
-                      updateBackupRow(row.key, { description: value })
-                    }
-                  />
                 </div>
               ))}
             </div>
           )}
         </section>
 
-        <section className="rounded-lg border border-slate-200 p-3">
-          <header className="mb-3 flex items-center justify-between gap-2">
-            <h3 className="text-sm font-bold text-slate-700">
-              گزارش تسک‌ها
-            </h3>
+        <section className="space-y-3">
+          <header className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                <ICONS.Task className="size-4" />
+              </span>
+              <h3 className="text-sm font-bold text-slate-700">گزارش تسک‌ها</h3>
+              <span className="rounded-full border border-slate-200 bg-white px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                {toPersianDigits(taskRows.length)} مورد
+              </span>
+            </div>
             <ButtonUI
               type="button"
               variant="outlined"
@@ -546,39 +612,48 @@ export const AddDailyReportModal = ({
               disabled={isPending}
               onClick={addTaskRow}
               startIcon={<ICONS.Add className="size-4" />}
-              className="!text-xs"
+              className="text-xs! bg-gray-600!"
             >
               افزودن تسک
             </ButtonUI>
           </header>
 
           {taskRows.length === 0 ? (
-            <p className="rounded-lg border border-dashed border-slate-200 bg-slate-50/40 py-3 text-center text-[11px] text-slate-400">
-              گزارش تسکی اضافه نشده است.
-            </p>
+            <div className="flex flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-white/60 px-3 py-5 text-center">
+              <ICONS.ClockCheck className="size-5 text-slate-300" />
+              <p className="text-[11px] text-slate-400">
+                گزارش تسکی اضافه نشده است.
+              </p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {taskRows.map((row, index) => (
                 <div
                   key={row.key}
-                  className="space-y-3 rounded-lg border border-slate-100 bg-slate-50/50 p-3"
+                  className="rounded-xl border border-slate-200/90 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]"
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-medium text-slate-500">
-                      تسک {toPersianDigits(index + 1)}
-                    </span>
+                  <div className="mb-2.5 flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <span className="flex size-5 items-center justify-center rounded-md bg-amber-50 text-[10px] font-bold text-amber-600">
+                        {toPersianDigits(index + 1)}
+                      </span>
+                      <span className="text-[11px] font-semibold text-slate-500">
+                        تسک
+                      </span>
+                    </div>
                     <ButtonUI
                       type="button"
                       disabled={isPending}
                       onClick={() => removeTaskRow(row.key)}
-                      className="!min-w-fit !rounded-full !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
+                      aria-label="حذف تسک"
+                      className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
                     >
                       <ICONS.Remove className="size-4 text-rose-500" />
                     </ButtonUI>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                    <div className="space-y-1 sm:col-span-2">
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+                    <div className="space-y-1 md:col-span-6">
                       <AutocompleteUI
                         fullWidth
                         required
@@ -605,47 +680,40 @@ export const AddDailyReportModal = ({
                       )}
                     </div>
 
-                    <TextFieldUI
-                      fullWidth
-                      disabled={isPending}
-                      label="زمان واقعی"
-                      value={row.actualTime}
-                      onChange={(value) =>
-                        numberCheck(value, (validValue) => {
-                          updateTaskRow(row.key, { actualTime: validValue });
-                        })
-                      }
-                    />
-                  </div>
+                    <div className="md:col-span-2">
+                      <TextFieldUI
+                        fullWidth
+                        disabled={isPending}
+                        label="زمان واقعی"
+                        value={row.actualTime}
+                        onChange={(value) =>
+                          numberCheck(value, (validValue) => {
+                            updateTaskRow(row.key, { actualTime: validValue });
+                          })
+                        }
+                      />
+                    </div>
 
-                  <TextFieldUI
-                    fullWidth
-                    multiline
-                    minRows={2}
-                    disabled={isPending}
-                    label="توضیحات (اختیاری)"
-                    value={row.description}
-                    onChange={(value) =>
-                      updateTaskRow(row.key, { description: value })
-                    }
-                  />
+                    <div className="md:col-span-4">
+                      <TextFieldUI
+                        fullWidth
+                        multiline
+                        minRows={1}
+                        maxRows={4}
+                        disabled={isPending}
+                        label="توضیحات (اختیاری)"
+                        value={row.description}
+                        onChange={(value) =>
+                          updateTaskRow(row.key, { description: value })
+                        }
+                      />
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           )}
         </section>
-
-        {formError && (
-          <p className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] text-rose-600">
-            {formError}
-          </p>
-        )}
-
-        <SubmitButtons
-          loading={isPending}
-          onCancel={onClose}
-          submitLabel="ثبت گزارش"
-        />
       </form>
     </DialogUI>
   );

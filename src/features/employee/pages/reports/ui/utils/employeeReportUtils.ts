@@ -76,6 +76,9 @@ export interface IDailyReportFilters {
 
 export type DailyReportListMode = "employee" | "admin";
 
+export const DAILY_REPORT_CREATE_PATH = "/reports/new";
+export const DAILY_REPORT_CREATED_EVENT = "daily-report-created";
+
 export const createEmptyDailyReportFilters = (): IDailyReportFilters => ({
   employeeId: null,
   reportStatus: "",

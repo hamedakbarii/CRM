@@ -12,7 +12,10 @@ interface DialogUIProps extends DialogProps {
   contentClassName?: string;
   onClose: () => void;
   children: React.ReactNode;
-  showFullScreen?: boolean
+  showFullScreen?: boolean;
+  scrollable?: boolean;
+  footer?: React.ReactNode;
+  footerClassName?: string;
 }
 
 export const DialogUI = ({
@@ -21,6 +24,10 @@ export const DialogUI = ({
   contentClassName,
   children,
   showFullScreen,
+  scrollable = false,
+  footer,
+  footerClassName,
+  scroll = "body",
   ...rest
 }: DialogUIProps) => {
   const [fullScreen, setFullScreen] = useState(false);
@@ -36,14 +43,18 @@ export const DialogUI = ({
       fullWidth
       fullScreen={rest.fullScreen || fullScreen}
       onClose={onClose}
-      scroll="body"
+      scroll={scrollable ? "paper" : scroll}
       PaperProps={{
         ...rest.PaperProps,
         sx: {
-          overflow: "visible",
+          overflow: scrollable ? "hidden" : "visible",
           maxHeight: "calc(100% - 40px)",
           margin: "20px auto",
           position: "relative",
+          ...(scrollable && {
+            display: "flex",
+            flexDirection: "column",
+          }),
           ...rest.PaperProps?.sx,
         },
       }}
@@ -87,13 +98,28 @@ export const DialogUI = ({
       <DialogContent
         className={cn("!py-2", contentClassName, fullScreen && "!h-full")}
         sx={{
-          overflow: "visible",
+          overflow: scrollable ? "hidden" : "visible",
+          overflowY: scrollable ? "auto" : "visible",
           height: "auto",
           maxHeight: "none",
+          ...(scrollable && {
+            flex: "1 1 auto",
+            minHeight: 0,
+          }),
         }}
       >
         {children}
       </DialogContent>
+      {footer ? (
+        <div
+          className={cn(
+            "shrink-0 border-t border-slate-200 bg-white px-5 py-2.5 sm:px-6",
+            footerClassName,
+          )}
+        >
+          {footer}
+        </div>
+      ) : null}
     </Dialog>
   );
 };

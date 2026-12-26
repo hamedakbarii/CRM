@@ -1,10 +1,5 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
-import {
-  useLocation,
-  // useNavigate,
-  useParams,
-  useSearchParams,
-} from "react-router-dom";
+import { useLocation, useParams, useSearchParams } from "react-router-dom";
 
 import Container from "@/shared/modules/container";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
@@ -12,7 +7,6 @@ import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { getDailyReportDetails } from "../../../../services";
-// import { Actions } from "../../../components/actions";
 import { EmployeeReportDocument } from "../../../components/employeeReportDocument";
 import { useReportEnumCatalog } from "../../../hooks/useReportEnumCatalog";
 import { normalizeDailyReportDetail } from "../../../utils/employeeReportUtils";
@@ -25,7 +19,6 @@ interface DetailLocationState {
 
 const DailyReportDetailsPage = () => {
   const { reportId } = useParams<{ reportId: string }>();
-  // const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const locationState = (location.state as DetailLocationState | null) ?? null;
@@ -138,22 +131,8 @@ const DailyReportDetailsPage = () => {
   }
 
   return (
-    <Container className="h-screen overflow-auto">
-      <div className="flex min-h-[calc(100vh-180px)] flex-col gap-2">
-        {/* <div className="flex items-center justify-between rounded-lg bg-white p-2 shadow-sm">
-          <ButtonUI
-            type="button"
-            variant="outlined"
-            color="inherit"
-            onClick={() => navigate("/reports")}
-            startIcon={<ICONS.ArrowRight className="size-4" />}
-            className="!text-xs"
-          >
-            بازگشت به گزارشات
-          </ButtonUI>
-          <Actions isLoading={isLoading} onRefresh={handleRefresh} />
-        </div> */}
-
+    <Container className="h-full overflow-hidden">
+      <div className="flex h-full min-h-0 flex-col gap-2">
         <div className="relative flex min-h-0 flex-1 flex-col gap-2 p-1">
           {content}
         </div>
