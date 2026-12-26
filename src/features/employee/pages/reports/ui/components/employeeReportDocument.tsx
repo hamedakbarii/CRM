@@ -6,16 +6,23 @@ import {
 } from "@/shared/lib/helper/dateTimeHelper";
 
 import type {
-  IEmployeeReportBackup,
-  IEmployeeReportDoneTask,
-  IEmployeeReportItem,
-  IEmployeeReportTransferTask,
+  IDailyReportBackup,
+  IDailyReportDetail,
+  IDailyReportDoneTask,
+  IDailyReportTransferTask,
 } from "../utils/employeeReportUtils";
-import { getEnumLabel, type IReportEnumCatalog } from "../utils/reportUtils";
+import {
+  getEnumLabel,
+  getStatusTone,
+  STATUS_TONE_CLASSES,
+  type IReportEnumCatalog,
+} from "../utils/reportUtils";
 
 interface EmployeeReportDocumentProps {
-  report: IEmployeeReportItem;
+  report: IDailyReportDetail;
   catalog: IReportEnumCatalog;
+  employeeName?: string;
+  statusLabel?: string;
 }
 
 const formatDate = (value?: string | null) => {
@@ -94,6 +101,8 @@ const ItemBox = ({
 export const EmployeeReportDocument = ({
   report,
   catalog,
+  employeeName,
+  statusLabel,
 }: EmployeeReportDocumentProps) => {
   const reportDate =
     report.createdAt ??
@@ -107,14 +116,23 @@ export const EmployeeReportDocument = ({
       dir="rtl"
       className="mx-auto w-full max-w-4xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
     >
-      <header className="border-b border-dashed border-slate-300 pb-4 text-center">
+      <header className="flex flex-col items-center gap-2 border-b border-dashed border-slate-300 pb-4 text-center">
         <h2 className="text-base font-bold text-slate-800">
           گزارش روزانه برنامه‌نویس
         </h2>
+        {statusLabel ? (
+          <span
+            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+              STATUS_TONE_CLASSES[getStatusTone(statusLabel)]
+            }`}
+          >
+            {statusLabel}
+          </span>
+        ) : null}
       </header>
 
       <div className="mt-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-[11px] text-slate-600">
-        <Field label="نام برنامه‌نویس" value={report.employeeName || "-"} />
+        <Field label="نام برنامه‌نویس" value={employeeName || "-"} />
         <Field label="تاریخ گزارش" value={formatDate(reportDate)} />
         <Field label="ساعت" value={formatTime(reportDate)} />
       </div>
@@ -130,7 +148,7 @@ export const EmployeeReportDocument = ({
               />
             ))
           ) : (
-            <EmptyNote text="در این بازه گزارش بک‌آپی ثبت نشده است." />
+            <EmptyNote text="در این گزارش بک‌آپی ثبت نشده است." />
           )}
         </Section>
 
@@ -143,7 +161,7 @@ export const EmployeeReportDocument = ({
               />
             ))
           ) : (
-            <EmptyNote text="در این بازه تسک بسته‌شده‌ای وجود ندارد." />
+            <EmptyNote text="در این گزارش تسک بسته‌شده‌ای وجود ندارد." />
           )}
         </Section>
 
@@ -156,7 +174,7 @@ export const EmployeeReportDocument = ({
               />
             ))
           ) : (
-            <EmptyNote text="در این بازه تسک اقدام‌شده‌ای وجود ندارد." />
+            <EmptyNote text="در این گزارش تسک اقدام‌شده‌ای وجود ندارد." />
           )}
         </Section>
       </div>
@@ -168,7 +186,7 @@ const BackupItem = ({
   backup,
   catalog,
 }: {
-  backup: IEmployeeReportBackup;
+  backup: IDailyReportBackup;
   catalog: IReportEnumCatalog;
 }) => (
   <ItemBox>
@@ -199,12 +217,14 @@ const BackupItem = ({
   </ItemBox>
 );
 
-const DoneTaskItem = ({ task }: { task: IEmployeeReportDoneTask }) => (
+const DoneTaskItem = ({ task }: { task: IDailyReportDoneTask }) => (
   <ItemBox description={task.description}>
     <Field
       label="شماره تسک"
       value={
-        task.taskCode !== undefined && task.taskCode !== null && task.taskCode !== ""
+        task.taskCode !== undefined &&
+        task.taskCode !== null &&
+        task.taskCode !== ""
           ? `#${toPersianDigits(String(task.taskCode))}`
           : "-"
       }
@@ -220,23 +240,25 @@ const DoneTaskItem = ({ task }: { task: IEmployeeReportDoneTask }) => (
   </ItemBox>
 );
 
-const TransferTaskItem = ({
-  task,
-}: {
-  task: IEmployeeReportTransferTask;
-}) => (
+const TransferTaskItem = ({ task }: { task: IDailyReportTransferTask }) => (
   <ItemBox description={task.description}>
     <Field
       label="شماره تسک"
       value={
-        task.taskCode !== undefined && task.taskCode !== null && task.taskCode !== ""
+        task.taskCode !== undefined &&
+        task.taskCode !== null &&
+        task.taskCode !== ""
           ? `#${toPersianDigits(String(task.taskCode))}`
           : "-"
       }
     />
     <Field label="نام تسک" value={task.taskTitle || "-"} />
-    <Field label="ارجاع گیرنده" value={task.employeeName || "-"} />
-    <Field label="دلیل ارجاع" value={task.reasonForTransfer || "-"} />
+    {task.employeeName ? (
+      <Field label="ارجاع گیرنده" value={task.employeeName} />
+    ) : null}
+    {task.reasonForTransfer ? (
+      <Field label="دلیل ارجاع" value={task.reasonForTransfer} />
+    ) : null}
     <Field label="وضعیت تسک" value={task.sprintStatus || "-"} />
     <Field label="زمان" value={formatDuration(task.time)} />
     <Field label="زمان دستی" value={formatDuration(task.actualTime)} />

@@ -72,6 +72,9 @@ const AccessSettingsPage = lazy(
   () => import("@/features/admin/pages/accessSettings/ui"),
 );
 const ReportsPage = lazy(() => import("@/features/employee/pages/reports/ui"));
+const ReportDetailsPage = lazy(
+  () => import("@/features/employee/pages/reports/ui/pages/[reportId]/ui"),
+);
 
 import { AdminRoutes } from "./types";
 import { ProductsAndServiceCategoryProvider } from "@/features/admin/pages/productsAndServices/pages/category/ui/context";
@@ -333,6 +336,14 @@ const adminRoutes: RouteObject[] = [
         element: (
           <Suspense fallback={loadingFallback}>
             <ReportsPage canAdd={false} />
+          </Suspense>
+        ),
+      },
+      {
+        path: AdminRoutes.ReportDetails,
+        element: (
+          <Suspense fallback={loadingFallback}>
+            <ReportDetailsPage />
           </Suspense>
         ),
       },

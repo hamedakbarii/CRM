@@ -1,20 +1,24 @@
-import type { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import type {
+  Day,
+  DayRange,
+} from "@hassanmojab/react-modern-calendar-datepicker";
+import moment from "jalali-moment";
 
-import type { IEmployeeReportParams } from "../../services";
-import { dayToIsoBoundary } from "./reportUtils";
+import type { IDailyReportParams } from "../../services";
 
 export type ReportEnumValue = number | string;
 
-export interface IEmployeeReportBackup {
+export interface IDailyReportBackup {
   id?: number | string;
   createDate?: string;
+  productId?: number | string;
   productName?: string;
   backupType?: ReportEnumValue;
   backupLocationType?: ReportEnumValue;
   backupStatusType?: ReportEnumValue;
 }
 
-export interface IEmployeeReportDoneTask {
+export interface IDailyReportDoneTask {
   id?: number | string;
   createDate?: string;
   taskCode?: string | number;
@@ -26,46 +30,57 @@ export interface IEmployeeReportDoneTask {
   description?: string | null;
 }
 
-export interface IEmployeeReportTransferTask extends IEmployeeReportDoneTask {
+export interface IDailyReportTransferTask extends IDailyReportDoneTask {
   employeeId?: number | string;
   employeeName?: string;
   reasonForTransfer?: string | null;
 }
 
-export interface IEmployeeReportItem {
-  key: string;
-  id?: number | string;
-  employeeId?: number | string;
-  employeeName?: string;
-  backupReports: IEmployeeReportBackup[];
-  doneTaskReports: IEmployeeReportDoneTask[];
-  transferTaskReports: IEmployeeReportTransferTask[];
+export interface IDailyReportDetail {
+  backupReports: IDailyReportBackup[];
+  doneTaskReports: IDailyReportDoneTask[];
+  transferTaskReports: IDailyReportTransferTask[];
   createdAt?: string;
   updateAt?: string;
 }
 
-export interface IEmployeeReportPagination {
+export interface IDailyReportSummary {
+  key: string;
+  id?: number | string;
+  createAt?: string;
+  employeeId?: number | string;
+  employeeName?: string;
+  reportStatus?: ReportEnumValue;
+  reportStatusLabel?: string;
+  backupReportCount: number;
+  taskReportCount: number;
+}
+
+export interface IDailyReportPagination {
   pageNumber: number;
   pageSize: number;
   totalCount: number;
   totalPages: number;
 }
 
-export interface IEmployeeReportsResult {
-  list: IEmployeeReportItem[];
-  pagination: IEmployeeReportPagination;
+export interface IDailyReportsResult {
+  list: IDailyReportSummary[];
+  pagination: IDailyReportPagination;
 }
 
-export interface IEmployeeReportFilters {
+export interface IDailyReportFilters {
   employeeId: number | null;
+  reportStatus: ReportEnumValue | "";
   dateRange: DayRange;
 }
 
-export const createEmptyEmployeeReportFilters =
-  (): IEmployeeReportFilters => ({
-    employeeId: null,
-    dateRange: { from: null, to: null },
-  });
+export type DailyReportListMode = "employee" | "admin";
+
+export const createEmptyDailyReportFilters = (): IDailyReportFilters => ({
+  employeeId: null,
+  reportStatus: "",
+  dateRange: { from: null, to: null },
+});
 
 const pickValue = (
   record: Record<string, any> | undefined | null,
@@ -127,22 +142,28 @@ const toEnumValue = (value: any): ReportEnumValue | undefined => {
 const toDateString = (value: any): string | undefined => {
   if (value === undefined || value === null || value === "") return undefined;
   if (value instanceof Date) return value.toISOString();
-  if (typeof value === "string" || typeof value === "number") return String(value);
+  if (typeof value === "string" || typeof value === "number")
+    return String(value);
   return undefined;
 };
 
-const normalizeBackupReport = (record: any): IEmployeeReportBackup => {
+const normalizeBackupReport = (record: any): IDailyReportBackup => {
   const product = pickValue(record, ["product", "productName", "productTitle"]);
   const productName =
     typeof product === "object" && product
       ? toStringValue(pickValue(product, ["name", "title", "label"]))
       : toStringValue(product);
+  const productId =
+    typeof product === "object" && product
+      ? toId(pickValue(product, ["id"]))
+      : toId(pickValue(record, ["productId"]));
 
   return {
     id: toId(pickValue(record, ["id", "backupReportId"])),
     createDate: toDateString(
       pickValue(record, ["createDate", "createdAt", "date"]),
     ),
+    productId,
     productName,
     backupType: toEnumValue(pickValue(record, ["backupType"])),
     backupLocationType: toEnumValue(
@@ -152,7 +173,7 @@ const normalizeBackupReport = (record: any): IEmployeeReportBackup => {
   };
 };
 
-const normalizeTaskReport = (record: any): IEmployeeReportDoneTask => ({
+const normalizeTaskReport = (record: any): IDailyReportDoneTask => ({
   id: toId(pickValue(record, ["id", "taskReportId"])),
   createDate: toDateString(pickValue(record, ["createDate", "createdAt"])),
   taskCode: pickValue(record, ["taskCode", "code"]),
@@ -170,7 +191,7 @@ const normalizeTaskReport = (record: any): IEmployeeReportDoneTask => ({
 
 const normalizeTransferTaskReport = (
   record: any,
-): IEmployeeReportTransferTask => {
+): IDailyReportTransferTask => {
   const employee = pickValue(record, ["employee", "receiverEmployee"]);
 
   return {
@@ -178,7 +199,7 @@ const normalizeTransferTaskReport = (
     employeeId:
       typeof employee === "object" && employee
         ? toId(pickValue(employee, ["id"]))
-        : undefined,
+        : toId(pickValue(record, ["employeeId"])),
     employeeName:
       typeof employee === "object" && employee
         ? toStringValue(pickValue(employee, ["name", "fullName", "title"]))
@@ -189,10 +210,10 @@ const normalizeTransferTaskReport = (
   };
 };
 
-export const normalizeEmployeeReport = (
+export const normalizeDailyReportSummary = (
   record: any,
   index: number,
-): IEmployeeReportItem => {
+): IDailyReportSummary => {
   const employee = pickValue(record, ["employee", "user"]);
   const employeeId =
     typeof employee === "object" && employee
@@ -204,42 +225,24 @@ export const normalizeEmployeeReport = (
       : toStringValue(pickValue(record, ["employeeName"]));
   const id = toId(pickValue(record, ["id"]));
 
-  const backupReports = Array.isArray(record?.backupReports)
-    ? record.backupReports
-        .filter((item: any) => item && typeof item === "object")
-        .map(normalizeBackupReport)
-    : [];
-  const doneTaskReports = Array.isArray(record?.doneTaskReports)
-    ? record.doneTaskReports
-        .filter((item: any) => item && typeof item === "object")
-        .map(normalizeTaskReport)
-    : [];
-  const transferTaskReports = Array.isArray(record?.transferTaskReports)
-    ? record.transferTaskReports
-        .filter((item: any) => item && typeof item === "object")
-        .map(normalizeTransferTaskReport)
-    : [];
-
   return {
-    key:
-      id !== undefined
-        ? `report-${id}`
-        : `report-${employeeId ?? "employee"}-${index}`,
+    key: id !== undefined ? `report-${id}` : `report-${index}`,
     id,
+    createAt: toDateString(pickValue(record, ["createAt", "createdAt"])),
     employeeId,
     employeeName,
-    backupReports,
-    doneTaskReports,
-    transferTaskReports,
-    createdAt: toDateString(pickValue(record, ["createdAt", "createDate"])),
-    updateAt: toDateString(pickValue(record, ["updateAt", "updatedAt"])),
+    reportStatus: toEnumValue(pickValue(record, ["reportStatus"])),
+    reportStatusLabel: toStringValue(pickValue(record, ["reportStatusLabel"])),
+    backupReportCount:
+      toNumber(pickValue(record, ["backupReportCount"])) ?? 0,
+    taskReportCount: toNumber(pickValue(record, ["taskReportCount"])) ?? 0,
   };
 };
 
-export const normalizeEmployeeReportsResponse = (
+export const normalizeDailyReportsResponse = (
   payload: any,
   fallback: { pageNumber: number; pageSize: number },
-): IEmployeeReportsResult => {
+): IDailyReportsResult => {
   const container =
     payload?.value ??
     payload?.data?.value ??
@@ -251,13 +254,11 @@ export const normalizeEmployeeReportsResponse = (
 
   const list = rawList
     .filter((item: any) => item && typeof item === "object")
-    .map((item: any, index: number) => normalizeEmployeeReport(item, index));
+    .map((item: any, index: number) => normalizeDailyReportSummary(item, index));
 
   const pageNumber =
     toNumber(
-      pagination?.pageNumber ??
-        pagination?.currentPage ??
-        pagination?.page,
+      pagination?.pageNumber ?? pagination?.currentPage ?? pagination?.page,
     ) ?? fallback.pageNumber;
   const pageSize =
     toNumber(
@@ -289,31 +290,89 @@ export const normalizeEmployeeReportsResponse = (
   };
 };
 
-export const buildEmployeeReportParams = (
-  filters: IEmployeeReportFilters,
+export const normalizeDailyReportDetail = (
+  payload: any,
+): IDailyReportDetail => {
+  const container =
+    payload?.value ??
+    payload?.data?.value ??
+    payload?.data ??
+    payload ??
+    {};
+
+  const backupReports = Array.isArray(container?.backupReports)
+    ? container.backupReports
+        .filter((item: any) => item && typeof item === "object")
+        .map(normalizeBackupReport)
+    : [];
+  const doneTaskReports = Array.isArray(container?.doneTaskReports)
+    ? container.doneTaskReports
+        .filter((item: any) => item && typeof item === "object")
+        .map(normalizeTaskReport)
+    : [];
+  const transferTaskReports = Array.isArray(container?.transferTaskReports)
+    ? container.transferTaskReports
+        .filter((item: any) => item && typeof item === "object")
+        .map(normalizeTransferTaskReport)
+    : [];
+
+  return {
+    backupReports,
+    doneTaskReports,
+    transferTaskReports,
+    createdAt: toDateString(
+      pickValue(container, ["createdAt", "createDate", "createAt"]),
+    ),
+    updateAt: toDateString(pickValue(container, ["updateAt", "updatedAt"])),
+  };
+};
+
+const dayToDateString = (day: Day | null | undefined): string | undefined => {
+  if (!day) return undefined;
+
+  const m = moment(`${day.year}/${day.month}/${day.day}`, "jYYYY/jM/jD");
+  if (!m.isValid()) return undefined;
+
+  return m.format("YYYY-MM-DD");
+};
+
+export const buildDailyReportParams = (
+  filters: IDailyReportFilters,
   pageNumber: number,
   pageSize: number,
-): IEmployeeReportParams => {
-  const params: IEmployeeReportParams = {
+  mode: DailyReportListMode,
+): IDailyReportParams => {
+  const params: IDailyReportParams = {
     PageNumber: pageNumber,
     PageSize: pageSize,
   };
 
-  if (filters.employeeId !== null) params.EmployeeId = filters.employeeId;
+  if (mode === "admin" && filters.employeeId !== null) {
+    params.EmployeeId = filters.employeeId;
+  }
 
-  const fromDate = dayToIsoBoundary(filters.dateRange?.from, "start");
-  const toDate = dayToIsoBoundary(filters.dateRange?.to, "end");
+  if (mode === "employee" && filters.reportStatus !== "") {
+    const numericStatus = Number(filters.reportStatus);
+    if (Number.isFinite(numericStatus)) {
+      params.ReportStatus = numericStatus;
+    }
+  }
+
+  const fromDate = dayToDateString(filters.dateRange?.from);
+  const toDate = dayToDateString(filters.dateRange?.to);
   if (fromDate) params.FromDate = fromDate;
   if (toDate) params.ToDate = toDate;
 
   return params;
 };
 
-export const countEmployeeReportFilters = (
-  filters: IEmployeeReportFilters,
+export const countDailyReportFilters = (
+  filters: IDailyReportFilters,
+  mode: DailyReportListMode,
 ): number => {
   let count = 0;
-  if (filters.employeeId !== null) count++;
+  if (mode === "admin" && filters.employeeId !== null) count++;
+  if (mode === "employee" && filters.reportStatus !== "") count++;
   if (filters.dateRange?.from || filters.dateRange?.to) count++;
   return count;
 };

@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 
+import { MenuItem } from "@mui/material";
 import type { DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
 
 import { getEmployeeSelectList } from "@/shared/services";
@@ -7,22 +8,28 @@ import type { ILoadMoreParams } from "@/shared/constants/types";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { DatePickerUI } from "@/shared/ui/datePicker";
+import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 
-import type { IEmployeeReportFilters } from "../utils/employeeReportUtils";
+import type { IDailyReportFilters } from "../utils/employeeReportUtils";
+import type { IEnumOption } from "../utils/reportUtils";
 
 interface EmployeeReportFiltersProps {
-  filters: IEmployeeReportFilters;
+  filters: IDailyReportFilters;
+  statusOptions: IEnumOption[];
   disabled?: boolean;
-  hideEmployeeFilter?: boolean;
-  onChange: (next: IEmployeeReportFilters) => void;
+  showEmployeeFilter?: boolean;
+  showStatusFilter?: boolean;
+  onChange: (next: IDailyReportFilters) => void;
 }
 
 type AutocompleteOption = IAutoCompleteUIOptions<string, number>;
 
 export const EmployeeReportFilters = ({
   filters,
+  statusOptions,
   disabled,
-  hideEmployeeFilter,
+  showEmployeeFilter,
+  showStatusFilter,
   onChange,
 }: EmployeeReportFiltersProps) => {
   const [employeeOptions, setEmployeeOptions] = useState<AutocompleteOption[]>(
@@ -77,7 +84,7 @@ export const EmployeeReportFilters = ({
 
   return (
     <div className="flex flex-col gap-3">
-      {!hideEmployeeFilter && (
+      {showEmployeeFilter && (
         <AutocompleteUI
           fullWidth
           disabled={disabled}
@@ -91,6 +98,40 @@ export const EmployeeReportFilters = ({
             onChange({ ...filters, employeeId: option ? option.value : null });
           }}
         />
+      )}
+
+      {showStatusFilter && (
+        <SelectFieldUI
+          label="وضعیت گزارش"
+          value={
+            filters.reportStatus === "" ? "" : String(filters.reportStatus)
+          }
+          disabled={disabled}
+          onChange={(event) => {
+            const nextValue = String(event.target.value ?? "");
+            if (nextValue === "") {
+              onChange({ ...filters, reportStatus: "" });
+              return;
+            }
+            const option = statusOptions.find(
+              (item) => String(item.value) === nextValue,
+            );
+            onChange({
+              ...filters,
+              reportStatus: option ? option.value : nextValue,
+            });
+          }}
+        >
+          <MenuItem value="">همه وضعیت‌ها</MenuItem>
+          {statusOptions.map((option) => (
+            <MenuItem
+              key={`${typeof option.value}-${option.value}`}
+              value={String(option.value)}
+            >
+              {option.label}
+            </MenuItem>
+          ))}
+        </SelectFieldUI>
       )}
 
       <DatePickerUI

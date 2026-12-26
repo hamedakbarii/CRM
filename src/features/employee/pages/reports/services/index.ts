@@ -5,53 +5,56 @@ import type { IResBase } from "@/app/config/intereptor/base";
 
 export type BackupEnumValue = number | string;
 
-export interface IBackupReportParams {
-  CreatorId?: number | string;
-  EmployeeId?: number | string;
-  ProductId?: number | string;
-  BackupType?: BackupEnumValue;
-  BackupLocationType?: BackupEnumValue;
-  BackupStatusType?: BackupEnumValue;
-  FromDate?: string;
-  ToDate?: string;
-  PageSize?: number;
-  PageNumber?: number;
-}
+type RequestConfig = AxiosRequestConfig<any> & { silent?: boolean };
 
-export interface ICreateEmployeeReportBackupItem {
-  productId: number | string;
-  backupType: BackupEnumValue;
-  backupLocationType: BackupEnumValue;
-  backupStatusType: BackupEnumValue;
-  description?: string | null;
-}
-
-export interface ICreateEmployeeReportBody {
-  backupReports: ICreateEmployeeReportBackupItem[];
-}
-
-export interface IBackupTypeOption {
+export interface IEnumOptionResponse {
   key: number | string;
   label: string;
 }
 
-export type IBackupReportRecord = Record<string, any>;
-
-type RequestConfig = AxiosRequestConfig<any> & { silent?: boolean };
-
-export interface IEmployeeReportParams {
+export interface IDailyReportParams {
+  ReportStatus?: number;
   EmployeeId?: number | string;
   FromDate?: string;
   ToDate?: string;
-  PageSize?: number;
   PageNumber?: number;
+  PageSize?: number;
 }
 
-const getBackupReports = async (
-  params: IBackupReportParams,
+export interface ICreateDailyReportBackupItem {
+  productId: number | string;
+  backupType: BackupEnumValue;
+  backupLocationType: BackupEnumValue;
+  backupStatusType: BackupEnumValue;
+  description: string | null;
+}
+
+export interface ICreateDailyReportTaskItem {
+  taskSprintId: number | string;
+  actualTime: number | null;
+  description: string | null;
+}
+
+export interface ICreateDailyReportBody {
+  backupReports: ICreateDailyReportBackupItem[];
+  taskReports: ICreateDailyReportTaskItem[];
+}
+
+export interface ITaskSprintListParams {
+  TaskCode?: number | string;
+  SprintStatus?: number;
+  EmployeeId?: number | string;
+  StartAt?: string;
+  EndAt?: string;
+  pageNumber?: number;
+  pageSize?: number;
+}
+
+const getDailyReports = async (
+  params: IDailyReportParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/backup_report", {
+  const res = await http.get<IResBase<any>>("V1/daily_report", {
     ...config,
     params,
     paramsSerializer: {
@@ -62,9 +65,45 @@ const getBackupReports = async (
   return res.data;
 };
 
+const getAdminDailyReports = async (
+  params: IDailyReportParams,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<any>>("V1/daily_report/admin", {
+    ...config,
+    params,
+    paramsSerializer: {
+      indexes: null,
+    },
+  });
+
+  return res.data;
+};
+
+const getDailyReportDetails = async (
+  reportId: number | string,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.get<IResBase<any>>(
+    `V1/daily_report/${reportId}`,
+    config,
+  );
+
+  return res.data;
+};
+
+const createDailyReport = async (
+  body: ICreateDailyReportBody,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<any>>("V1/daily_report", body, config);
+
+  return res.data;
+};
+
 const getBackupTypeOptions = async (config?: RequestConfig) => {
-  const res = await http.get<IResBase<IBackupTypeOption[]>>(
-    "V1/backup_report/backup-type",
+  const res = await http.get<IResBase<IEnumOptionResponse[]>>(
+    "V1/daily_report/backup_type",
     config,
   );
 
@@ -72,8 +111,8 @@ const getBackupTypeOptions = async (config?: RequestConfig) => {
 };
 
 const getBackupLocationTypeOptions = async (config?: RequestConfig) => {
-  const res = await http.get<IResBase<IBackupTypeOption[]>>(
-    "V1/backup_report/backup-location_type",
+  const res = await http.get<IResBase<IEnumOptionResponse[]>>(
+    "V1/daily_report/backup_location",
     config,
   );
 
@@ -81,21 +120,38 @@ const getBackupLocationTypeOptions = async (config?: RequestConfig) => {
 };
 
 const getBackupStatusTypeOptions = async (config?: RequestConfig) => {
-  const res = await http.get<IResBase<IBackupTypeOption[]>>(
-    "V1/backup_report/backup-status_type",
+  const res = await http.get<IResBase<IEnumOptionResponse[]>>(
+    "V1/daily_report/backup_status",
     config,
   );
 
   return res.data;
 };
 
-const getEmployeeReports = async (
-  params: IEmployeeReportParams,
+const getDailyReportStatusOptions = async (config?: RequestConfig) => {
+  const res = await http.get<IResBase<IEnumOptionResponse[]>>(
+    "V1/daily_report/dail_report_status",
+    config,
+  );
+
+  return res.data;
+};
+
+const getTaskSprintList = async (
+  params: ITaskSprintListParams,
   config?: AxiosRequestConfig<any>,
 ) => {
-  const res = await http.get<IResBase<any>>("V1/employee_report", {
+  const res = await http.get<IResBase<any>>("V1/Task/Spritnt", {
     ...config,
-    params,
+    params: {
+      pageNumber: params.pageNumber ?? 1,
+      pageSize: params.pageSize ?? 10,
+      EmployeeId: params.EmployeeId,
+      TaskCode: params.TaskCode,
+      SprintStatus: params.SprintStatus,
+      StartAt: params.StartAt,
+      EndAt: params.EndAt,
+    },
     paramsSerializer: {
       indexes: null,
     },
@@ -104,33 +160,14 @@ const getEmployeeReports = async (
   return res.data;
 };
 
-const getBackupReportById = async (
-  id: number | string,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.get<IResBase<IBackupReportRecord>>(
-    `V1/backup_report/${id}`,
-    config,
-  );
-
-  return res.data;
-};
-
-const createEmployeeReport = async (
-  body: ICreateEmployeeReportBody,
-  config?: AxiosRequestConfig<any>,
-) => {
-  const res = await http.post<IResBase<any>>("V1/employee_report", body, config);
-
-  return res.data;
-};
-
 export {
-  getBackupReports,
-  getBackupReportById,
+  getDailyReports,
+  getAdminDailyReports,
+  getDailyReportDetails,
+  createDailyReport,
   getBackupTypeOptions,
   getBackupLocationTypeOptions,
   getBackupStatusTypeOptions,
-  createEmployeeReport,
-  getEmployeeReports,
+  getDailyReportStatusOptions,
+  getTaskSprintList,
 };

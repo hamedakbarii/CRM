@@ -111,6 +111,10 @@ enum EmployeeRoutes {
    * گزارشات
    */
   Reports = "/reports",
+  /**
+   * جزئیات گزارش روزانه
+   */
+  ReportDetails = "/reports/:reportId",
 }
 
 const EmployeeRoutesLabel = {
@@ -143,6 +147,7 @@ const EmployeeRoutesLabel = {
     "لیست اعلان ها و یادآوری ها",
   [EmployeeRoutes.Factors]: "فاکتورها",
   [EmployeeRoutes.Reports]: "گزارشات",
+  [EmployeeRoutes.ReportDetails]: "جزئیات گزارش",
 } as const;
 
 type IEmployeeRoutesLabel = (typeof EmployeeRoutesLabel)[EmployeeRoutes];

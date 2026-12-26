@@ -1,23 +1,28 @@
 import { SidebarFilter } from "@/shared/modules/sidebarFilter";
 
-import type { IEmployeeReportFilters } from "../utils/employeeReportUtils";
+import type { IDailyReportFilters } from "../utils/employeeReportUtils";
+import type { IEnumOption } from "../utils/reportUtils";
 import { EmployeeReportFilters } from "./employeeReportFilters";
 
 interface EmployeeReportSidebarProps {
-  filters: IEmployeeReportFilters;
+  filters: IDailyReportFilters;
+  statusOptions: IEnumOption[];
   disabled?: boolean;
   resetKey?: number;
-  hideEmployeeFilter?: boolean;
-  onChange: (next: IEmployeeReportFilters) => void;
+  showEmployeeFilter?: boolean;
+  showStatusFilter?: boolean;
+  onChange: (next: IDailyReportFilters) => void;
   onSearch: () => void;
   onReset: () => void;
 }
 
 export const EmployeeReportSidebar = ({
   filters,
+  statusOptions,
   disabled,
   resetKey,
-  hideEmployeeFilter,
+  showEmployeeFilter,
+  showStatusFilter,
   onChange,
   onSearch,
   onReset,
@@ -31,8 +36,10 @@ export const EmployeeReportSidebar = ({
       <EmployeeReportFilters
         key={resetKey}
         filters={filters}
+        statusOptions={statusOptions}
         disabled={disabled}
-        hideEmployeeFilter={hideEmployeeFilter}
+        showEmployeeFilter={showEmployeeFilter}
+        showStatusFilter={showStatusFilter}
         onChange={onChange}
       />
     </SidebarFilter>

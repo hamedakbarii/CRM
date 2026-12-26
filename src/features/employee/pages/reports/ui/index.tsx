@@ -1,48 +1,41 @@
 import { ReactNode, useCallback, useEffect, useState } from "react";
 import { Grid, Stack } from "@mui/material";
 
+import { useTabCtx } from "@/app/providers/tabProvider/hooks";
 import Container from "@/shared/modules/container";
 import { useAbortableCall } from "@/shared/hooks/useAbortableCall";
 import { toPersianDigits } from "@/shared/lib/helper/dateTimeHelper";
 import { cn } from "@/shared/lib";
 import { ICONS } from "@/shared/constants/icons";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { useAppSelector } from "@/app/store/hooks/useAppSelector";
 import { SidebarToggleButton } from "@/shared/ui/sidebarToggleButton";
 import { SidebarFilterContainer } from "@/shared/ui/filterSidebarContainer";
 import TablePaginationUI from "@/shared/ui/table/pagination/tablePaginationUI";
 
-import {
-  getBackupLocationTypeOptions,
-  getBackupStatusTypeOptions,
-  getBackupTypeOptions,
-  getEmployeeReports,
-} from "../services";
-import { AddBackupReportModal } from "./components/addBackupReportModal";
+import { getAdminDailyReports, getDailyReports } from "../services";
+import { AddDailyReportModal } from "./components/addDailyReportModal";
 import { Actions } from "./components/actions";
-import { EmployeeReportDocument } from "./components/employeeReportDocument";
+import { DailyReportCard } from "./components/dailyReportCard";
 import { EmployeeReportSidebar } from "./components/sidebar";
 import {
-  buildEmployeeReportParams,
-  countEmployeeReportFilters,
-  createEmptyEmployeeReportFilters,
-  normalizeEmployeeReportsResponse,
+  buildDailyReportParams,
+  countDailyReportFilters,
+  createEmptyDailyReportFilters,
+  normalizeDailyReportsResponse,
 } from "./utils/employeeReportUtils";
 import type {
-  IEmployeeReportFilters,
-  IEmployeeReportItem,
-  IEmployeeReportPagination,
-  IEmployeeReportsResult,
+  DailyReportListMode,
+  IDailyReportFilters,
+  IDailyReportPagination,
+  IDailyReportsResult,
+  IDailyReportSummary,
 } from "./utils/employeeReportUtils";
-import {
-  EMPTY_REPORT_ENUM_CATALOG,
-  type IEnumOption,
-  type IReportEnumCatalog,
-} from "./utils/reportUtils";
+import { getEnumLabel } from "./utils/reportUtils";
+import { useReportEnumCatalog } from "./hooks/useReportEnumCatalog";
 
 const DEFAULT_PAGE_SIZE = 10;
 
-const INITIAL_PAGINATION: IEmployeeReportPagination = {
+const INITIAL_PAGINATION: IDailyReportPagination = {
   pageNumber: 1,
   pageSize: DEFAULT_PAGE_SIZE,
   totalCount: 0,
@@ -54,22 +47,18 @@ interface ReportsPageProps {
   canAdd?: boolean;
 }
 
-const toEnumOptions = (
-  list: Array<{ key: number | string; label: string }> | null | undefined,
-): IEnumOption[] =>
-  Array.isArray(list)
-    ? list.map((item) => ({ value: item.key, label: item.label }))
-    : [];
-
 const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
-  const { userInfo } = useAppSelector((s) => s.user);
-  const ownEmployeeId = ownOnly ? userInfo?.employeeId ?? null : null;
+  const {
+    handlers: { onNavigate },
+  } = useTabCtx();
+  const catalog = useReportEnumCatalog({ includeStatuses: true });
+  const mode: DailyReportListMode = ownOnly ? "employee" : "admin";
 
-  const [draftFilters, setDraftFilters] = useState<IEmployeeReportFilters>(
-    createEmptyEmployeeReportFilters,
+  const [draftFilters, setDraftFilters] = useState<IDailyReportFilters>(
+    createEmptyDailyReportFilters,
   );
-  const [appliedFilters, setAppliedFilters] = useState<IEmployeeReportFilters>(
-    createEmptyEmployeeReportFilters,
+  const [appliedFilters, setAppliedFilters] = useState<IDailyReportFilters>(
+    createEmptyDailyReportFilters,
   );
   const [filterResetKey, setFilterResetKey] = useState(0);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -77,61 +66,48 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
 
   const [pageNumber, setPageNumber] = useState(1);
   const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE);
-  const [reports, setReports] = useState<IEmployeeReportItem[]>([]);
+  const [reports, setReports] = useState<IDailyReportSummary[]>([]);
   const [pagination, setPagination] =
-    useState<IEmployeeReportPagination>(INITIAL_PAGINATION);
-  const [enumCatalog, setEnumCatalog] = useState<IReportEnumCatalog>(
-    EMPTY_REPORT_ENUM_CATALOG,
-  );
+    useState<IDailyReportPagination>(INITIAL_PAGINATION);
   const [loadError, setLoadError] = useState(false);
   const [isAddOpen, setIsAddOpen] = useState(false);
 
   const fetchReports = useCallback(
     async (
       values: {
-        filters: IEmployeeReportFilters;
+        filters: IDailyReportFilters;
         pageNumber: number;
         pageSize: number;
       },
       { signal }: { signal: AbortSignal },
     ) => {
-      const params = buildEmployeeReportParams(
+      const params = buildDailyReportParams(
         values.filters,
         values.pageNumber,
         values.pageSize,
+        mode,
       );
 
-      if (ownOnly) {
-        if (ownEmployeeId === null) {
-          return normalizeEmployeeReportsResponse(
-            { value: { list: [] } },
-            {
-              pageNumber: values.pageNumber,
-              pageSize: values.pageSize,
-            },
-          );
-        }
-        params.EmployeeId = ownEmployeeId;
-      }
+      const res = ownOnly
+        ? await getDailyReports(params, { signal })
+        : await getAdminDailyReports(params, { signal });
 
-      const res = await getEmployeeReports(params, { signal });
-
-      return normalizeEmployeeReportsResponse(res, {
+      return normalizeDailyReportsResponse(res, {
         pageNumber: values.pageNumber,
         pageSize: values.pageSize,
       });
     },
-    [ownOnly, ownEmployeeId],
+    [mode, ownOnly],
   );
 
-  const onReportsLoaded = useCallback((result: IEmployeeReportsResult) => {
+  const onReportsLoaded = useCallback((result: IDailyReportsResult) => {
     setLoadError(false);
     setReports(result.list);
     setPagination(result.pagination);
   }, []);
 
   const onReportsError = useCallback((error: unknown) => {
-    console.error("ERROR_IN_GET_EMPLOYEE_REPORTS", error);
+    console.error("ERROR_IN_GET_DAILY_REPORTS", error);
     setLoadError(true);
   }, []);
 
@@ -161,47 +137,6 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
   }, []);
 
   useEffect(() => {
-    let isActive = true;
-
-    getBackupTypeOptions({ silent: true })
-      .then((res) => {
-        if (!isActive) return;
-        const options = toEnumOptions(res?.data);
-        if (options.length === 0) return;
-        setEnumCatalog((prev) => ({ ...prev, backupTypes: options }));
-      })
-      .catch((error) => {
-        console.error("ERROR_IN_GET_BACKUP_TYPES", error);
-      });
-
-    getBackupLocationTypeOptions({ silent: true })
-      .then((res) => {
-        if (!isActive) return;
-        const options = toEnumOptions(res?.data);
-        if (options.length === 0) return;
-        setEnumCatalog((prev) => ({ ...prev, backupLocations: options }));
-      })
-      .catch((error) => {
-        console.error("ERROR_IN_GET_BACKUP_LOCATION_TYPES", error);
-      });
-
-    getBackupStatusTypeOptions({ silent: true })
-      .then((res) => {
-        if (!isActive) return;
-        const options = toEnumOptions(res?.data);
-        if (options.length === 0) return;
-        setEnumCatalog((prev) => ({ ...prev, backupStatuses: options }));
-      })
-      .catch((error) => {
-        console.error("ERROR_IN_GET_BACKUP_STATUS_TYPES", error);
-      });
-
-    return () => {
-      isActive = false;
-    };
-  }, []);
-
-  useEffect(() => {
     loadReports({ filters: appliedFilters, pageNumber, pageSize });
   }, [appliedFilters, pageNumber, pageSize, loadReports]);
 
@@ -217,8 +152,8 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
   };
 
   const handleResetFilters = () => {
-    setDraftFilters(createEmptyEmployeeReportFilters());
-    setAppliedFilters(createEmptyEmployeeReportFilters());
+    setDraftFilters(createEmptyDailyReportFilters());
+    setAppliedFilters(createEmptyDailyReportFilters());
     setPageNumber(1);
     setFilterResetKey((prev) => prev + 1);
   };
@@ -249,7 +184,30 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
     }
   }, [pageNumber, appliedFilters, pageSize, loadReports]);
 
-  const activeFilterCount = countEmployeeReportFilters(appliedFilters);
+  const handleOpenReport = useCallback(
+    (report: IDailyReportSummary) => {
+      if (report.id === undefined || report.id === null) return;
+      const statusLabel = getEnumLabel(
+        report.reportStatus,
+        report.reportStatusLabel,
+        catalog.reportStatuses,
+      );
+      const params = new URLSearchParams();
+      if (report.employeeName) params.set("employeeName", report.employeeName);
+      if (statusLabel && statusLabel !== "-") params.set("status", statusLabel);
+      const query = params.toString();
+
+      onNavigate({
+        title: `جزئیات گزارش${
+          report.employeeName ? ` - ${report.employeeName}` : ""
+        }`,
+        path: `/reports/${report.id}${query ? `?${query}` : ""}`,
+      });
+    },
+    [onNavigate, catalog.reportStatuses],
+  );
+
+  const activeFilterCount = countDailyReportFilters(appliedFilters, mode);
   const hasReports = reports.length > 0;
 
   let content: ReactNode;
@@ -322,10 +280,15 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
     content = (
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto p-1">
         {reports.map((report) => (
-          <EmployeeReportDocument
+          <DailyReportCard
             key={report.key}
             report={report}
-            catalog={enumCatalog}
+            statusLabel={getEnumLabel(
+              report.reportStatus,
+              report.reportStatusLabel,
+              catalog.reportStatuses,
+            )}
+            onClick={() => handleOpenReport(report)}
           />
         ))}
       </div>
@@ -346,9 +309,11 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
         >
           <EmployeeReportSidebar
             filters={draftFilters}
+            statusOptions={catalog.reportStatuses}
             disabled={isLoading}
             resetKey={filterResetKey}
-            hideEmployeeFilter={ownOnly}
+            showEmployeeFilter={mode === "admin"}
+            showStatusFilter={mode === "employee"}
             onChange={setDraftFilters}
             onSearch={handleSearch}
             onReset={handleResetFilters}
@@ -403,8 +368,7 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
       </Grid>
 
       {isAddOpen && canAdd && (
-        <AddBackupReportModal
-          catalog={enumCatalog}
+        <AddDailyReportModal
           onClose={handleCloseAdd}
           onAdded={handleReportAdded}
         />

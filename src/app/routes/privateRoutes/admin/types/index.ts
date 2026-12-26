@@ -120,6 +120,10 @@ enum AdminRoutes {
    * گزارشات
    */
   Reports = "/reports",
+  /**
+   * جزئیات گزارش روزانه
+   */
+  ReportDetails = "/reports/:reportId",
 }
 
 const AdminRoutesLabel = {
@@ -153,6 +157,7 @@ const AdminRoutesLabel = {
   [AdminRoutes.RoleBuilder]: "تنظیمات سرنخ هوشمند",
   [AdminRoutes.AccessSettings]: "تنظیمات سطح دسترسی",
   [AdminRoutes.Reports]: "گزارشات",
+  [AdminRoutes.ReportDetails]: "جزئیات گزارش",
 } as const;
 
 type IAdminRoutesLabel = (typeof AdminRoutesLabel)[AdminRoutes];
