@@ -1,6 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import { MenuItem } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
+import type { Day, DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import moment from "jalali-moment";
 
 import type { IResBase } from "@/app/config/intereptor/base";
 import { useTabCtx } from "@/app/providers/tabProvider/hooks";
@@ -16,6 +18,7 @@ import { getProductsSelectList } from "@/shared/services";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
@@ -129,6 +132,18 @@ const extractListPayload = (response: any) => {
   };
 };
 
+const dayToDateTime = (
+  day: Day | null | undefined,
+  edge: "start" | "end",
+): string | undefined => {
+  if (!day) return undefined;
+
+  const m = moment(`${day.year}/${day.month}/${day.day}`, "jYYYY/jM/jD");
+  if (!m.isValid()) return undefined;
+
+  return edge === "start" ? m.startOf("day").toISOString() : m.endOf("day").toISOString();
+};
+
 const NewDailyReportPage = () => {
   const catalog = useReportEnumCatalog();
   const { userInfo } = useAppSelector((s) => s.user);
@@ -146,9 +161,7 @@ const NewDailyReportPage = () => {
     return `${prefix}-${keyCounterRef.current}`;
   };
 
-  const [backupRows, setBackupRows] = useState<BackupDraft[]>([
-    createEmptyBackupDraft(INITIAL_BACKUP_KEY),
-  ]);
+  const [backupRows, setBackupRows] = useState<BackupDraft[]>([]);
   const [taskRows, setTaskRows] = useState<TaskDraft[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
@@ -162,6 +175,13 @@ const NewDailyReportPage = () => {
 
   const [taskOptions, setTaskOptions] = useState<AutocompleteOption[]>([]);
   const selectedTasksRef = useRef<Map<string, AutocompleteOption>>(new Map());
+  const [taskDateRange, setTaskDateRange] = useState<DayRange>({
+    from: null,
+    to: null,
+  });
+  const taskStartAt = dayToDateTime(taskDateRange.from, "start");
+  const taskEndAt = dayToDateTime(taskDateRange.to, "end");
+  const taskDateKey = `${taskStartAt ?? ""}-${taskEndAt ?? ""}`;
 
   const mergeOptions = (
     fetched: AutocompleteOption[],
@@ -224,6 +244,8 @@ const NewDailyReportPage = () => {
     const response = await getTaskSprintList(
       {
         EmployeeId: employeeId ?? undefined,
+        StartAt: taskStartAt,
+        EndAt: taskEndAt,
         pageNumber: params.PageNumber,
         pageSize: params.PageSize,
       },
@@ -271,11 +293,9 @@ const NewDailyReportPage = () => {
   };
 
   const addBackupRow = () => {
+    if (backupRows.length > 0) return;
     clearError("__form");
-    setBackupRows((prev) => [
-      ...prev,
-      createEmptyBackupDraft(createKey("backup")),
-    ]);
+    setBackupRows([createEmptyBackupDraft(INITIAL_BACKUP_KEY)]);
   };
 
   const removeBackupRow = (key: string) => {
@@ -304,7 +324,7 @@ const NewDailyReportPage = () => {
   const resetForm = useCallback(() => {
     selectedProductsRef.current.clear();
     selectedTasksRef.current.clear();
-    setBackupRows([createEmptyBackupDraft(INITIAL_BACKUP_KEY)]);
+    setBackupRows([]);
     setTaskRows([]);
     setErrors({});
     setFormError("");
@@ -453,9 +473,9 @@ const NewDailyReportPage = () => {
           }}
           className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
         >
-          <div className="min-h-0 flex-1 overflow-hidden bg-slate-50/60 p-3 sm:p-4">
-            <div className="grid h-full min-h-0 grid-cols-1 grid-rows-2 gap-4 lg:grid-cols-12 lg:grid-rows-1">
-              <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-7">
+          <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/60 p-3 sm:p-4">
+            <div className="flex flex-col gap-4">
+              <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <span className="flex size-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
@@ -464,24 +484,28 @@ const NewDailyReportPage = () => {
                     <h3 className="text-sm font-bold text-slate-700">
                       گزارش بکاپ‌گیری
                     </h3>
-                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                      {toPersianDigits(backupRows.length)} مورد
-                    </span>
+                    {backupRows.length > 0 && (
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                        {toPersianDigits(backupRows.length)} مورد
+                      </span>
+                    )}
                   </div>
-                  <ButtonUI
-                    type="button"
-                    color="success"
-                    size="small"
-                    disabled={isPending}
-                    onClick={addBackupRow}
-                    startIcon={<ICONS.Add className="size-4" />}
-                    className="!text-xs"
-                  >
-                    افزودن بک‌آپ
-                  </ButtonUI>
+                  {backupRows.length === 0 && (
+                    <ButtonUI
+                      type="button"
+                      color="success"
+                      size="small"
+                      disabled={isPending}
+                      onClick={addBackupRow}
+                      startIcon={<ICONS.Add className="size-4" />}
+                      className="!text-xs"
+                    >
+                      افزودن بک‌آپ
+                    </ButtonUI>
+                  )}
                 </header>
 
-                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <div className="p-3">
                   {backupRows.length === 0 ? (
                     <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-3 py-5 text-center">
                       <ICONS.ServerCrash className="size-5 text-slate-300" />
@@ -612,7 +636,7 @@ const NewDailyReportPage = () => {
                 </div>
               </section>
 
-              <section className="flex min-h-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white lg:col-span-5">
+              <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
                 <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
                   <div className="flex items-center gap-2">
                     <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
@@ -638,7 +662,22 @@ const NewDailyReportPage = () => {
                   </ButtonUI>
                 </header>
 
-                <div className="min-h-0 flex-1 overflow-y-auto p-3">
+                <div className="border-b border-slate-100 px-3 py-2.5">
+                  <div className="w-full sm:w-72">
+                    <DatePickerUI
+                      fullWidth
+                      disabled={isPending}
+                      mode="range"
+                      label="بازه تاریخ تسک"
+                      value={taskDateRange}
+                      onChange={(value) =>
+                        setTaskDateRange(value as DayRange)
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="p-3">
                   {taskRows.length === 0 ? (
                     <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-3 py-5 text-center">
                       <ICONS.ClockCheck className="size-5 text-slate-300" />
@@ -676,6 +715,7 @@ const NewDailyReportPage = () => {
                           <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
                             <div className="space-y-1 md:col-span-8">
                               <AutocompleteUI
+                                key={`${row.key}-${taskDateKey}`}
                                 fullWidth
                                 required
                                 disabled={isPending}
