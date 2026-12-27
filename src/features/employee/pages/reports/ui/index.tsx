@@ -267,9 +267,9 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
         pagination={pagination}
         statusOptions={catalog.reportStatuses}
         isLoading={isLoading}
-        canChangeStatus
+        canChangeStatus={mode === "admin"}
         onOpenReport={handleOpenReport}
-        onChangeStatus={setStatusReport}
+        onChangeStatus={mode === "admin" ? setStatusReport : undefined}
         onPaginationLoad={handlePaginationLoad}
       />
     </div>
@@ -330,7 +330,7 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
         </Grid>
       </Grid>
 
-      {statusReport && (
+      {mode === "admin" && statusReport && (
         <ChangeReportStatusModal
           report={statusReport}
           statusOptions={catalog.reportStatuses}

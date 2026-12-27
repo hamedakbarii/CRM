@@ -136,8 +136,14 @@ const updateAdminDailyReportStatus = async (
 ) => {
   const res = await http.put<IResBase<any>>(
     `V1/daily_report/admin/status/${reportId}`,
-    { reportStatus },
-    config,
+    undefined,
+    {
+      ...config,
+      params: {
+        ...config?.params,
+        status: reportStatus,
+      },
+    },
   );
 
   return res.data;
