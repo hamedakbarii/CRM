@@ -129,6 +129,20 @@ const updateDailyReportStatus = async (
   return res.data;
 };
 
+const updateAdminDailyReportStatus = async (
+  reportId: number | string,
+  reportStatus: number,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.put<IResBase<any>>(
+    `V1/daily_report/admin/status/${reportId}`,
+    { reportStatus },
+    config,
+  );
+
+  return res.data;
+};
+
 const getBackupTypeOptions = async (config?: RequestConfig) => {
   const res = await http.get<IResBase<IEnumOptionResponse[]>>(
     "V1/daily_report/backup_type",
@@ -196,6 +210,7 @@ export {
   createDailyReport,
   createDailyReportAndTransferToManager,
   updateDailyReportStatus,
+  updateAdminDailyReportStatus,
   getBackupTypeOptions,
   getBackupLocationTypeOptions,
   getBackupStatusTypeOptions,

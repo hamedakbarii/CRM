@@ -17,8 +17,12 @@ interface IProps {
 const UrlTab: FC<IProps> = ({ tab, onClose }) => {
   const location = useLocation();
 
-  const isActive =
-    decodeURIComponent(`${location.pathname}${location.search}`) === tab.path;
+  const currentLocation = decodeURIComponent(
+    `${location.pathname}${location.search}`,
+  );
+  const tabPathWithoutHash = decodeURIComponent(tab.path).split("#")[0];
+
+  const isActive = currentLocation === tabPathWithoutHash;
 
   const { attributes, listeners, setNodeRef, transform, transition } =
     useSortable({ id: tab.path });

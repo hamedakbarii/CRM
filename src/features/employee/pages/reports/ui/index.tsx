@@ -212,13 +212,11 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
       if (report.employeeName) params.set("employeeName", report.employeeName);
       if (statusLabel && statusLabel !== "-") params.set("status", statusLabel);
       const query = params.toString();
-
-      onNavigate({
-        title: `جزئیات گزارش${
-          report.employeeName ? ` - ${report.employeeName}` : ""
-        }`,
-        path: `/reports/${report.id}${query ? `?${query}` : ""}`,
-      });
+      const path = `/reports/${report.id}${query ? `?${query}` : ""}`;
+      const title = `جزئیات گزارش${
+        report.employeeName ? ` - ${report.employeeName}` : ""
+      }`;
+      onNavigate({ title, path });
     },
     [onNavigate, catalog.reportStatuses],
   );
@@ -269,7 +267,7 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
         pagination={pagination}
         statusOptions={catalog.reportStatuses}
         isLoading={isLoading}
-        canChangeStatus={ownOnly}
+        canChangeStatus
         onOpenReport={handleOpenReport}
         onChangeStatus={setStatusReport}
         onPaginationLoad={handlePaginationLoad}
@@ -336,6 +334,7 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
         <ChangeReportStatusModal
           report={statusReport}
           statusOptions={catalog.reportStatuses}
+          isAdmin={!ownOnly}
           onClose={() => setStatusReport(null)}
           onSuccess={handleRefresh}
         />

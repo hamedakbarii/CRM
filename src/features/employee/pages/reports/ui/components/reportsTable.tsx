@@ -57,7 +57,9 @@ export const ReportsTable = ({
   pagination,
   statusOptions,
   isLoading,
+  canChangeStatus,
   onOpenReport,
+  onChangeStatus,
   onPaginationLoad,
 }: ReportsTableProps) => {
   const columns: IColumn<IDailyReportSummary>[] = [
@@ -107,7 +109,16 @@ export const ReportsTable = ({
           return <span className="text-xs">-</span>;
         }
         return (
-          <div className="flex justify-center text-[11px]">
+          <div
+            className={`flex justify-center text-[11px] ${
+              canChangeStatus ? "cursor-pointer" : ""
+            }`}
+            onClick={(event) => {
+              if (!canChangeStatus || !onChangeStatus) return;
+              event.stopPropagation();
+              onChangeStatus(report);
+            }}
+          >
             <BadgeUI
               label={statusLabel}
               varriant={getStatusVariant(statusLabel)}
@@ -137,7 +148,7 @@ export const ReportsTable = ({
     },
   ];
 
-  return (
+  return (  
     <MuiTable
       loading={isLoading}
       rowKey="key"

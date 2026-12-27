@@ -7,13 +7,17 @@ import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 import { SubmitButtons } from "@/shared/ui/submitButtons";
 import toast from "@/shared/ui/toast";
 
-import { updateDailyReportStatus } from "../../services";
+import {
+  updateAdminDailyReportStatus,
+  updateDailyReportStatus,
+} from "../../services";
 import type { IDailyReportSummary } from "../utils/employeeReportUtils";
 import type { IEnumOption } from "../utils/reportUtils";
 
 interface ChangeReportStatusModalProps {
   report: IDailyReportSummary;
   statusOptions: IEnumOption[];
+  isAdmin?: boolean;
   onClose: () => void;
   onSuccess: () => void;
 }
@@ -21,6 +25,7 @@ interface ChangeReportStatusModalProps {
 export const ChangeReportStatusModal = ({
   report,
   statusOptions,
+  isAdmin = false,
   onClose,
   onSuccess,
 }: ChangeReportStatusModalProps) => {
@@ -33,7 +38,9 @@ export const ChangeReportStatusModal = ({
 
   const { isPending, onSubmit } = useAbortableCall(
     async (values: { reportId: number | string; reportStatus: number }) =>
-      updateDailyReportStatus(values.reportId, values.reportStatus),
+      isAdmin
+        ? updateAdminDailyReportStatus(values.reportId, values.reportStatus)
+        : updateDailyReportStatus(values.reportId, values.reportStatus),
     (res) => {
       toast.success(res?.message || "وضعیت گزارش با موفقیت تغییر کرد");
       onSuccess();
