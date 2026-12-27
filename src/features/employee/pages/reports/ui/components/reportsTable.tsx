@@ -1,10 +1,7 @@
 import MuiTable from "@/shared/ui/table/muiTable";
 import type { IColumn } from "@/shared/ui/table/muiTable";
 import { PopoverCol } from "@/shared/ui/popoverCol";
-import { TooltipUI } from "@/shared/ui/tooltipUI";
-import { ButtonUI } from "@/shared/ui/buttonUI";
 import { BadgeUI } from "@/shared/ui/badgeUI";
-import { ICONS } from "@/shared/constants/icons";
 import {
   ToShamsiDate,
   toPersianDigits,
@@ -60,9 +57,7 @@ export const ReportsTable = ({
   pagination,
   statusOptions,
   isLoading,
-  canChangeStatus,
   onOpenReport,
-  onChangeStatus,
   onPaginationLoad,
 }: ReportsTableProps) => {
   const columns: IColumn<IDailyReportSummary>[] = [
@@ -138,34 +133,6 @@ export const ReportsTable = ({
       width: 110,
       render: (value: number) => (
         <span className="text-xs">{toPersianDigits(value ?? 0)}</span>
-      ),
-    },
-    {
-      key: "actions",
-      dataIndex: "id",
-      title: "عملیات",
-      width: canChangeStatus ? 110 : 80,
-      render: (_value, report) => (
-        <div className="flex justify-center gap-1">
-          {canChangeStatus &&
-            onChangeStatus &&
-            report.id !== undefined &&
-            report.id !== null && (
-              <TooltipUI title="تغییر وضعیت" placement="bottom">
-                <ButtonUI
-                  type="button"
-                  disabled={isLoading}
-                  className="!min-w-fit !border-none !bg-transparent !p-1 !shadow-none opacity-70 transition-all hover:opacity-100"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    onChangeStatus(report);
-                  }}
-                >
-                  <ICONS.ChangeStatus className="size-4 text-amber-600" />
-                </ButtonUI>
-              </TooltipUI>
-            )}
-        </div>
       ),
     },
   ];

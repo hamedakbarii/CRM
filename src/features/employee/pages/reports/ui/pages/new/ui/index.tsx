@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/refs */
 import { useCallback, useRef, useState } from "react";
 import { MenuItem } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -22,11 +23,16 @@ import LatestTasksPanel from "@/shared/modules/tasks/pages/new/ui/components/lat
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
+import { DialogUI } from "@/shared/ui/dialogUI";
 import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
 
-import { createDailyReport, getTaskSprintList } from "../../../../services";
+import {
+  createDailyReport,
+  createDailyReportAndTransferToManager,
+  getTaskSprintList,
+} from "../../../../services";
 import type {
   ICreateDailyReportBackupItem,
   ICreateDailyReportBody,
@@ -177,10 +183,31 @@ const NewDailyReportPage = () => {
     return `${prefix}-${keyCounterRef.current}`;
   };
 
-  const [backupRows, setBackupRows] = useState<BackupDraft[]>([]);
-  const [taskRows, setTaskRows] = useState<TaskDraft[]>([]);
+  const createEmptyTaskDraft = (): TaskDraft => ({
+    key: createKey("task"),
+    taskSprint: null,
+    taskTime: "",
+    actualTime: "",
+    description: "",
+    dateRange: { from: null, to: null },
+    options: [],
+  });
+
+  const [backupRows, setBackupRows] = useState<BackupDraft[]>([
+    createEmptyBackupDraft(INITIAL_BACKUP_KEY),
+  ]);
+  const [taskRows, setTaskRows] = useState<TaskDraft[]>(() => [
+    createEmptyTaskDraft(),
+  ]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState("");
+  const [submitMode, setSubmitMode] = useState<"draft" | "transfer" | null>(
+    null,
+  );
+  const [descriptionTarget, setDescriptionTarget] = useState<{
+    kind: "backup" | "task";
+    key: string;
+  } | null>(null);
 
   const [productOptions, setProductOptions] = useState<AutocompleteOption[]>(
     [],
@@ -264,7 +291,7 @@ const NewDailyReportPage = () => {
     const newOptions: AutocompleteOption[] = payload.list
       .filter((item: any) => item && typeof item === "object")
       .map((item: any) => ({
-        label: `#${item.taskCode ?? ""}`.trim(),
+        label: `#${item.taskCode ?? ""} - ${item.taskTitle ?? ""}`.trim(),
         value: item.id,
         extraData: item.time ?? undefined,
       }));
@@ -323,37 +350,26 @@ const NewDailyReportPage = () => {
     setBackupRows([createEmptyBackupDraft(INITIAL_BACKUP_KEY)]);
   };
 
-  const removeBackupRow = (key: string) => {
-    selectedProductsRef.current.delete(key);
-    setBackupRows((prev) => prev.filter((row) => row.key !== key));
-  };
-
   const addTaskRow = () => {
     clearError("__form");
-    setTaskRows((prev) => [
-      ...prev,
-      {
-        key: createKey("task"),
-        taskSprint: null,
-        taskTime: "",
-        actualTime: "",
-        description: "",
-        dateRange: { from: null, to: null },
-        options: [],
-      },
-    ]);
+    setTaskRows((prev) => [...prev, createEmptyTaskDraft()]);
   };
 
   const removeTaskRow = (key: string) => {
     setTaskRows((prev) => prev.filter((row) => row.key !== key));
+    setDescriptionTarget((prev) =>
+      prev?.kind === "task" && prev.key === key ? null : prev,
+    );
   };
 
   const resetForm = useCallback(() => {
     selectedProductsRef.current.clear();
-    setBackupRows([]);
-    setTaskRows([]);
+    setBackupRows([createEmptyBackupDraft(INITIAL_BACKUP_KEY)]);
+    setTaskRows([createEmptyTaskDraft()]);
     setErrors({});
     setFormError("");
+    setSubmitMode(null);
+    setDescriptionTarget(null);
   }, []);
 
   const currentPath = `${location.pathname}${location.search}`;
@@ -369,9 +385,12 @@ const NewDailyReportPage = () => {
 
   const submitCreate = useCallback(
     async (
-      values: ICreateDailyReportBody,
+      values: { body: ICreateDailyReportBody; mode: "draft" | "transfer" },
       { signal }: { signal: AbortSignal },
-    ) => createDailyReport(values, { signal }),
+    ) =>
+      values.mode === "transfer"
+        ? createDailyReportAndTransferToManager(values.body, { signal })
+        : createDailyReport(values.body, { signal }),
     [],
   );
 
@@ -390,6 +409,7 @@ const NewDailyReportPage = () => {
   );
 
   const onCreateError = useCallback((error: unknown) => {
+    setSubmitMode(null);
     console.error("ERROR_IN_CREATE_DAILY_REPORT", error);
   }, []);
 
@@ -399,7 +419,7 @@ const NewDailyReportPage = () => {
     onCreateError,
   );
 
-  const handleSubmit = () => {
+  const handleSubmit = (mode: "draft" | "transfer" = "draft") => {
     if (isPending) return;
 
     const nextErrors: Record<string, string> = {};
@@ -410,6 +430,15 @@ const NewDailyReportPage = () => {
       const backupType = normalizeEnumInput(row.backupType);
       const backupLocationType = normalizeEnumInput(row.backupLocationType);
       const backupStatusType = normalizeEnumInput(row.backupStatusType);
+
+      // ردیف بک‌آپ کاملاً خالی اختیاری است و اعتبارسنجی نمی‌شود
+      const isBackupRowEmpty =
+        !row.product &&
+        backupType === null &&
+        backupLocationType === null &&
+        backupStatusType === null &&
+        !row.description.trim();
+      if (isBackupRowEmpty) return;
 
       if (!row.product)
         nextErrors[`${row.key}:productId`] = "انتخاب محصول الزامی است";
@@ -459,9 +488,16 @@ const NewDailyReportPage = () => {
     setErrors(nextErrors);
     setFormError(nextErrors.__form ?? "");
 
-    if (Object.keys(nextErrors).length > 0) return;
+    if (Object.keys(nextErrors).length > 0) {
+      setSubmitMode(null);
+      return;
+    }
 
-    submit({ backupReports: backupPayload, taskReports: taskPayload });
+    setSubmitMode(mode);
+    submit({
+      body: { backupReports: backupPayload, taskReports: taskPayload },
+      mode,
+    });
   };
 
   return (
@@ -481,14 +517,6 @@ const NewDailyReportPage = () => {
               </p>
             </div>
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-slate-500">
-            <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1">
-              بک‌آپ: {toPersianDigits(backupRows.length)}
-            </span>
-            <span className="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1">
-              تسک: {toPersianDigits(taskRows.length)}
-            </span>
-          </div>
         </div>
 
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto lg:grid-cols-[18.5fr_6.5fr] lg:grid-rows-1 lg:overflow-hidden">
@@ -496,7 +524,7 @@ const NewDailyReportPage = () => {
             noValidate
             onSubmit={(event) => {
               event.preventDefault();
-              handleSubmit();
+              handleSubmit("draft");
             }}
             className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
           >
@@ -511,11 +539,6 @@ const NewDailyReportPage = () => {
                       <h3 className="text-sm font-bold text-slate-700">
                         گزارش بکاپ‌گیری
                       </h3>
-                      {backupRows.length > 0 && (
-                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                          {toPersianDigits(backupRows.length)} مورد
-                        </span>
-                      )}
                     </div>
                     {backupRows.length === 0 && (
                       <ButtonUI
@@ -556,19 +579,27 @@ const NewDailyReportPage = () => {
                                   بک‌آپ
                                 </span>
                               </div>
-                              <ButtonUI
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => removeBackupRow(row.key)}
-                                aria-label="حذف بک‌آپ"
-                                className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
-                              >
-                                <ICONS.Remove className="size-4 text-rose-500" />
-                              </ButtonUI>
+                              <div className="flex items-center gap-1">
+                                <ButtonUI
+                                  type="button"
+                                  color="info"
+                                  size="small"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    setDescriptionTarget({
+                                      kind: "backup",
+                                      key: row.key,
+                                    })
+                                  }
+                                  className="!text-[11px]"
+                                >
+                                  توضیحات
+                                </ButtonUI>
+                              </div>
                             </div>
 
                             <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                              <div className="space-y-1 md:col-span-6">
+                              <div className="space-y-1 md:col-span-3">
                                 <AutocompleteUI
                                   fullWidth
                                   required
@@ -602,25 +633,8 @@ const NewDailyReportPage = () => {
                                 )}
                               </div>
 
-                              <div className="md:col-span-6">
-                                <TextFieldUI
-                                  fullWidth
-                                  multiline
-                                  minRows={1}
-                                  maxRows={4}
-                                  disabled={isPending}
-                                  label="توضیحات (اختیاری)"
-                                  value={row.description}
-                                  onChange={(value) =>
-                                    updateBackupRow(row.key, {
-                                      description: value,
-                                    })
-                                  }
-                                />
-                              </div>
-
                               <EnumField
-                                className="md:col-span-4"
+                                className="md:col-span-3"
                                 label="نوع بک‌آپ"
                                 options={catalog.backupTypes}
                                 value={row.backupType}
@@ -634,7 +648,7 @@ const NewDailyReportPage = () => {
                                 }}
                               />
                               <EnumField
-                                className="md:col-span-4"
+                                className="md:col-span-3"
                                 label="محل ذخیره‌سازی"
                                 options={catalog.backupLocations}
                                 value={row.backupLocationType}
@@ -648,7 +662,7 @@ const NewDailyReportPage = () => {
                                 }}
                               />
                               <EnumField
-                                className="md:col-span-4"
+                                className="md:col-span-3"
                                 label="وضعیت بک‌آپ"
                                 options={catalog.backupStatuses}
                                 value={row.backupStatusType}
@@ -682,17 +696,6 @@ const NewDailyReportPage = () => {
                         {toPersianDigits(taskRows.length)} مورد
                       </span>
                     </div>
-                    <ButtonUI
-                      type="button"
-                      color="success"
-                      size="small"
-                      disabled={isPending}
-                      onClick={addTaskRow}
-                      startIcon={<ICONS.Add className="size-4" />}
-                      className="!text-xs"
-                    >
-                      افزودن تسک
-                    </ButtonUI>
                   </header>
 
                   <div className="p-3">
@@ -719,24 +722,41 @@ const NewDailyReportPage = () => {
                                   تسک
                                 </span>
                               </div>
-                              <ButtonUI
-                                type="button"
-                                disabled={isPending}
-                                onClick={() => removeTaskRow(row.key)}
-                                aria-label="حذف تسک"
-                                className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
-                              >
-                                <ICONS.Remove className="size-4 text-rose-500" />
-                              </ButtonUI>
+                              <div className="flex items-center gap-1">
+                                <ButtonUI
+                                  type="button"
+                                  color="info"
+                                  size="small"
+                                  disabled={isPending}
+                                  onClick={() =>
+                                    setDescriptionTarget({
+                                      kind: "task",
+                                      key: row.key,
+                                    })
+                                  }
+                                  className="!text-[11px]"
+                                >
+                                  توضیحات
+                                </ButtonUI>
+                                <ButtonUI
+                                  type="button"
+                                  disabled={isPending}
+                                  onClick={() => removeTaskRow(row.key)}
+                                  aria-label="حذف تسک"
+                                  className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
+                                >
+                                  <ICONS.Remove className="size-4 text-rose-500" />
+                                </ButtonUI>
+                              </div>
                             </div>
 
-                            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
-                              <div className="">
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-4">
+                              <div className="col-span-2">
                                 <AutocompleteUI
                                   key={`${row.key}-${dateRangeKey(row.dateRange)}`}
                                   fullWidth
                                   required
-                                  disabled={isPending}
+                                  disabled={isPending}  
                                   label="تسک"
                                   selectOption={row.options}
                                   value={row.taskSprint}
@@ -771,7 +791,7 @@ const NewDailyReportPage = () => {
                               <div className="">
                                 <TextFieldUI
                                   fullWidth
-                                  disabled={isPending}
+                                  disabled
                                   label="زمان تسک (دقیقه)"
                                   value={row.taskTime}
                                   slotProps={{ input: { readOnly: true } }}
@@ -793,28 +813,24 @@ const NewDailyReportPage = () => {
                                   }
                                 />
                               </div>
-
-                              <div className="md:col-span-3">
-                                <TextAreaUI
-                                  fullWidth
-                                  multiline
-                                  minRows={3}
-                                  maxRows={4}
-                                  disabled={isPending}
-                                  label="توضیحات (اختیاری)"
-                                  value={row.description}
-                                  onChange={(value) =>
-                                    updateTaskRow(row.key, {
-                                      description: value,
-                                    })
-                                  }
-                                />
-                              </div>
                             </div>
                           </div>
                         ))}
                       </div>
                     )}
+                    <div className="mt-2.5 flex justify-start">
+                      <ButtonUI
+                        type="button"
+                        color="success"
+                        size="small"
+                        disabled={isPending}
+                        onClick={addTaskRow}
+                        startIcon={<ICONS.Add className="size-4" />}
+                        className="!text-xs"
+                      >
+                        افزودن تسک
+                      </ButtonUI>
+                    </div>
                   </div>
                 </section>
               </div>
@@ -831,15 +847,26 @@ const NewDailyReportPage = () => {
                     {/* پس از تکمیل حداقل یکی از بخش‌ها، گزارش را ثبت کنید. */}
                   </p>
                 )}
-                <ButtonUI
-                  type="button"
-                  loading={isPending}
-                  disabled={isPending}
-                  onClick={handleSubmit}
-                  className="!min-w-32 !bg-gray-700 !px-7 !py-1.5 !text-sm"
-                >
-                  ثبت
-                </ButtonUI>
+                <div className="flex flex-wrap items-center justify-center gap-2">
+                  <ButtonUI
+                    type="button"
+                    loading={isPending && submitMode === "draft"}
+                    disabled={isPending}
+                    onClick={() => handleSubmit("draft")}
+                    className="!min-w-32 !bg-gray-700 !px-7 !py-1.5 !text-sm"
+                  >
+                    ثبت
+                  </ButtonUI>
+                  <ButtonUI
+                    type="button"
+                    loading={isPending && submitMode === "transfer"}
+                    disabled={isPending}
+                    onClick={() => handleSubmit("transfer")}
+                    className="!min-w-32 !bg-primary !px-7 !py-1.5 !text-sm"
+                  >
+                    ثبت و ارسال به مدیر
+                  </ButtonUI>
+                </div>
               </div>
             </div>
           </form>
@@ -850,6 +877,53 @@ const NewDailyReportPage = () => {
             </div>
           </aside>
         </div>
+
+        <DialogUI
+          open={!!descriptionTarget}
+          title="توضیحات"
+          maxWidth="sm"
+          onClose={() => setDescriptionTarget(null)}
+        >
+          {(() => {
+            if (!descriptionTarget) return null;
+
+            const isBackup = descriptionTarget.kind === "backup";
+            const row = isBackup
+              ? backupRows.find((item) => item.key === descriptionTarget.key)
+              : taskRows.find((item) => item.key === descriptionTarget.key);
+            if (!row) return null;
+
+            return (
+              <div className="space-y-3 py-2">
+                <TextAreaUI
+                  fullWidth
+                  multiline
+                  minRows={4}
+                  maxRows={8}
+                  disabled={isPending}
+                  label="توضیحات (اختیاری)"
+                  value={row.description}
+                  onChange={(value) => {
+                    if (isBackup) {
+                      updateBackupRow(row.key, { description: value });
+                    } else {
+                      updateTaskRow(row.key, { description: value });
+                    }
+                  }}
+                />
+                <div className="flex justify-center">
+                  <ButtonUI
+                    type="button"
+                    onClick={() => setDescriptionTarget(null)}
+                    className="!min-w-28 !bg-gray-700 !px-7 !py-1.5 !text-sm"
+                  >
+                    تایید
+                  </ButtonUI>
+                </div>
+              </div>
+            );
+          })()}
+        </DialogUI>
       </div>
     </Container>
   );

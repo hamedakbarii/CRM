@@ -43,6 +43,7 @@ export interface ICreateDailyReportBody {
 export interface ITaskSprintListParams {
   TaskCode?: number | string;
   SprintStatus?: number;
+  SprintActionStatus?: number;
   EmployeeId?: number | string;
   StartAt?: string;
   EndAt?: string;
@@ -97,6 +98,19 @@ const createDailyReport = async (
   config?: AxiosRequestConfig<any>,
 ) => {
   const res = await http.post<IResBase<any>>("V1/daily_report", body, config);
+
+  return res.data;
+};
+
+const createDailyReportAndTransferToManager = async (
+  body: ICreateDailyReportBody,
+  config?: AxiosRequestConfig<any>,
+) => {
+  const res = await http.post<IResBase<any>>(
+    "V1/daily_report/add_and_transfer_to_manager",
+    body,
+    config,
+  );
 
   return res.data;
 };
@@ -163,6 +177,7 @@ const getTaskSprintList = async (
       EmployeeId: params.EmployeeId,
       TaskCode: params.TaskCode,
       SprintStatus: params.SprintStatus,
+      SprintActionStatus: params.SprintActionStatus,
       StartAt: params.StartAt,
       EndAt: params.EndAt,
     },
@@ -179,6 +194,7 @@ export {
   getAdminDailyReports,
   getDailyReportDetails,
   createDailyReport,
+  createDailyReportAndTransferToManager,
   updateDailyReportStatus,
   getBackupTypeOptions,
   getBackupLocationTypeOptions,

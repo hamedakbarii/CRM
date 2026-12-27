@@ -47,14 +47,14 @@ export const getStatusTone = (
   label: string | undefined,
 ): "emerald" | "rose" | "amber" | "sky" => {
   const value = (label ?? "").toLowerCase();
-  if (/(موفق|تایید|تأیید|کامل|فعال|success|completed|done|active)/.test(value)) {
-    return "emerald";
-  }
-  if (/(ناموفق|خطا|شکست|رد|غیرفعال|fail|error|rejected|canceled|cancelled)/.test(value)) {
-    return "rose";
-  }
   if (/(انتظار|در حال|pending|progress|processing|waiting)/.test(value)) {
     return "amber";
+  }
+  if (/(ناموفق|خطا|شکست|رد|غیرفعال|نشده|fail|error|rejected|canceled|cancelled)/.test(value)) {
+    return "rose";
+  }
+  if (/(موفق|تایید|تأیید|کامل|فعال|success|completed|done|active)/.test(value)) {
+    return "emerald";
   }
   return "sky";
 };
