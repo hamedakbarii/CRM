@@ -20,7 +20,11 @@ import {
   ToShamsiDate,
 } from "@/shared/lib/helper/dateTimeHelper";
 
-const LatestTasksPanel = () => {
+interface LatestTasksPanelProps {
+  employeeId?: number | string;
+}
+
+const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
   const navigate = useNavigate();
   const {
     states: { tabItems },
@@ -33,12 +37,21 @@ const LatestTasksPanel = () => {
 
   const { isPending: isLoading, onSubmit: loadTasks } = useAbortableCall(
     async ({ signal }) => {
+      const normalizedEmployeeId =
+        employeeId !== undefined && employeeId !== null && employeeId !== ""
+          ? Number(employeeId)
+          : undefined;
       const { data } = await getTasks(
         {
           OrderBy: OrderBy.Id,
           OrderType: OrderTypes.Descending,
           PageNumber: 1,
           PageSize: 10,
+          EmployeeIds:
+            normalizedEmployeeId !== undefined &&
+            Number.isFinite(normalizedEmployeeId)
+              ? [normalizedEmployeeId]
+              : undefined,
         },
         { signal },
       );
@@ -60,7 +73,7 @@ const LatestTasksPanel = () => {
   useEffect(() => {
     loadTasks();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [employeeId]);
 
   const handleOpenTask = (task: IGetTasksResponse["list"][number]) => {
     const path = `${AdminRoutes.Tasks}/${task.id}`;

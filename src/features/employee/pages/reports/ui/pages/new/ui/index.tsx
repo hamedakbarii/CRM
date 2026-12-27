@@ -1,7 +1,10 @@
 import { useCallback, useRef, useState } from "react";
 import { MenuItem } from "@mui/material";
 import { useLocation, useNavigate } from "react-router-dom";
-import type { Day, DayRange } from "@hassanmojab/react-modern-calendar-datepicker";
+import type {
+  Day,
+  DayRange,
+} from "@hassanmojab/react-modern-calendar-datepicker";
 import moment from "jalali-moment";
 
 import type { IResBase } from "@/app/config/intereptor/base";
@@ -15,10 +18,10 @@ import { ICONS } from "@/shared/constants/icons";
 import type { ILoadMoreParams } from "@/shared/constants/types";
 import Container from "@/shared/modules/container";
 import { getProductsSelectList } from "@/shared/services";
+import LatestTasksPanel from "@/shared/modules/tasks/pages/new/ui/components/latestTasksPanel";
 import { AutocompleteUI } from "@/shared/ui/autoCompleteUI";
 import type { IAutoCompleteUIOptions } from "@/shared/ui/autoCompleteUI";
 import { ButtonUI } from "@/shared/ui/buttonUI";
-import { DatePickerUI } from "@/shared/ui/datePicker";
 import { SelectFieldUI } from "@/shared/ui/selectFieldUI";
 import { TextFieldUI } from "@/shared/ui/textFieldUI";
 import toast from "@/shared/ui/toast";
@@ -32,8 +35,13 @@ import type {
 import { useReportEnumCatalog } from "../../../hooks/useReportEnumCatalog";
 import { DAILY_REPORT_CREATED_EVENT } from "../../../utils/employeeReportUtils";
 import type { IEnumOption, ReportEnumValue } from "../../../utils/reportUtils";
+import { TextAreaUI } from "@/shared/ui/textAreaUI";
 
-type AutocompleteOption = IAutoCompleteUIOptions<string, string | number>;
+type AutocompleteOption = IAutoCompleteUIOptions<
+  string,
+  string | number,
+  string | number
+>;
 
 interface BackupDraft {
   key: string;
@@ -47,8 +55,11 @@ interface BackupDraft {
 interface TaskDraft {
   key: string;
   taskSprint: AutocompleteOption | null;
+  taskTime: string;
   actualTime: string;
   description: string;
+  dateRange: DayRange;
+  options: AutocompleteOption[];
 }
 
 interface EnumFieldProps {
@@ -141,8 +152,13 @@ const dayToDateTime = (
   const m = moment(`${day.year}/${day.month}/${day.day}`, "jYYYY/jM/jD");
   if (!m.isValid()) return undefined;
 
-  return edge === "start" ? m.startOf("day").toISOString() : m.endOf("day").toISOString();
+  return edge === "start"
+    ? m.startOf("day").toISOString()
+    : m.endOf("day").toISOString();
 };
+
+const dateRangeKey = (range: DayRange): string =>
+  `${dayToDateTime(range.from, "start") ?? ""}-${dayToDateTime(range.to, "end") ?? ""}`;
 
 const NewDailyReportPage = () => {
   const catalog = useReportEnumCatalog();
@@ -172,16 +188,6 @@ const NewDailyReportPage = () => {
   const selectedProductsRef = useRef<Map<string, AutocompleteOption>>(
     new Map(),
   );
-
-  const [taskOptions, setTaskOptions] = useState<AutocompleteOption[]>([]);
-  const selectedTasksRef = useRef<Map<string, AutocompleteOption>>(new Map());
-  const [taskDateRange, setTaskDateRange] = useState<DayRange>({
-    from: null,
-    to: null,
-  });
-  const taskStartAt = dayToDateTime(taskDateRange.from, "start");
-  const taskEndAt = dayToDateTime(taskDateRange.to, "end");
-  const taskDateKey = `${taskStartAt ?? ""}-${taskEndAt ?? ""}`;
 
   const mergeOptions = (
     fetched: AutocompleteOption[],
@@ -238,14 +244,16 @@ const NewDailyReportPage = () => {
   };
 
   const loadTaskOptions = async (
+    rowKey: string,
+    dateRange: DayRange,
     params: ILoadMoreParams,
     signal?: AbortSignal,
   ) => {
     const response = await getTaskSprintList(
       {
         EmployeeId: employeeId ?? undefined,
-        StartAt: taskStartAt,
-        EndAt: taskEndAt,
+        StartAt: dayToDateTime(dateRange.from, "start"),
+        EndAt: dayToDateTime(dateRange.to, "end"),
         pageNumber: params.PageNumber,
         pageSize: params.PageSize,
       },
@@ -256,15 +264,32 @@ const NewDailyReportPage = () => {
     const newOptions: AutocompleteOption[] = payload.list
       .filter((item: any) => item && typeof item === "object")
       .map((item: any) => ({
-        label: `#${item.taskCode} - ${item.taskTitle ?? ""}`.trim(),
+        label: `#${item.taskCode ?? ""}`.trim(),
         value: item.id,
+        extraData: item.time ?? undefined,
       }));
 
-    mergeOptions(
-      newOptions,
-      Array.from(selectedTasksRef.current.values()),
-      params.PageNumber === 1,
-      setTaskOptions,
+    setTaskRows((prev) =>
+      prev.map((row) => {
+        if (row.key !== rowKey) return row;
+
+        const base = params.PageNumber === 1 ? [] : row.options;
+        const existing = new Set(base.map((option) => option.value));
+        const merged = [...base];
+
+        const addUnique = (option: AutocompleteOption) => {
+          if (existing.has(option.value)) return;
+          existing.add(option.value);
+          merged.push(option);
+        };
+
+        if (params.PageNumber === 1 && row.taskSprint) {
+          addUnique(row.taskSprint);
+        }
+        newOptions.forEach(addUnique);
+
+        return { ...row, options: merged };
+      }),
     );
 
     return payload;
@@ -310,20 +335,21 @@ const NewDailyReportPage = () => {
       {
         key: createKey("task"),
         taskSprint: null,
+        taskTime: "",
         actualTime: "",
         description: "",
+        dateRange: { from: null, to: null },
+        options: [],
       },
     ]);
   };
 
   const removeTaskRow = (key: string) => {
-    selectedTasksRef.current.delete(key);
     setTaskRows((prev) => prev.filter((row) => row.key !== key));
   };
 
   const resetForm = useCallback(() => {
     selectedProductsRef.current.clear();
-    selectedTasksRef.current.clear();
     setBackupRows([]);
     setTaskRows([]);
     setErrors({});
@@ -465,352 +491,365 @@ const NewDailyReportPage = () => {
           </div>
         </div>
 
-        <form
-          noValidate
-          onSubmit={(event) => {
-            event.preventDefault();
-            handleSubmit();
-          }}
-          className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
-        >
-          <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/60 p-3 sm:p-4">
-            <div className="flex flex-col gap-4">
-              <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
-                      <ICONS.History className="size-4" />
-                    </span>
-                    <h3 className="text-sm font-bold text-slate-700">
-                      گزارش بکاپ‌گیری
-                    </h3>
-                    {backupRows.length > 0 && (
-                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                        {toPersianDigits(backupRows.length)} مورد
+        <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto lg:grid-cols-[18.5fr_6.5fr] lg:grid-rows-1 lg:overflow-hidden">
+          <form
+            noValidate
+            onSubmit={(event) => {
+              event.preventDefault();
+              handleSubmit();
+            }}
+            className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+          >
+            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/60 p-3 sm:p-4">
+              <div className="flex flex-col gap-4">
+                <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
+                  <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-sky-50 text-sky-600">
+                        <ICONS.History className="size-4" />
                       </span>
+                      <h3 className="text-sm font-bold text-slate-700">
+                        گزارش بکاپ‌گیری
+                      </h3>
+                      {backupRows.length > 0 && (
+                        <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                          {toPersianDigits(backupRows.length)} مورد
+                        </span>
+                      )}
+                    </div>
+                    {backupRows.length === 0 && (
+                      <ButtonUI
+                        type="button"
+                        color="success"
+                        size="small"
+                        disabled={isPending}
+                        onClick={addBackupRow}
+                        startIcon={<ICONS.Add className="size-4" />}
+                        className="!text-xs"
+                      >
+                        افزودن بک‌آپ
+                      </ButtonUI>
+                    )}
+                  </header>
+
+                  <div className="p-3">
+                    {backupRows.length === 0 ? (
+                      <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-3 py-5 text-center">
+                        <ICONS.ServerCrash className="size-5 text-slate-300" />
+                        <p className="text-[11px] text-slate-400">
+                          گزارش بک‌آپی اضافه نشده است.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {backupRows.map((row, index) => (
+                          <div
+                            key={row.key}
+                            className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
+                          >
+                            <div className="mb-2.5 flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="flex size-5 items-center justify-center rounded-md bg-sky-100 text-[10px] font-bold text-sky-600">
+                                  {toPersianDigits(index + 1)}
+                                </span>
+                                <span className="text-[11px] font-semibold text-slate-500">
+                                  بک‌آپ
+                                </span>
+                              </div>
+                              <ButtonUI
+                                type="button"
+                                disabled={isPending}
+                                onClick={() => removeBackupRow(row.key)}
+                                aria-label="حذف بک‌آپ"
+                                className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
+                              >
+                                <ICONS.Remove className="size-4 text-rose-500" />
+                              </ButtonUI>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
+                              <div className="space-y-1 md:col-span-6">
+                                <AutocompleteUI
+                                  fullWidth
+                                  required
+                                  disabled={isPending}
+                                  label="محصول"
+                                  selectOption={productOptions}
+                                  value={row.product}
+                                  error={!!errors[`${row.key}:productId`]}
+                                  onLoadMore={loadProductOptions}
+                                  onChange={(option) => {
+                                    if (option) {
+                                      selectedProductsRef.current.set(
+                                        row.key,
+                                        option,
+                                      );
+                                    } else {
+                                      selectedProductsRef.current.delete(
+                                        row.key,
+                                      );
+                                    }
+                                    updateBackupRow(row.key, {
+                                      product: option,
+                                    });
+                                    clearError(`${row.key}:productId`);
+                                  }}
+                                />
+                                {errors[`${row.key}:productId`] && (
+                                  <p className="text-[11px] text-rose-500">
+                                    {errors[`${row.key}:productId`]}
+                                  </p>
+                                )}
+                              </div>
+
+                              <div className="md:col-span-6">
+                                <TextFieldUI
+                                  fullWidth
+                                  multiline
+                                  minRows={1}
+                                  maxRows={4}
+                                  disabled={isPending}
+                                  label="توضیحات (اختیاری)"
+                                  value={row.description}
+                                  onChange={(value) =>
+                                    updateBackupRow(row.key, {
+                                      description: value,
+                                    })
+                                  }
+                                />
+                              </div>
+
+                              <EnumField
+                                className="md:col-span-4"
+                                label="نوع بک‌آپ"
+                                options={catalog.backupTypes}
+                                value={row.backupType}
+                                error={errors[`${row.key}:backupType`]}
+                                disabled={isPending}
+                                onChange={(value) => {
+                                  updateBackupRow(row.key, {
+                                    backupType: value,
+                                  });
+                                  clearError(`${row.key}:backupType`);
+                                }}
+                              />
+                              <EnumField
+                                className="md:col-span-4"
+                                label="محل ذخیره‌سازی"
+                                options={catalog.backupLocations}
+                                value={row.backupLocationType}
+                                error={errors[`${row.key}:backupLocationType`]}
+                                disabled={isPending}
+                                onChange={(value) => {
+                                  updateBackupRow(row.key, {
+                                    backupLocationType: value,
+                                  });
+                                  clearError(`${row.key}:backupLocationType`);
+                                }}
+                              />
+                              <EnumField
+                                className="md:col-span-4"
+                                label="وضعیت بک‌آپ"
+                                options={catalog.backupStatuses}
+                                value={row.backupStatusType}
+                                error={errors[`${row.key}:backupStatusType`]}
+                                disabled={isPending}
+                                onChange={(value) => {
+                                  updateBackupRow(row.key, {
+                                    backupStatusType: value,
+                                  });
+                                  clearError(`${row.key}:backupStatusType`);
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
+                      </div>
                     )}
                   </div>
-                  {backupRows.length === 0 && (
+                </section>
+
+                <section className="flex flex-col rounded-xl border border-slate-200 bg-white">
+                  <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
+                    <div className="flex items-center gap-2">
+                      <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                        <ICONS.Task className="size-4" />
+                      </span>
+                      <h3 className="text-sm font-bold text-slate-700">
+                        گزارش تسک‌ها
+                      </h3>
+                      <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
+                        {toPersianDigits(taskRows.length)} مورد
+                      </span>
+                    </div>
                     <ButtonUI
                       type="button"
                       color="success"
                       size="small"
                       disabled={isPending}
-                      onClick={addBackupRow}
+                      onClick={addTaskRow}
                       startIcon={<ICONS.Add className="size-4" />}
                       className="!text-xs"
                     >
-                      افزودن بک‌آپ
+                      افزودن تسک
                     </ButtonUI>
-                  )}
-                </header>
+                  </header>
 
-                <div className="p-3">
-                  {backupRows.length === 0 ? (
-                    <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-3 py-5 text-center">
-                      <ICONS.ServerCrash className="size-5 text-slate-300" />
-                      <p className="text-[11px] text-slate-400">
-                        گزارش بک‌آپی اضافه نشده است.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {backupRows.map((row, index) => (
-                        <div
-                          key={row.key}
-                          className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
-                        >
-                          <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className="flex size-5 items-center justify-center rounded-md bg-sky-100 text-[10px] font-bold text-sky-600">
-                                {toPersianDigits(index + 1)}
-                              </span>
-                              <span className="text-[11px] font-semibold text-slate-500">
-                                بک‌آپ
-                              </span>
-                            </div>
-                            <ButtonUI
-                              type="button"
-                              disabled={isPending}
-                              onClick={() => removeBackupRow(row.key)}
-                              aria-label="حذف بک‌آپ"
-                              className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
-                            >
-                              <ICONS.Remove className="size-4 text-rose-500" />
-                            </ButtonUI>
-                          </div>
-
-                          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                            <div className="space-y-1 md:col-span-6">
-                              <AutocompleteUI
-                                fullWidth
-                                required
+                  <div className="p-3">
+                    {taskRows.length === 0 ? (
+                      <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-3 py-5 text-center">
+                        <ICONS.ClockCheck className="size-5 text-slate-300" />
+                        <p className="text-[11px] text-slate-400">
+                          گزارش تسکی اضافه نشده است.
+                        </p>
+                      </div>
+                    ) : (
+                      <div className="space-y-2.5">
+                        {taskRows.map((row, index) => (
+                          <div
+                            key={row.key}
+                            className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
+                          >
+                            <div className="mb-2.5 flex items-center justify-between gap-2">
+                              <div className="flex items-center gap-1.5">
+                                <span className="flex size-5 items-center justify-center rounded-md bg-amber-100 text-[10px] font-bold text-amber-600">
+                                  {toPersianDigits(index + 1)}
+                                </span>
+                                <span className="text-[11px] font-semibold text-slate-500">
+                                  تسک
+                                </span>
+                              </div>
+                              <ButtonUI
+                                type="button"
                                 disabled={isPending}
-                                label="محصول"
-                                selectOption={productOptions}
-                                value={row.product}
-                                error={!!errors[`${row.key}:productId`]}
-                                onLoadMore={loadProductOptions}
-                                onChange={(option) => {
-                                  if (option) {
-                                    selectedProductsRef.current.set(
+                                onClick={() => removeTaskRow(row.key)}
+                                aria-label="حذف تسک"
+                                className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
+                              >
+                                <ICONS.Remove className="size-4 text-rose-500" />
+                              </ButtonUI>
+                            </div>
+
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+                              <div className="">
+                                <AutocompleteUI
+                                  key={`${row.key}-${dateRangeKey(row.dateRange)}`}
+                                  fullWidth
+                                  required
+                                  disabled={isPending}
+                                  label="تسک"
+                                  selectOption={row.options}
+                                  value={row.taskSprint}
+                                  error={!!errors[`${row.key}:taskSprintId`]}
+                                  onLoadMore={(params, signal) =>
+                                    loadTaskOptions(
                                       row.key,
-                                      option,
-                                    );
-                                  } else {
-                                    selectedProductsRef.current.delete(row.key);
+                                      row.dateRange,
+                                      params,
+                                      signal,
+                                    )
                                   }
-                                  updateBackupRow(row.key, { product: option });
-                                  clearError(`${row.key}:productId`);
-                                }}
-                              />
-                              {errors[`${row.key}:productId`] && (
-                                <p className="text-[11px] text-rose-500">
-                                  {errors[`${row.key}:productId`]}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="md:col-span-6">
-                              <TextFieldUI
-                                fullWidth
-                                multiline
-                                minRows={1}
-                                maxRows={4}
-                                disabled={isPending}
-                                label="توضیحات (اختیاری)"
-                                value={row.description}
-                                onChange={(value) =>
-                                  updateBackupRow(row.key, {
-                                    description: value,
-                                  })
-                                }
-                              />
-                            </div>
-
-                            <EnumField
-                              className="md:col-span-4"
-                              label="نوع بک‌آپ"
-                              options={catalog.backupTypes}
-                              value={row.backupType}
-                              error={errors[`${row.key}:backupType`]}
-                              disabled={isPending}
-                              onChange={(value) => {
-                                updateBackupRow(row.key, { backupType: value });
-                                clearError(`${row.key}:backupType`);
-                              }}
-                            />
-                            <EnumField
-                              className="md:col-span-4"
-                              label="محل ذخیره‌سازی"
-                              options={catalog.backupLocations}
-                              value={row.backupLocationType}
-                              error={errors[`${row.key}:backupLocationType`]}
-                              disabled={isPending}
-                              onChange={(value) => {
-                                updateBackupRow(row.key, {
-                                  backupLocationType: value,
-                                });
-                                clearError(`${row.key}:backupLocationType`);
-                              }}
-                            />
-                            <EnumField
-                              className="md:col-span-4"
-                              label="وضعیت بک‌آپ"
-                              options={catalog.backupStatuses}
-                              value={row.backupStatusType}
-                              error={errors[`${row.key}:backupStatusType`]}
-                              disabled={isPending}
-                              onChange={(value) => {
-                                updateBackupRow(row.key, {
-                                  backupStatusType: value,
-                                });
-                                clearError(`${row.key}:backupStatusType`);
-                              }}
-                            />
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
-
-              <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
-                <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
-                  <div className="flex items-center gap-2">
-                    <span className="flex size-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
-                      <ICONS.Task className="size-4" />
-                    </span>
-                    <h3 className="text-sm font-bold text-slate-700">
-                      گزارش تسک‌ها
-                    </h3>
-                    <span className="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-500">
-                      {toPersianDigits(taskRows.length)} مورد
-                    </span>
-                  </div>
-                  <ButtonUI
-                    type="button"
-                    color="success"
-                    size="small"
-                    disabled={isPending}
-                    onClick={addTaskRow}
-                    startIcon={<ICONS.Add className="size-4" />}
-                    className="!text-xs"
-                  >
-                    افزودن تسک
-                  </ButtonUI>
-                </header>
-
-                <div className="border-b border-slate-100 px-3 py-2.5">
-                  <div className="w-full sm:w-72">
-                    <DatePickerUI
-                      fullWidth
-                      disabled={isPending}
-                      mode="range"
-                      label="بازه تاریخ تسک"
-                      value={taskDateRange}
-                      onChange={(value) =>
-                        setTaskDateRange(value as DayRange)
-                      }
-                    />
-                  </div>
-                </div>
-
-                <div className="p-3">
-                  {taskRows.length === 0 ? (
-                    <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed border-slate-200 bg-slate-50/40 px-3 py-5 text-center">
-                      <ICONS.ClockCheck className="size-5 text-slate-300" />
-                      <p className="text-[11px] text-slate-400">
-                        گزارش تسکی اضافه نشده است.
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="space-y-2.5">
-                      {taskRows.map((row, index) => (
-                        <div
-                          key={row.key}
-                          className="rounded-lg border border-slate-200 bg-slate-50/50 p-3"
-                        >
-                          <div className="mb-2.5 flex items-center justify-between gap-2">
-                            <div className="flex items-center gap-1.5">
-                              <span className="flex size-5 items-center justify-center rounded-md bg-amber-100 text-[10px] font-bold text-amber-600">
-                                {toPersianDigits(index + 1)}
-                              </span>
-                              <span className="text-[11px] font-semibold text-slate-500">
-                                تسک
-                              </span>
-                            </div>
-                            <ButtonUI
-                              type="button"
-                              disabled={isPending}
-                              onClick={() => removeTaskRow(row.key)}
-                              aria-label="حذف تسک"
-                              className="!min-h-fit !min-w-fit !rounded-lg !bg-transparent !p-1.5 !shadow-none hover:!bg-rose-50"
-                            >
-                              <ICONS.Remove className="size-4 text-rose-500" />
-                            </ButtonUI>
-                          </div>
-
-                          <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                            <div className="space-y-1 md:col-span-8">
-                              <AutocompleteUI
-                                key={`${row.key}-${taskDateKey}`}
-                                fullWidth
-                                required
-                                disabled={isPending}
-                                label="تسک"
-                                selectOption={taskOptions}
-                                value={row.taskSprint}
-                                error={!!errors[`${row.key}:taskSprintId`]}
-                                onLoadMore={loadTaskOptions}
-                                onChange={(option) => {
-                                  if (option) {
-                                    selectedTasksRef.current.set(
-                                      row.key,
-                                      option,
-                                    );
-                                  } else {
-                                    selectedTasksRef.current.delete(row.key);
-                                  }
-                                  updateTaskRow(row.key, {
-                                    taskSprint: option,
-                                  });
-                                  clearError(`${row.key}:taskSprintId`);
-                                }}
-                              />
-                              {errors[`${row.key}:taskSprintId`] && (
-                                <p className="text-[11px] text-rose-500">
-                                  {errors[`${row.key}:taskSprintId`]}
-                                </p>
-                              )}
-                            </div>
-
-                            <div className="md:col-span-4">
-                              <TextFieldUI
-                                fullWidth
-                                disabled={isPending}
-                                label="زمان واقعی (دقیقه)"
-                                value={row.actualTime}
-                                onChange={(value) =>
-                                  numberCheck(value, (validValue) => {
+                                  onChange={(option) => {
                                     updateTaskRow(row.key, {
-                                      actualTime: validValue,
+                                      taskSprint: option,
+                                      taskTime:
+                                        option?.extraData !== undefined &&
+                                        option?.extraData !== null
+                                          ? String(option.extraData)
+                                          : "",
                                     });
-                                  })
-                                }
-                              />
-                            </div>
+                                    clearError(`${row.key}:taskSprintId`);
+                                  }}
+                                />
+                                {errors[`${row.key}:taskSprintId`] && (
+                                  <p className="text-[11px] text-rose-500">
+                                    {errors[`${row.key}:taskSprintId`]}
+                                  </p>
+                                )}
+                              </div>
 
-                            <div className="md:col-span-12">
-                              <TextFieldUI
-                                fullWidth
-                                multiline
-                                minRows={1}
-                                maxRows={4}
-                                disabled={isPending}
-                                label="توضیحات (اختیاری)"
-                                value={row.description}
-                                onChange={(value) =>
-                                  updateTaskRow(row.key, {
-                                    description: value,
-                                  })
-                                }
-                              />
+                              <div className="">
+                                <TextFieldUI
+                                  fullWidth
+                                  disabled={isPending}
+                                  label="زمان تسک (دقیقه)"
+                                  value={row.taskTime}
+                                  slotProps={{ input: { readOnly: true } }}
+                                />
+                              </div>
+
+                              <div className="">
+                                <TextFieldUI
+                                  fullWidth
+                                  disabled={isPending}
+                                  label="زمان واقعی (دقیقه)"
+                                  value={row.actualTime}
+                                  onChange={(value) =>
+                                    numberCheck(value, (validValue) => {
+                                      updateTaskRow(row.key, {
+                                        actualTime: validValue,
+                                      });
+                                    })
+                                  }
+                                />
+                              </div>
+
+                              <div className="md:col-span-3">
+                                <TextAreaUI
+                                  fullWidth
+                                  multiline
+                                  minRows={3}
+                                  maxRows={4}
+                                  disabled={isPending}
+                                  label="توضیحات (اختیاری)"
+                                  value={row.description}
+                                  onChange={(value) =>
+                                    updateTaskRow(row.key, {
+                                      description: value,
+                                    })
+                                  }
+                                />
+                              </div>
                             </div>
                           </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              </section>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </section>
+              </div>
             </div>
-          </div>
 
-          <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
-            <div className="flex flex-col items-center gap-2">
-              {formError ? (
-                <p className="w-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-[11px] text-rose-600">
-                  {formError}
-                </p>
-              ) : (
-                <p className="text-center text-[11px] text-slate-400">
-                  {/* پس از تکمیل حداقل یکی از بخش‌ها، گزارش را ثبت کنید. */}
-                </p>
-              )}
-              <ButtonUI
-                type="button"
-                loading={isPending}
-                disabled={isPending}
-                onClick={handleSubmit}
-                className="!min-w-32 !bg-gray-700 !px-7 !py-1.5 !text-sm"
-              >
-                ثبت
-              </ButtonUI>
+            <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
+              <div className="flex flex-col items-center gap-2">
+                {formError ? (
+                  <p className="w-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-[11px] text-rose-600">
+                    {formError}
+                  </p>
+                ) : (
+                  <p className="text-center text-[11px] text-slate-400">
+                    {/* پس از تکمیل حداقل یکی از بخش‌ها، گزارش را ثبت کنید. */}
+                  </p>
+                )}
+                <ButtonUI
+                  type="button"
+                  loading={isPending}
+                  disabled={isPending}
+                  onClick={handleSubmit}
+                  className="!min-w-32 !bg-gray-700 !px-7 !py-1.5 !text-sm"
+                >
+                  ثبت
+                </ButtonUI>
+              </div>
             </div>
-          </div>
-        </form>
+          </form>
+
+          <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+            <div className="min-h-0 flex-1 overflow-y-auto p-3">
+              <LatestTasksPanel employeeId={employeeId ?? undefined} />
+            </div>
+          </aside>
+        </div>
       </div>
     </Container>
   );

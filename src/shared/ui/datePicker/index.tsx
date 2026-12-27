@@ -3,14 +3,17 @@ import {
   useCallback,
   useEffect,
   useEffectEvent,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 import { useNavigate, useLocation } from "react-router-dom";
 import moment from "jalali-moment";
 import { IconButton } from "@mui/material";
 
 import DatePicker, {
+  Calendar,
   utils,
   Day,
   DayRange,
@@ -52,6 +55,7 @@ export interface DateRangePickerUIProps {
   disabled?: boolean;
   required?: boolean;
   calendarPopperPosition?: "auto" | "top" | "bottom";
+  portal?: boolean;
 }
 
 // تابع کمکی برای مقایسه عمقی دو مقدار تاریخ
@@ -95,6 +99,7 @@ export const DatePickerUI = memo(
     disabled,
     required,
     calendarPopperPosition,
+    portal,
   }: DateRangePickerUIProps) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -121,6 +126,85 @@ export const DatePickerUI = memo(
     const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
     const isMounted = useRef(false);
     const prevValueRef = useRef(value);
+
+    const [calendarOpen, setCalendarOpen] = useState(false);
+    const [calendarPosition, setCalendarPosition] = useState<{
+      top: number;
+      left: number;
+    } | null>(null);
+    const calendarAnchorRef = useRef<HTMLDivElement>(null);
+    const calendarPopperRef = useRef<HTMLDivElement>(null);
+
+    const updatePortalPosition = useEffectEvent(() => {
+      const anchor = calendarAnchorRef.current;
+      if (!anchor) return;
+
+      const rect = anchor.getBoundingClientRect();
+      const popper = calendarPopperRef.current;
+      const popperHeight = popper?.offsetHeight ?? 420;
+      const popperWidth = popper?.offsetWidth ?? 330;
+      const gap = 8;
+
+      const spaceBelow = window.innerHeight - rect.bottom - gap;
+      const spaceAbove = rect.top - gap;
+
+      let top = rect.bottom + gap;
+      if (spaceBelow < popperHeight && spaceAbove > spaceBelow) {
+        top = Math.max(gap, rect.top - gap - popperHeight);
+      }
+
+      let left = rect.right - popperWidth;
+      left = Math.min(
+        Math.max(gap, left),
+        Math.max(gap, window.innerWidth - popperWidth - gap),
+      );
+
+      setCalendarPosition({ top, left });
+    });
+
+    useEffect(() => {
+      if (disabled) setCalendarOpen(false);
+    }, [disabled]);
+
+    useEffect(() => {
+      if (!calendarOpen) return;
+
+      const handleMouseDown = (event: MouseEvent) => {
+        const target = event.target as Node;
+        if (calendarAnchorRef.current?.contains(target)) return;
+        if (calendarPopperRef.current?.contains(target)) return;
+        setCalendarOpen(false);
+      };
+
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key === "Escape") setCalendarOpen(false);
+      };
+
+      const handleReposition = () => {
+        const rect = calendarAnchorRef.current?.getBoundingClientRect();
+        if (!rect || rect.bottom < 0 || rect.top > window.innerHeight) {
+          setCalendarOpen(false);
+          return;
+        }
+        updatePortalPosition();
+      };
+
+      document.addEventListener("mousedown", handleMouseDown, true);
+      document.addEventListener("keydown", handleKeyDown);
+      window.addEventListener("scroll", handleReposition, true);
+      window.addEventListener("resize", handleReposition);
+
+      return () => {
+        document.removeEventListener("mousedown", handleMouseDown, true);
+        document.removeEventListener("keydown", handleKeyDown);
+        window.removeEventListener("scroll", handleReposition, true);
+        window.removeEventListener("resize", handleReposition);
+      };
+    }, [calendarOpen]);
+
+    useLayoutEffect(() => {
+      if (calendarOpen) updatePortalPosition();
+    }, [calendarOpen]);
 
     const handleToday = useCallback(() => {
       const today = utils("fa").getToday();
@@ -223,6 +307,18 @@ export const DatePickerUI = memo(
         (selectedValue as DayRange)?.to) ||
       (mode === "multiple" && (selectedValue as Day[])?.length > 0);
 
+    const rangeValue = selectedValue as DayRange;
+    const formattedRangeValue =
+      rangeValue?.from && rangeValue?.to
+        ? `${toPersianDigits(rangeValue.from.year)}/${toPersianDigits(
+            rangeValue.from.month,
+          )}/${toPersianDigits(rangeValue.from.day)} - ${toPersianDigits(
+            rangeValue.to.year,
+          )}/${toPersianDigits(rangeValue.to.month)}/${toPersianDigits(
+            rangeValue.to.day,
+          )}`
+        : "";
+
     if (!isComponentUsedInCorrectWay) {
       console.warn("DatePickerUI is being used incorrectly!");
     }
@@ -287,7 +383,7 @@ export const DatePickerUI = memo(
         )}
 
         {/* RANGE MODE */}
-        {mode === "range" && (
+        {mode === "range" && !portal && (
           <DatePicker
             value={selectedValue as DayRange}
             onChange={(val) => {
@@ -328,6 +424,7 @@ export const DatePickerUI = memo(
                   label={label}
                   value={formattedValue}
                   slotProps={{ input: { autoComplete: "off" } }}
+                  className="!z-10 w-full"
                 />
               );
             }}
@@ -339,6 +436,75 @@ export const DatePickerUI = memo(
               </div>
             )}
           />
+        )}
+
+        {/* RANGE MODE (PORTAL) */}
+        {mode === "range" && portal && (
+          <>
+            <div
+              ref={calendarAnchorRef}
+              onClick={() => {
+                if (!disabled) setCalendarOpen((prev) => !prev);
+              }}
+              className="w-full cursor-pointer"
+            >
+              <TextFieldUI
+                disabled={disabled}
+                label={label}
+                value={formattedRangeValue}
+                required={required}
+                slotProps={{ input: { autoComplete: "off", readOnly: true } }}
+                className="!z-10 w-full"
+              />
+            </div>
+
+            {calendarOpen &&
+              createPortal(
+                <div
+                  ref={calendarPopperRef}
+                  className="fixed z-[9999]"
+                  style={{
+                    top: calendarPosition?.top ?? -9999,
+                    left: calendarPosition?.left ?? -9999,
+                    visibility: calendarPosition ? "visible" : "hidden",
+                  }}
+                >
+                  <Calendar
+                    value={selectedValue as DayRange}
+                    onChange={(val) => {
+                      if (!isSameDayValue(selectedValue, val)) {
+                        setSelectedValue(val);
+                      }
+                      if (val.from && val.to) setCalendarOpen(false);
+                    }}
+                    locale="fa"
+                    maximumDate={maximumDate}
+                    minimumDate={minimummDate}
+                    colorPrimary="#3b82f6"
+                    colorPrimaryLight="#e7f3ff"
+                    slideAnimationDuration="0.4s"
+                    calendarClassName=""
+                    calendarTodayClassName=""
+                    calendarSelectedDayClassName=""
+                    calendarRangeStartClassName=""
+                    calendarRangeBetweenClassName=""
+                    calendarRangeEndClassName=""
+                    disabledDays={[]}
+                    onDisabledDayError={() => {}}
+                    customDaysClassName={[]}
+                    shouldHighlightWeekends
+                    renderFooter={() => (
+                      <div className="flex items-center justify-center !pb-4 !-mt-5">
+                        <ButtonUI onClick={handleToday} className="!bg-primary">
+                          امروز
+                        </ButtonUI>
+                      </div>
+                    )}
+                  />
+                </div>,
+                document.body,
+              )}
+          </>
         )}
 
         {/* MULTIPLE MODE */}
