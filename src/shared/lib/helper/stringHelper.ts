@@ -1,4 +1,4 @@
-export const toPersianDigit = (input?: string) => {
+export const toPersianDigit = (input?: string | number) => {
   const inputs = "" + input;
   const new_val = inputs
     .replace(/0/g, "۰")
