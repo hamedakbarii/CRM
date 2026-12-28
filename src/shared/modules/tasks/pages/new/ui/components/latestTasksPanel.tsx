@@ -1,3 +1,4 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -17,6 +18,7 @@ import {
 } from "@/app/routes/privateRoutes/admin/types";
 import { ICONS } from "@/shared/constants/icons";
 import { ToShamsiDate } from "@/shared/lib/helper/dateTimeHelper";
+import { toPersianDigit } from "@/shared/lib/helper/stringHelper";
 
 interface LatestTasksPanelProps {
   employeeId?: number | string;
@@ -26,7 +28,7 @@ type LatestTaskTab = "done" | "actioned";
 
 interface LatestTaskItem {
   key: string | number;
-  id: number;
+  code?: string | number;
   title: string;
   type?: number;
   subtitle?: string;
@@ -94,7 +96,7 @@ const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
                 : "";
             return {
               key: `actioned-${item.id ?? index}`,
-              id: Number(item.taskId ?? item.id),
+              code: item.taskCode ?? item.code,
               title,
               subtitle: [code, item.sprintStatus ?? item.status ?? ""]
                 .filter(Boolean)
@@ -112,14 +114,15 @@ const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
           OrderType: OrderTypes.Descending,
           PageNumber: 1,
           PageSize: MAX_ITEMS,
-          EmployeeIds: validEmployeeId !== undefined ? [validEmployeeId] : undefined,
+          EmployeeIds:
+            validEmployeeId !== undefined ? [validEmployeeId] : undefined,
         },
         { signal },
       );
 
       const list: LatestTaskItem[] = (data?.list ?? []).map((task) => ({
         key: task.id,
-        id: task.id,
+        code: task.code,
         title: task.title,
         type: task.type,
         subtitle: task.taskBoardName || "-",
@@ -150,8 +153,9 @@ const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
   }, [employeeId, activeTab]);
 
   const handleOpenTask = (task: LatestTaskItem) => {
-    if (!Number.isFinite(task.id)) return;
-    const path = `${AdminRoutes.Tasks}/${task.id}`;
+    if (task.code === undefined || task.code === null || task.code === "")
+      return;
+    const path = `${AdminRoutes.Tasks}/${task.code}`;
     const exist = tabItems.find((t) => t.path === path);
 
     if (!exist) {
@@ -252,7 +256,9 @@ const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
                   {task.type !== undefined && (
                     <span
                       className="flex shrink-0 items-center"
-                      title={TaskTypesLabel[task.type as keyof typeof TaskTypesLabel]}
+                      title={
+                        TaskTypesLabel[task.type as keyof typeof TaskTypesLabel]
+                      }
                     >
                       {TaskTypesIcons[task.type as keyof typeof TaskTypesIcons]}
                     </span>
@@ -261,7 +267,7 @@ const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
                     className="truncate text-sm font-medium text-gray-800 transition-colors group-hover:text-primary-dark"
                     title={task.title}
                   >
-                    {truncateText(task.title, 40)}
+                    {toPersianDigit(task.code)}-{truncateText(task.title, 40)}
                   </span>
                 </div>
 
@@ -281,7 +287,7 @@ const LatestTasksPanel = ({ employeeId }: LatestTasksPanelProps) => {
               </div>
 
               {formatDate(task.date) && (
-                <span className="flex items-center gap-1 text-[10px] text-gray-400">
+                <span className="flex gap-1 text-[10px] text-gray-400">
                   <ICONS.Clock className="size-3" />
                   {formatDate(task.date)}
                 </span>

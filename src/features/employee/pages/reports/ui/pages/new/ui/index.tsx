@@ -503,22 +503,6 @@ const NewDailyReportPage = () => {
   return (
     <Container className="h-full overflow-hidden">
       <div className="flex h-full min-h-0 flex-col gap-2">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-2 rounded-lg bg-white px-3 py-2 shadow-sm">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary-dark">
-              <ICONS.History className="size-5" />
-            </span>
-            <div>
-              <h1 className="text-sm font-bold text-slate-700">
-                ثبت گزارش روزانه
-              </h1>
-              <p className="text-[11px] text-slate-400">
-                گزارش بک‌آپ‌گیری و تسک‌های انجام‌شده را ثبت کنید.
-              </p>
-            </div>
-          </div>
-        </div>
-
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-3 overflow-y-auto lg:grid-cols-[18.5fr_6.5fr] lg:grid-rows-1 lg:overflow-hidden">
           <form
             noValidate
@@ -526,9 +510,9 @@ const NewDailyReportPage = () => {
               event.preventDefault();
               handleSubmit("draft");
             }}
-            className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
+            className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl"
           >
-            <div className="min-h-0 flex-1 overflow-y-auto bg-slate-50/60 p-3 sm:p-4">
+            <div className="min-h-0 flex-1 overflow-y-auto p-3 sm:p-4">
               <div className="flex flex-col gap-4">
                 <section className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white">
                   <header className="flex shrink-0 flex-wrap items-center justify-between gap-2 border-b border-slate-100 px-3 py-2.5">
@@ -756,7 +740,7 @@ const NewDailyReportPage = () => {
                                   key={`${row.key}-${dateRangeKey(row.dateRange)}`}
                                   fullWidth
                                   required
-                                  disabled={isPending}  
+                                  disabled={isPending}
                                   label="تسک"
                                   selectOption={row.options}
                                   value={row.taskSprint}
@@ -836,39 +820,6 @@ const NewDailyReportPage = () => {
               </div>
             </div>
 
-            <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
-              <div className="flex flex-col items-center gap-2">
-                {formError ? (
-                  <p className="w-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-[11px] text-rose-600">
-                    {formError}
-                  </p>
-                ) : (
-                  <p className="text-center text-[11px] text-slate-400">
-                    {/* پس از تکمیل حداقل یکی از بخش‌ها، گزارش را ثبت کنید. */}
-                  </p>
-                )}
-                <div className="flex flex-wrap items-center justify-center gap-2">
-                  <ButtonUI
-                    type="button"
-                    loading={isPending && submitMode === "draft"}
-                    disabled={isPending}
-                    onClick={() => handleSubmit("draft")}
-                    className="!min-w-32 !bg-gray-700 !px-7 !py-1.5 !text-sm"
-                  >
-                    ثبت
-                  </ButtonUI>
-                  <ButtonUI
-                    type="button"
-                    loading={isPending && submitMode === "transfer"}
-                    disabled={isPending}
-                    onClick={() => handleSubmit("transfer")}
-                    className="!min-w-32 !bg-primary !px-7 !py-1.5 !text-sm"
-                  >
-                    ثبت و ارسال به مدیر
-                  </ButtonUI>
-                </div>
-              </div>
-            </div>
           </form>
 
           <aside className="flex min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
@@ -876,6 +827,40 @@ const NewDailyReportPage = () => {
               <LatestTasksPanel employeeId={employeeId ?? undefined} />
             </div>
           </aside>
+        </div>
+
+        <div className="shrink-0 border-t border-slate-200 bg-white px-4 py-3">
+          <div className="flex w-full flex-col items-center gap-2">
+            {formError ? (
+              <p className="w-full rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-center text-[11px] text-rose-600">
+                {formError}
+              </p>
+            ) : (
+              <p className="text-center text-[11px] text-slate-400">
+                {/* پس از تکمیل حداقل یکی از بخش‌ها، گزارش را ثبت کنید. */}
+              </p>
+            )}
+            <div className="flex w-full flex-wrap items-center justify-center gap-2">
+              <ButtonUI
+                type="button"
+                loading={isPending && submitMode === "draft"}
+                disabled={isPending}
+                onClick={() => handleSubmit("draft")}
+                className="!min-w-32 !bg-gray-700 !px-7 !py-1.5 !text-sm"
+              >
+                ثبت
+              </ButtonUI>
+              <ButtonUI
+                type="button"
+                loading={isPending && submitMode === "transfer"}
+                disabled={isPending}
+                onClick={() => handleSubmit("transfer")}
+                className="!min-w-32 !bg-primary !px-7 !py-1.5 !text-sm"
+              >
+                ثبت و ارسال به مدیر
+              </ButtonUI>
+            </div>
+          </div>
         </div>
 
         <DialogUI
