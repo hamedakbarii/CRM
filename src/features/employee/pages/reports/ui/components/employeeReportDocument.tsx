@@ -44,16 +44,10 @@ const formatDuration = (value?: string | number | null) => {
   return toPersianDigits(String(value));
 };
 
-const Field = ({
-  label,
-  value,
-}: {
-  label: string;
-  value: ReactNode;
-}) => (
-  <span className="inline-flex items-center gap-1">
-    <span className="text-slate-500">{label}:</span>
-    <span className="font-medium text-slate-700">{value}</span>
+const Field = ({ label, value }: { label: string; value: ReactNode }) => (
+  <span className="inline-flex items-center gap-1 text-sm">
+    <span className="text-slate-400">{label}:</span>
+    <span className="font-medium text-slate-800">{value}</span>
   </span>
 );
 
@@ -86,12 +80,10 @@ const ItemBox = ({
   description?: string | null;
 }) => (
   <div className="rounded-lg border border-slate-100 bg-slate-50/60 px-3 py-2 text-[11px] leading-7 text-slate-600">
-    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-      {children}
-    </div>
+    <div className="flex justify-between items-center">{children}</div>
     {description ? (
-      <p className="mt-1 border-t border-dashed border-slate-200 pt-1 text-[11px] leading-6 text-slate-500">
-        <span className="text-slate-400">توضیحات: </span>
+      <p className="mt-1 border-t border-dashed border-slate-200 pt-1 text-sm leading-6 text-slate-800 ">
+        <span className="text-slate-400 pl-2">توضیحات: </span>
         {description}
       </p>
     ) : null}
@@ -114,7 +106,7 @@ export const EmployeeReportDocument = ({
   return (
     <article
       dir="rtl"
-      className="mx-auto w-full max-w-4xl rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
+      className="mx-auto w-full  rounded-xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8"
     >
       <header className="flex flex-col items-center gap-2 border-b border-dashed border-slate-300 pb-4 text-center">
         <h2 className="text-base font-bold text-slate-800">
@@ -155,10 +147,7 @@ export const EmployeeReportDocument = ({
         <Section title="تسک‌های بسته‌شده">
           {report.doneTaskReports.length > 0 ? (
             report.doneTaskReports.map((task, index) => (
-              <DoneTaskItem
-                key={`done-${task.id ?? index}`}
-                task={task}
-              />
+              <DoneTaskItem key={`done-${task.id ?? index}`} task={task} />
             ))
           ) : (
             <EmptyNote text="در این گزارش تسک بسته‌شده‌ای وجود ندارد." />
