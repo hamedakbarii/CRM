@@ -19,7 +19,7 @@ interface ChangeReportStatusModalProps {
   statusOptions: IEnumOption[];
   isAdmin?: boolean;
   onClose: () => void;
-  onSuccess: () => void;
+  onSuccess: (reportStatus: number | string) => void;
 }
 
 export const ChangeReportStatusModal = ({
@@ -43,7 +43,7 @@ export const ChangeReportStatusModal = ({
         : updateDailyReportStatus(values.reportId, values.reportStatus),
     (res) => {
       toast.success(res?.message || "وضعیت گزارش با موفقیت تغییر کرد");
-      onSuccess();
+      onSuccess(selectedStatus);
       onClose();
     },
     (error) => console.error("ERROR_IN_UPDATE_DAILY_REPORT_STATUS", error),

@@ -23,6 +23,8 @@ interface EmployeeReportDocumentProps {
   catalog: IReportEnumCatalog;
   employeeName?: string;
   statusLabel?: string;
+  canChangeStatus?: boolean;
+  onChangeStatus?: () => void;
 }
 
 const formatDate = (value?: string | null) => {
@@ -95,6 +97,8 @@ export const EmployeeReportDocument = ({
   catalog,
   employeeName,
   statusLabel,
+  canChangeStatus = false,
+  onChangeStatus,
 }: EmployeeReportDocumentProps) => {
   const reportDate =
     report.createdAt ??
@@ -113,13 +117,26 @@ export const EmployeeReportDocument = ({
           گزارش روزانه برنامه‌نویس
         </h2>
         {statusLabel ? (
-          <span
-            className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
-              STATUS_TONE_CLASSES[getStatusTone(statusLabel)]
-            }`}
-          >
-            {statusLabel}
-          </span>
+          canChangeStatus ? (
+            <button
+              type="button"
+              onClick={onChangeStatus}
+              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition hover:opacity-80 ${
+                STATUS_TONE_CLASSES[getStatusTone(statusLabel)]
+              }`}
+            >
+              {statusLabel}
+              <span className="text-[9px] opacity-70">(تغییر وضعیت)</span>
+            </button>
+          ) : (
+            <span
+              className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium ${
+                STATUS_TONE_CLASSES[getStatusTone(statusLabel)]
+              }`}
+            >
+              {statusLabel}
+            </span>
+          )
         ) : null}
       </header>
 

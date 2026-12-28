@@ -8,24 +8,41 @@ import { ButtonUI } from "@/shared/ui/buttonUI";
 
 import { getDailyReportDetails } from "../../../../services";
 import { EmployeeReportDocument } from "../../../components/employeeReportDocument";
+import { ChangeReportStatusModal } from "../../../components/changeReportStatusModal";
 import { useReportEnumCatalog } from "../../../hooks/useReportEnumCatalog";
 import { normalizeDailyReportDetail } from "../../../utils/employeeReportUtils";
 import type { IDailyReportDetail } from "../../../utils/employeeReportUtils";
+import type { IDailyReportSummary } from "../../../utils/employeeReportUtils";
 
 interface DetailLocationState {
   employeeName?: string;
   statusLabel?: string;
 }
 
-const DailyReportDetailsPage = () => {
+interface DailyReportDetailsPageProps {
+  isAdmin?: boolean;
+}
+
+const DailyReportDetailsPage = ({
+  isAdmin = false,
+}: DailyReportDetailsPageProps) => {
   const { reportId } = useParams<{ reportId: string }>();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const locationState = (location.state as DetailLocationState | null) ?? null;
   const employeeName =
     searchParams.get("employeeName") ?? locationState?.employeeName;
-  const statusLabel = searchParams.get("status") ?? locationState?.statusLabel;
-  const catalog = useReportEnumCatalog();
+  const [statusLabel, setStatusLabel] = useState(
+    () =>
+      searchParams.get("status") ??
+      locationState?.statusLabel ??
+      "",
+  );
+  const [statusValue, setStatusValue] = useState(
+    () => searchParams.get("statusValue") ?? "",
+  );
+  const [isStatusModalOpen, setIsStatusModalOpen] = useState(false);
+  const catalog = useReportEnumCatalog({ includeStatuses: isAdmin });
 
   const [detail, setDetail] = useState<IDailyReportDetail | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -118,14 +135,43 @@ const DailyReportDetailsPage = () => {
       </div>
     );
   } else {
+    const statusReport: IDailyReportSummary = {
+      key: String(reportId),
+      id: reportId,
+      reportStatus: statusValue,
+      reportStatusLabel: statusLabel,
+      backupReportCount: 0,
+      taskReportCount: 0,
+    };
+
     content = (
       <div className="flex-1 overflow-y-auto p-1">
         <EmployeeReportDocument
           report={detail}
           catalog={catalog}
           employeeName={employeeName ?? undefined}
-          statusLabel={statusLabel ?? undefined}
+          statusLabel={statusLabel || undefined}
+          canChangeStatus={isAdmin}
+          onChangeStatus={() => setIsStatusModalOpen(true)}
         />
+        {isAdmin && isStatusModalOpen && (
+          <ChangeReportStatusModal
+            report={statusReport}
+            statusOptions={catalog.reportStatuses}
+            isAdmin
+            onClose={() => setIsStatusModalOpen(false)}
+            onSuccess={(reportStatus) => {
+              const nextStatus = String(reportStatus);
+              setStatusValue(nextStatus);
+              setStatusLabel(
+                catalog.reportStatuses.find(
+                  (option) => String(option.value) === nextStatus,
+                )?.label ?? statusLabel,
+              );
+              handleRefresh();
+            }}
+          />
+        )}
       </div>
     );
   }

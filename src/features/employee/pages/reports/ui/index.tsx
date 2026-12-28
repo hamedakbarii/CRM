@@ -15,7 +15,6 @@ import { getAdminDailyReports, getDailyReports } from "../services";
 import { Actions } from "./components/actions";
 import { EmployeeReportSidebar } from "./components/sidebar";
 import { ReportsTable } from "./components/reportsTable";
-import { ChangeReportStatusModal } from "./components/changeReportStatusModal";
 import {
   buildDailyReportParams,
   countDailyReportFilters,
@@ -71,9 +70,6 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
   const [pagination, setPagination] =
     useState<IDailyReportPagination>(INITIAL_PAGINATION);
   const [loadError, setLoadError] = useState(false);
-  const [statusReport, setStatusReport] =
-    useState<IDailyReportSummary | null>(null);
-
   const fetchReports = useCallback(
     async (
       values: {
@@ -211,6 +207,12 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
       const params = new URLSearchParams();
       if (report.employeeName) params.set("employeeName", report.employeeName);
       if (statusLabel && statusLabel !== "-") params.set("status", statusLabel);
+      if (
+        report.reportStatus !== undefined &&
+        report.reportStatus !== null
+      ) {
+        params.set("statusValue", String(report.reportStatus));
+      }
       const query = params.toString();
       const path = `/reports/${report.id}${query ? `?${query}` : ""}`;
       const title = `جزئیات گزارش${
@@ -267,9 +269,7 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
         pagination={pagination}
         statusOptions={catalog.reportStatuses}
         isLoading={isLoading}
-        canChangeStatus={mode === "admin"}
         onOpenReport={handleOpenReport}
-        onChangeStatus={mode === "admin" ? setStatusReport : undefined}
         onPaginationLoad={handlePaginationLoad}
       />
     </div>
@@ -329,16 +329,6 @@ const ReportsPage = ({ ownOnly = false, canAdd = true }: ReportsPageProps) => {
           </section>
         </Grid>
       </Grid>
-
-      {mode === "admin" && statusReport && (
-        <ChangeReportStatusModal
-          report={statusReport}
-          statusOptions={catalog.reportStatuses}
-          isAdmin={!ownOnly}
-          onClose={() => setStatusReport(null)}
-          onSuccess={handleRefresh}
-        />
-      )}
     </Container>
   );
 };
